@@ -315,7 +315,7 @@ export default function Hero({ faces, pieces, packageName }: {
               >
                 <Link
                   className="wf-library-link"
-                  href="/react"
+                  href="/docs"
                   data-collider-pill=""
                   onMouseEnter={() => setHoveredPill("library")}
                   onMouseLeave={() => setHoveredPill((curr) => (curr === "library" ? null : curr))}
@@ -327,7 +327,7 @@ export default function Hero({ faces, pieces, packageName }: {
                       <rect x="2.75" y="10.75" width="4.5" height="4.5" rx="1" />
                       <rect x="10.75" y="10.75" width="4.5" height="4.5" rx="1" />
                     </svg>
-                    <span>React docs</span>
+                    <span>Docs</span>
                   </span>
                 </Link>
 

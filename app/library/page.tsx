@@ -5,8 +5,8 @@ import GardenIllustration from "@/components/garden-illustration";
 import LibraryShowcase, {
   type LibraryAvatarItem,
 } from "@/components/library-showcase";
-import { DocsToc, type DocsTocItem } from "@/components/react-docs-demos";
-import "../react/docs.css";
+import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
+import "../docs/docs.css";
 import "./library.css";
 
 export const metadata: Metadata = {

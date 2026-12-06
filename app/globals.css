@@ -5,6 +5,8 @@
   --paper: #ffffff;
   --ink: #252324;
   --muted-ink: #6b6763;
+  --selection-bg: #fde68a;
+  --selection-fg: #252324;
   --pack-divider: #e7e3de;
   --piece-shadow: drop-shadow(0 3px 2px rgb(48 35 24 / 0.09));
   --piece-shadow-grabbed: drop-shadow(0 8px 10px rgb(48 35 24 / 0.16));
@@ -18,6 +20,8 @@ html.dark {
   --paper: #000000;
   --ink: #f4f1ea;
   --muted-ink: #a29c94;
+  --selection-bg: #f2b562;
+  --selection-fg: #181617;
   --pack-divider: rgb(244 241 234 / 0.11);
   --piece-shadow: drop-shadow(0 4px 4px rgb(0 0 0 / 0.38));
   --piece-shadow-grabbed: drop-shadow(0 10px 14px rgb(0 0 0 / 0.52));
@@ -35,3 +39,8 @@ body {
 
 button { font: inherit; }
 :is(button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}

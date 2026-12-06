@@ -10,7 +10,7 @@ import {
   type AvatarShape,
 } from "@winkfold/avatars/core";
 import CodeBlock from "./code-block";
-import { TryNameLabel } from "./react-docs-demos";
+import { TryNameLabel } from "./docs-demos";
 
 export interface LibraryAvatarItem {
   readonly id: string;
@@ -269,8 +269,8 @@ export default function LibraryShowcase({
             all {totalCount} SVGs (.zip)
           </a>{" "}
           or jump to the{" "}
-          <Link href="/react" className="wf-docs-link">
-            React docs
+          <Link href="/docs" className="wf-docs-link">
+            docs
           </Link>
           .
         </p>

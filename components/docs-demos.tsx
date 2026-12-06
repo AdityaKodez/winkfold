@@ -59,9 +59,9 @@ export function NamePlayground() {
   return (
     <div className="wf-docs-try">
       <div className="wf-docs-try-input-wrap">
-        <TryNameLabel htmlFor="wf-react-name-input" />
+        <TryNameLabel htmlFor="wf-docs-name-input" />
         <input
-          id="wf-react-name-input"
+          id="wf-docs-name-input"
           type="text"
           className="wf-docs-try-input"
           value={rawName}

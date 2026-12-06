@@ -12,7 +12,7 @@ const subscribe = () => () => {};
 
 const NAV_ITEMS = [
   { href: "/library", label: "Library" },
-  { href: "/react", label: "React Docs" },
+  { href: "/docs", label: "Docs" },
 ] as const;
 
 export default function SiteNav() {

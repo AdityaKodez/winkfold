@@ -20,7 +20,7 @@ import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
 - **Drop-in `boring-avatars` API:** `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, and `reaction`.
 - **Tree-shakeable subpaths:** `@winkfold/avatars/blocks`, `@winkfold/avatars/doodles`, `@winkfold/avatars/profiles`, `@winkfold/avatars/bloom`, and zero-React `@winkfold/avatars/core`.
 - **Live SVG endpoint:** `GET /api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle` returns `image/svg+xml`.
-- Read the interactive React docs at `/react`, or inspect the catalog at `/api/avatars`.
+- Read the interactive docs at `/docs`, or inspect the catalog at `/api/avatars`.
 
 Before development and production builds, `scripts/prepare-art.mjs` compiles the SVGs, builds ESM + TypeScript declarations into `packages/avatars/dist`, copies raw art to `public/art`, and packs the full library into `public/downloads`.
 

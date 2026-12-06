@@ -11,12 +11,12 @@ import {
   NamePlayground,
   UrlApiExample,
   type DocsTocItem,
-} from "@/components/react-docs-demos";
+} from "@/components/docs-demos";
 import { packageDownload, packageName } from "@/lib/avatar-package";
 import "./docs.css";
 
 export const metadata: Metadata = {
-  title: "React · Winkfold",
+  title: "Docs · Winkfold",
   description:
     "Drop-in animated, interactive, deterministic SVG avatars for React. A modern zero-dependency replacement for boring-avatars.",
 };
@@ -64,12 +64,12 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "server-api", label: "URL API" },
 ];
 
-export default function ReactDocsPage() {
+export default function DocsPage() {
   return (
     <main className="wf-docs">
       <header className="wf-docs-intro">
         <div className="wf-docs-title-group">
-          <h1 className="wf-docs-title">React</h1>
+          <h1 className="wf-docs-title">Docs</h1>
           <div className="wf-docs-subtitle-row">
             <code>@winkfold/avatars</code>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">
