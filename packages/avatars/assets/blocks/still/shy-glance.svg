@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Shy Glance">
+  <rect width="200" height="200" rx="26" fill="#FA167F"/>
+  <rect x="22" y="34" width="72" height="90" rx="15" fill="#FAFAFA"/>
+  <rect x="25" y="76" width="34" height="42" rx="7" fill="#1F1F1F"/>
+  <rect x="108" y="46" width="66" height="78" rx="14" fill="#FAFAFA"/>
+  <rect x="111" y="82" width="30" height="36" rx="7" fill="#1F1F1F"/>
+  <path d="M 40 154 Q 60 166 80 154" fill="none" stroke="#1F1F1F" stroke-width="12" stroke-linecap="butt"/>
+</svg>

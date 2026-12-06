@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Shocked Monolith" class="emonji-svg e10">
+  <style>
+    .e10 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e10-face { transform-origin: 50% 60%; animation: e10-jolt 3.2s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e10-pl   { animation: e10-quiver 3.2s linear infinite; }
+    .e10-pr   { animation: e10-quiver 3.2s linear infinite; }
+    .e10-m    { transform-origin: 50% 25%; animation: e10-gasp 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    @keyframes e10-jolt {
+      0%, 16%, 100% { transform: translate(0, 0) scale(1); }
+      22% { transform: translate(0, -6px) scale(1.035); }
+      30%, 54% { transform: translate(0, -4px) scale(1.02); }
+      72% { transform: translate(0, 1px) scale(0.99); }
+    }
+    @keyframes e10-quiver {
+      0%, 18%, 68%, 100% { transform: translate(0, 0) scale(1); }
+      24% { transform: translate(-2px, -3px) scale(0.84); }
+      30% { transform: translate(2px, -2px) scale(0.84); }
+      36% { transform: translate(-2px, -4px) scale(0.86); }
+      42% { transform: translate(2px, -1px) scale(0.85); }
+      48% { transform: translate(-2px, -3px) scale(0.86); }
+      54% { transform: translate(1px, -2px) scale(0.88); }
+      60% { transform: translate(-1px, -1px) scale(0.92); }
+    }
+    @keyframes e10-gasp {
+      0%, 16%, 100% { transform: scale(1, 1); }
+      23% { transform: scale(1.12, 1.18); }
+      34%, 56% { transform: scale(1.06, 1.12); }
+      74% { transform: scale(0.96, 0.94); }
+    }
+    @keyframes e10-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e10-face, .e10-el, .e10-pl, .e10-pr, .e10-m, .e10-bl, .e10-br, .e10-ll, .e10-lr, .e10-t { animation: none !important; }
+    .e10-face { animation: e10-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#FF6A00"/>
+  <g class="m-el e10-face">
+    <rect x="20" y="18" width="74" height="104" rx="16" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><rect class="m-el e10-pl" x="40" y="54" width="34" height="34" rx="8" fill="#1F1F1F"/></g>
+    <rect x="110" y="32" width="68" height="86" rx="14" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><rect class="m-el e10-pr" x="132" y="59" width="24" height="24" rx="6" fill="#1F1F1F"/></g>
+    <rect class="m-el e10-m" x="86" y="132" width="32" height="48" rx="8" fill="#1F1F1F"/>
+  </g>
+</svg>

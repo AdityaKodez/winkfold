@@ -1,0 +1,65 @@
+{
+  "name": "@winkfold/avatars",
+  "version": "0.1.0",
+  "description": "Drop-in animated, interactive, deterministic SVG avatars for React and the web. A modern replacement for boring-avatars.",
+  "keywords": [
+    "avatar",
+    "avatars",
+    "react",
+    "svg",
+    "animated",
+    "boring-avatars",
+    "deterministic",
+    "profile",
+    "ui"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./doodles": {
+      "types": "./dist/doodles.d.ts",
+      "import": "./dist/doodles.js"
+    },
+    "./blocks": {
+      "types": "./dist/blocks.d.ts",
+      "import": "./dist/blocks.js"
+    },
+    "./profiles": {
+      "types": "./dist/profiles.d.ts",
+      "import": "./dist/profiles.js"
+    },
+    "./catalog": "./catalog.json",
+    "./assets/*": "./assets/*"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "compile:art": "node scripts/compile-art.mjs",
+    "build": "node scripts/compile-art.mjs && tsc -p tsconfig.json",
+    "test": "node scripts/verify.mjs"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "catalog.json",
+    "README.md"
+  ]
+}

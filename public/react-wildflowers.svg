@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 600 161" fill="none">
+  <title>Winkfold wildflowers</title>
+  <defs>
+    <g id="pink-blossom">
+      <path fill="#EAC0CB" d="M-2 1C-10 3-21-1-19-6c2-5 12-4 17 2-6-6-8-16-3-18 6-2 10 7 8 16 3-8 10-13 14-10 5 4-1 12-11 16 10-3 18 0 17 5-1 6-12 7-20 0 7 6 9 16 4 18-6 2-11-8-10-15-3 8-12 12-16 8-4-5 4-12 15-16Z"/>
+      <path fill="#D690A5" d="M-3 0c-4-1-9-4-10-7 5 0 10 4 12 7-3-6-3-12-1-14 3 4 3 10 2 14 3-5 8-9 12-9-2 4-6 8-11 10 6-1 12 1 14 4-4 1-11-1-15-3 4 4 6 9 5 13-4-3-6-8-6-12-3 4-7 7-11 7 2-4 6-7 9-9Z"/>
+      <path fill="#523B43" d="M-6-3c1-4 6-5 10-2 4 3 4 7 0 10-4 2-10 0-11-3Z"/>
+      <path stroke="#F2C5B0" stroke-width="1.3" stroke-linecap="round" d="m-4-3 1-1m4 1 1 1m-6 3 1 1"/>
+    </g>
+    <g id="buttercup">
+      <path fill="#FFCA16" d="M-2 2C-15 4-41-7-40-19c1-12 19-9 29 1 4 4 8 10 10 15-3-12-2-31 5-36 5-4 12-1 13 5 1 9-6 24-14 34 13-13 30-21 40-16 8 5 4 15-4 20-9 6-23 7-35 3 12 6 22 18 21 27-2 9-13 8-20-1C-2 23-3 11-2 5c-5 12-16 23-26 23-7 0-11-7-6-14 6-8 20-11 32-12Z"/>
+      <path fill="#EDA914" d="M-11-6c4 1 8 4 10 6L4-9l-2 9 10-4-8 7 6 7-10-5-5 7 2-9-10 1 9-3Z"/>
+      <g stroke="#B1761D" stroke-width="1.4" stroke-linecap="round">
+        <path d="m0 3-6-12m7 11 2-14m-1 15 8-8"/>
+      </g>
+      <g fill="#B06A20">
+        <ellipse cx="-6.5" cy="-9" rx="2" ry="2.8" transform="rotate(-24 -6.5 -9)"/>
+        <ellipse cx="3.5" cy="-12" rx="1.8" ry="2.5"/>
+        <circle cx="10" cy="-5" r="1.8"/>
+      </g>
+    </g>
+    <g id="poppy">
+      <path fill="#F5C237" d="M-20-4c-2-8 4-17 11-16 5-9 15-8 19-1 8-1 14 7 12 17L1 15Z"/>
+      <g fill="#473C2F">
+        <ellipse cx="-9" cy="-11" rx="2" ry="3.2" transform="rotate(-22 -9 -11)"/>
+        <ellipse cx="-2" cy="-14" rx="1.8" ry="3"/>
+        <ellipse cx="5" cy="-12" rx="2" ry="3" transform="rotate(17 5 -12)"/>
+        <circle cx="11" cy="-8" r="1.8"/>
+      </g>
+      <path fill="#FA7336" d="M3 18C-12 18-29 4-29-11c1-8 10-7 16-3C-1-7 2 6 3 18Z"/>
+      <path fill="#EF4933" d="M-6 15C-7 1 2-12 15-16c9-3 15 1 13 9C24 8 11 21-1 21c-4 0-5-2-5-6Z"/>
+      <path fill="#D94031" d="M-6 16c1-6 4-12 10-17C0 6-1 12-1 18Z"/>
+    </g>
+  </defs>
+
+  <g id="blush-spray">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="2.4" stroke-linecap="round" d="M13 239C24 205 6 166 11 125S18 63 33 27M11 129c3-29 19-47 35-59M14 97C6 83 4 69 5 56"/>
+      <path fill="var(--flower-leaf, #247956)" d="M13 152C2 142 1 124 4 112c7 7 12 26 9 40Zm5-52c0-15 7-25 14-30 1 12-5 24-14 30ZM9 83C1 77-1 69 0 63c6 4 10 12 9 20Z"/>
+    </g>
+    <use href="#pink-blossom" transform="translate(33 16.64) rotate(13) scale(0.67)"/>
+    <use href="#pink-blossom" transform="translate(45 45.44) rotate(-17) scale(0.39)"/>
+    <g transform="scale(1 .64)">
+      <path fill="#E1A9B6" d="M5 59C0 56 0 48 3 46c3 0 4 5 4 6 2-3 4-4 6-4 1 6-3 10-8 11Z"/>
+    </g>
+  </g>
+
+  <g id="blue-star">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="3" stroke-linecap="round" d="M53 239c-8-33-2-66 10-93 10-25 23-45 39-61"/>
+      <path fill="var(--flower-leaf, #247956)" d="M55 176c-14-10-22-29-23-43 15 10 24 25 23 43Zm12-39c3-14 14-25 27-31-4 13-16 25-27 31ZM49 216c7-18 19-28 35-35-6 16-19 28-35 35Z"/>
+    </g>
+    <g transform="translate(101 53.76) rotate(7) scale(0.78)">
+      <path fill="#AFC7E3" d="M0 0C-23-5-41-28-43-49c22 6 42 25 43 49Z"/>
+      <path fill="#A6C1E0" d="M0 0c-6-25 2-50 17-64C23-40 18-17 0 0Z"/>
+      <path fill="#B3CAE3" d="M0 0c15-23 44-30 66-22C51-4 27 5 0 0Z"/>
+      <path fill="#A5BFDD" d="M0 0c22 5 42 23 45 48C21 42 5 24 0 0Z"/>
+      <path fill="#B7CDE6" d="M0 0c2 25-8 45-25 58C-30 36-19 13 0 0Z"/>
+      <path fill="#A6C2E0" d="M0 0c-19 16-42 20-62 12C-47-3-23-9 0 0Z"/>
+      <path fill="#FAF5E4" d="M-11-1c0-7 5-12 12-12 7 1 12 6 11 13s-7 12-13 11C-8 11-12 6-11-1Z"/>
+      <path fill="#293936" d="M-6-1c0-5 4-7 8-6 4 0 6 4 5 8-1 4-4 6-8 5-3-1-6-4-5-7Z"/>
+    </g>
+  </g>
+
+  <g id="golden-spray">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="2.5" stroke-linecap="round" d="M53 238c0-29-13-53-24-68m19 38c-1-20 3-34 13-47m-18 37c-13-10-22-22-26-34"/>
+      <path fill="var(--flower-leaf, #247956)" d="M53 234c-15 0-25-7-28-16 12-2 23 5 28 16Zm-3-11c4-15 12-21 24-24-3 11-12 20-24 24Zm-15-31c-14-4-24-15-26-26 12 4 22 14 26 26Z"/>
+    </g>
+    <use href="#buttercup" transform="translate(29 107.52) rotate(-25) scale(0.21)"/>
+    <use href="#buttercup" transform="translate(62 101.76) rotate(12) scale(0.24)"/>
+    <use href="#buttercup" transform="translate(16 103.04) rotate(-10) scale(0.15)"/>
+  </g>
+
+  <g id="coral-poppy">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="3.2" stroke-linecap="round" d="M139 238c2-17-6-34-2-51l7-25m-6 64c-14-9-22-27-26-41"/>
+      <path fill="var(--flower-leaf, #247956)" d="M139 230c-23-4-36-16-45-30 21 0 40 14 45 30Zm-1-9c0-24 11-42 24-52 3 22-7 41-24 52Z"/>
+      <path fill="#35936E" d="M110 188c-10-4-15-11-16-17 9 2 14 9 16 17Z"/>
+    </g>
+    <use href="#pink-blossom" transform="translate(112 117.76) rotate(14) scale(0.22)"/>
+    <use href="#poppy" transform="translate(145 96.64) rotate(-7) scale(0.74)"/>
+  </g>
+
+  <g id="periwinkle-daisy">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="3.4" stroke-linecap="round" d="M214 239c10-27 6-65-1-114"/>
+      <path fill="var(--flower-leaf, #247956)" d="M216 230c-20-8-40-29-45-51 23 9 40 27 45 51Zm3-41c5-21 18-36 36-42-7 20-19 34-36 42Z"/>
+      <g stroke="var(--flower-stem, #275541)" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M214 235c-4-22-21-39-42-49 7 23 21 39 42 49Zm2 0c10-26 32-38 58-39-13 22-34 36-58 39Z"/>
+        <path stroke-width="1.8" d="M215 235c-15-23-25-33-41-47m42 47c17-17 36-28 55-37"/>
+      </g>
+    </g>
+    <g transform="translate(211 76.8) rotate(-6) scale(0.78)">
+      <path fill="#AFBFE7" d="M-5-7c-13-6-21-19-18-30 3-10 13-11 19-3 5 6 7 16 6 26 5-16 14-29 24-27 12 3 8 18-3 31 14-5 28-4 31 5 3 11-11 18-30 20 14 6 20 18 14 25-7 8-20 1-30-10 3 14-1 26-10 27-11 1-15-12-12-28-9 14-22 20-29 13-7-8 1-21 13-29-15 3-28-2-28-11 0-11 16-15 33-9Z"/>
+      <g fill="#627EB6">
+        <path d="M-4-8c-11-8-16-19-13-23 4-4 11 6 15 20Zm8-1c2-13 10-24 14-22 5 2-2 16-11 24Zm9 8c12-8 24-10 26-5 1 5-12 10-24 10Zm-3 10c12 3 20 12 17 15-3 4-14-4-21-12ZM0 12c5 9 4 21 0 22-5 2-8-10-6-22Zm-10-4c-5 10-16 17-20 14-3-4 7-15 17-19Zm-2-9c-11 2-22-1-22-5 0-5 13-5 23 1Z"/>
+      </g>
+      <path fill="#29383D" d="M-15-2c1-7 8-11 16-10 9 0 16 5 15 12-1 8-9 12-18 11-8 0-14-6-13-13Z"/>
+    </g>
+  </g>
+
+  <g id="tall-buttercup">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="3.6" stroke-linecap="round" d="M346 239c-17-24-25-61-21-97 2-24 6-41 14-62"/>
+      <path fill="var(--flower-leaf, #247956)" d="M325 165c-12-3-21-21-18-36 12 5 18 20 18 36Zm3-37c-1-13 6-26 18-31 3 12-6 25-18 31Zm10 96c-12-3-23-11-29-25 14 1 26 11 29 25Z"/>
+    </g>
+    <use href="#buttercup" transform="translate(337 53.12) rotate(-6) scale(0.89)"/>
+  </g>
+
+  <g id="little-buttercup">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="2.9" stroke-linecap="round" d="M306 239c-19-14-35-44-37-71"/>
+      <path fill="var(--flower-leaf, #247956)" d="M292 226c-15 2-30-1-39-10 15-4 30-1 39 10Zm-15-29c-11 1-23-5-30-16 14 0 23 6 30 16Z"/>
+    </g>
+    <use href="#buttercup" transform="translate(268 104.32) rotate(16) scale(0.55)"/>
+  </g>
+
+  <g id="field-buttercup">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="2.9" stroke-linecap="round" d="M346 238c14-19 19-43 21-69"/>
+      <path fill="var(--flower-leaf, #247956)" d="M355 224c7-13 21-19 34-18-7 10-21 18-34 18Zm8-28c-9-4-14-14-12-23 8 4 13 13 12 23Z"/>
+    </g>
+    <use href="#buttercup" transform="translate(368 104.32) rotate(-16) scale(0.49)"/>
+  </g>
+
+  <g id="cornflower">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="3.1" stroke-linecap="round" d="M445 239c-9-39-1-78 17-127"/>
+      <path fill="var(--flower-leaf, #247956)" d="M444 235c-2-30 15-62 42-80-5 34-21 64-42 80Zm0-47c-11-12-16-32-12-48 11 13 15 31 12 48Z"/>
+    </g>
+    <g transform="translate(461 70.4) rotate(-8) scale(0.78)">
+      <path fill="#527CB9" d="M-4-3c-11-12-18-36-12-43 6-6 23-6 28 0 5 9-3 33-11 43 14-12 33-23 42-17 8 6 8 25 0 29-11 4-28-1-41-6 13 13 23 31 17 39-5 7-23 7-29 0-5-8 0-26 7-39-13 12-33 23-41 16-7-7-5-26 3-30 10-5 26 1 37 8Z"/>
+      <path fill="#658AC1" d="M-6 1c-19-1-36-12-37-23-1-8 5-17 12-16C-19-35-9-17-6 1Zm5 3c-2 19-15 39-25 40-8 1-19-7-19-14C-44 18-18 6-1 4Z"/>
+      <g stroke="#A8BEDF" stroke-width="1.7" stroke-linecap="round">
+        <path d="m-9-8-14-13m14 17-17-8m28 5 4-18M8 0l16-9M8 4l14 1M2 9l5 17m-13-17-11 16m8-20-15 10"/>
+      </g>
+      <path fill="#2D3B47" d="M-12-2c0-8 7-12 14-11 8 1 13 7 11 14S5 13-3 11s-10-7-9-13Z"/>
+      <g fill="#D5BD84">
+        <circle cx="-6" cy="-4" r="1.3"/><circle cx="0" cy="-7" r="1.2"/>
+        <circle cx="6" cy="-3" r="1.3"/><circle cx="3" cy="2" r="1.1"/>
+        <circle cx="-3" cy="5" r="1.4"/><circle cx="-7" cy="1" r=".9"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="lavender-buds">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="2.5" stroke-linecap="round" d="M441 238c-16-10-26-25-32-42m7 16c3-8 4-19 3-29m-5 26c-12-5-19-13-24-23"/>
+      <g fill="#A9A2C4">
+        <path d="M407 200c-6-4-11-17-8-24 5-3 12 11 10 23Z"/>
+        <path d="M418 189c-4-7-3-20 2-25 6 2 4 17-2 25Z"/>
+        <path d="M392 192c-7-2-13-10-13-17 5-3 13 7 13 17Z"/>
+      </g>
+      <path stroke="#706B91" stroke-width="1.4" stroke-linecap="round" d="m408 198-5-13m15 2 2-11m-29 14-6-8"/>
+    </g>
+  </g>
+
+  <g id="orange-cup">
+    <g transform="scale(1 .64)">
+      <path stroke="var(--flower-stem, #275541)" stroke-width="3.2" stroke-linecap="round" d="M545 239c5-22 9-40 9-67"/>
+      <path fill="var(--flower-leaf, #247956)" d="M550 214c-18-5-30-19-34-34 18 5 31 19 34 34Zm-3 16c6-20 18-32 37-37-5 18-19 30-37 37Z"/>
+    </g>
+    <g transform="translate(554 102.4) rotate(7) scale(0.78)">
+      <g stroke="#DF9F28" stroke-width="1.6" stroke-linecap="round">
+        <path d="m-14-2-3-19m10 19-2-24m10 24v-29m7 30 3-23m4 22 5-19"/>
+      </g>
+      <g fill="#F4C34A">
+        <ellipse cx="-17" cy="-21" rx="1.8" ry="3.4"/><ellipse cx="-9" cy="-26" rx="2" ry="3.7"/>
+        <ellipse cx="1" cy="-31" rx="2.2" ry="3.7"/><ellipse cx="11" cy="-24" rx="2" ry="3.4"/>
+        <ellipse cx="20" cy="-21" rx="1.8" ry="3"/>
+      </g>
+      <path fill="#E85831" d="M-27-11q0-5 4-2l5 5 3-7 5 7 4-8 5 7 4-8 4 8 6-7 2 7 7-5c5 14-1 35-15 40-21 7-36-9-34-37Z"/>
+      <path fill="#F2743D" d="M-26-12q1-3 3-1l5 5 3-7c-1 16 2 32 12 42-16-4-25-17-23-39Z"/>
+      <path stroke="#D94D30" stroke-width="1.7" stroke-linecap="round" d="M8 0c1 9-1 17-5 22m12-18c-1 7-3 13-6 17"/>
+    </g>
+  </g>
+</svg>

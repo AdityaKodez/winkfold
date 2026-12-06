@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Dizzy Scale" class="emonji-svg e17">
+  <style>
+    .e17 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e17-face { animation: e17-sway 3s ease-in-out infinite; }
+    .e17-pl   { animation: e17-orb-l 3s linear infinite; }
+    .e17-pr   { animation: e17-orb-r 3s linear infinite; }
+    .e17-m    { animation: e17-woozy 3s ease-in-out infinite; }
+    @keyframes e17-sway {
+      0%, 100% { transform: rotate(-3deg) translate(-2px, 0); }
+      50% { transform: rotate(3deg) translate(2px, -2px); }
+    }
+    @keyframes e17-orb-l {
+      0%, 100% { transform: translate(0px, -14px); }
+      12.5% { transform: translate(3px, -24px); }
+      25% { transform: translate(11px, -29px); }
+      37.5% { transform: translate(19px, -24px); }
+      50% { transform: translate(22px, -14px); }
+      62.5% { transform: translate(19px, -4px); }
+      75% { transform: translate(11px, 0px); }
+      87.5% { transform: translate(3px, -4px); }
+    }
+    @keyframes e17-orb-r {
+      0%, 100% { transform: translate(1px, 8px); }
+      12.5% { transform: translate(-2px, 14px); }
+      25% { transform: translate(-8px, 17px); }
+      37.5% { transform: translate(-14px, 14px); }
+      50% { transform: translate(-17px, 8px); }
+      62.5% { transform: translate(-14px, 2px); }
+      75% { transform: translate(-8px, -1px); }
+      87.5% { transform: translate(-2px, 2px); }
+    }
+    @keyframes e17-woozy {
+      0%, 100% { transform: rotate(-5deg) translateY(0) scaleX(1.04); }
+      50% { transform: rotate(5deg) translateY(-3px) scaleX(0.95); }
+    }
+    @keyframes e17-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e17-face, .e17-el, .e17-pl, .e17-pr, .e17-m, .e17-bl, .e17-br, .e17-ll, .e17-lr, .e17-t { animation: none !important; }
+    .e17-face { animation: e17-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#FF6A00"/>
+  <g class="m-el e17-face">
+    <rect x="18" y="22" width="88" height="108" rx="18" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><rect class="m-el e17-pl" x="26" y="68" width="52" height="52" rx="11" fill="#1F1F1F"/></g>
+    <rect x="122" y="34" width="58" height="58" rx="14" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><rect class="m-el e17-pr" x="148" y="42" width="24" height="24" rx="5" fill="#1F1F1F"/></g>
+    <path class="m-el e17-m" d="M 62 162 C 82 140, 108 176, 142 148" fill="none" stroke="#1F1F1F" stroke-width="14" stroke-linecap="butt"/>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Snooze Drift" class="emonji-svg e18">
+  <style>
+    .e18 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e18-face { transform-origin: 50% 65%; animation: e18-nod 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e18-eye  { animation: e18-lids 4.6s ease-in-out infinite; }
+    .e18-m    { animation: e18-snore 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    @keyframes e18-nod {
+      0%, 100% { transform: translateY(-2px) rotate(-1deg); }
+      44% { transform: translateY(-4px) rotate(-1.5deg); }
+      74% { transform: translateY(5px) rotate(2.4deg); }
+    }
+    @keyframes e18-lids {
+      0%, 100% { transform: scaleY(1); }
+      44% { transform: scaleY(0.84); }
+      74% { transform: scaleY(1.06); }
+    }
+    @keyframes e18-snore {
+      0%, 100% { transform: scale(0.92, 0.9); }
+      42% { transform: scale(0.8, 0.78); }
+      72% { transform: scale(1.18, 1.2); }
+    }
+    @keyframes e18-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e18-face, .e18-el, .e18-pl, .e18-pr, .e18-m, .e18-bl, .e18-br, .e18-ll, .e18-lr, .e18-t { animation: none !important; }
+    .e18-face { animation: e18-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#108DFB"/>
+  <g class="m-el e18-face">
+    <g class="m-el e18-eye">
+      <rect x="20" y="54" width="74" height="34" rx="11" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="l"><rect class="m-el e18-pl" x="29" y="70" width="56" height="14" rx="7" fill="#1F1F1F"/></g>
+    </g>
+    <g class="m-el e18-eye">
+      <rect x="106" y="74" width="72" height="34" rx="11" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="r"><rect class="m-el e18-pr" x="115" y="90" width="54" height="14" rx="7" fill="#1F1F1F"/></g>
+    </g>
+    <rect class="m-el e18-m" x="74" y="130" width="38" height="44" rx="19" fill="#1F1F1F"/>
+  </g>
+</svg>

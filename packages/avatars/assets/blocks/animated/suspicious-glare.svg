@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Suspicious Glare" class="emonji-svg e06">
+  <style>
+    .e06 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e06-pl { animation: e06-scan-l 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e06-pr { animation: e06-scan-r 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e06-ll { animation: e06-squint 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e06-lr { animation: e06-squint-r 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e06-m  { animation: e06-m 3.6s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    @keyframes e06-scan-l {
+      0%, 16%, 100% { transform: translate(0, 0); }
+      26%, 44% { transform: translate(-20px, 4px); }
+      54%, 78% { transform: translate(4px, 5px); }
+      88% { transform: translate(-10px, 2px); }
+    }
+    @keyframes e06-scan-r {
+      0%, 16%, 100% { transform: translate(0, 0); }
+      26%, 44% { transform: translate(-24px, 3px); }
+      54%, 78% { transform: translate(2px, 4px); }
+      88% { transform: translate(-12px, 1px); }
+    }
+    @keyframes e06-squint {
+      0%, 14%, 100% { transform: translateY(0); }
+      48%, 78% { transform: translateY(9px); }
+    }
+    @keyframes e06-squint-r {
+      0%, 14%, 100% { transform: translateY(0); }
+      48%, 78% { transform: translateY(7px); }
+    }
+    @keyframes e06-m {
+      0%, 20%, 100% { transform: translate(0, 0) rotate(0deg); }
+      48%, 76% { transform: translate(5px, -2px) rotate(-2deg); }
+    }
+    @keyframes e06-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e06-face, .e06-el, .e06-pl, .e06-pr, .e06-m, .e06-bl, .e06-br, .e06-ll, .e06-lr, .e06-t { animation: none !important; }
+    .e06-face { animation: e06-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#FF6A00"/>
+  <g class="m-el e06-face">
+    <path d="M 22 62 H 92 V 112 A 14 14 0 0 1 78 126 H 36 A 14 14 0 0 1 22 112 Z" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><rect class="m-el e06-pl" x="50" y="72" width="34" height="34" rx="7" fill="#1F1F1F"/></g>
+    <g class="m-el e06-ll">
+      <rect x="18" y="34" width="78" height="20" fill="#FF6A00"/>
+      <rect x="18" y="52" width="78" height="16" rx="0" fill="#1F1F1F"/>
+    </g>
+    <path d="M 108 72 L 176 54 V 112 A 14 14 0 0 1 162 126 H 122 A 14 14 0 0 1 108 112 Z" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><rect class="m-el e06-pr" x="142" y="86" width="30" height="32" rx="6" fill="#1F1F1F"/></g>
+    <g class="m-el e06-lr">
+      <polygon points="103,44 181,24 183,46 105,66" fill="#FF6A00"/>
+      <polygon points="103,64 181,44 183,59 105,79" fill="#1F1F1F"/>
+    </g>
+    <path class="m-el e06-m" d="M 94 160 L 144 148" fill="none" stroke="#1F1F1F" stroke-width="13" stroke-linecap="butt"/>
+  </g>
+</svg>

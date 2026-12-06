@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 136 136" role="img" data-pa-avatar="felt-fedora">
+  <title>Felt fedora</title>
+  <style>
+@media (prefers-reduced-motion: no-preference) {
+[data-pa-avatar="felt-fedora"] [data-pa-part="eye"] { transform-box:fill-box; transform-origin:50% 67%; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="lid"] { transform-box:fill-box; transform-origin:50% 50%; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="brow"] { transform-box:fill-box; transform-origin:50% 100%; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="smile"] { transform-box:fill-box; transform-origin:50% 12%; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="round-mouth"] { transform-box:fill-box; transform-origin:50% 45%; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="cheek"] { transform-box:fill-box; transform-origin:50% 50%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+[data-pa-avatar="felt-fedora"] [data-pa-part="brow"] { --pa-delight-brow:scaleY(.91) rotate(-3deg); --pa-curious-brow:translateY(.25px) scaleY(1.12) rotate(-2deg); }
+[data-pa-avatar="felt-fedora"] [data-pa-part="eye"] { animation:pa-felt-fedora-eye 5780ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="lid"] { animation:pa-felt-fedora-lid 5780ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="brow"] { animation:pa-felt-fedora-brow 5780ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="smile"] { animation:pa-felt-fedora-smile 5780ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="felt-fedora"] [data-pa-part="cheek"] { animation:pa-felt-fedora-cheek 5780ms cubic-bezier(.42,0,.35,1) infinite; }
+@keyframes pa-felt-fedora-eye {
+  34.0830% { transform:scaleY(1);opacity:1;animation-timing-function:cubic-bezier(.52,.03,.75,.48); }
+  35.5727% { transform:scaleY(.075);opacity:0; }
+  36.0450% { transform:scaleY(.075);opacity:0;animation-timing-function:cubic-bezier(.18,.71,.36,1); }
+  37.7163% { transform:scaleY(1);opacity:1; }
+  39.7924% { transform:scaleY(1);opacity:1;animation-timing-function:cubic-bezier(.52,.03,.75,.48); }
+  40.9061% { transform:scaleY(.075);opacity:0; }
+  41.2592% { transform:scaleY(.075);opacity:0;animation-timing-function:cubic-bezier(.18,.71,.36,1); }
+  42.5087% { transform:scaleY(1);opacity:1; }
+}
+@keyframes pa-felt-fedora-lid {
+  34.0830% { opacity:0; }
+  35.5727% { opacity:1; }
+  36.0450% { opacity:1; }
+  37.7163% { opacity:0; }
+  39.7924% { opacity:0; }
+  40.9061% { opacity:1; }
+  41.2592% { opacity:1; }
+  42.5087% { opacity:0; }
+}
+@keyframes pa-felt-fedora-brow {
+  43.9446% { transform:none; }
+  46.7993% { transform:scaleY(.87) rotate(-2deg); }
+  48.7889% { transform:scaleY(.87) rotate(-2deg); }
+  55.0173% { transform:none; }
+}
+@keyframes pa-felt-fedora-smile {
+  43.9446% { transform:none; }
+  46.7993% { transform:scale(1.12,.90); }
+  48.7889% { transform:scale(1.12,.90); }
+  55.0173% { transform:none; }
+}
+@keyframes pa-felt-fedora-cheek {
+  43.9446% { transform:none; }
+  46.7993% { transform:translate(-.55px,-1.65px) scale(1.06); }
+  48.7889% { transform:translate(-.55px,-1.65px) scale(1.06); }
+  55.0173% { transform:none; }
+}
+}
+@media (prefers-reduced-motion: no-preference) {
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part] { animation:none; }
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="eye"] { animation:pa-reaction-delight-eye 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-eye {
+  0.0000% { transform:none; }
+  28.0000% { transform:scaleY(.69); }
+  50.0000% { transform:scaleY(.78); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="smile"] { animation:pa-reaction-delight-smile 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-smile {
+  0.0000% { transform:none; }
+  25.0000% { transform:translateY(-1.1px) scale(1.20,1.12); }
+  49.0000% { transform:scale(1.16,1.04); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="cheek"] { animation:pa-reaction-delight-cheek 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-cheek {
+  0.0000% { transform:none; }
+  30.0000% { transform:translate(-.7px,-2.7px) scale(1.12); }
+  52.0000% { transform:translate(-.6px,-1.7px) scale(1.08); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="brow"] { animation:pa-reaction-delight-brow 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-brow {
+  0.0000% { transform:none; }
+  19.0000% { transform:var(--pa-delight-brow, translateY(-2.0px) rotate(-6deg)); }
+  53.0000% { transform:var(--pa-delight-brow, translateY(-1.1px) rotate(-4deg)); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part] { animation:none; }
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="eye"] { animation:pa-reaction-curious-eye 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-eye {
+  0.0000% { transform:none; }
+  24.0000% { transform:scale(1.02,1.065); }
+  55.0000% { transform:scale(1.015,1.04); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="smile"] { animation:pa-reaction-curious-smile 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-smile {
+  0.0000% { transform:none;opacity:1; }
+  19.0000% { transform:scale(.57,.86);opacity:0; }
+  63.0000% { transform:scale(.57,.86);opacity:0; }
+  100.0000% { transform:none;opacity:1; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="round-mouth"] { animation:pa-reaction-curious-round-mouth 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-round-mouth {
+  0.0000% { transform:scale(.72);opacity:0; }
+  22.0000% { transform:none;opacity:1; }
+  57.0000% { transform:none;opacity:1; }
+  92.0000% { transform:scale(.8);opacity:0; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="cheek"] { animation:pa-reaction-curious-cheek 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-cheek {
+  0.0000% { transform:none; }
+  27.0000% { transform:translateY(.9px) scale(.95); }
+  63.0000% { transform:translateY(.9px) scale(.96); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="brow"] { animation:pa-reaction-curious-brow 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-brow {
+  0.0000% { transform:none; }
+  18.0000% { transform:var(--pa-curious-brow, translateY(-2.9px) rotate(-7deg)); }
+  68.0000% { transform:var(--pa-curious-brow, translateY(-2.15px) rotate(-5deg)); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part] { animation:none; }
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="eye"] { animation:pa-reaction-sleepy-eye 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-eye {
+  0.0000% { transform:none;opacity:1; }
+  32.0000% { transform:scaleY(.39);opacity:1; }
+  46.0000% { transform:scaleY(.075);opacity:0; }
+  63.0000% { transform:scaleY(.075);opacity:0; }
+  82.0000% { transform:scaleY(.54);opacity:1; }
+  100.0000% { transform:none;opacity:1; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="lid"] { animation:pa-reaction-sleepy-lid 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-lid {
+  0.0000% { opacity:0; }
+  34.0000% { opacity:0; }
+  46.0000% { opacity:1; }
+  63.0000% { opacity:1; }
+  76.0000% { opacity:0; }
+  100.0000% { opacity:0; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="smile"] { animation:pa-reaction-sleepy-smile 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-smile {
+  0.0000% { transform:none;opacity:1; }
+  29.0000% { transform:scale(.62,.88);opacity:0; }
+  63.0000% { transform:scale(.62,.88);opacity:0; }
+  100.0000% { transform:none;opacity:1; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="round-mouth"] { animation:pa-reaction-sleepy-round-mouth 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-round-mouth {
+  0.0000% { transform:scale(.72);opacity:0; }
+  38.0000% { transform:scale(1.23,1.14);opacity:1; }
+  60.0000% { transform:scale(1.16,1.08);opacity:1; }
+  97.0000% { transform:scale(.8);opacity:0; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="cheek"] { animation:pa-reaction-sleepy-cheek 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-cheek {
+  0.0000% { transform:none; }
+  47.0000% { transform:translateY(1.4px) scale(.95); }
+  67.0000% { transform:translateY(1.1px) scale(.96); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="brow"] { animation:pa-reaction-sleepy-brow 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-brow {
+  0.0000% { transform:none; }
+  36.0000% { transform:translateY(2.1px) rotate(6deg); }
+  66.0000% { transform:translateY(1.45px) rotate(4deg); }
+  100.0000% { transform:none; }
+}
+}
+  </style>
+  <defs>
+    <clipPath id="felt-fedora-animated-head">
+      <circle cx="60" cy="60" r="52" />
+    </clipPath>
+  </defs>
+  <g data-layer="profile" clip-path="url(#felt-fedora-animated-head)">
+    <rect data-layer="skin" x="8" y="8" width="104" height="104" fill="#f7c5ad" />
+    <g data-layer="face">
+      <g data-pa-part="cheek">
+        <circle cx="64.3" cy="78.1" r="10.85" fill="#f2b3b4" />
+      </g>
+      <g data-pa-part="brow">
+        <path fill="#88847c" d="M20.15 40.35 C27.01 31.39 39.69 31.39 46.55 40.35Z" />
+      </g>
+      <g data-pa-part="eye">
+        <path fill="#fdfdfb" d="M29.34 45.2C20.72 46.07 16.1 52.16 16.1 59.70S20.72 73.33 29.34 74.20C39.82 74.78 46.90 68.69 46.90 59.70S39.82 44.62 29.34 45.2Z" />
+        <path fill="#160203" d="M29.34 45.2C20.72 46.07 16.1 52.16 16.1 59.70S20.72 73.33 29.34 74.20C39.20 67.53 39.20 51.87 29.34 45.2Z" />
+      </g>
+      <g data-pa-part="lid" opacity="0">
+        <path d="M19.80 63.61 C25.03 69.85 37.66 69.85 43.20 63.61" fill="none" stroke="#160203" stroke-width="2.45" stroke-linecap="round" />
+      </g>
+      <g data-pa-part="smile">
+        <path fill="#e01d26" d="M26 83.7H46.70C45.66 90.14 41.73 94.80 36.35 94.80S27.04 90.25 26 83.7Z" />
+      </g>
+      <g data-pa-part="round-mouth" opacity="0">
+        <ellipse cx="36.35" cy="89.47" rx="4.86" ry="5.44" fill="#e01d26" />
+      </g>
+    </g>
+    <g data-layer="hair">
+      <path fill="#8c8983" d="M76.7 31H114V113H101.7L86 90.4C92.5 85.95 96.85 79.15 97.1 72.1C97.4 64.1 92.65 59.3 87.35 59.6C83.7 59.8 80 62.1 77.65 66.45C75.8 67.05 73.35 66.3 73.35 64.1V54.6C73.35 48.55 71.35 46.45 68.75 44.65L71 41.85L75.7 40Z" />
+    </g>
+  </g>
+  <g data-layer="headwear">
+    <path fill="#d4b8a1" d="M15.5 29C16.2 17.6 16.2 7 22.3 0.75C29.2 -3.65 40.95 -4.5 48.4 -3.45C61.8 -2.2 74.85 -4 87.5 -4C96.4 -4.1 99.3 -1.4 100.4 6.7L103.7 29Z" />
+    <path fill="#70433e" d="M17.2 23L103 22.6L104.4 31L16.15 31.25Z" />
+    <path fill="#d4b8a1" d="M-1 32.1Q59 26.6 121 31.75V33.55H-1Z" />
+  </g>
+  <g data-layer="foreground">
+    <path fill="#8c8983" d="M.0 80.9C6.5 67.8 17.3 68.7 25.7 80.9Z" />
+  </g>
+</svg>

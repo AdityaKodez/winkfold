@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Tall Deadpan" class="emonji-svg e04">
+  <style>
+    .e04 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e04-pl  { animation: e04-gl-l 4.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e04-pr  { animation: e04-gl-r 4.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e04-eye { animation: e04-dryblink 4.6s ease-in-out infinite; }
+    @keyframes e04-gl-l {
+      0%, 30%, 100% { transform: translate(0, 0); }
+      35%, 56% { transform: translate(7px, -16px); }
+      61%, 78% { transform: translate(-7px, -14px); }
+      83% { transform: translate(0, 6px); }
+    }
+    @keyframes e04-gl-r {
+      0%, 30%, 100% { transform: translate(0, 0); }
+      35%, 56% { transform: translate(10px, -18px); }
+      61%, 78% { transform: translate(-10px, -16px); }
+      83% { transform: translate(0, 6px); }
+    }
+    @keyframes e04-dryblink {
+      0%, 84%, 95%, 100% { transform: scaleY(1); }
+      89% { transform: scaleY(0.18); }
+    }
+    @keyframes e04-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e04-face, .e04-el, .e04-pl, .e04-pr, .e04-m, .e04-bl, .e04-br, .e04-ll, .e04-lr, .e04-t { animation: none !important; }
+    .e04-face { animation: e04-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#D9FB10"/>
+  <g class="m-el e04-face">
+    <g class="m-el e04-eye">
+      <rect x="20" y="24" width="76" height="148" rx="15" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="l"><rect class="m-el e04-pl" x="31" y="88" width="54" height="50" rx="9" fill="#1F1F1F"/></g>
+    </g>
+    <g class="m-el e04-eye">
+      <rect x="110" y="34" width="68" height="132" rx="14" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="r"><rect class="m-el e04-pr" x="125" y="104" width="38" height="36" rx="8" fill="#1F1F1F"/></g>
+    </g>
+  </g>
+</svg>

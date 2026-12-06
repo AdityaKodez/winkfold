@@ -1,0 +1,506 @@
+[
+  {
+    "id": "doodles/side-eye",
+    "pack": "doodles",
+    "name": "Side-Eye",
+    "src": "/art/doodles/animated/side-eye.svg",
+    "still": "/art/doodles/still/side-eye.svg"
+  },
+  {
+    "id": "doodles/frustrated",
+    "pack": "doodles",
+    "name": "Frustrated",
+    "src": "/art/doodles/animated/frustrated.svg",
+    "still": "/art/doodles/still/frustrated.svg"
+  },
+  {
+    "id": "doodles/frowning",
+    "pack": "doodles",
+    "name": "Frowning",
+    "src": "/art/doodles/animated/frowning.svg",
+    "still": "/art/doodles/still/frowning.svg"
+  },
+  {
+    "id": "doodles/gritting-teeth",
+    "pack": "doodles",
+    "name": "Gritting Teeth",
+    "src": "/art/doodles/animated/gritting-teeth.svg",
+    "still": "/art/doodles/still/gritting-teeth.svg"
+  },
+  {
+    "id": "doodles/outraged",
+    "pack": "doodles",
+    "name": "Outraged",
+    "src": "/art/doodles/animated/outraged.svg",
+    "still": "/art/doodles/still/outraged.svg"
+  },
+  {
+    "id": "doodles/grimacing",
+    "pack": "doodles",
+    "name": "Grimacing",
+    "src": "/art/doodles/animated/grimacing.svg",
+    "still": "/art/doodles/still/grimacing.svg"
+  },
+  {
+    "id": "doodles/unimpressed",
+    "pack": "doodles",
+    "name": "Unimpressed",
+    "src": "/art/doodles/animated/unimpressed.svg",
+    "still": "/art/doodles/still/unimpressed.svg"
+  },
+  {
+    "id": "doodles/sulking",
+    "pack": "doodles",
+    "name": "Sulking",
+    "src": "/art/doodles/animated/sulking.svg",
+    "still": "/art/doodles/still/sulking.svg"
+  },
+  {
+    "id": "doodles/squealing",
+    "pack": "doodles",
+    "name": "Squealing",
+    "src": "/art/doodles/animated/squealing.svg",
+    "still": "/art/doodles/still/squealing.svg"
+  },
+  {
+    "id": "doodles/tongue-out",
+    "pack": "doodles",
+    "name": "Tongue Out",
+    "src": "/art/doodles/animated/tongue-out.svg",
+    "still": "/art/doodles/still/tongue-out.svg"
+  },
+  {
+    "id": "doodles/winking",
+    "pack": "doodles",
+    "name": "Winking",
+    "src": "/art/doodles/animated/winking.svg",
+    "still": "/art/doodles/still/winking.svg"
+  },
+  {
+    "id": "doodles/sparkling",
+    "pack": "doodles",
+    "name": "Sparkling",
+    "src": "/art/doodles/animated/sparkling.svg",
+    "still": "/art/doodles/still/sparkling.svg"
+  },
+  {
+    "id": "doodles/starry-grin",
+    "pack": "doodles",
+    "name": "Starry Grin",
+    "src": "/art/doodles/animated/starry-grin.svg",
+    "still": "/art/doodles/still/starry-grin.svg"
+  },
+  {
+    "id": "doodles/smirking",
+    "pack": "doodles",
+    "name": "Smirking",
+    "src": "/art/doodles/animated/smirking.svg",
+    "still": "/art/doodles/still/smirking.svg"
+  },
+  {
+    "id": "doodles/blissful",
+    "pack": "doodles",
+    "name": "Blissful",
+    "src": "/art/doodles/animated/blissful.svg",
+    "still": "/art/doodles/still/blissful.svg"
+  },
+  {
+    "id": "doodles/beaming",
+    "pack": "doodles",
+    "name": "Beaming",
+    "src": "/art/doodles/animated/beaming.svg",
+    "still": "/art/doodles/still/beaming.svg"
+  },
+  {
+    "id": "doodles/laughing-tear",
+    "pack": "doodles",
+    "name": "Laughing Tear",
+    "src": "/art/doodles/animated/laughing-tear.svg",
+    "still": "/art/doodles/still/laughing-tear.svg"
+  },
+  {
+    "id": "doodles/sunglasses",
+    "pack": "doodles",
+    "name": "Sunglasses",
+    "src": "/art/doodles/animated/sunglasses.svg",
+    "still": "/art/doodles/still/sunglasses.svg"
+  },
+  {
+    "id": "doodles/heart-eyes",
+    "pack": "doodles",
+    "name": "Heart Eyes",
+    "src": "/art/doodles/animated/heart-eyes.svg",
+    "still": "/art/doodles/still/heart-eyes.svg"
+  },
+  {
+    "id": "doodles/shy",
+    "pack": "doodles",
+    "name": "Shy",
+    "src": "/art/doodles/animated/shy.svg",
+    "still": "/art/doodles/still/shy.svg"
+  },
+  {
+    "id": "blocks/dismayed-towers",
+    "pack": "blocks",
+    "name": "Dismayed Towers",
+    "src": "/art/blocks/animated/dismayed-towers.svg",
+    "still": "/art/blocks/still/dismayed-towers.svg"
+  },
+  {
+    "id": "blocks/bright-eyed",
+    "pack": "blocks",
+    "name": "Bright Eyed",
+    "src": "/art/blocks/animated/bright-eyed.svg",
+    "still": "/art/blocks/still/bright-eyed.svg"
+  },
+  {
+    "id": "blocks/bummed-stagger",
+    "pack": "blocks",
+    "name": "Bummed Stagger",
+    "src": "/art/blocks/animated/bummed-stagger.svg",
+    "still": "/art/blocks/still/bummed-stagger.svg"
+  },
+  {
+    "id": "blocks/tall-deadpan",
+    "pack": "blocks",
+    "name": "Tall Deadpan",
+    "src": "/art/blocks/animated/tall-deadpan.svg",
+    "still": "/art/blocks/still/tall-deadpan.svg"
+  },
+  {
+    "id": "blocks/side-eye-smirk",
+    "pack": "blocks",
+    "name": "Side-Eye Smirk",
+    "src": "/art/blocks/animated/side-eye-smirk.svg",
+    "still": "/art/blocks/still/side-eye-smirk.svg"
+  },
+  {
+    "id": "blocks/suspicious-glare",
+    "pack": "blocks",
+    "name": "Suspicious Glare",
+    "src": "/art/blocks/animated/suspicious-glare.svg",
+    "still": "/art/blocks/still/suspicious-glare.svg"
+  },
+  {
+    "id": "blocks/squint-grumble",
+    "pack": "blocks",
+    "name": "Squint Grumble",
+    "src": "/art/blocks/animated/squint-grumble.svg",
+    "still": "/art/blocks/still/squint-grumble.svg"
+  },
+  {
+    "id": "blocks/manic-glee",
+    "pack": "blocks",
+    "name": "Manic Glee",
+    "src": "/art/blocks/animated/manic-glee.svg",
+    "still": "/art/blocks/still/manic-glee.svg"
+  },
+  {
+    "id": "blocks/unbothered-lids",
+    "pack": "blocks",
+    "name": "Unbothered Lids",
+    "src": "/art/blocks/animated/unbothered-lids.svg",
+    "still": "/art/blocks/still/unbothered-lids.svg"
+  },
+  {
+    "id": "blocks/shocked-monolith",
+    "pack": "blocks",
+    "name": "Shocked Monolith",
+    "src": "/art/blocks/animated/shocked-monolith.svg",
+    "still": "/art/blocks/still/shocked-monolith.svg"
+  },
+  {
+    "id": "blocks/mischievous-plot",
+    "pack": "blocks",
+    "name": "Mischievous Plot",
+    "src": "/art/blocks/animated/mischievous-plot.svg",
+    "still": "/art/blocks/still/mischievous-plot.svg"
+  },
+  {
+    "id": "blocks/zen-bliss",
+    "pack": "blocks",
+    "name": "Zen Bliss",
+    "src": "/art/blocks/animated/zen-bliss.svg",
+    "still": "/art/blocks/still/zen-bliss.svg"
+  },
+  {
+    "id": "blocks/existential-void",
+    "pack": "blocks",
+    "name": "Existential Void",
+    "src": "/art/blocks/animated/existential-void.svg",
+    "still": "/art/blocks/still/existential-void.svg"
+  },
+  {
+    "id": "blocks/furious-furnace",
+    "pack": "blocks",
+    "name": "Furious Furnace",
+    "src": "/art/blocks/animated/furious-furnace.svg",
+    "still": "/art/blocks/still/furious-furnace.svg"
+  },
+  {
+    "id": "blocks/shy-glance",
+    "pack": "blocks",
+    "name": "Shy Glance",
+    "src": "/art/blocks/animated/shy-glance.svg",
+    "still": "/art/blocks/still/shy-glance.svg"
+  },
+  {
+    "id": "blocks/wink-swagger",
+    "pack": "blocks",
+    "name": "Wink Swagger",
+    "src": "/art/blocks/animated/wink-swagger.svg",
+    "still": "/art/blocks/still/wink-swagger.svg"
+  },
+  {
+    "id": "blocks/dizzy-scale",
+    "pack": "blocks",
+    "name": "Dizzy Scale",
+    "src": "/art/blocks/animated/dizzy-scale.svg",
+    "still": "/art/blocks/still/dizzy-scale.svg"
+  },
+  {
+    "id": "blocks/snooze-drift",
+    "pack": "blocks",
+    "name": "Snooze Drift",
+    "src": "/art/blocks/animated/snooze-drift.svg",
+    "still": "/art/blocks/still/snooze-drift.svg"
+  },
+  {
+    "id": "blocks/cheeky-bleb",
+    "pack": "blocks",
+    "name": "Cheeky Bleb",
+    "src": "/art/blocks/animated/cheeky-bleb.svg",
+    "still": "/art/blocks/still/cheeky-bleb.svg"
+  },
+  {
+    "id": "blocks/ecstatic-pop",
+    "pack": "blocks",
+    "name": "Ecstatic Pop",
+    "src": "/art/blocks/animated/ecstatic-pop.svg",
+    "still": "/art/blocks/still/ecstatic-pop.svg"
+  },
+  {
+    "id": "profiles/bald-moustache",
+    "pack": "profiles",
+    "name": "Bald with square brow and moustache",
+    "src": "/art/profiles/animated/bald-moustache.svg",
+    "still": "/art/profiles/still/bald-moustache.svg"
+  },
+  {
+    "id": "profiles/blue-boater",
+    "pack": "profiles",
+    "name": "Blue-ribbon boater",
+    "src": "/art/profiles/animated/blue-boater.svg",
+    "still": "/art/profiles/still/blue-boater.svg"
+  },
+  {
+    "id": "profiles/blue-visor",
+    "pack": "profiles",
+    "name": "Blue visor",
+    "src": "/art/profiles/animated/blue-visor.svg",
+    "still": "/art/profiles/still/blue-visor.svg"
+  },
+  {
+    "id": "profiles/brush-pompadour",
+    "pack": "profiles",
+    "name": "Brush pompadour",
+    "src": "/art/profiles/animated/brush-pompadour.svg",
+    "still": "/art/profiles/still/brush-pompadour.svg"
+  },
+  {
+    "id": "profiles/charcoal-fade",
+    "pack": "profiles",
+    "name": "Short crop and silver fade",
+    "src": "/art/profiles/animated/charcoal-fade.svg",
+    "still": "/art/profiles/still/charcoal-fade.svg"
+  },
+  {
+    "id": "profiles/chestnut-fringe",
+    "pack": "profiles",
+    "name": "Chestnut fringe",
+    "src": "/art/profiles/animated/chestnut-fringe.svg",
+    "still": "/art/profiles/still/chestnut-fringe.svg"
+  },
+  {
+    "id": "profiles/combed-side-part",
+    "pack": "profiles",
+    "name": "Combed side part",
+    "src": "/art/profiles/animated/combed-side-part.svg",
+    "still": "/art/profiles/still/combed-side-part.svg"
+  },
+  {
+    "id": "profiles/copper-side-part",
+    "pack": "profiles",
+    "name": "Copper side part",
+    "src": "/art/profiles/animated/copper-side-part.svg",
+    "still": "/art/profiles/still/copper-side-part.svg"
+  },
+  {
+    "id": "profiles/crown-tuft",
+    "pack": "profiles",
+    "name": "Bald crown and tufts",
+    "src": "/art/profiles/animated/crown-tuft.svg",
+    "still": "/art/profiles/still/crown-tuft.svg"
+  },
+  {
+    "id": "profiles/felt-fedora",
+    "pack": "profiles",
+    "name": "Felt fedora",
+    "src": "/art/profiles/animated/felt-fedora.svg",
+    "still": "/art/profiles/still/felt-fedora.svg"
+  },
+  {
+    "id": "profiles/first-curl",
+    "pack": "profiles",
+    "name": "First curl",
+    "src": "/art/profiles/animated/first-curl.svg",
+    "still": "/art/profiles/still/first-curl.svg"
+  },
+  {
+    "id": "profiles/flat-top",
+    "pack": "profiles",
+    "name": "Flat top and moustache",
+    "src": "/art/profiles/animated/flat-top.svg",
+    "still": "/art/profiles/still/flat-top.svg"
+  },
+  {
+    "id": "profiles/floppy-dog",
+    "pack": "profiles",
+    "name": "Floppy-eared dog",
+    "src": "/art/profiles/animated/floppy-dog.svg",
+    "still": "/art/profiles/still/floppy-dog.svg"
+  },
+  {
+    "id": "profiles/flower-bob",
+    "pack": "profiles",
+    "name": "Bob with yellow flower",
+    "src": "/art/profiles/animated/flower-bob.svg",
+    "still": "/art/profiles/still/flower-bob.svg"
+  },
+  {
+    "id": "profiles/golden-quiff",
+    "pack": "profiles",
+    "name": "Golden quiff",
+    "src": "/art/profiles/animated/golden-quiff.svg",
+    "still": "/art/profiles/still/golden-quiff.svg"
+  },
+  {
+    "id": "profiles/green-helmet",
+    "pack": "profiles",
+    "name": "Green motorcycle helmet",
+    "src": "/art/profiles/animated/green-helmet.svg",
+    "still": "/art/profiles/still/green-helmet.svg"
+  },
+  {
+    "id": "profiles/grey-ball-cap",
+    "pack": "profiles",
+    "name": "Grey ball cap",
+    "src": "/art/profiles/animated/grey-ball-cap.svg",
+    "still": "/art/profiles/still/grey-ball-cap.svg"
+  },
+  {
+    "id": "profiles/hero-side-part",
+    "pack": "profiles",
+    "name": "Side part",
+    "src": "/art/profiles/animated/hero-side-part.svg",
+    "still": "/art/profiles/still/hero-side-part.svg"
+  },
+  {
+    "id": "profiles/hero-yellow-band",
+    "pack": "profiles",
+    "name": "Yellow headband",
+    "src": "/art/profiles/animated/hero-yellow-band.svg",
+    "still": "/art/profiles/still/hero-yellow-band.svg"
+  },
+  {
+    "id": "profiles/notched-fringe",
+    "pack": "profiles",
+    "name": "Notched fringe with sage fade",
+    "src": "/art/profiles/animated/notched-fringe.svg",
+    "still": "/art/profiles/still/notched-fringe.svg"
+  },
+  {
+    "id": "profiles/rolled-quiff",
+    "pack": "profiles",
+    "name": "Rolled quiff",
+    "src": "/art/profiles/animated/rolled-quiff.svg",
+    "still": "/art/profiles/still/rolled-quiff.svg"
+  },
+  {
+    "id": "profiles/round-frames",
+    "pack": "profiles",
+    "name": "Auburn bun and round frames",
+    "src": "/art/profiles/animated/round-frames.svg",
+    "still": "/art/profiles/still/round-frames.svg"
+  },
+  {
+    "id": "profiles/scalloped-bob",
+    "pack": "profiles",
+    "name": "Scalloped auburn bob",
+    "src": "/art/profiles/animated/scalloped-bob.svg",
+    "still": "/art/profiles/still/scalloped-bob.svg"
+  },
+  {
+    "id": "profiles/silver-bun",
+    "pack": "profiles",
+    "name": "Silver bun",
+    "src": "/art/profiles/animated/silver-bun.svg",
+    "still": "/art/profiles/still/silver-bun.svg"
+  },
+  {
+    "id": "profiles/square-frames",
+    "pack": "profiles",
+    "name": "Square frames",
+    "src": "/art/profiles/animated/square-frames.svg",
+    "still": "/art/profiles/still/square-frames.svg"
+  },
+  {
+    "id": "profiles/swept-bun",
+    "pack": "profiles",
+    "name": "Swept dark bun and glasses",
+    "src": "/art/profiles/animated/swept-bun.svg",
+    "still": "/art/profiles/still/swept-bun.svg"
+  },
+  {
+    "id": "profiles/tabby-cat",
+    "pack": "profiles",
+    "name": "Tabby cat",
+    "src": "/art/profiles/animated/tabby-cat.svg",
+    "still": "/art/profiles/still/tabby-cat.svg"
+  },
+  {
+    "id": "profiles/temple-comb",
+    "pack": "profiles",
+    "name": "Temple comb and small moustache",
+    "src": "/art/profiles/animated/temple-comb.svg",
+    "still": "/art/profiles/still/temple-comb.svg"
+  },
+  {
+    "id": "profiles/victory-roll",
+    "pack": "profiles",
+    "name": "Victory roll",
+    "src": "/art/profiles/animated/victory-roll.svg",
+    "still": "/art/profiles/still/victory-roll.svg"
+  },
+  {
+    "id": "profiles/warm-receding",
+    "pack": "profiles",
+    "name": "Warm receding hairline",
+    "src": "/art/profiles/animated/warm-receding.svg",
+    "still": "/art/profiles/still/warm-receding.svg"
+  },
+  {
+    "id": "profiles/yellow-bow",
+    "pack": "profiles",
+    "name": "Yellow bow and ponytail",
+    "src": "/art/profiles/animated/yellow-bow.svg",
+    "still": "/art/profiles/still/yellow-bow.svg"
+  },
+  {
+    "id": "profiles/yellow-hard-hat",
+    "pack": "profiles",
+    "name": "Yellow hard hat",
+    "src": "/art/profiles/animated/yellow-hard-hat.svg",
+    "still": "/art/profiles/still/yellow-hard-hat.svg"
+  }
+]

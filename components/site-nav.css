@@ -1,0 +1,303 @@
+/* Editorial stationery sticky navbar with soft feathered dividers and progressive scroll condense */
+
+.wf-nav {
+  --nav-padding: 18px;
+  --nav-condense: 8px;
+  --nav-scrolled-bg: rgb(255 255 255 / 0.8);
+  --nav-edge-soft: rgb(37 35 36 / 0.045);
+  --nav-edge-mid: rgb(37 35 36 / 0.085);
+  --nav-sep-mid: rgb(37 35 36 / 0.14);
+  --nav-tab-hover-bg: rgb(245 242 236 / 0.92);
+  --nav-tab-hover-ring: rgb(37 35 36 / 0.065);
+  --nav-tab-hover-line: rgb(37 35 36 / 0.24);
+  --nav-theme-hover: rgb(245 242 236 / 0.92);
+
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  pointer-events: none;
+  font-family: var(--font-sans);
+}
+
+html.dark .wf-nav {
+  --nav-scrolled-bg: rgb(0 0 0 / 0.76);
+  --nav-edge-soft: rgb(244 241 234 / 0.045);
+  --nav-edge-mid: rgb(244 241 234 / 0.1);
+  --nav-sep-mid: rgb(244 241 234 / 0.16);
+  --nav-tab-hover-bg: rgb(244 241 234 / 0.065);
+  --nav-tab-hover-ring: rgb(244 241 234 / 0.08);
+  --nav-tab-hover-line: rgb(244 241 234 / 0.3);
+  --nav-theme-hover: rgb(244 241 234 / 0.07);
+}
+
+/* The backdrop and controls condense within the header's reserved space. */
+.wf-nav::before,
+.wf-nav::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  opacity: 0;
+}
+
+.wf-nav::before {
+  inset-block: 0;
+  clip-path: inset(0);
+  background: var(--nav-scrolled-bg);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition: opacity 220ms var(--ease-out), clip-path 220ms var(--ease-out);
+}
+
+.wf-nav::after {
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 2%,
+    var(--nav-edge-soft) 16%,
+    var(--nav-edge-mid) 50%,
+    var(--nav-edge-soft) 84%,
+    transparent 98%
+  );
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.wf-nav[data-scrolled="true"]::before {
+  clip-path: inset(0 0 calc(2 * var(--nav-condense)));
+  opacity: 1;
+}
+
+.wf-nav[data-scrolled="true"]::after {
+  transform: translateY(calc(-2 * var(--nav-condense)));
+  opacity: 1;
+}
+
+.wf-nav[data-home="true"] {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+}
+
+.wf-nav-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--nav-padding) clamp(20px, 5vw, 54px);
+  transition: transform 220ms var(--ease-out);
+}
+
+.wf-nav[data-scrolled="true"] .wf-nav-inner {
+  transform: translateY(calc(-1 * var(--nav-condense)));
+}
+
+.wf-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.wf-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 2px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wf-nav-logo {
+  display: block;
+  height: 24px;
+  width: auto;
+  overflow: visible;
+  transition: transform 220ms var(--ease-out);
+}
+
+.wf-nav[data-scrolled="true"] .wf-nav-logo {
+  transform: scale(0.94);
+  transform-origin: left center;
+}
+
+/* Soft tapered vertical divider between brand and nav tabs */
+.wf-nav-divider {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--nav-sep-mid) 50%,
+    transparent 100%
+  );
+}
+
+/* Editorial tab strip with warm stationery hover & crisp sliding underline */
+.wf-nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wf-nav-tab {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--muted-ink);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle bottom accent preview on inactive tab hover */
+.wf-nav-tab::before {
+  content: "";
+  position: absolute;
+  inset-inline: 11px;
+  bottom: 4px;
+  height: 1px;
+  border-radius: 999px;
+  background: var(--nav-tab-hover-line);
+  opacity: 0;
+  transform: scaleX(0.45);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-nav-tab:not([data-active="true"]):hover {
+    color: var(--ink);
+    background: var(--nav-tab-hover-bg);
+    box-shadow: inset 0 0 0 1px var(--nav-tab-hover-ring);
+  }
+  .wf-nav-tab:not([data-active="true"]):hover::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.wf-nav-tab[data-active="true"] {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.wf-nav-tab::after {
+  /* Reserve the width of the active label across route changes. */
+  content: attr(data-label);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.wf-nav-tab-label {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.wf-nav-tab-indicator {
+  position: absolute;
+  inset-inline: 11px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+/* Quiet theme toggle button aligned with tab geometry */
+.wf-nav-theme {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-nav-theme:hover {
+    color: var(--ink);
+    background: var(--nav-theme-hover);
+    box-shadow: inset 0 0 0 1px var(--nav-tab-hover-ring);
+  }
+}
+
+.wf-nav-theme svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.wf-nav-theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+@media (max-width: 520px) {
+  .wf-nav {
+    --nav-padding: 14px;
+    --nav-condense: 5px;
+  }
+  .wf-nav-inner {
+    padding-inline: 16px;
+  }
+  .wf-nav-group {
+    gap: 10px;
+  }
+  .wf-nav-logo {
+    height: 21px;
+  }
+  .wf-nav-tab {
+    padding: 0 9px;
+    font-size: 0.8125rem;
+  }
+  .wf-nav-tab::before,
+  .wf-nav-tab-indicator {
+    inset-inline: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-nav::before,
+  .wf-nav::after,
+  .wf-nav-inner,
+  .wf-nav-logo,
+  .wf-nav-tab,
+  .wf-nav-tab::before,
+  .wf-nav-theme {
+    transition: none;
+  }
+}

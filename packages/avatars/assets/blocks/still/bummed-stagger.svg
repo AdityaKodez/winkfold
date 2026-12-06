@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Bummed Stagger">
+  <rect width="200" height="200" rx="26" fill="#743FE5"/>
+  <rect x="22" y="36" width="72" height="48" rx="13" fill="#FAFAFA"/>
+  <rect x="31" y="56" width="54" height="22" rx="11" fill="#1F1F1F"/>
+  <rect x="106" y="64" width="70" height="52" rx="13" fill="#FAFAFA"/>
+  <rect x="115" y="88" width="52" height="22" rx="11" fill="#1F1F1F"/>
+  <path d="M 84 174 A 34 42 0 0 1 152 174" fill="none" stroke="#1F1F1F" stroke-width="16" stroke-linecap="butt"/>
+</svg>

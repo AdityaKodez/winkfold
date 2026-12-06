@@ -1,0 +1,39 @@
+import catalog from "@winkfold/avatars/catalog";
+import Hero from "@/components/hero";
+import { packageDownload } from "@/lib/avatar-package";
+
+const byId = new Map(catalog.map((face) => [face.id, face]));
+function face(id: string) {
+  const asset = byId.get(id);
+  if (!asset) throw new Error(`Unknown hero avatar: ${id}`);
+  return asset;
+}
+
+const openingFaces = [
+  "doodles/winking", "blocks/bright-eyed", "profiles/blue-boater",
+  "doodles/heart-eyes", "blocks/cheeky-bleb", "profiles/yellow-bow",
+  "doodles/sunglasses", "profiles/tabby-cat"
+].map(face);
+
+const pieces = [
+  "blocks/cheeky-bleb", "doodles/starry-grin", "profiles/flower-bob",
+  "blocks/zen-bliss", "doodles/heart-eyes", "profiles/yellow-bow",
+  "blocks/ecstatic-pop", "doodles/beaming", "profiles/tabby-cat",
+  "blocks/side-eye-smirk",
+  "doodles/sparkling", "profiles/floppy-dog", "blocks/manic-glee",
+  "doodles/sunglasses", "profiles/blue-boater", "blocks/bright-eyed",
+  "doodles/tongue-out", "profiles/round-frames", "doodles/winking",
+  "blocks/wink-swagger"
+].map(face);
+
+const packs = ["doodles", "blocks", "profiles"].map((pack) =>
+  catalog.filter((asset) => asset.pack === pack)
+);
+const mixed = Array.from({ length: Math.max(...packs.map((pack) => pack.length)) }, (_, i) =>
+  packs.flatMap((pack) => pack[i] ? [pack[i]] : [])
+).flat();
+
+const lineup = [...openingFaces, ...mixed.filter((asset) => !openingFaces.includes(asset))];
+export default function Home() {
+  return <Hero faces={lineup} pieces={pieces} packageDownload={packageDownload} />;
+}

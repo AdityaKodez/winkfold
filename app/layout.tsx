@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
+import ThemeProvider from "@/components/theme-provider";
+import SiteNav from "@/components/site-nav";
+import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ui",
+  display: "optional",
+});
+
+const quicksand = localFont({
+  src: "../node_modules/@fontsource-variable/quicksand/files/quicksand-latin-wght-normal.woff2",
+  weight: "300 700",
+  variable: "--font-quicksand",
+  display: "optional",
+});
+
+export const metadata: Metadata = {
+  title: "Winkfold — Animated avatars",
+  description: "Meet 72 expressive SVG avatars in three illustrated collections. Pick one up and play."
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${inter.variable} ${quicksand.variable}`} suppressHydrationWarning>
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SiteNav />
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

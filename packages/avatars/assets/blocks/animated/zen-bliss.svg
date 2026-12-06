@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Zen Bliss" class="emonji-svg e12">
+  <style>
+    .e12 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e12-face { animation: e12-float 4.2s ease-in-out infinite; }
+    .e12-pl   { animation: e12-arc 4.2s ease-in-out infinite; }
+    .e12-pr   { animation: e12-arc 4.2s ease-in-out 0.14s infinite; }
+    .e12-m    { animation: e12-smile 4.2s ease-in-out infinite; }
+    @keyframes e12-float {
+      0%, 100% { transform: translateY(2px) rotate(-1.6deg); }
+      50% { transform: translateY(-5px) rotate(1.6deg); }
+    }
+    @keyframes e12-arc {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-5px) scale(1.06, 1.12); }
+    }
+    @keyframes e12-smile {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.12, 1.12) translateY(-2px); }
+    }
+    @keyframes e12-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e12-face, .e12-el, .e12-pl, .e12-pr, .e12-m, .e12-bl, .e12-br, .e12-ll, .e12-lr, .e12-t { animation: none !important; }
+    .e12-face { animation: e12-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#D9FB10"/>
+  <g class="m-el e12-face">
+    <rect x="20" y="34" width="78" height="82" rx="16" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><path class="m-el e12-pl" d="M 33 92 A 26 28 0 0 1 85 92" fill="none" stroke="#1F1F1F" stroke-width="14" stroke-linecap="butt"/></g>
+    <rect x="112" y="48" width="66" height="68" rx="15" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><path class="m-el e12-pr" d="M 124 96 A 21 22 0 0 1 166 96" fill="none" stroke="#1F1F1F" stroke-width="14" stroke-linecap="butt"/></g>
+    <path class="m-el e12-m" d="M 76 150 Q 100 168 124 150" fill="none" stroke="#1F1F1F" stroke-width="13" stroke-linecap="butt"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 136 136" role="img">
+  <title>First curl</title>
+  <defs>
+    <clipPath id="first-curl-head">
+      <circle cx="60" cy="60" r="52" />
+    </clipPath>
+  </defs>
+  <g data-layer="profile" clip-path="url(#first-curl-head)">
+    <rect data-layer="skin" x="8" y="8" width="104" height="104" fill="#f6c5ad" />
+    <g data-layer="face">
+      <circle cx="61.1" cy="79.5" r="10.35" fill="#f2b3b4" />
+      <path fill="#a06a3d" d="M20 44.5 C26.24 37.59 37.76 37.59 44.00 44.5Z" />
+      <path fill="#fdfdfb" d="M29.90 50.4C22.32 51.27 18.25 57.35 18.25 64.88S22.32 78.48 29.90 79.35C39.12 79.93 45.35 73.85 45.35 64.88S39.12 49.82 29.90 50.4Z" />
+      <path fill="#160203" d="M29.90 50.4C22.32 51.27 18.25 57.35 18.25 64.88S22.32 78.48 29.90 79.35C38.58 72.69 38.58 57.06 29.90 50.4Z" />
+      <path fill="#e01d26" d="M26.05 84.8H44.75C43.81 90.95 40.26 95.40 35.40 95.40S26.98 91.05 26.05 84.8Z" />
+      <path fill="none" stroke="#ebb397" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" d="M79.3 54.3C89.5 49.5 97 58.5 94.6 68.8C93.9 74.9 90.2 79.4 86.6 80.7" />
+    </g>
+    <g data-layer="hair">
+      <path fill="#a06a3d" d="M24.6 24.8C26.5 31.65 27.6 35.25 31.1 37.6Q34.8 41.3 34.4 34.1C36.25 37.55 37.85 39.9 39.05 38.75L41.3 33.2L44.3 37.45C48.4 29.75 55.65 25.05 61.5 22.4C71.1 18.55 80 17.55 89 18.8L84 5H29Z" />
+    </g>
+  </g>
+</svg>

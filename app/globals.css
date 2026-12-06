@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  --paper: #ffffff;
+  --ink: #252324;
+  --muted-ink: #6b6763;
+  --pack-divider: #e7e3de;
+  --piece-shadow: drop-shadow(0 3px 2px rgb(48 35 24 / 0.09));
+  --piece-shadow-grabbed: drop-shadow(0 8px 10px rgb(48 35 24 / 0.16));
+  --font-display: var(--font-quicksand), Quicksand, sans-serif;
+  --font-sans: var(--font-ui), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html.dark {
+  color-scheme: dark;
+  --paper: #000000;
+  --ink: #f4f1ea;
+  --muted-ink: #a29c94;
+  --pack-divider: rgb(244 241 234 / 0.11);
+  --piece-shadow: drop-shadow(0 4px 4px rgb(0 0 0 / 0.38));
+  --piece-shadow-grabbed: drop-shadow(0 10px 14px rgb(0 0 0 / 0.52));
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; }
+:is(button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }

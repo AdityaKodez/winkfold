@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Side-Eye Smirk" class="emonji-svg e05">
+  <style>
+    .e05 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e05-bl { transform-origin: 20% 50%; animation: e05-brow-l 3.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e05-br { transform-origin: 80% 50%; animation: e05-brow-r 3.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e05-pl { animation: e05-pl 3.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e05-pr { animation: e05-pr 3.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e05-m  { transform-origin: 65% 50%; animation: e05-smirk 3.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    @keyframes e05-brow-l {
+      0%, 16%, 100% { transform: translateY(0) rotate(0deg); }
+      32%, 62% { transform: translateY(-7px) rotate(-4.5deg); }
+      78% { transform: translateY(1px) rotate(1deg); }
+    }
+    @keyframes e05-brow-r {
+      0%, 16%, 100% { transform: translateY(0) rotate(0deg); }
+      32%, 62% { transform: translateY(3px) rotate(3deg); }
+    }
+    @keyframes e05-pl {
+      0%, 14%, 100% { transform: translateX(0); }
+      24%, 34% { transform: translateX(16px); }
+      44%, 72% { transform: translateX(0); }
+      82% { transform: translateX(8px); }
+    }
+    @keyframes e05-pr {
+      0%, 14%, 100% { transform: translateX(0); }
+      24%, 34% { transform: translateX(11px); }
+      44%, 72% { transform: translateX(0); }
+      82% { transform: translateX(6px); }
+    }
+    @keyframes e05-smirk {
+      0%, 24%, 100% { transform: translate(0, 0) rotate(0deg); }
+      42%, 68% { transform: translate(4px, -3px) rotate(-4deg); }
+    }
+    @keyframes e05-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e05-face, .e05-el, .e05-pl, .e05-pr, .e05-m, .e05-bl, .e05-br, .e05-ll, .e05-lr, .e05-t { animation: none !important; }
+    .e05-face { animation: e05-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#743FE5"/>
+  <g class="m-el e05-face">
+    <rect class="m-el e05-bl" x="24" y="36" width="74" height="15" rx="0" fill="#1F1F1F"/>
+    <rect class="m-el e05-br" x="122" y="36" width="50" height="15" rx="0" fill="#1F1F1F"/>
+    <rect x="24" y="70" width="72" height="42" rx="12" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><path class="m-el e05-pl" d="M 36 70 H 46 A 6 6 0 0 1 52 76 V 106 A 6 6 0 0 1 46 112 H 36 A 12 12 0 0 1 24 100 V 82 A 12 12 0 0 1 36 70 Z" fill="#1F1F1F"/></g>
+    <rect x="122" y="75" width="46" height="32" rx="10" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><path class="m-el e05-pr" d="M 132 75 H 138 A 5 5 0 0 1 143 80 V 102 A 5 5 0 0 1 138 107 H 132 A 10 10 0 0 1 122 97 V 85 A 10 10 0 0 1 132 75 Z" fill="#1F1F1F"/></g>
+    <g class="m-el e05-m">
+      <path d="M 94 160 L 138 154" fill="none" stroke="#1F1F1F" stroke-width="10" stroke-linecap="butt"/>
+      <path d="M 156 136 A 18 18 0 0 0 156 172" fill="none" stroke="#1F1F1F" stroke-width="10" stroke-linecap="butt"/>
+    </g>
+  </g>
+</svg>

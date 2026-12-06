@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Shy Glance" class="emonji-svg e15">
+  <style>
+    .e15 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e15-face { transform-origin: 40% 70%; animation: e15-tilt 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e15-eye  { animation: e15-blink 4s ease-in-out infinite; }
+    .e15-pl   { animation: e15-peek-l 4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e15-pr   { animation: e15-peek-r 4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e15-m    { animation: e15-smile 4s ease-in-out infinite; }
+    @keyframes e15-tilt {
+      0%, 100% { transform: rotate(-1.5deg) translateY(1px); }
+      32%, 44% { transform: rotate(1.5deg) translateY(-2px); }
+      62%, 82% { transform: rotate(-3deg) translateY(2px); }
+    }
+    @keyframes e15-blink {
+      0%, 50%, 58%, 100% { transform: scaleY(1); }
+      54% { transform: scaleY(0.12); }
+    }
+    @keyframes e15-peek-l {
+      0%, 20%, 58%, 100% { transform: translate(0, 0); }
+      30%, 44% { transform: translate(24px, -18px); }
+    }
+    @keyframes e15-peek-r {
+      0%, 20%, 58%, 100% { transform: translate(0, 0); }
+      30%, 44% { transform: translate(20px, -15px); }
+    }
+    @keyframes e15-smile {
+      0%, 100% { transform: translateY(0) scale(1); }
+      34%, 46% { transform: translateY(-3px) scale(1.08); }
+      66% { transform: translateY(1px) scale(0.95); }
+    }
+    @keyframes e15-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e15-face, .e15-el, .e15-pl, .e15-pr, .e15-m, .e15-bl, .e15-br, .e15-ll, .e15-lr, .e15-t { animation: none !important; }
+    .e15-face { animation: e15-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#FA167F"/>
+  <g class="m-el e15-face">
+    <g class="m-el e15-eye">
+      <rect x="22" y="34" width="72" height="90" rx="15" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="l"><rect class="m-el e15-pl" x="25" y="76" width="34" height="42" rx="7" fill="#1F1F1F"/></g>
+    </g>
+    <g class="m-el e15-eye">
+      <rect x="108" y="46" width="66" height="78" rx="14" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="r"><rect class="m-el e15-pr" x="111" y="82" width="30" height="36" rx="7" fill="#1F1F1F"/></g>
+    </g>
+    <path class="m-el e15-m" d="M 40 154 Q 60 166 80 154" fill="none" stroke="#1F1F1F" stroke-width="12" stroke-linecap="butt"/>
+  </g>
+</svg>

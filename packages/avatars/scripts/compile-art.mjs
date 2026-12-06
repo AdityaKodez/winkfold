@@ -1,0 +1,437 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const pkgDir = fileURLToPath(new URL("..", import.meta.url));
+const assetsDir = path.join(pkgDir, "assets");
+const outDir = path.join(pkgDir, "src", "generated");
+const catalogPath = path.join(pkgDir, "catalog.json");
+
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim();
+}
+
+function minifySvgBody(markup) {
+  return markup
+    .replace(/>\s+</g, "><")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function extractBalancedMediaBlocks(css) {
+  const blocks = [];
+  let idx = 0;
+  while (idx < css.length) {
+    const start = css.indexOf("@media", idx);
+    if (start === -1) break;
+    const openBrace = css.indexOf("{", start);
+    if (openBrace === -1) break;
+    let depth = 0;
+    let end = openBrace;
+    for (; end < css.length; end++) {
+      if (css[end] === "{") depth++;
+      else if (css[end] === "}") {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    blocks.push({
+      header: css.slice(start, openBrace).trim(),
+      inner: css.slice(openBrace + 1, end).trim(),
+      full: css.slice(start, end + 1),
+    });
+    idx = end + 1;
+  }
+  return blocks;
+}
+
+function splitRulesAndKeyframes(css) {
+  const keyframes = [];
+  let remaining = "";
+  let i = 0;
+  while (i < css.length) {
+    const kfStart = css.indexOf("@keyframes", i);
+    if (kfStart === -1) {
+      remaining += css.slice(i);
+      break;
+    }
+    remaining += css.slice(i, kfStart);
+    const openBrace = css.indexOf("{", kfStart);
+    let depth = 0;
+    let end = openBrace;
+    for (; end < css.length; end++) {
+      if (css[end] === "{") depth++;
+      else if (css[end] === "}") {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    keyframes.push(minifyCss(css.slice(kfStart, end + 1)));
+    i = end + 1;
+  }
+  return {
+    rules: minifyCss(remaining),
+    keyframes: keyframes.join(""),
+  };
+}
+
+function compileDoodle(slug, name, id, svg) {
+  const vbMatch = svg.match(/viewBox="([^"]+)"/);
+  const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
+  const bodyMatch = svg.match(/<\/style>([\s\S]*?)<\/svg>/);
+  if (!vbMatch || !styleMatch || !bodyMatch) {
+    throw new Error(`Unexpected doodle SVG structure: ${id}`);
+  }
+
+  const mediaBlocks = extractBalancedMediaBlocks(styleMatch[1]);
+  if (mediaBlocks.length !== 1) {
+    throw new Error(`Expected 1 @media block in doodle ${id}, got ${mediaBlocks.length}`);
+  }
+
+  const { rules: rawRules, keyframes } = splitRulesAndKeyframes(mediaBlocks[0].inner);
+  // Drop resting-art / head display toggle rules since resting-art is stripped and head is always visible.
+  const cleanedRules = rawRules
+    .replace(new RegExp(`\\[data-avatar="${slug}"\\]\\s*\\[data-resting-art\\]\\{[^}]*\\}`, "g"), "")
+    .replace(new RegExp(`\\[data-avatar="${slug}"\\]\\s*\\[data-part="head"\\]\\{display:inline\\}`, "g"), "")
+    .replace(new RegExp(`\\[data-avatar="${slug}"\\]\\s*\\[data-part\\]\\{transform-box:fill-box\\}`, "g"), "")
+    .replaceAll(`[data-avatar="${slug}"]`, "{S}");
+
+  // Keep only the animated head layer (which matches resting art when static) and remove display="none".
+  const rawBody = bodyMatch[1];
+  const headIdx = rawBody.indexOf('<g data-part="head"');
+  if (headIdx === -1) {
+    throw new Error(`Missing head group in doodle ${id}`);
+  }
+
+  let headBody = rawBody.slice(headIdx).replace('<g data-part="head" display="none">', '<g data-part="head">');
+  const blobMatch = headBody.match(/<path fill="(#[0-9a-fA-F]{6})" d="([^"]+)"\s*\/>/);
+  if (!blobMatch) {
+    throw new Error(`Missing base body blob path in doodle ${id}`);
+  }
+  const defaultBg = blobMatch[1];
+  const blobPath = blobMatch[2];
+  const defaultInk = "#22204F";
+
+  headBody = headBody
+    .replace(blobMatch[0], "__BLOB__")
+    .replaceAll(`fill="${defaultBg}"`, 'fill="__BG__"')
+    .replaceAll(`fill="${defaultInk}"`, 'fill="__INK__"')
+    .replaceAll(`stroke="${defaultInk}"`, 'stroke="__INK__"');
+
+  return {
+    id,
+    slug,
+    pack: "doodles",
+    name,
+    viewBox: vbMatch[1],
+    defaultBg,
+    defaultInk,
+    blobPath,
+    baseRules: "{R} [data-part]{transform-box:fill-box}",
+    animRules: cleanedRules,
+    keyframes,
+    body: minifySvgBody(headBody),
+  };
+}
+
+function compileBlock(slug, name, id, svg) {
+  const vbMatch = svg.match(/viewBox="([^"]+)"/);
+  const classMatch = svg.match(/class="emonji-svg (e\d+)"/);
+  const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
+  const bodyMatch = svg.match(/<\/style>([\s\S]*?)<\/svg>/);
+  if (!vbMatch || !classMatch || !styleMatch || !bodyMatch) {
+    throw new Error(`Unexpected block SVG structure: ${id}`);
+  }
+
+  const cls = classMatch[1];
+  let styleText = styleMatch[1];
+  // Remove the @media (prefers-reduced-motion: reduce) block (handled uniformly by motion prop)
+  const mediaBlocks = extractBalancedMediaBlocks(styleText);
+  for (const block of mediaBlocks) {
+    styleText = styleText.replace(block.full, "");
+  }
+
+  const { rules: rawRules, keyframes: rawKeyframes } = splitRulesAndKeyframes(styleText);
+  // Drop unused eXX-calm reduced-motion keyframe
+  const keyframes = rawKeyframes.replace(new RegExp(`@keyframes ${cls}-calm\\{[^}]*\\{[^}]*\\}[^}]*\\{[^}]*\\}\\}`, "g"), "");
+
+  // Prefix every rule selector cleanly with {S}
+  const splitRuleList = rawRules
+    .split("}")
+    .map((r) => r.trim())
+    .filter(Boolean);
+
+  const staticRules = [];
+  const animRules = [];
+
+  for (const rule of splitRuleList) {
+    const colonIdx = rule.indexOf("{");
+    if (colonIdx === -1) continue;
+    const selector = rule.slice(0, colonIdx).trim();
+    const decls = rule.slice(colonIdx + 1).trim();
+
+    if (selector === `.${cls} .m-el`) {
+      staticRules.push(`{R} .m-el{${decls}}`);
+      continue;
+    }
+
+    const scopedSelectors = selector
+      .split(",")
+      .map((s) => s.trim())
+      .map((s) => (s.startsWith(`.${cls} `) ? `{S}${s.slice(cls.length + 1)}` : `{S} ${s}`))
+      .join(",");
+
+    animRules.push(`${scopedSelectors}{${decls}}`);
+  }
+
+  let body = bodyMatch[1];
+  const rectMatch = body.match(/<rect width="200" height="200" rx="26" fill="(#[0-9a-fA-F]{6})"\s*\/>/);
+  if (!rectMatch) {
+    throw new Error(`Missing base rect in block ${id}`);
+  }
+  const defaultBg = rectMatch[1];
+
+  // Parameterize outer corner radius and every instance of the block base fill (including matching eyelids!)
+  body = body
+    .replace(rectMatch[0], '<rect width="200" height="200" rx="__RX__" fill="__BG__"/>')
+    .replaceAll(`fill="${defaultBg}"`, 'fill="__BG__"');
+
+  return {
+    id,
+    slug,
+    pack: "blocks",
+    name,
+    viewBox: vbMatch[1],
+    defaultBg,
+    rootClass: `emonji-svg ${cls}`,
+    baseRules: staticRules.join(""),
+    animRules: animRules.join(""),
+    keyframes,
+    body: minifySvgBody(body),
+  };
+}
+
+const DOME_PROFILE_TOP_FILLS = {
+  "brush-pompadour": { topY: 33.5, fill: "#160203" },
+  "grey-ball-cap": { topY: 39.65, fill: "#dad6d2" },
+  "yellow-hard-hat": { topY: 43.25, fill: "#ffdb55" },
+  "blue-visor": { topY: 34, fill: "#160203" },
+  "felt-fedora": { topY: 29, fill: "#d4b8a1" },
+  "golden-quiff": { topY: 26, fill: "#c29b36" },
+  "green-helmet": { topY: 39, fill: "#22885e" },
+  "swept-bun": { topY: 32, fill: "#231a18" },
+  "victory-roll": { topY: 32, fill: "#160203" },
+};
+
+function compileProfile(slug, name, id, svg) {
+  const vbMatch = svg.match(/viewBox="([^"]+)"/);
+  const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
+  const bodyMatch = svg.match(/<\/style>([\s\S]*?)<\/svg>/);
+  if (!vbMatch || !styleMatch || !bodyMatch) {
+    throw new Error(`Unexpected profile SVG structure: ${id}`);
+  }
+
+  const mediaBlocks = extractBalancedMediaBlocks(styleMatch[1]);
+  if (mediaBlocks.length !== 3) {
+    throw new Error(`Expected 3 @media blocks in profile ${id}, got ${mediaBlocks.length}`);
+  }
+
+  // Block 0: transform-origin setup (apply to base profile rules so reactions & idle both have proper origins)
+  let baseRules = minifyCss(mediaBlocks[0].inner).replaceAll(`[data-pa-avatar="${slug}"]`, "{R}");
+
+  // Block 1: idle eye/lid/brow/smile/cheek animations (move per-character --pa-* vars to baseRules)
+  const { rules: idleRulesRaw, keyframes } = splitRulesAndKeyframes(mediaBlocks[1].inner);
+  const idleRuleList = idleRulesRaw
+    .split("}")
+    .map((r) => r.trim())
+    .filter(Boolean);
+  const animRuleList = [];
+  for (const rule of idleRuleList) {
+    if (rule.includes("--pa-")) {
+      baseRules += `${rule.replaceAll(`[data-pa-avatar="${slug}"]`, "{R}")}}`;
+    } else {
+      animRuleList.push(`${rule.replaceAll(`[data-pa-avatar="${slug}"]`, "{S}")}}`);
+    }
+  }
+  const animRules = animRuleList.join("");
+
+  // Block 2: shared reaction CSS (deduplicated across all 32 profiles!)
+  // High specificity ensures active reactions cleanly override auto/hover/always idle loops.
+  const sharedReactionCss = minifyCss(mediaBlocks[2].inner).replaceAll(
+    "[data-pa-avatar]",
+    '[data-wf-pack="profiles"][data-wf-id][data-wf-motion]'
+  );
+
+  let body = bodyMatch[1];
+  const clipBlockMatch = body.match(/<clipPath id="([^"]+)">\s*([\s\S]*?)\s*<\/clipPath>/);
+  if (!clipBlockMatch) {
+    throw new Error(`Missing clipPath in profile ${id}`);
+  }
+  const clipId = clipBlockMatch[1];
+  const defaultClip = minifySvgBody(clipBlockMatch[2]);
+  const domeOverride = DOME_PROFILE_TOP_FILLS[slug];
+  const topCutoffMatch = defaultClip.match(/<path d="M[\d.]+\s+([\d.]+)A52 52/);
+  const clipTopY = domeOverride?.topY ?? (topCutoffMatch ? Number(topCutoffMatch[1]) : undefined);
+
+  const skinMatch = body.match(/<rect data-layer="skin"[^>]*fill="(#[0-9a-fA-F]{6})"/);
+  const defaultBg = skinMatch ? skinMatch[1] : "#f7c5ad";
+
+  const topFill = domeOverride?.fill;
+
+  body = body
+    .replace(clipBlockMatch[0], '<clipPath id="__CLIP__">__CLIP_SHAPE__</clipPath>')
+    .replaceAll(`id="${clipId}"`, 'id="__CLIP__"')
+    .replaceAll(`url(#${clipId})`, "url(#__CLIP__)")
+    .replaceAll(`fill="${defaultBg}"`, 'fill="__SKIN__"');
+
+  return {
+    record: {
+      id,
+      slug,
+      pack: "profiles",
+      name,
+      viewBox: vbMatch[1],
+      defaultBg,
+      defaultClip,
+      ...(clipTopY !== undefined ? { clipTopY } : {}),
+      ...(topFill ? { topFill } : {}),
+      baseRules,
+      animRules,
+      keyframes,
+      body: minifySvgBody(body),
+    },
+    sharedReactionCss,
+  };
+}
+
+function serializeModule(exportName, typeName, items) {
+  return `// Auto-generated by scripts/compile-art.mjs — do not edit manually.
+import type { ${typeName} } from "./types.js";
+
+export const ${exportName}: readonly ${typeName}[] = ${JSON.stringify(items, null, 2)};
+`;
+}
+
+async function main() {
+  const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+  await mkdir(outDir, { recursive: true });
+
+  const doodles = [];
+  const blocks = [];
+  const profiles = [];
+  let profileReactionCss = "";
+
+  for (const item of catalog) {
+    const [, slug] = item.id.split("/");
+    const svgPath = path.join(assetsDir, item.pack, "animated", `${slug}.svg`);
+    const svg = await readFile(svgPath, "utf8");
+
+    if (item.pack === "doodles") {
+      doodles.push(compileDoodle(slug, item.name, item.id, svg));
+    } else if (item.pack === "blocks") {
+      blocks.push(compileBlock(slug, item.name, item.id, svg));
+    } else if (item.pack === "profiles") {
+      const { record, sharedReactionCss } = compileProfile(slug, item.name, item.id, svg);
+      profiles.push(record);
+      if (!profileReactionCss) {
+        profileReactionCss = sharedReactionCss;
+      } else if (profileReactionCss !== sharedReactionCss) {
+        throw new Error(`Profile reaction CSS mismatch in ${item.id}`);
+      }
+    } else {
+      throw new Error(`Unknown pack: ${item.pack}`);
+    }
+  }
+
+  const typesTs = `// Auto-generated by scripts/compile-art.mjs — do not edit manually.
+
+export type AvatarPack = "doodles" | "blocks" | "profiles";
+export type AvatarVariant = AvatarPack | "all";
+export type AvatarMotion = "auto" | "hover" | "always" | "off";
+export type AvatarShape = "auto" | "circle" | "squircle" | "square";
+export type ProfileReaction = "delight" | "curious" | "sleepy";
+
+export interface CompiledAvatar {
+  readonly id: string;
+  readonly slug: string;
+  readonly pack: AvatarPack;
+  readonly name: string;
+  readonly viewBox: string;
+  readonly defaultBg: string;
+  readonly defaultInk?: string;
+  readonly blobPath?: string;
+  readonly defaultClip?: string;
+  readonly clipTopY?: number;
+  readonly topFill?: string;
+  readonly rootClass?: string;
+  readonly baseRules?: string;
+  readonly animRules: string;
+  readonly keyframes: string;
+  readonly body: string;
+}
+
+export type DoodleAvatarId = ${doodles.map((a) => JSON.stringify(a.id)).join(" | ")};
+export type BlockAvatarId = ${blocks.map((a) => JSON.stringify(a.id)).join(" | ")};
+export type ProfileAvatarId = ${profiles.map((a) => JSON.stringify(a.id)).join(" | ")};
+export type AvatarId = DoodleAvatarId | BlockAvatarId | ProfileAvatarId;
+`;
+
+  const reactionsTs = `// Auto-generated by scripts/compile-art.mjs — do not edit manually.
+export const PROFILES_REACTION_CSS = ${JSON.stringify(profileReactionCss)};
+`;
+
+  const indexTs = `// Auto-generated by scripts/compile-art.mjs — do not edit manually.
+import { DOODLES_AVATARS } from "./doodles.js";
+import { BLOCKS_AVATARS } from "./blocks.js";
+import { PROFILES_AVATARS } from "./profiles.js";
+import type { CompiledAvatar } from "./types.js";
+
+export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS };
+export { PROFILES_REACTION_CSS } from "./profile-reactions.js";
+export type * from "./types.js";
+
+export const ALL_AVATARS: readonly CompiledAvatar[] = [
+  ...DOODLES_AVATARS,
+  ...BLOCKS_AVATARS,
+  ...PROFILES_AVATARS,
+];
+`;
+
+  const outputs = [
+    ["types.ts", typesTs],
+    ["doodles.ts", serializeModule("DOODLES_AVATARS", "CompiledAvatar", doodles)],
+    ["blocks.ts", serializeModule("BLOCKS_AVATARS", "CompiledAvatar", blocks)],
+    ["profiles.ts", serializeModule("PROFILES_AVATARS", "CompiledAvatar", profiles)],
+    ["profile-reactions.ts", reactionsTs],
+    ["index.ts", indexTs],
+  ];
+
+  for (const [filename, content] of outputs) {
+    const targetPath = path.join(outDir, filename);
+    let existing = null;
+    try {
+      existing = await readFile(targetPath, "utf8");
+    } catch {
+      existing = null;
+    }
+    if (existing !== content) {
+      await writeFile(targetPath, content, "utf8");
+    }
+  }
+
+  console.log(
+    `Compiled ${doodles.length} doodles, ${blocks.length} blocks, ${profiles.length} profiles (${
+      doodles.length + blocks.length + profiles.length
+    } total)`
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

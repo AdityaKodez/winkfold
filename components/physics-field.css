@@ -1,0 +1,191 @@
+.physics-field {
+  --floor-gap: var(--hero-floor-gap, 48px);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  padding-bottom: var(--floor-gap);
+  pointer-events: auto;
+  touch-action: none;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.physics-field[data-painting] {
+  cursor: grabbing;
+}
+
+.field-piece {
+  position: absolute;
+  left: var(--x);
+  --piece-size: calc(var(--size) * var(--size-variation, 1));
+  top: calc(100% - var(--floor-gap) - var(--piece-size) * 0.48);
+  width: var(--piece-size);
+  aspect-ratio: 1;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  border-radius: 20%;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.field-piece.is-spawned {
+  left: 0;
+  top: 0;
+  z-index: 2;
+}
+
+.field-piece.is-mobile-fill {
+  left: 0;
+  top: 0;
+}
+
+.field-piece picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: transform 180ms var(--ease-out);
+}
+
+.field-piece.is-spawned:not(.is-inline-launch) picture {
+  animation: wf-spawn-pop 280ms var(--ease-out) both;
+  will-change: transform, opacity, filter;
+}
+
+.field-piece.is-spawned[data-exiting] picture {
+  animation: wf-spawn-exit 360ms var(--ease-out) forwards;
+}
+
+@keyframes wf-spawn-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+    filter: blur(5px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes wf-spawn-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.55) translateY(-10%);
+    filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .physics-field:not([data-ready]) .field-piece { visibility: hidden; }
+}
+
+.field-piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: var(--piece-shadow);
+  transition: filter 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .field-piece:not([data-grabbed]):not([data-exiting]):hover picture {
+    transform: scale(1.045);
+  }
+}
+
+.field-piece[data-grabbed] { cursor: grabbing; z-index: 4; }
+.field-piece[data-grabbed] picture { transform: scale(1.07); }
+.field-piece[data-grabbed] img { filter: var(--piece-shadow-grabbed); }
+.field-piece:focus-visible { z-index: 3; }
+
+/* Subtle organic size variation across left and right clusters. */
+.slot-1, .slot-7, .slot-12, .slot-18 { --size-variation: 1.1; }
+.slot-3, .slot-8, .slot-11, .slot-16 { --size-variation: 0.88; }
+
+/* 20-sticker desktop cascade (10 left cluster + 10 right cluster) */
+.slot-0  { --x: 4.5%;  --size: clamp(42px, 5.4cqw, 82px); --tilt: -14deg; }
+.slot-1  { --x: 8.5%;  --size: clamp(46px, 6.0cqw, 92px); --tilt: 12deg; }
+.slot-2  { --x: 12.5%; --size: clamp(44px, 5.6cqw, 86px); --tilt: -10deg; }
+.slot-3  { --x: 16.5%; --size: clamp(40px, 5.2cqw, 78px); --tilt: 15deg; }
+.slot-4  { --x: 20.5%; --size: clamp(45px, 5.8cqw, 88px); --tilt: -8deg; }
+.slot-5  { --x: 24.5%; --size: clamp(42px, 5.5cqw, 84px); --tilt: 11deg; }
+.slot-6  { --x: 28.5%; --size: clamp(44px, 5.7cqw, 86px); --tilt: -12deg; }
+.slot-7  { --x: 32.5%; --size: clamp(46px, 5.9cqw, 90px); --tilt: 9deg; }
+.slot-8  { --x: 36.5%; --size: clamp(40px, 5.2cqw, 78px); --tilt: -14deg; }
+.slot-9  { --x: 40.5%; --size: clamp(43px, 5.5cqw, 84px); --tilt: 10deg; }
+
+.slot-10 { --x: 59.5%; --size: clamp(43px, 5.5cqw, 84px); --tilt: -10deg; }
+.slot-11 { --x: 63.5%; --size: clamp(40px, 5.2cqw, 78px); --tilt: 14deg; }
+.slot-12 { --x: 67.5%; --size: clamp(46px, 5.9cqw, 90px); --tilt: -9deg; }
+.slot-13 { --x: 71.5%; --size: clamp(44px, 5.7cqw, 86px); --tilt: 12deg; }
+.slot-14 { --x: 75.5%; --size: clamp(42px, 5.5cqw, 84px); --tilt: -11deg; }
+.slot-15 { --x: 79.5%; --size: clamp(45px, 5.8cqw, 88px); --tilt: 8deg; }
+.slot-16 { --x: 83.5%; --size: clamp(40px, 5.2cqw, 78px); --tilt: -15deg; }
+.slot-17 { --x: 87.5%; --size: clamp(44px, 5.6cqw, 86px); --tilt: 10deg; }
+.slot-18 { --x: 91.5%; --size: clamp(46px, 6.0cqw, 92px); --tilt: -12deg; }
+.slot-19 { --x: 95.5%; --size: clamp(42px, 5.4cqw, 82px); --tilt: 14deg; }
+
+@container (max-width: 680px) {
+  .slot-0  { --x: 7.5%;  --size: clamp(37px, 10.4cqw, 52px); }
+  .slot-1  { --x: 12.0%; --size: clamp(40px, 11.6cqw, 56px); }
+  .slot-2  { --x: 16.4%; --size: clamp(39px, 11.0cqw, 54px); }
+  .slot-3  { --x: 20.9%; --size: clamp(36px, 10.0cqw, 50px); }
+  .slot-4  { --x: 25.4%; --size: clamp(40px, 11.3cqw, 55px); }
+  .slot-5  { --x: 29.8%; --size: clamp(38px, 10.7cqw, 53px); }
+  .slot-6  { --x: 34.3%; --size: clamp(39px, 11.0cqw, 54px); }
+  .slot-7  { --x: 38.8%; --size: clamp(40px, 11.6cqw, 56px); }
+  .slot-8  { --x: 43.2%; --size: clamp(36px, 10.0cqw, 50px); }
+  .slot-9  { --x: 47.7%; --size: clamp(38px, 10.7cqw, 53px); }
+  .slot-10 { --x: 52.3%; --size: clamp(38px, 10.7cqw, 53px); }
+  .slot-11 { --x: 56.8%; --size: clamp(36px, 10.0cqw, 50px); }
+  .slot-12 { --x: 61.2%; --size: clamp(40px, 11.6cqw, 56px); }
+  .slot-13 { --x: 65.7%; --size: clamp(39px, 11.0cqw, 54px); }
+  .slot-14 { --x: 70.2%; --size: clamp(38px, 10.7cqw, 53px); }
+  .slot-15 { --x: 74.6%; --size: clamp(40px, 11.3cqw, 55px); }
+  .slot-16 { --x: 79.1%; --size: clamp(36px, 10.0cqw, 50px); }
+  .slot-17 { --x: 83.6%; --size: clamp(39px, 11.0cqw, 54px); }
+  .slot-18 { --x: 88.0%; --size: clamp(40px, 11.6cqw, 56px); }
+  .slot-19 { --x: 92.5%; --size: clamp(37px, 10.4cqw, 52px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-piece picture,
+  .field-piece img {
+    transition: none;
+  }
+  .field-piece:hover picture,
+  .field-piece[data-grabbed] picture {
+    transform: none;
+  }
+  .field-piece.is-spawned:not(.is-inline-launch) picture {
+    animation: none;
+  }
+  .field-piece.is-spawned[data-exiting] picture {
+    animation: wf-spawn-exit-reduced 220ms ease-out forwards;
+  }
+}
+
+@keyframes wf-spawn-exit-reduced {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

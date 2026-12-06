@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Existential Void" class="emonji-svg e13">
+  <style>
+    .e13 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e13-pl { animation: e13-void-l 5s ease-in-out infinite; }
+    .e13-pr { animation: e13-void-r 5s ease-in-out infinite; }
+    .e13-m  { animation: e13-breath 5s ease-in-out infinite; }
+    @keyframes e13-void-l {
+      0%, 24%, 100% { transform: translate(0, 0) scale(1); }
+      45%, 64% { transform: translate(-2px, -3px) scale(0.76); }
+      68% { transform: translate(1px, -2px) scale(0.76); }
+      72% { transform: translate(-2px, -3px) scale(0.76); }
+      84% { transform: translate(0, 0) scale(0.95); }
+    }
+    @keyframes e13-void-r {
+      0%, 24%, 100% { transform: translate(0, 0) scale(1); }
+      45%, 62% { transform: translate(2px, -2px) scale(0.72); }
+      66% { transform: translate(-1px, -3px) scale(0.72); }
+      70% { transform: translate(3px, -1px) scale(0.72); }
+      84% { transform: translate(0, 0) scale(0.96); }
+    }
+    @keyframes e13-breath {
+      0%, 100% { transform: scale(1, 1); }
+      52% { transform: scale(1.06, 0.88); }
+    }
+    @keyframes e13-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e13-face, .e13-el, .e13-pl, .e13-pr, .e13-m, .e13-bl, .e13-br, .e13-ll, .e13-lr, .e13-t { animation: none !important; }
+    .e13-face { animation: e13-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#743FE5"/>
+  <g class="m-el e13-face">
+    <rect x="18" y="20" width="76" height="96" rx="14" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><rect class="m-el e13-pl" x="42" y="64" width="28" height="28" rx="7" fill="#1F1F1F"/></g>
+    <rect x="108" y="26" width="74" height="90" rx="14" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><rect class="m-el e13-pr" x="137" y="70" width="16" height="16" rx="4" fill="#1F1F1F"/></g>
+    <rect class="m-el e13-m" x="54" y="138" width="92" height="30" rx="15" fill="none" stroke="#1F1F1F" stroke-width="12"/>
+  </g>
+</svg>

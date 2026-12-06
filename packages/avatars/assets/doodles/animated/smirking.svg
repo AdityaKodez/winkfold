@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="smirking">
+  <title>Smirking</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-avatar="smirking"] [data-resting-art] { display: none; }
+      [data-avatar="smirking"] [data-part="head"] { display: inline; }
+      [data-avatar="smirking"] [data-part] { transform-box: fill-box; }
+      [data-avatar="smirking"] [data-part="head"] { transform-origin: center; animation: avatar-smirking-head 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      @keyframes avatar-smirking-head {
+        0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        10.4688% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        17.6562% { transform: translate(0.8px, -0.6px) rotate(-4.6deg) scale(1, 1); opacity: 1; }
+        28.4375% { transform: translate(0px, 0px) rotate(-4.3deg) scale(1, 1); opacity: 1; }
+        37.8125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+      }
+      [data-avatar="smirking"] [data-part="lid-left"] { transform-origin: center; animation: avatar-smirking-lid-left 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      @keyframes avatar-smirking-lid-left {
+        0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        10.3125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        12.1875% { transform: translate(1.35px, 0px) rotate(0deg) scale(1, 0.6); opacity: 1; }
+        15.0000% { transform: translate(1.4px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        24.2188% { transform: translate(1.35px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        30.3125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+      }
+      [data-avatar="smirking"] [data-part="lid-right"] { transform-origin: center; animation: avatar-smirking-lid-right 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      @keyframes avatar-smirking-lid-right {
+        0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        10.4688% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        13.7500% { transform: translate(1.2px, -1.5px) rotate(5deg) scale(1, 1); opacity: 1; }
+        24.2188% { transform: translate(1.2px, -1.5px) rotate(5deg) scale(1, 1); opacity: 1; }
+        31.0938% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+      }
+      [data-avatar="smirking"] [data-part="mouth"] { transform-origin: left bottom; animation: avatar-smirking-mouth 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      @keyframes avatar-smirking-mouth {
+        0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        12.6562% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+        19.8438% { transform: translate(0px, -0.45px) rotate(-10deg) scale(1.08, 1.15); opacity: 1; }
+        27.8125% { transform: translate(0px, -0.55px) rotate(-9deg) scale(1.07, 1.14); opacity: 1; }
+        35.3125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
+      }
+    }
+    </style>
+  <g data-resting-art="">
+    <path fill="#F2B562" d="M44.93 6.83C51.12 6.11 58.23 7.18 64.04 9.49C69.85 11.80 75.42 16.11 79.80 20.70C84.18 25.28 88.06 31.08 90.33 36.98C92.60 42.88 93.96 49.89 93.40 56.09C92.84 62.29 90.45 69.03 86.96 74.19C83.47 79.36 77.96 83.89 72.47 87.06C66.99 90.24 60.35 92.41 54.05 93.23C47.75 94.05 40.67 93.85 34.67 92.00C28.67 90.16 22.41 86.61 18.04 82.16C13.67 77.72 10.31 71.35 8.47 65.33C6.63 59.30 6.19 52.27 7.02 46.01C7.84 39.74 10.13 33.11 13.44 27.74C16.75 22.37 21.63 17.28 26.88 13.80C32.13 10.31 38.74 7.55 44.93 6.83Z" />
+    <g transform="translate(-6.882 -7.392) scale(1.14)">
+      <path fill="none" stroke="#22204F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" d="M31.1 47.5C33.5 44.3 37.5 43.2 41 45.1M34.8 46.6L35.8 49.6M55.7 43.4Q59.9 39 66.9 41.1M59.2 42.5L60.1 45.5" />
+      <path fill="none" stroke="#22204F" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" d="M48 43C48.5 45.3 49.1 48.8 47.8 50.6C46.8 52 43.7 53.2 45.1 56Q45.8 57.6 48.9 57.5" />
+      <path fill="none" stroke="#22204F" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round" d="M48.3 64.9C55.3 63.1 65.2 60.3 65.8 54Q65.9 52.7 65.7 51.4" />
+    </g>
+  </g>
+  <g data-part="head" display="none">
+    <path fill="#F2B562" d="M44.93 6.83C51.12 6.11 58.23 7.18 64.04 9.49C69.85 11.80 75.42 16.11 79.80 20.70C84.18 25.28 88.06 31.08 90.33 36.98C92.60 42.88 93.96 49.89 93.40 56.09C92.84 62.29 90.45 69.03 86.96 74.19C83.47 79.36 77.96 83.89 72.47 87.06C66.99 90.24 60.35 92.41 54.05 93.23C47.75 94.05 40.67 93.85 34.67 92.00C28.67 90.16 22.41 86.61 18.04 82.16C13.67 77.72 10.31 71.35 8.47 65.33C6.63 59.30 6.19 52.27 7.02 46.01C7.84 39.74 10.13 33.11 13.44 27.74C16.75 22.37 21.63 17.28 26.88 13.80C32.13 10.31 38.74 7.55 44.93 6.83Z" />
+    <g data-part="face">
+      <g transform="translate(-6.882 -7.392) scale(1.14)">
+        <g data-part="lid-left">
+          <path fill="none" stroke="#22204F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" d="M31.1 47.5C33.5 44.3 37.5 43.2 41 45.1M34.8 46.6L35.8 49.6" />
+        </g>
+        <g data-part="lid-right">
+          <path fill="none" stroke="#22204F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" d="M55.7 43.4Q59.9 39 66.9 41.1M59.2 42.5L60.1 45.5" />
+        </g>
+        <g data-part="nose">
+          <path fill="none" stroke="#22204F" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" d="M48 43C48.5 45.3 49.1 48.8 47.8 50.6C46.8 52 43.7 53.2 45.1 56Q45.8 57.6 48.9 57.5" />
+        </g>
+        <g data-part="mouth">
+          <path fill="none" stroke="#22204F" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round" d="M48.3 64.9C55.3 63.1 65.2 60.3 65.8 54Q65.9 52.7 65.7 51.4" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

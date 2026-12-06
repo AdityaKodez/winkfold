@@ -1,0 +1,82 @@
+import {
+  ALL_AVATARS,
+  BLOCKS_AVATARS,
+  DOODLES_AVATARS,
+  PROFILES_AVATARS,
+  PROFILES_REACTION_CSS,
+} from "./generated/index.js";
+import {
+  buildAvatarSvg,
+  hashSeed,
+  renderSvgFromPool,
+  resolveFromPool,
+  resolveShape,
+  toSvgDataUri,
+  type AvatarBaseOptions,
+  type BuiltAvatarSvg,
+  type ResolvedAvatar,
+} from "./engine.js";
+import {
+  PALETTES,
+  normalizeColor,
+  pickContrastInk,
+  relativeLuminance,
+  resolvePalette,
+  tintColor,
+  type PaletteName,
+} from "./palettes.js";
+
+export type {
+  AvatarId,
+  AvatarMotion,
+  AvatarPack,
+  AvatarShape,
+  AvatarVariant,
+  BlockAvatarId,
+  CompiledAvatar,
+  DoodleAvatarId,
+  ProfileAvatarId,
+  ProfileReaction,
+} from "./generated/types.js";
+
+export type { AvatarBaseOptions, BuiltAvatarSvg, PaletteName, ResolvedAvatar };
+
+export {
+  ALL_AVATARS,
+  BLOCKS_AVATARS,
+  DOODLES_AVATARS,
+  PALETTES,
+  PROFILES_AVATARS,
+  PROFILES_REACTION_CSS,
+  buildAvatarSvg,
+  hashSeed,
+  normalizeColor,
+  pickContrastInk,
+  relativeLuminance,
+  renderSvgFromPool,
+  resolveFromPool,
+  resolvePalette,
+  resolveShape,
+  tintColor,
+  toSvgDataUri,
+};
+
+/** Resolve deterministic avatar metadata from any seed string (zero React dependency). */
+export function resolveAvatar(
+  options: Pick<
+    AvatarBaseOptions,
+    "name" | "variant" | "avatar" | "colors" | "shape" | "square" | "background"
+  > = {}
+): ResolvedAvatar {
+  return resolveFromPool(ALL_AVATARS, options);
+}
+
+/** Render a standalone, self-contained SVG string (for SSR, emails, OG images, API routes, Node/Edge). */
+export function renderAvatarSvg(options: AvatarBaseOptions = {}): string {
+  return renderSvgFromPool(ALL_AVATARS, options, PROFILES_REACTION_CSS);
+}
+
+/** Render a ready-to-use `data:image/svg+xml` URI string. */
+export function renderAvatarDataUri(options: AvatarBaseOptions = {}): string {
+  return toSvgDataUri(renderAvatarSvg(options));
+}

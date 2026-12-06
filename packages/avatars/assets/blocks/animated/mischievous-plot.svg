@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Mischievous Plot" class="emonji-svg e11">
+  <style>
+    .e11 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e11-bl { transform-origin: 90% 60%; animation: e11-bl 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e11-br { transform-origin: 50% 60%; animation: e11-br 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    .e11-pl { animation: e11-pl 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e11-pr { animation: e11-pr 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e11-m  { transform-origin: 20% 80%; animation: e11-m 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    @keyframes e11-bl {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      28%, 54% { transform: translateY(4px) rotate(4deg); }
+    }
+    @keyframes e11-br {
+      0%, 16%, 72%, 100% { transform: translateY(0) rotate(0deg); }
+      26% { transform: translateY(-9px) rotate(-5deg); }
+      36% { transform: translateY(-2px) rotate(-1deg); }
+      46% { transform: translateY(-10px) rotate(-6deg); }
+      58% { transform: translateY(-4px) rotate(-2deg); }
+    }
+    @keyframes e11-pl {
+      0%, 18%, 100% { transform: translateX(0); }
+      32%, 52% { transform: translateX(-19px); }
+      68%, 84% { transform: translateX(0); }
+    }
+    @keyframes e11-pr {
+      0%, 18%, 100% { transform: translate(0, 0); }
+      32%, 52% { transform: translate(-16px, -4px); }
+      68%, 84% { transform: translate(3px, 4px); }
+    }
+    @keyframes e11-m {
+      0%, 20%, 100% { transform: rotate(0deg) translateY(0); }
+      42%, 64% { transform: rotate(-6deg) translateY(-3px); }
+    }
+    @keyframes e11-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e11-face, .e11-el, .e11-pl, .e11-pr, .e11-m, .e11-bl, .e11-br, .e11-ll, .e11-lr, .e11-t { animation: none !important; }
+    .e11-face { animation: e11-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#FA167F"/>
+  <g class="m-el e11-face">
+    <path class="m-el e11-bl" d="M 22 54 L 92 64" fill="none" stroke="#1F1F1F" stroke-width="13" stroke-linecap="butt"/>
+    <path class="m-el e11-br" d="M 108 42 L 146 34 L 178 44" fill="none" stroke="#1F1F1F" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/>
+    <rect x="24" y="76" width="68" height="40" rx="12" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><path class="m-el e11-pl" d="M 68 76 H 80 A 12 12 0 0 1 92 88 V 104 A 12 12 0 0 1 80 116 H 68 A 5 5 0 0 1 63 111 V 81 A 5 5 0 0 1 68 76 Z" fill="#1F1F1F"/></g>
+    <rect x="108" y="54" width="68" height="66" rx="14" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><rect class="m-el e11-pr" x="136" y="68" width="32" height="36" rx="7" fill="#1F1F1F"/></g>
+    <path class="m-el e11-m" d="M 78 162 Q 118 166 144 142" fill="none" stroke="#1F1F1F" stroke-width="13" stroke-linecap="butt"/>
+  </g>
+</svg>

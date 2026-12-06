@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 136 136" role="img" data-pa-avatar="swept-bun">
+  <title>Swept dark bun and glasses</title>
+  <style>
+@media (prefers-reduced-motion: no-preference) {
+[data-pa-avatar="swept-bun"] [data-pa-part="eye"] { transform-box:fill-box; transform-origin:50% 67%; }
+[data-pa-avatar="swept-bun"] [data-pa-part="lid"] { transform-box:fill-box; transform-origin:50% 50%; }
+[data-pa-avatar="swept-bun"] [data-pa-part="brow"] { transform-box:fill-box; transform-origin:50% 100%; }
+[data-pa-avatar="swept-bun"] [data-pa-part="smile"] { transform-box:fill-box; transform-origin:50% 12%; }
+[data-pa-avatar="swept-bun"] [data-pa-part="round-mouth"] { transform-box:fill-box; transform-origin:50% 45%; }
+[data-pa-avatar="swept-bun"] [data-pa-part="cheek"] { transform-box:fill-box; transform-origin:50% 50%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+[data-pa-avatar="swept-bun"] [data-pa-part="eye"] { animation:pa-swept-bun-eye 6310ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="swept-bun"] [data-pa-part="lid"] { animation:pa-swept-bun-lid 6310ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="swept-bun"] [data-pa-part="brow"] { animation:pa-swept-bun-brow 6310ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="swept-bun"] [data-pa-part="smile"] { animation:pa-swept-bun-smile 6310ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="swept-bun"] [data-pa-part="cheek"] { animation:pa-swept-bun-cheek 6310ms cubic-bezier(.42,0,.35,1) infinite; }
+@keyframes pa-swept-bun-eye {
+  21.7116% { transform:scaleY(1);opacity:1;animation-timing-function:cubic-bezier(.52,.03,.75,.48); }
+  22.8941% { transform:scaleY(.075);opacity:0; }
+  23.2691% { transform:scaleY(.075);opacity:0;animation-timing-function:cubic-bezier(.18,.71,.36,1); }
+  24.5959% { transform:scaleY(1);opacity:1; }
+}
+@keyframes pa-swept-bun-lid {
+  21.7116% { opacity:0; }
+  22.8941% { opacity:1; }
+  23.2691% { opacity:1; }
+  24.5959% { opacity:0; }
+}
+@keyframes pa-swept-bun-brow {
+  25.7528% { transform:none; }
+  28.3677% { transform:translateY(-1.25px) rotate(-4deg); }
+  30.1902% { transform:translateY(-1.25px) rotate(-4deg); }
+  35.8954% { transform:none; }
+}
+@keyframes pa-swept-bun-smile {
+  25.7528% { transform:none; }
+  28.3677% { transform:scale(1.12,.90); }
+  30.1902% { transform:scale(1.12,.90); }
+  35.8954% { transform:none; }
+}
+@keyframes pa-swept-bun-cheek {
+  25.7528% { transform:none; }
+  28.3677% { transform:translate(-.55px,-1.65px) scale(1.06); }
+  30.1902% { transform:translate(-.55px,-1.65px) scale(1.06); }
+  35.8954% { transform:none; }
+}
+}
+@media (prefers-reduced-motion: no-preference) {
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part] { animation:none; }
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="eye"] { animation:pa-reaction-delight-eye 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-eye {
+  0.0000% { transform:none; }
+  28.0000% { transform:scaleY(.69); }
+  50.0000% { transform:scaleY(.78); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="smile"] { animation:pa-reaction-delight-smile 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-smile {
+  0.0000% { transform:none; }
+  25.0000% { transform:translateY(-1.1px) scale(1.20,1.12); }
+  49.0000% { transform:scale(1.16,1.04); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="cheek"] { animation:pa-reaction-delight-cheek 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-cheek {
+  0.0000% { transform:none; }
+  30.0000% { transform:translate(-.7px,-2.7px) scale(1.12); }
+  52.0000% { transform:translate(-.6px,-1.7px) scale(1.08); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="delight"] [data-pa-part="brow"] { animation:pa-reaction-delight-brow 980ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-delight-brow {
+  0.0000% { transform:none; }
+  19.0000% { transform:var(--pa-delight-brow, translateY(-2.0px) rotate(-6deg)); }
+  53.0000% { transform:var(--pa-delight-brow, translateY(-1.1px) rotate(-4deg)); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part] { animation:none; }
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="eye"] { animation:pa-reaction-curious-eye 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-eye {
+  0.0000% { transform:none; }
+  24.0000% { transform:scale(1.02,1.065); }
+  55.0000% { transform:scale(1.015,1.04); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="smile"] { animation:pa-reaction-curious-smile 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-smile {
+  0.0000% { transform:none;opacity:1; }
+  19.0000% { transform:scale(.57,.86);opacity:0; }
+  63.0000% { transform:scale(.57,.86);opacity:0; }
+  100.0000% { transform:none;opacity:1; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="round-mouth"] { animation:pa-reaction-curious-round-mouth 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-round-mouth {
+  0.0000% { transform:scale(.72);opacity:0; }
+  22.0000% { transform:none;opacity:1; }
+  57.0000% { transform:none;opacity:1; }
+  92.0000% { transform:scale(.8);opacity:0; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="cheek"] { animation:pa-reaction-curious-cheek 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-cheek {
+  0.0000% { transform:none; }
+  27.0000% { transform:translateY(.9px) scale(.95); }
+  63.0000% { transform:translateY(.9px) scale(.96); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="curious"] [data-pa-part="brow"] { animation:pa-reaction-curious-brow 1100ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-curious-brow {
+  0.0000% { transform:none; }
+  18.0000% { transform:var(--pa-curious-brow, translateY(-2.9px) rotate(-7deg)); }
+  68.0000% { transform:var(--pa-curious-brow, translateY(-2.15px) rotate(-5deg)); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part] { animation:none; }
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="eye"] { animation:pa-reaction-sleepy-eye 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-eye {
+  0.0000% { transform:none;opacity:1; }
+  32.0000% { transform:scaleY(.39);opacity:1; }
+  46.0000% { transform:scaleY(.075);opacity:0; }
+  63.0000% { transform:scaleY(.075);opacity:0; }
+  82.0000% { transform:scaleY(.54);opacity:1; }
+  100.0000% { transform:none;opacity:1; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="lid"] { animation:pa-reaction-sleepy-lid 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-lid {
+  0.0000% { opacity:0; }
+  34.0000% { opacity:0; }
+  46.0000% { opacity:1; }
+  63.0000% { opacity:1; }
+  76.0000% { opacity:0; }
+  100.0000% { opacity:0; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="smile"] { animation:pa-reaction-sleepy-smile 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-smile {
+  0.0000% { transform:none;opacity:1; }
+  29.0000% { transform:scale(.62,.88);opacity:0; }
+  63.0000% { transform:scale(.62,.88);opacity:0; }
+  100.0000% { transform:none;opacity:1; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="round-mouth"] { animation:pa-reaction-sleepy-round-mouth 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-round-mouth {
+  0.0000% { transform:scale(.72);opacity:0; }
+  38.0000% { transform:scale(1.23,1.14);opacity:1; }
+  60.0000% { transform:scale(1.16,1.08);opacity:1; }
+  97.0000% { transform:scale(.8);opacity:0; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="cheek"] { animation:pa-reaction-sleepy-cheek 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-cheek {
+  0.0000% { transform:none; }
+  47.0000% { transform:translateY(1.4px) scale(.95); }
+  67.0000% { transform:translateY(1.1px) scale(.96); }
+  100.0000% { transform:none; }
+}
+[data-pa-avatar][data-pa-reaction="sleepy"] [data-pa-part="brow"] { animation:pa-reaction-sleepy-brow 1510ms cubic-bezier(.42,0,.35,1) both; }
+@keyframes pa-reaction-sleepy-brow {
+  0.0000% { transform:none; }
+  36.0000% { transform:translateY(2.1px) rotate(6deg); }
+  66.0000% { transform:translateY(1.45px) rotate(4deg); }
+  100.0000% { transform:none; }
+}
+}
+  </style>
+  <defs>
+    <clipPath id="swept-bun-animated-head">
+      <circle cx="60" cy="60" r="52" />
+    </clipPath>
+  </defs>
+  <g data-layer="behind">
+    <path fill="#231a18" d="M92.65 16.5C93.15 8.8 94.25 5 98.05 3.1C102.65 .85 106.75 2.15 109.25 6.7C114.9 6.3 119 10.25 118.7 15.5C123.3 17 127.95 22.2 126.1 27.35C124.3 33.6 113.15 37.7 104.7 36.1Z" />
+  </g>
+  <g data-layer="profile" clip-path="url(#swept-bun-animated-head)">
+    <rect data-layer="skin" x="8" y="8" width="104" height="104" fill="#f6c5be" />
+    <g data-layer="face">
+      <g data-pa-part="cheek">
+        <circle cx="59.7" cy="80.9" r="10.4" fill="#f2b3b4" />
+      </g>
+      <g data-pa-part="brow">
+        <path fill="#241a17" d="M16.8 48.4 C23.53 42.45 35.97 42.45 42.70 48.4Z" />
+      </g>
+      <g data-pa-part="eye">
+        <path fill="#fdfdfb" d="M28.37 53.35C21.75 54.09 18.2 59.25 18.2 65.65S21.75 77.21 28.37 77.95C36.41 78.44 41.85 73.28 41.85 65.65S36.41 52.86 28.37 53.35Z" />
+        <path fill="#241a17" d="M28.37 53.35C21.75 54.09 18.2 59.25 18.2 65.65S21.75 77.21 28.37 77.95C35.94 72.29 35.94 59.01 28.37 53.35Z" />
+      </g>
+      <g data-pa-part="lid" opacity="0">
+        <path d="M21.04 68.97 C25.06 74.26 34.75 74.26 39.01 68.97" fill="none" stroke="#241a17" stroke-width="2.45" stroke-linecap="round" />
+      </g>
+      <g data-pa-part="smile">
+        <path fill="#e01d26" d="M26.1 90.5C26.1 86.75 31.1 86.8 33.15 89.8C35.05 86.5 40.45 87 40.05 90.9C39.9 94.25 36.65 95.5 33.35 96.5C30.3 95.65 26.1 93.7 26.1 90.5Z" />
+      </g>
+      <g data-pa-part="round-mouth" opacity="0">
+        <ellipse cx="33.10" cy="91.84" rx="3.29" ry="4.75" fill="#e01d26" />
+      </g>
+    </g>
+  </g>
+  <g data-layer="headwear">
+    <path fill="#231a18" d="M15.95 30.5C9.3 22.3 13.45 16.2 19.35 15C21.7 8.2 27.8 7.25 33 11.4C52 4.6 75.35 7.5 89.15 15.15C108 25.6 114.95 43.65 112.5 63.1C110.25 80.6 102.6 95.9 94 98.65C86.5 99.05 80.2 90.8 84.05 83.7C90.85 72.25 92.55 64.75 87.8 59.3C82.0 53.35 74.65 56.05 69.8 63.9C66.55 56.55 64.3 48.8 57.5 43.5C43.65 32.95 25.4 40.3 15.95 30.5Z" />
+    <path fill="#ac9082" d="M30.2 21.45C41.15 18.7 53.15 20.95 64.35 26.65C52.1 22.7 43.7 21.5 30.2 21.45Z M44.55 14.85C57.55 13.0 73.55 19.05 81.2 28.05C70.15 21.45 57.95 16.0 44.55 14.85Z M29.65 27.15C38.3 25.05 48.8 27.05 56.75 30.8C47.2 29.15 39.05 27.55 29.65 27.15Z" />
+  </g>
+  <g data-layer="foreground">
+    <path fill="none" stroke="#211916" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round" d="M7.85 53.45L11.1 53.65M11.2 51.65Q31.5 50.35 55.35 54.25C52.05 71.3 41.0 81.3 29.25 81.7C18.1 81.1 12.1 67.35 11.2 51.65Z M55.25 57.45Q63.25 58 70.2 59.9" />
+  </g>
+</svg>

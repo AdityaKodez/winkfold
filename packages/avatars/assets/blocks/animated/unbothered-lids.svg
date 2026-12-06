@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Unbothered Lids" class="emonji-svg e09">
+  <style>
+    .e09 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e09-face { animation: e09-chill 5s ease-in-out infinite; }
+    .e09-ll   { animation: e09-lid-l 5s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    .e09-lr   { animation: e09-lid-r 5s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    .e09-pl   { animation: e09-drift 5s ease-in-out infinite; }
+    .e09-pr   { animation: e09-drift 5s ease-in-out infinite; }
+    @keyframes e09-chill {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    @keyframes e09-lid-l {
+      0%, 34%, 64%, 100% { transform: translateY(0); }
+      46%, 52% { transform: translateY(36px); }
+    }
+    @keyframes e09-lid-r {
+      0%, 38%, 68%, 100% { transform: translateY(0); }
+      50%, 56% { transform: translateY(36px); }
+    }
+    @keyframes e09-drift {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(8px); }
+      78% { transform: translateX(-8px); }
+    }
+    @keyframes e09-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e09-face, .e09-el, .e09-pl, .e09-pr, .e09-m, .e09-bl, .e09-br, .e09-ll, .e09-lr, .e09-t { animation: none !important; }
+    .e09-face { animation: e09-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#108DFB"/>
+  <g class="m-el e09-face">
+    <path d="M 22 56 H 92 V 100 A 14 14 0 0 1 78 114 H 36 A 14 14 0 0 1 22 100 Z" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><path class="m-el e09-pl" d="M 38 56 H 74 V 88 A 7 7 0 0 1 67 95 H 45 A 7 7 0 0 1 38 88 Z" fill="#1F1F1F"/></g>
+    <g class="m-el e09-ll">
+      <rect x="18" y="16" width="78" height="34" fill="#108DFB"/>
+      <rect x="18" y="48" width="78" height="14" rx="0" fill="#1F1F1F"/>
+    </g>
+    <path d="M 108 74 H 178 V 118 A 14 14 0 0 1 164 132 H 122 A 14 14 0 0 1 108 118 Z" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><path class="m-el e09-pr" d="M 129 74 H 157 V 102 A 6 6 0 0 1 151 108 H 135 A 6 6 0 0 1 129 102 Z" fill="#1F1F1F"/></g>
+    <g class="m-el e09-lr">
+      <rect x="104" y="34" width="78" height="34" fill="#108DFB"/>
+      <rect x="104" y="66" width="78" height="14" rx="0" fill="#1F1F1F"/>
+    </g>
+    <rect class="m-el e09-m" x="52" y="156" width="52" height="12" rx="0" fill="#1F1F1F"/>
+  </g>
+</svg>
