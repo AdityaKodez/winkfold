@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 156" fill="none">
+  <title>A blue watering can in a border of nasturtiums, sage, chamomile, and cosmos</title>
+  <defs>
+    <g id="round-leaf">
+      <path fill="currentColor" d="M-1-15c5-3 10 0 13 3 5 1 7 6 6 11 2 5-2 9-6 11-2 5-8 6-12 4-5 2-10-1-12-4-6-2-7-6-5-11-1-5 2-9 7-10 2-4 5-5 9-4Z"/>
+      <g stroke="#e1dfad" stroke-width=".85" opacity=".8" stroke-linecap="round">
+        <path d="M1 2-7-10M1 2l3-14M1 2l12-8M1 2l14 2M1 2l7 10M1 2l-6 10M1 2l-14 4M1 2l-15-6"/>
+      </g>
+      <circle cx="1" cy="2" r="1.4" fill="#eadbac"/>
+    </g>
+    <g id="nasturtium-flower">
+      <path fill="#cf5834" d="M2 5c-6 5-14 6-19 4l-7 6c1-7 8-13 18-16Z"/>
+      <path fill="#ec743b" d="M0 4c-11 3-18-3-16-9 2-5 9-4 15 0-4-9-1-16 5-16 6 0 8 8 4 15 6-7 15-8 17-3 2 6-6 11-14 12 9 2 12 8 8 12-5 4-11 0-15-6-1 8-5 12-10 10-5-4-2-11 6-15Z"/>
+      <path fill="#ffa34a" d="M0 3C-11 2-14-3-12-6c3-2 9 2 12 5-1-7 0-12 3-13 4 0 4 6 2 12 6-4 13-7 14-4 1 4-8 7-12 8l4 5-8-3-6 5Z"/>
+      <path stroke="#c75131" stroke-width="1.15" stroke-linecap="round" d="M2 2-6-3m9 4 1-9m1 10 9-5"/>
+      <circle cx="3.3" cy="3" r="2.6" fill="#f7d072"/>
+    </g>
+    <path id="cosmos-petal" d="M-1 1C-4-3-10-13-7-18c2-2 4 0 5-1 1-3 4-3 6-1 2-1 5 0 5 3C9-11 5-4 1 1Z"/>
+    <g id="cosmos-flower">
+      <g fill="currentColor">
+        <use href="#cosmos-petal" transform="rotate(8)"/><use href="#cosmos-petal" transform="rotate(55) scale(.94)"/>
+        <use href="#cosmos-petal" transform="rotate(99)"/><use href="#cosmos-petal" transform="rotate(151) scale(.94 1.02)"/>
+        <use href="#cosmos-petal" transform="rotate(197)"/><use href="#cosmos-petal" transform="rotate(243) scale(.94)"/>
+        <use href="#cosmos-petal" transform="rotate(287)"/><use href="#cosmos-petal" transform="rotate(329) scale(.9 .96)"/>
+      </g>
+      <g stroke="#a65066" opacity=".55" stroke-width=".9" stroke-linecap="round">
+        <path d="m0-4 1-8m3 9 6-5m-6 8 9 1m-10 2 4 8m-8-7-3 8m0-10-7 5m7-9-8-2m10-1-4-7"/>
+      </g>
+      <path fill="#b27d48" d="M-5 0c0-4 3-6 6-5 4-1 6 2 5 5 1 4-3 6-6 5-3 1-6-2-5-5Z"/>
+      <g fill="#f4c85d"><circle cx="-2" cy="-2" r="1.6"/><circle cx="2" cy="-2" r="1.3"/><circle cx=".4" cy="1" r="1.4"/><circle cx="3" cy="1.2" r="1.1"/><circle cx="-2.4" cy="2.1" r="1"/></g>
+    </g>
+    <g id="fine-leaves" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="1.8" d="M0 0C5-7 12-14 18-25m-9 14 2-12m2 5 8-5M4-6l-1-12m3 10 13-5"/>
+      <path stroke-width="1.1" d="m11-21-2-5m9 2 2-7M4-11l-4-5m12 6 8-1m-4-9 4-6"/>
+    </g>
+    <g id="sage-stem">
+      <path stroke="#758960" stroke-width="2" stroke-linecap="round" d="M0 0C0-27-4-51-1-83"/>
+      <path fill="#839773" d="M-1-19c-7-10-13-11-15-10 2 7 6 11 15 13Zm-1-17c5-9 12-13 15-11-1 6-7 12-15 14Z"/>
+      <g fill="#9885ac">
+        <path d="M-2-48c-7-2-9-8-6-10 3-2 6 3 6 6 1-5 6-10 8-7 2 4-2 9-8 11Z"/>
+        <path d="M-3-57c-6-2-8-8-5-10 3-2 5 3 6 6 1-4 5-8 7-6 2 3-2 8-8 10Z"/>
+        <path d="M-2-66c-6-3-7-8-4-9 2-1 4 1 4 5 2-4 5-7 7-5 1 3-2 6-7 9Z"/>
+        <path d="M-2-74c-4-3-4-7-2-9 2 0 3 2 3 4 1-3 4-5 5-3 0 3-2 6-6 8Z"/>
+      </g>
+      <path fill="#b5a4c4" d="M-1-81c-3-2-3-6-1-8 3 0 4 4 1 8Z"/>
+    </g>
+    <g id="chamomile-head">
+      <g fill="#fff6dd" stroke="#b7ad91" stroke-width=".7">
+        <ellipse rx="2.7" ry="5.2" cy="-4.6"/><ellipse rx="2.7" ry="5.2" cy="-4.6" transform="rotate(52)"/>
+        <ellipse rx="2.6" ry="5" cy="-4.6" transform="rotate(103)"/><ellipse rx="2.8" ry="5" cy="-4.6" transform="rotate(155)"/>
+        <ellipse rx="2.8" ry="5.2" cy="-4.6" transform="rotate(210)"/><ellipse rx="2.7" ry="5" cy="-4.6" transform="rotate(262)"/><ellipse rx="2.6" ry="5.2" cy="-4.6" transform="rotate(312)"/>
+      </g><circle r="3.3" fill="#e5ae44"/>
+    </g>
+    <g id="grass" fill="currentColor">
+      <path d="M0 0c-1-7-6-15-12-19 7 2 13 7 15 16 0-11 1-22 6-29-2 9-3 17-2 24 3-6 8-11 14-13C14-14 9-6 7 0Z"/>
+    </g>
+  </defs>
+
+  <g id="nasturtiums">
+    <g stroke="#729267" stroke-width="2.2" stroke-linecap="round">
+      <path d="M87 154c-6-15-21-24-36-23-17 2-29-2-38-11m56 13c-12-13-13-25-16-33m26 41c0-18 10-29 20-40"/>
+      <path d="M92 155c6-14 18-21 31-20m-55-3c-7-4-17-12-20-18m35 20c-1-15-12-35-8-48"/>
+    </g>
+    <use href="#round-leaf" color="#73986e" transform="translate(23 123) rotate(-29) scale(.79 .58)"/>
+    <use href="#round-leaf" color="#8da77a" transform="translate(49 114) rotate(13) scale(.86 .7)"/>
+    <use href="#round-leaf" color="#668d70" transform="translate(73 89) rotate(-15) scale(.87 .71)"/>
+    <use href="#round-leaf" color="#9aaf7e" transform="translate(121 134) rotate(13) scale(.91 .61)"/>
+    <use href="#nasturtium-flower" transform="translate(52 101) rotate(-13) scale(.81)"/>
+    <use href="#nasturtium-flower" transform="translate(100 100) rotate(19) scale(.64)"/>
+    <use href="#round-leaf" color="#6a936f" transform="translate(70 138) rotate(18) scale(.94 .58)"/>
+  </g>
+  <g id="garden-sage">
+    <use href="#sage-stem" transform="translate(146 155) rotate(-12) scale(1.03 1.35)"/>
+    <use href="#sage-stem" transform="translate(149 155) rotate(14) scale(.88 1.12)"/>
+    <use href="#sage-stem" transform="translate(145 155) rotate(-33) scale(.76 .87)"/>
+  </g>
+  <g id="chamomile">
+    <path stroke="#7d996a" stroke-width="1.8" stroke-linecap="round" d="M194 155c1-18 13-34 16-55m-11 37c-4-13-14-19-17-32m19 28c13-5 22-13 28-23"/>
+    <use href="#fine-leaves" color="#88a375" transform="translate(200 138) scale(-.63 .71)"/>
+    <use href="#fine-leaves" color="#759269" transform="translate(203 128) rotate(18) scale(.66)"/>
+    <use href="#chamomile-head" transform="translate(210 96) rotate(9)"/>
+    <use href="#chamomile-head" transform="translate(182 103) rotate(-25) scale(.76)"/>
+    <use href="#chamomile-head" transform="translate(231 109) rotate(16) scale(.68)"/>
+  </g>
+  <g id="pink-cosmos">
+    <path stroke="#708c67" stroke-width="2.2" stroke-linecap="round" d="M424 155c-1-37-24-63-20-108m9 55c4-19 16-29 16-44m-12 76c-7-20-23-23-36-38"/>
+    <use href="#fine-leaves" color="#819b72" transform="translate(421 137) rotate(7) scale(1.1)"/>
+    <use href="#fine-leaves" color="#76956e" transform="translate(412 107) scale(-1 .9)"/>
+    <use href="#fine-leaves" color="#95a982" transform="translate(420 81) rotate(23) scale(.65)"/>
+    <use href="#cosmos-flower" color="#eb9daf" transform="translate(403 41) rotate(-14) scale(1.06 .94)"/>
+    <g transform="translate(428 56) rotate(25)">
+      <path fill="#ca869a" d="M-1 2c-6-4-7-10-4-13 3-2 8 2 8 7 0 2-2 5-4 6Z"/>
+      <path fill="#729266" d="m0 4-6-8 5 3 3-4-1 7Z"/>
+    </g>
+    <use href="#cosmos-flower" color="#f1bdc8" transform="translate(380 96) rotate(-14) scale(.67 .43)"/>
+  </g>
+  <g id="rose-cosmos">
+    <path stroke="#718e65" stroke-width="2.1" stroke-linecap="round" d="M454 155c1-39 22-63 19-94m-16 74c7-20 22-26 35-39m-27 20c-2-15-9-24-14-34"/>
+    <use href="#fine-leaves" color="#74936a" transform="translate(463 117) rotate(-61) scale(.86 .9)"/>
+    <use href="#fine-leaves" color="#849d73" transform="translate(473 112) rotate(24) scale(.83)"/>
+    <use href="#cosmos-flower" color="#ca728a" transform="translate(473 59) rotate(18) scale(.82 .74)"/>
+    <use href="#cosmos-flower" color="#e6a0af" transform="translate(493 94) rotate(18) scale(.6 .47)"/>
+    <path fill="#91a681" d="M450 83c-4-1-7-7-5-11 4 1 8 6 5 11Z"/>
+  </g>
+  <g id="trailing-nasturtiums">
+    <path stroke="#79956a" stroke-width="2.1" stroke-linecap="round" d="M520 154c3-20 13-34 23-47m-22 44c12-16 29-20 42-19 11 1 21-7 24-14m-51 18c8-11 11-18 11-27m-16 31c-1-14-14-19-16-28"/>
+    <use href="#round-leaf" color="#85a47e" transform="translate(513 111) rotate(-20) scale(.72 .63)"/>
+    <use href="#round-leaf" color="#779972" transform="translate(548 115) rotate(22) scale(.84 .62)"/>
+    <use href="#round-leaf" color="#99af82" transform="translate(583 121) rotate(-26) scale(.72 .57)"/>
+    <use href="#nasturtium-flower" transform="translate(541 101) rotate(14) scale(.81)"/>
+    <use href="#nasturtium-flower" transform="translate(563 129) rotate(30) scale(.53)"/>
+    <use href="#round-leaf" color="#6b9475" transform="translate(533 141) rotate(-10) scale(.88 .59)"/>
+  </g>
+
+  <g id="watering-can">
+    <g fill="#aab48b">
+      <path d="M39 154c20-4 34-2 52-4 16-2 30-2 48 1-25 0-34 3-51 3Zm85 1c19-5 42-3 62-3l28-1-14 3Z"/>
+      <path d="M222 151c19-3 39-2 58-4 20-3 39-3 59 0 10 2 19 1 26 3-13 4-31 2-46 3-32 2-62 2-97-2Z"/>
+      <path d="M368 154c16-4 38-4 61-4l32 2-20 2Zm111 0c20-4 45-4 65-3l24 1-23 2Z"/>
+    </g>
+    <g stroke-linecap="round" stroke-linejoin="round" transform="translate(235 66) rotate(-5 65 75)">
+      <!-- A bent spout, a hollow handle, and pressed ribs in the enamel. -->
+      <path stroke="#476b76" stroke-width="8.5" d="M77 37c17-19 31-10 28 4-2 13-11 24-23 29"/>
+      <path stroke="#80aab5" stroke-width="4.8" d="M77 36c17-19 31-10 28 4-2 13-11 24-23 29"/>
+      <path fill="#70a0ad" stroke="#496f7c" stroke-width="1.6" d="M49 58C34 53 24 41 9 26l-5 4c11 18 21 41 44 45Z"/>
+      <path fill="#a9c7c8" d="M11 31c9 11 21 23 32 29l-2 2C29 55 19 43 11 31Z"/>
+      <g transform="translate(6 26) rotate(-44)">
+        <path fill="#a5b7a4" stroke="#637f78" stroke-width="1.2" d="m-10-1 4 7c3 4 9 4 12 0l5-7Z"/>
+        <ellipse cy="-1.8" rx="12.5" ry="5.5" fill="#c5ceaf" stroke="#758c7c" stroke-width="1.2"/>
+        <path stroke="#778777" stroke-width="1.6" stroke-dasharray=".2 4" d="M-7-2q7-4 14 0M-5 0q5 2 10 0"/>
+      </g>
+      <path fill="#80abb6" stroke="#486e7b" stroke-width="1.6" d="M37 33c10-4 34-5 46 0l4 44c-3 8-49 9-54 2Z"/>
+      <path fill="#6b98a7" d="M76 34q4 0 7 1l3 41c-2 4-6 5-12 6 3-12 3-36 2-48Z"/>
+      <path stroke="#acc9cc" stroke-width="2.2" d="m42 42-2 27m5-32c9-1 20-2 29-1"/>
+      <ellipse cx="60" cy="33" rx="23.3" ry="5.9" fill="#a5bfc1" stroke="#577c85" stroke-width="1.3"/>
+      <ellipse cx="60" cy="32.6" rx="16.6" ry="3.4" fill="#456570"/>
+      <path stroke="#527c89" stroke-width="1.2" d="M35 72c10 4 39 5 51-1m-52 6c12 4 41 4 52-1"/>
+      <g transform="translate(59 54)">
+        <path fill="#f0e3b9" d="M0 0c-8-2-10-8-7-9 3 0 6 3 7 7-1-9 4-11 6-8 1 2-1 6-4 9 8-5 11-2 9 1-1 2-5 3-9 2 6 5 5 9 2 9-3 0-5-5-5-8-4 7-9 8-9 5 0-3 4-6 10-8Z"/>
+        <circle r="2.3" fill="#cc9a58"/>
+      </g>
+    </g>
+    <use href="#grass" color="#79977a" transform="translate(101 153) rotate(-11) scale(.66 .53)"/>
+    <use href="#grass" color="#99ae87" transform="translate(184 154) rotate(8) scale(.65 .55)"/>
+    <use href="#grass" color="#8ba17a" transform="translate(348 151) rotate(12) scale(.75 .62)"/>
+    <use href="#grass" color="#8ca47c" transform="translate(441 154) rotate(4) scale(.75 .53)"/>
+    <use href="#grass" color="#9aa97d" transform="translate(505 154) scale(.57 .46)"/>
+    <g fill="#bea88e"><ellipse cx="216" cy="151" rx="2.7" ry="1.3"/><ellipse cx="356" cy="154" rx="3.6" ry="1.2"/><ellipse cx="368" cy="150" rx="2" ry="1"/></g>
+  </g>
+</svg>

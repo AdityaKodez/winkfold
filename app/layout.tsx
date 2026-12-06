@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
+import { titleSponsor } from "@/lib/title-sponsor";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           enableSystem
           disableTransitionOnChange
         >
-          <SiteNav />
+          <SiteNav titleSponsor={titleSponsor} />
           {children}
         </ThemeProvider>
       </body>

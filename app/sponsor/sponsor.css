@@ -1,0 +1,105 @@
+.wf-sponsor .wf-docs-sections {
+  gap: clamp(28px, 7vw, 52px);
+  margin-top: clamp(28px, 7vw, 48px);
+}
+
+.wf-sponsor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.wf-sponsor-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  background: var(--docs-surface);
+  color: var(--muted-ink);
+  letter-spacing: normal;
+  font: 600 0.75rem/1.3 var(--font-display);
+}
+
+.wf-sponsor-price strong {
+  border-radius: inherit;
+  padding: 2px 7px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wf-sponsor-price:has(> strong) {
+  padding: 3px 9px 3px 3px;
+}
+
+.wf-sponsor-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 18px) clamp(10px, 2vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-sponsor-slots > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wf-sponsor-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  min-height: clamp(72px, 18vw, 88px);
+  padding: 8px;
+  border: 1px dashed var(--docs-underline);
+  border-radius: 15px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font: 600 0.8125rem/1.4 var(--font-display);
+  transition: background-color 520ms ease-in-out, border-color 520ms ease-in-out;
+}
+
+.wf-sponsor-slot > span {
+  grid-area: 1 / 1;
+  transition: opacity 160ms ease-out;
+}
+
+.wf-sponsor-slot > span:has(> img) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.wf-sponsor-slot-placeholder {
+  opacity: 0;
+}
+
+.wf-sponsor-slot:is(:focus-visible, :hover) {
+  background: var(--docs-surface);
+  border-color: var(--muted-ink);
+}
+
+.wf-sponsor-slot:focus-visible .wf-sponsor-pack { opacity: 0; }
+.wf-sponsor-slot:focus-visible .wf-sponsor-slot-placeholder { opacity: 1; }
+
+@media (max-width: 560px) {
+  .wf-sponsor {
+    padding-top: clamp(28px, 8vw, 40px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-slot:hover .wf-sponsor-pack { opacity: 0; }
+  .wf-sponsor-slot:hover .wf-sponsor-slot-placeholder { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-sponsor-slot,
+  .wf-sponsor-slot > span { transition: none; }
+}

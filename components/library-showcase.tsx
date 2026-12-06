@@ -11,19 +11,13 @@ import {
 } from "@winkfold/avatars/core";
 import CodeBlock from "./code-block";
 import { TryNameLabel } from "./docs-demos";
+import { PACKS } from "@/lib/avatar-packs";
 
 export interface LibraryAvatarItem {
   readonly id: string;
   readonly slug: string;
   readonly pack: AvatarPack;
   readonly name: string;
-}
-
-interface PackMeta {
-  readonly id: AvatarPack;
-  readonly label: string;
-  readonly unit: string;
-  readonly sampleId: string;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
@@ -38,33 +32,6 @@ const SHAPES: readonly {
   { id: "circle", label: "circle", title: "Circle", tooltip: "Circle" },
   { id: "squircle", label: "squircle", title: "Squircle", tooltip: "Squircle" },
   { id: "square", label: "square", title: "Square", tooltip: "Square" },
-];
-
-const PACKS: readonly PackMeta[] = [
-  {
-    id: "doodles",
-    label: "Doodles",
-    unit: "faces",
-    sampleId: "doodles/winking",
-  },
-  {
-    id: "blocks",
-    label: "Blocks",
-    unit: "blocks",
-    sampleId: "blocks/bright-eyed",
-  },
-  {
-    id: "profiles",
-    label: "Profiles",
-    unit: "portraits",
-    sampleId: "profiles/blue-boater",
-  },
-  {
-    id: "bloom",
-    label: "Bloom",
-    unit: "gradient faces",
-    sampleId: "bloom/chuckle",
-  },
 ];
 
 const SAMPLE_NAMES = [
@@ -255,6 +222,8 @@ export default function LibraryShowcase({
               ·
             </span>
             <span>animated &amp; still</span>
+            <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
+            <Link href="/sponsor" className="wf-docs-link">Sponsor a pack</Link>
           </div>
         </div>
 
