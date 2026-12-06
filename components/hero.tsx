@@ -5,7 +5,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore
@@ -62,16 +61,6 @@ export default function Hero({ faces, pieces, packageDownload }: {
   const activeFace = faces[activeIndex] ?? faces[0];
   const showFaceTag = faceHovered || faceFocused;
   const dismissDeskHint = useCallback(() => setHasPlayed(true), []);
-
-  // Pick one live showcase avatar from each style for the eyebrow stack.
-  const eyebrowFaces = useMemo(() => {
-    const picked: Avatar[] = [];
-    for (const pack of ["doodles", "blocks", "profiles"]) {
-      const match = faces.find((item) => (item.pack ?? item.id.split("/")[0]) === pack);
-      if (match) picked.push(match);
-    }
-    return picked.length === 3 ? picked : faces.slice(0, 3);
-  }, [faces]);
 
   // Smooth pointer-tracking tilt & peel spring for the inline headline avatar.
   const faceRotateRaw = useMotionValue(-6);
@@ -152,28 +141,6 @@ export default function Hero({ faces, pieces, packageDownload }: {
 
       <div className="wf-overlay">
         <div className="wf-center">
-          {eyebrowFaces.length > 0 && (
-            <BlurReveal delay={0.04} y={8} blur={6} className="wf-eyebrow-wrap">
-              <Link href="/react" className="wf-eyebrow">
-                <span className="wf-eyebrow-stack" aria-hidden="true">
-                  {eyebrowFaces.map((avatar) => (
-                    <span key={avatar.id} className="wf-eyebrow-avatar">
-                      <picture>
-                        <source media={motionQuery} srcSet={avatar.still} />
-                        <img src={avatar.src} alt="" draggable={false} />
-                      </picture>
-                    </span>
-                  ))}
-                </span>
-                <span className="wf-eyebrow-text">
-                  <span className="wf-eyebrow-count">{faces.length} animated SVGs</span>
-                  <span className="wf-eyebrow-sep" aria-hidden="true" />
-                  <span className="wf-eyebrow-styles">3 styles</span>
-                </span>
-              </Link>
-            </BlurReveal>
-          )}
-
           <h1 className="wf-headline">
             <span className="wf-headline-line">
               <BlurText text="A little more human." delay={0.1} stagger={0.045} />

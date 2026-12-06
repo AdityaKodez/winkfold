@@ -11,6 +11,8 @@
   --nav-tab-hover-ring: rgb(37 35 36 / 0.065);
   --nav-tab-hover-line: rgb(37 35 36 / 0.24);
   --nav-theme-hover: rgb(245 242 236 / 0.92);
+  --nav-sweep-edge: #405775;
+  --nav-sweep-accent: #617993;
 
   position: sticky;
   top: 0;
@@ -29,6 +31,8 @@ html.dark .wf-nav {
   --nav-tab-hover-ring: rgb(244 241 234 / 0.08);
   --nav-tab-hover-line: rgb(244 241 234 / 0.3);
   --nav-theme-hover: rgb(244 241 234 / 0.07);
+  --nav-sweep-edge: #91a6bf;
+  --nav-sweep-accent: #c0cedd;
 }
 
 /* The backdrop and controls condense within the header's reserved space. */
@@ -124,6 +128,22 @@ html.dark .wf-nav {
 .wf-nav[data-scrolled="true"] .wf-nav-logo {
   transform: scale(0.94);
   transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-nav-brand:focus-visible .wf-nav-wordmark-sweep {
+    animation: wf-nav-wordmark-sweep 780ms ease-in-out;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wf-nav-brand:hover .wf-nav-wordmark-sweep {
+    animation: wf-nav-wordmark-sweep 780ms ease-in-out;
+  }
+}
+
+@keyframes wf-nav-wordmark-sweep {
+  to { transform: translateX(270px); }
 }
 
 /* Soft tapered vertical divider between brand and nav tabs */
@@ -268,7 +288,7 @@ html.dark .wf-nav {
 
 @media (max-width: 520px) {
   .wf-nav {
-    --nav-padding: 14px;
+    --nav-padding: 8px;
     --nav-condense: 5px;
   }
   .wf-nav-inner {
@@ -280,6 +300,12 @@ html.dark .wf-nav {
   .wf-nav-logo {
     height: 21px;
   }
+  .wf-nav-brand,
+  .wf-nav-tab,
+  .wf-nav-theme {
+    min-width: 44px;
+    height: 44px;
+  }
   .wf-nav-tab {
     padding: 0 9px;
     font-size: 0.8125rem;
@@ -288,6 +314,8 @@ html.dark .wf-nav {
   .wf-nav-tab-indicator {
     inset-inline: 9px;
   }
+  .wf-nav-tab::before { bottom: 10px; }
+  .wf-nav-tab-indicator { bottom: 9px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

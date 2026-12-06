@@ -4,22 +4,6 @@
   --corner-mark-color: rgb(37 35 36 / 0.14);
   --desk-shelf-edge: rgb(37 35 36 / 0.05);
   --desk-shelf-mid: rgb(37 35 36 / 0.075);
-  --eyebrow-bg: rgb(245 242 236 / 0.86);
-  --eyebrow-bg-hover: rgb(240 237 230 / 0.96);
-  --eyebrow-border: rgb(37 35 36 / 0.09);
-  --eyebrow-border-hover: rgb(37 35 36 / 0.16);
-  --eyebrow-inset-top: rgb(255 255 255 / 0.85);
-  --eyebrow-inset-bot: rgb(37 35 36 / 0.04);
-  --eyebrow-shadow:
-    0 2px 8px rgb(37 35 36 / 0.05),
-    0 1px 2px rgb(37 35 36 / 0.04);
-  --eyebrow-shadow-hover:
-    0 5px 14px rgb(37 35 36 / 0.08),
-    0 1px 2px rgb(37 35 36 / 0.05);
-  --eyebrow-sep: rgb(37 35 36 / 0.14);
-  --eyebrow-avatar-bg: #ffffff;
-  --eyebrow-avatar-ring: #f5f2ec;
-  --eyebrow-avatar-shadow: rgb(37 35 36 / 0.12);
   --face-tag-bg: rgb(255 255 255 / 0.95);
   --face-tag-tip-bg: rgb(255 255 255 / 0.96);
   --face-tag-border: rgb(37 35 36 / 0.09);
@@ -63,22 +47,6 @@ html.dark .wf-hero {
   --corner-mark-color: rgb(244 241 234 / 0.16);
   --desk-shelf-edge: rgb(244 241 234 / 0.06);
   --desk-shelf-mid: rgb(244 241 234 / 0.11);
-  --eyebrow-bg: rgb(36 34 38 / 0.86);
-  --eyebrow-bg-hover: rgb(44 41 46 / 0.94);
-  --eyebrow-border: rgb(244 241 234 / 0.12);
-  --eyebrow-border-hover: rgb(244 241 234 / 0.2);
-  --eyebrow-inset-top: rgb(255 255 255 / 0.08);
-  --eyebrow-inset-bot: rgb(0 0 0 / 0.32);
-  --eyebrow-shadow:
-    0 4px 12px rgb(0 0 0 / 0.34),
-    0 1px 2px rgb(0 0 0 / 0.28);
-  --eyebrow-shadow-hover:
-    0 6px 18px rgb(0 0 0 / 0.44),
-    0 1px 2px rgb(0 0 0 / 0.3);
-  --eyebrow-sep: rgb(244 241 234 / 0.18);
-  --eyebrow-avatar-bg: #1e1c20;
-  --eyebrow-avatar-ring: #242226;
-  --eyebrow-avatar-shadow: rgb(0 0 0 / 0.42);
   --face-tag-bg: rgb(34 32 36 / 0.96);
   --face-tag-tip-bg: rgb(34 32 36 / 0.96);
   --face-tag-border: rgb(244 241 234 / 0.12);
@@ -217,124 +185,6 @@ html.dark .wf-hero {
   width: min(100%, 48rem);
   margin-block-end: clamp(84px, 16svh, 168px);
   text-align: center;
-}
-
-.wf-eyebrow-wrap {
-  margin-bottom: 18px;
-}
-
-.wf-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 4px 13px 4px 5px;
-  border-radius: 9999px;
-  background: var(--eyebrow-bg);
-  border: 1px solid var(--eyebrow-border);
-  box-shadow:
-    var(--eyebrow-shadow),
-    inset 0 1px 0 var(--eyebrow-inset-top),
-    inset 0 -1px 0 var(--eyebrow-inset-bot);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--muted-ink);
-  text-decoration: none;
-  font-family: var(--font-sans);
-  font-size: 0.78125rem;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.25;
-  pointer-events: auto;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 180ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
-}
-
-.wf-eyebrow-stack {
-  display: inline-flex;
-  align-items: center;
-}
-
-.wf-eyebrow-avatar {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 2.5px;
-  border-radius: 9999px;
-  background: var(--eyebrow-avatar-bg);
-  box-shadow:
-    0 0 0 1.5px var(--eyebrow-avatar-ring),
-    0 1px 2px var(--eyebrow-avatar-shadow);
-  transition:
-    margin-inline-start 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-
-.wf-eyebrow-avatar:nth-child(1) { z-index: 3; transform: rotate(-6deg); }
-.wf-eyebrow-avatar:nth-child(2) { z-index: 2; transform: rotate(2deg); }
-.wf-eyebrow-avatar:nth-child(3) { z-index: 1; transform: rotate(7deg); }
-
-.wf-eyebrow-avatar + .wf-eyebrow-avatar {
-  margin-inline-start: -6px;
-}
-
-.wf-eyebrow-avatar picture,
-.wf-eyebrow-avatar img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.wf-eyebrow-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.wf-eyebrow-count {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.wf-eyebrow-sep {
-  width: 1px;
-  height: 10px;
-  background: var(--eyebrow-sep);
-}
-
-.wf-eyebrow-styles {
-  color: var(--muted-ink);
-  font-weight: 500;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .wf-eyebrow:hover {
-    background: var(--eyebrow-bg-hover);
-    border-color: var(--eyebrow-border-hover);
-    box-shadow:
-      var(--eyebrow-shadow-hover),
-      inset 0 1px 0 var(--eyebrow-inset-top),
-      inset 0 -1px 0 var(--eyebrow-inset-bot);
-    transform: translateY(-1px);
-  }
-  .wf-eyebrow:hover .wf-eyebrow-avatar + .wf-eyebrow-avatar {
-    margin-inline-start: -3px;
-  }
-  .wf-eyebrow:hover .wf-eyebrow-avatar:nth-child(1) { transform: rotate(-9deg) translateY(-0.5px); }
-  .wf-eyebrow:hover .wf-eyebrow-avatar:nth-child(2) { transform: rotate(0deg) translateY(-1px); }
-  .wf-eyebrow:hover .wf-eyebrow-avatar:nth-child(3) { transform: rotate(9deg) translateY(-0.5px); }
-}
-
-.wf-eyebrow:active {
-  transform: scale(0.985);
-  transition-duration: 100ms;
 }
 
 .wf-headline {
@@ -739,10 +589,6 @@ html.dark .wf-hero {
 @media (max-width: 650px) {
   .wf-hero { min-height: max(540px, 100svh); }
   .wf-center { margin-block-end: clamp(56px, 11svh, 104px); }
-  .wf-eyebrow-wrap { margin-bottom: 14px; }
-  .wf-eyebrow { font-size: 0.72rem; padding: 4px 11px 4px 5px; gap: 7px; }
-  .wf-eyebrow-avatar { width: 21px; height: 21px; }
-  .wf-eyebrow-text { gap: 6px; }
   .wf-headline { font-size: clamp(1.65rem, 8.4vw, 3rem); }
   .wf-face-tag { font-size: 0.6875rem; padding: 4px 9px; bottom: calc(100% + 10px); }
   .wf-description { margin-top: 14px; }
@@ -768,8 +614,6 @@ html.dark .wf-hero {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wf-eyebrow,
-  .wf-eyebrow-avatar,
   .wf-inline-face,
   .wf-library-link,
   .wf-command,
@@ -777,8 +621,6 @@ html.dark .wf-hero {
   .wf-desk-hint {
     transition: none;
   }
-  .wf-eyebrow:hover,
-  .wf-eyebrow:active,
   .wf-library-link:active .wf-pill-content,
   .wf-command:active .wf-pill-content { transform: none; }
   .wf-copy-icon svg,

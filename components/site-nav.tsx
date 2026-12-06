@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useId, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "next-themes";
 import "./site-nav.css";
@@ -10,13 +10,11 @@ import "./site-nav.css";
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 const subscribe = () => () => {};
 
-const NAV_ITEMS = [
-  { href: "/react", label: "React" },
-] as const;
-
 export default function SiteNav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const isReactDocs = pathname === "/react" || pathname.startsWith("/react/");
+  const brandId = useId();
   const reducedMotion = useReducedMotion();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
@@ -27,6 +25,7 @@ export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
 
   const isDark = mounted && resolvedTheme === "dark";
+  const themeLabel = mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle color theme";
 
   function handleToggleTheme() {
     setTheme(isDark ? "light" : "dark");
@@ -115,35 +114,56 @@ export default function SiteNav() {
                   fill="#252324"
                 />
               </g>
-              <g transform="translate(49 4)" fill="currentColor">
-                <g transform="translate(3 1) skewX(-6)" fillRule="evenodd">
-                  <path d="M0 10.2 6.1 9.6 8.3 21.9 13.1 10.2 17.6 9.8 20.5 21.7 24.6 9.7 30.6 9.7 23.3 26.8Q22.6 28.4 20.9 28.4H17.3L14.1 17.8 10.1 26.8Q9.4 28.4 7.4 28.4H3.9Z" />
-                  <path
-                    transform="translate(32)"
-                    d="M0 10.3 5.9 9.6V28H0ZM-.5 5.1Q-.6 3.9.8 2.9L3.3 1.4Q4.9.5 6.1 1.8Q7.3 3.1 5.9 4.5L3.1 6.7Q1.7 7.7.4 6.7Q-.4 6.1-.5 5.1Z"
-                  />
-                  <path
-                    transform="translate(41)"
-                    d="M0 10.2 5.4 9.7 5.5 12.1Q7.8 9.2 11.6 9.2Q18.2 9.2 18.2 16.8V28H12.3V17.7Q12.3 14.1 9.6 14.1Q5.9 14.1 5.9 18.4V28H0Z"
-                  />
-                  <path
-                    transform="translate(62)"
-                    d="M0 2.1 6 .5V16.4L12.4 9.8H19.1L11.5 18.1 19.2 27.8Q16.7 28.6 15.1 28.5Q12.7 28.5 11.1 26.4L6 19.8V28H0Z"
-                  />
-                  <path
-                    transform="translate(83)"
-                    d="M2.6 28V14.7H-.3V10H2.6V8.6Q2.6 .2 11 .2Q13.8 .2 15.5 1.2L14.2 5.6Q13.2 5 11.8 5Q8.4 5 8.4 8.6V10H14L13 14.7H8.4V28Z"
-                  />
-                  <path
-                    transform="translate(98)"
-                    d="M9.7 9.2C15.6 9.2 19.1 12.9 19.1 18.4 19.1 24.3 15.2 28.6 9.2 28.6 3.3 28.6-.2 24.9-.2 19.4-.2 13.5 3.7 9.2 9.7 9.2ZM9.6 13.9C7.1 13.9 5.7 16.1 5.7 19.2 5.7 22.1 6.9 23.9 9.3 23.9 11.8 23.9 13.2 21.7 13.2 18.6 13.2 15.7 12 13.9 9.6 13.9Z"
-                  />
-                  <path transform="translate(120)" d="M0 2.1 6 .5V28H0Z" />
-                  <path
-                    transform="translate(129)"
-                    d="M13.3 2.1 19.2 .5V28H13.7L13.5 25.9Q11.6 28.6 7.8 28.6C3 28.6 0 24.8 0 19.5 0 13.5 3.5 9.2 8.5 9.2Q11.5 9.2 13.3 11.2ZM9.8 14C7.4 14 5.9 16.1 5.9 19.2 5.9 22 7.2 23.8 9.5 23.8 12 23.8 13.5 21.7 13.5 18.6 13.5 15.9 12.1 14 9.8 14Z"
-                  />
+              <defs>
+                <g id={`${brandId}-letters`} transform="translate(49 4)">
+                  <g transform="translate(3 1) skewX(-6)" fillRule="evenodd">
+                    <path d="M0 10.2 6.1 9.6 8.3 21.9 13.1 10.2 17.6 9.8 20.5 21.7 24.6 9.7 30.6 9.7 23.3 26.8Q22.6 28.4 20.9 28.4H17.3L14.1 17.8 10.1 26.8Q9.4 28.4 7.4 28.4H3.9Z" />
+                    <path
+                      transform="translate(32)"
+                      d="M0 10.3 5.9 9.6V28H0ZM-.5 5.1Q-.6 3.9.8 2.9L3.3 1.4Q4.9.5 6.1 1.8Q7.3 3.1 5.9 4.5L3.1 6.7Q1.7 7.7.4 6.7Q-.4 6.1-.5 5.1Z"
+                    />
+                    <path
+                      transform="translate(41)"
+                      d="M0 10.2 5.4 9.7 5.5 12.1Q7.8 9.2 11.6 9.2Q18.2 9.2 18.2 16.8V28H12.3V17.7Q12.3 14.1 9.6 14.1Q5.9 14.1 5.9 18.4V28H0Z"
+                    />
+                    <path
+                      transform="translate(62)"
+                      d="M0 2.1 6 .5V16.4L12.4 9.8H19.1L11.5 18.1 19.2 27.8Q16.7 28.6 15.1 28.5Q12.7 28.5 11.1 26.4L6 19.8V28H0Z"
+                    />
+                    <path
+                      transform="translate(83)"
+                      d="M2.6 28V14.7H-.3V10H2.6V8.6Q2.6 .2 11 .2Q13.8 .2 15.5 1.2L14.2 5.6Q13.2 5 11.8 5Q8.4 5 8.4 8.6V10H14L13 14.7H8.4V28Z"
+                    />
+                    <path
+                      transform="translate(98)"
+                      d="M9.7 9.2C15.6 9.2 19.1 12.9 19.1 18.4 19.1 24.3 15.2 28.6 9.2 28.6 3.3 28.6-.2 24.9-.2 19.4-.2 13.5 3.7 9.2 9.7 9.2ZM9.6 13.9C7.1 13.9 5.7 16.1 5.7 19.2 5.7 22.1 6.9 23.9 9.3 23.9 11.8 23.9 13.2 21.7 13.2 18.6 13.2 15.7 12 13.9 9.6 13.9Z"
+                    />
+                    <path transform="translate(120)" d="M0 2.1 6 .5V28H0Z" />
+                    <path
+                      transform="translate(129)"
+                      d="M13.3 2.1 19.2 .5V28H13.7L13.5 25.9Q11.6 28.6 7.8 28.6C3 28.6 0 24.8 0 19.5 0 13.5 3.5 9.2 8.5 9.2Q11.5 9.2 13.3 11.2ZM9.8 14C7.4 14 5.9 16.1 5.9 19.2 5.9 22 7.2 23.8 9.5 23.8 12 23.8 13.5 21.7 13.5 18.6 13.5 15.9 12.1 14 9.8 14Z"
+                    />
+                  </g>
                 </g>
+                <mask id={`${brandId}-mask`} maskUnits="userSpaceOnUse" x="48" y="0" width="153" height="40">
+                  <use href={`#${brandId}-letters`} fill="white" />
+                </mask>
+                <linearGradient id={`${brandId}-sweep`}>
+                  <stop stopColor="var(--nav-sweep-edge)" stopOpacity="0" />
+                  <stop offset="0.35" stopColor="var(--nav-sweep-edge)" />
+                  <stop offset="0.65" stopColor="var(--nav-sweep-accent)" />
+                  <stop offset="1" stopColor="var(--nav-sweep-accent)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <use href={`#${brandId}-letters`} fill="currentColor" />
+              <g mask={`url(#${brandId}-mask)`}>
+                <rect
+                  className="wf-nav-wordmark-sweep"
+                  x="-64"
+                  width="100"
+                  height="40"
+                  fill={`url(#${brandId}-sweep)`}
+                />
               </g>
             </svg>
           </Link>
@@ -151,32 +171,26 @@ export default function SiteNav() {
           <span className="wf-nav-divider" aria-hidden="true" />
 
           <nav className="wf-nav-tabs" aria-label="Primary">
-            {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="wf-nav-tab"
-                  data-label={item.label}
-                  data-active={active ? "true" : undefined}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="wf-nav-tab-label">{item.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="wf-nav-tab-indicator"
-                      className="wf-nav-tab-indicator"
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.22, ease: EASE_OUT }
-                      }
-                    />
-                  )}
-                </Link>
-              );
-            })}
+            <Link
+              href="/react"
+              className="wf-nav-tab"
+              data-label="React Docs"
+              data-active={isReactDocs ? "true" : undefined}
+              aria-current={isReactDocs ? "page" : undefined}
+            >
+              <span className="wf-nav-tab-label">React Docs</span>
+              {isReactDocs && (
+                <motion.span
+                  layoutId="wf-nav-tab-indicator"
+                  className="wf-nav-tab-indicator"
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.22, ease: EASE_OUT }
+                  }
+                />
+              )}
+            </Link>
           </nav>
         </div>
 
@@ -184,39 +198,23 @@ export default function SiteNav() {
           type="button"
           className="wf-nav-theme"
           onClick={handleToggleTheme}
-          aria-label={
-            mounted
-              ? isDark
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-              : "Toggle color theme"
-          }
+          aria-label={themeLabel}
           aria-pressed={mounted ? isDark : undefined}
           aria-keyshortcuts="D"
-          title={
-            mounted
-              ? isDark
-                ? "Switch to light mode (D)"
-                : "Switch to dark mode (D)"
-              : "Toggle theme (D)"
-          }
+          title={`${themeLabel} (D)`}
         >
           {mounted ? (
             isDark ? (
-              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
                 <path
-                  d="M14.2 10.6A5.6 5.6 0 0 1 7.4 3.8a5.7 5.7 0 1 0 6.8 6.8Z"
-                  fill="currentColor"
+                  d="M14.7 10.5c-1.1 3.3-4.1 5-7.2 4.1C4.3 13.7 2.7 10.5 3.7 7.5c.7-2.2 2.5-3.6 4.6-4-1 3.7 2 7.6 6.4 7Z"
                 />
               </svg>
             ) : (
-              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="3" fill="currentColor" />
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 9c0 1.8-1.2 3.1-3 3.1-1.7 0-3.1-1.2-3.1-3S7.1 6 9 6c1.7 0 3 1.3 3 3Z" />
                 <path
-                  d="M9 2.5v1.4M9 14.1v1.4M2.5 9h1.4M14.1 9h1.4M4.4 4.4l1 1M12.6 12.6l1 1M13.6 4.4l-1 1M5.4 12.6l-1 1"
-                  stroke="currentColor"
-                  strokeWidth="1.45"
-                  strokeLinecap="round"
+                  d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1"
                 />
               </svg>
             )
