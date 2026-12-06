@@ -7,13 +7,12 @@ import DocsWildflowers from "@/components/docs-wildflowers";
 import {
   CopyImportRow,
   DocsToc,
-  InstallCodeBlock,
   InteractivePreview,
   NamePlayground,
   UrlApiExample,
   type DocsTocItem,
 } from "@/components/react-docs-demos";
-import { packageDownload } from "@/lib/avatar-package";
+import { packageDownload, packageName } from "@/lib/avatar-package";
 import "./docs.css";
 
 export const metadata: Metadata = {
@@ -86,7 +85,16 @@ export default function ReactDocsPage() {
 
         <p className="wf-docs-summary">
           Animated inline SVG avatars for React with deterministic palettes,
-          cursor eye-tracking, and SSR support. Download the{" "}
+          cursor eye-tracking, and SSR support. Install from{" "}
+          <a
+            href={`https://www.npmjs.com/package/${packageName}`}
+            target="_blank"
+            rel="noreferrer"
+            className="wf-docs-link"
+          >
+            npm
+          </a>
+          , download the{" "}
           <a href={packageDownload} download className="wf-docs-link">
             tarball
           </a>
@@ -114,7 +122,7 @@ export default function ReactDocsPage() {
           <h2 id="installation" className="wf-docs-section-title">
             Installation
           </h2>
-          <InstallCodeBlock packageDownload={packageDownload} />
+          <CodeBlock language="bash" code={`npm install ${packageName}`} />
         </section>
 
         {/* Usage */}

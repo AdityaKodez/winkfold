@@ -2,7 +2,7 @@
   "name": "@winkfold/avatars",
   "version": "1.0.0",
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "description": "Drop-in animated, interactive, deterministic SVG avatars for React and the web. A modern replacement for boring-avatars.",
   "keywords": [

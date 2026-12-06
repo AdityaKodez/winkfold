@@ -8,6 +8,12 @@ Drop-in animated, interactive, deterministic SVG avatars for React and the web �
 - **Interactive micro-delight** — cursor eye-tracking on `blocks`, click/hover reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles` and `bloom`.
 - **Tree-shakeable subpaths** — import only `@winkfold/avatars/blocks`, `/doodles`, `/profiles`, `/bloom`, or zero-React `/core`.
 
+## Installation
+
+```bash
+npm install @winkfold/avatars
+```
+
 ## Quick start
 
 ```tsx

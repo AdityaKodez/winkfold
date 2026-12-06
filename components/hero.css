@@ -475,33 +475,11 @@ html.dark .wf-hero {
 
 .wf-command-prefix { color: var(--ink); font-weight: 600; }
 
-.wf-command-address {
-  display: flex;
-  min-width: 0;
-}
-
-.wf-command-base,
-.wf-command-filename {
+.wf-command-package {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
-}
-
-.wf-command-base {
-  position: relative;
-  flex: 0 0 1ch;
-  direction: rtl;
-}
-
-.wf-command-base bdi { opacity: 0; }
-
-.wf-command-base::after {
-  content: "…";
-  position: absolute;
-  inset: 0;
-  text-align: center;
-  opacity: 0.65;
 }
 
 .wf-copy-badge {

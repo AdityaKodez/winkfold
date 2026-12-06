@@ -225,13 +225,6 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
   );
 }
 
-export function InstallCodeBlock({ packageDownload }: { packageDownload: string }) {
-  const origin = useSyncExternalStore(subscribe, getOrigin, getServerOrigin);
-  const target = origin ? `${origin}${packageDownload}` : `https://winkfold.dev${packageDownload}`;
-
-  return <CodeBlock language="bash" code={`npm install ${target}`} />;
-}
-
 export function InteractivePreview() {
   const [reactionIndex, setReactionIndex] = useState(-1);
   const [tick, setTick] = useState(0);

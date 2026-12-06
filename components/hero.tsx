@@ -38,10 +38,10 @@ function subscribeReducedMotion(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
-export default function Hero({ faces, pieces, packageDownload }: {
+export default function Hero({ faces, pieces, packageName }: {
   faces: Avatar[];
   pieces: Avatar[];
-  packageDownload: string;
+  packageName: string;
 }) {
   const uid = useId().replace(/:/g, "");
   const reducedMotion = useSyncExternalStore(
@@ -392,7 +392,7 @@ export default function Hero({ faces, pieces, packageDownload }: {
                 </span>
 
                 <InstallCommand
-                  path={packageDownload}
+                  packageName={packageName}
                   onHoverChange={(isHovering) =>
                     setHoveredPill(isHovering ? "command" : (curr) => (curr === "command" ? null : curr))
                   }

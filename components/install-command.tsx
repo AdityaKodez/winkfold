@@ -1,22 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-
-const subscribe = () => () => {};
-const getOrigin = () => window.location.origin;
-const getServerOrigin = () => "";
+import { useEffect, useRef, useState } from "react";
 
 export default function InstallCommand({
-  path,
+  packageName,
   onHoverChange,
 }: {
-  path: string;
+  packageName: string;
   onHoverChange?: (hovering: boolean) => void;
 }) {
-  const origin = useSyncExternalStore(subscribe, getOrigin, getServerOrigin);
-  const target = origin + path;
-  const filenameStart = target.lastIndexOf("/");
-  const command = `npm i ${target}`;
+  const command = `npm i ${packageName}`;
   const code = useRef<HTMLElement>(null);
   const reset = useRef<number | undefined>(undefined);
   const attempt = useRef(0);
@@ -60,10 +53,7 @@ export default function InstallCommand({
         <span className="wf-pill-content wf-command-inner">
           <code ref={code} className="wf-command-code">
             <span className="wf-command-prefix">npm i{" "}</span>
-            <span className="wf-command-address">
-              <span className="wf-command-base"><bdi dir="ltr">{target.slice(0, filenameStart)}</bdi></span>
-              <span className="wf-command-filename">{target.slice(filenameStart)}</span>
-            </span>
+            <span className="wf-command-package">{packageName}</span>
           </code>
           <span className="wf-copy-badge" aria-hidden="true">
             <span className="wf-copy-icon">
