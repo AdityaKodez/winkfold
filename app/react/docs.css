@@ -15,7 +15,6 @@
   --docs-inline-code-bg: rgb(37 35 36 / 0.06);
   --docs-underline: rgb(37 35 36 / 0.25);
   --docs-hairline: rgb(37 35 36 / 0.1);
-  --docs-pick-ring: rgb(37 35 36 / 0.34);
   --docs-copy-check: #227a4b;
 
   --wf-ring: var(--paper);
@@ -34,7 +33,6 @@ html.dark .wf-docs {
   --docs-inline-code-bg: rgb(244 241 234 / 0.09);
   --docs-underline: rgb(244 241 234 / 0.25);
   --docs-hairline: rgb(244 241 234 / 0.12);
-  --docs-pick-ring: rgb(244 241 234 / 0.38);
   --docs-copy-check: #6ee7a8;
   --wf-overflow-bg: #18181c;
 }
@@ -85,9 +83,10 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.625rem;
-  font-weight: 630;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -98,6 +97,7 @@ html.dark .wf-docs-wildflowers {
   align-items: center;
   gap: 8px;
   color: var(--muted-ink);
+  font-family: var(--font-display);
   font-size: 0.84375rem;
   line-height: 1.4;
 }
@@ -142,26 +142,32 @@ html.dark .wf-docs-wildflowers {
 .wf-docs-sections {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 52px;
   margin-top: 48px;
 }
 
 .wf-docs-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 14px;
 }
 
 .wf-docs-section-header {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 5px;
 }
 
 .wf-docs-section-title {
   margin: 0;
   color: var(--ink);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 680;
+  letter-spacing: -0.03em;
   line-height: 1.3;
 }
 
@@ -174,11 +180,15 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-props {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 40px;
 }
 
 .wf-docs-prop {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 10px;
 }
 
@@ -192,16 +202,19 @@ html.dark .wf-docs-wildflowers {
 .wf-docs-prop-title {
   margin: 0;
   color: var(--ink);
+  font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 660;
+  letter-spacing: -0.02em;
   line-height: 1.3;
 }
 
 .wf-docs-prop-default {
   color: var(--muted-ink);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
@@ -238,8 +251,10 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-caption {
   color: var(--muted-ink);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-display);
+  font-size: 0.78125rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
@@ -289,7 +304,95 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-try {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 14px;
+}
+
+.wf-docs-try-input-wrap {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wf-docs-try-callout {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  color: var(--muted-ink);
+  cursor: pointer;
+  user-select: none;
+  transition: color 150ms var(--ease-out);
+}
+
+.wf-docs-try-callout-text {
+  font-family: var(--font-display);
+  font-size: 0.84375rem;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.wf-docs-try-arrow {
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.wf-docs-try-arrow-side {
+  display: none;
+  width: 44px;
+  height: 25px;
+  margin-top: 2px;
+}
+
+.wf-docs-try-arrow-down {
+  display: block;
+  width: 20px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.wf-docs-try-input-wrap:focus-within .wf-docs-try-callout,
+.wf-docs-try-callout:hover {
+  color: var(--ink);
+}
+
+.wf-docs-try-input-wrap:focus-within .wf-docs-try-arrow,
+.wf-docs-try-callout:hover .wf-docs-try-arrow {
+  opacity: 0.95;
+}
+
+@media (min-width: 1000px) {
+  .wf-docs-try-callout {
+    position: absolute;
+    right: calc(100% + 14px);
+    top: 0;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .wf-docs-try-arrow-side {
+    display: block;
+  }
+
+  .wf-docs-try-arrow-down {
+    display: none;
+  }
+
+  .wf-docs-try-input-wrap:focus-within .wf-docs-try-arrow-side,
+  .wf-docs-try-callout:hover .wf-docs-try-arrow-side {
+    transform: translateX(2px);
+  }
 }
 
 .wf-docs-try-input {
@@ -300,7 +403,7 @@ html.dark .wf-docs-wildflowers {
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font: inherit;
+  font-family: var(--font-display);
   font-size: 1.0625rem;
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -320,7 +423,6 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-try-row {
   gap: 18px;
-  margin-left: -5px;
 }
 
 .wf-docs-try-pick {
@@ -347,10 +449,6 @@ html.dark .wf-docs-wildflowers {
 .wf-docs-try-avatar {
   display: inline-grid;
   place-items: center;
-  padding: 5px;
-  border-radius: 18px;
-  box-shadow: 0 0 0 1.5px transparent;
-  transition: box-shadow 150ms var(--ease-out);
 }
 
 .wf-docs-try-pick .wf-docs-caption {
@@ -358,16 +456,9 @@ html.dark .wf-docs-wildflowers {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .wf-docs-try-pick:hover .wf-docs-try-avatar {
-    box-shadow: 0 0 0 1.5px var(--docs-hairline);
-  }
   .wf-docs-try-pick:hover .wf-docs-caption {
     color: var(--ink);
   }
-}
-
-.wf-docs-try-pick[aria-pressed="true"] .wf-docs-try-avatar {
-  box-shadow: 0 0 0 1.5px var(--docs-pick-ring);
 }
 
 .wf-docs-try-pick[aria-pressed="true"] .wf-docs-caption {
@@ -502,8 +593,9 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-row-name {
   color: var(--ink);
+  font-family: var(--font-display);
   font-size: 0.875rem;
-  font-weight: 560;
+  font-weight: 620;
   letter-spacing: -0.01em;
 }
 
@@ -559,8 +651,10 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-toc-label {
   color: var(--muted-ink);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-display);
+  font-size: 0.78125rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
@@ -574,7 +668,9 @@ html.dark .wf-docs-wildflowers {
 
 .wf-docs-toc-link {
   color: var(--muted-ink);
+  font-family: var(--font-display);
   font-size: 0.8125rem;
+  font-weight: 520;
   line-height: 1.4;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -587,7 +683,7 @@ html.dark .wf-docs-wildflowers {
 }
 
 .wf-docs-toc-link[aria-current] {
-  font-weight: 500;
+  font-weight: 680;
 }
 
 .wf-docs-toc-link:focus-visible {
@@ -600,9 +696,10 @@ html.dark .wf-docs-wildflowers {
   .wf-docs-link,
   .wf-docs-bare-btn,
   .wf-docs-row,
+  .wf-docs-try-callout,
+  .wf-docs-try-arrow,
   .wf-docs-try-input,
   .wf-docs-try-pick,
-  .wf-docs-try-avatar,
   .wf-docs-try-pick .wf-docs-caption,
   .wf-docs-row-copy,
   .wf-docs-row-copy svg,
@@ -610,6 +707,8 @@ html.dark .wf-docs-wildflowers {
     transition: none;
   }
   .wf-docs-bare-btn:active,
+  .wf-docs-try-input-wrap:focus-within .wf-docs-try-arrow-side,
+  .wf-docs-try-callout:hover .wf-docs-try-arrow-side,
   .wf-docs-try-pick:active {
     transform: none;
   }

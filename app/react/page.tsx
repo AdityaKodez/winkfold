@@ -186,7 +186,7 @@ export default function ReactDocsPage() {
                   <span className="wf-docs-caption">profiles</span>
                 </div>
                 <div className="wf-docs-preview-item">
-                  <Avatar name="Alice Paul" variant="bloom" size={52} motion="off" />
+                  <Avatar name="Alice Paul" variant="bloom" size={52} motion="hover" />
                   <span className="wf-docs-caption">bloom</span>
                 </div>
               </div>
@@ -318,7 +318,7 @@ export default function ReactDocsPage() {
               </div>
               <p className="wf-docs-lead">
                 Adds subtle cursor eye-tracking on blocks, reactions on profiles, and
-                tilt on doodles.
+                tilt on doodles and bloom.
               </p>
               <CodeBlock
                 language="tsx"
@@ -421,7 +421,7 @@ export default function ReactDocsPage() {
               meta="fixed palettes"
             >
               <span className="wf-docs-row-main">
-                <Avatar avatar="bloom/chuckle" size={28} motion="off" />
+                <Avatar avatar="bloom/chuckle" size={28} motion="hover" />
                 <span className="wf-docs-row-text">
                   <span className="wf-docs-row-name">
                     <span className="wf-docs-row-prefix">@winkfold/avatars/</span>bloom

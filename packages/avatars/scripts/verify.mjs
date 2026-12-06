@@ -53,6 +53,15 @@ for (const item of ALL_AVATARS) {
   }
 }
 
+// The square Tabby keeps its native head clip inside a full square backdrop.
+const tabbyOptions = { avatar: "profiles/tabby-cat", motion: "off" };
+const squareTabby = renderProfilesSvg({ ...tabbyOptions, shape: "square" });
+assert.match(squareTabby, /viewBox="8 8 104 104"/);
+assert.match(squareTabby, /<rect x="8" y="8" width="104" height="104" fill="#b4a098"\/>/);
+assert.match(squareTabby, /<clipPath id="[^"]+-head"><circle cx="60" cy="60" r="52"\s*\/><\/clipPath>/);
+assert.equal(renderAvatarSvg({ ...tabbyOptions, square: true }), squareTabby);
+assert.match(renderProfilesSvg({ ...tabbyOptions, shape: "square", background: "#ffffff" }), /<rect x="8" y="8" width="104" height="104" fill="#FFFFFF"\/>/);
+
 // 3. Determinism & independent color hashing
 const r1 = resolveAvatar({ name: "Maria Mitchell", variant: "doodles", colors: PALETTES.vivid });
 const r2 = resolveAvatar({ name: "Maria Mitchell", variant: "doodles", colors: PALETTES.vivid });
@@ -73,6 +82,32 @@ const bloomSvg = renderAvatarSvg(bloomOptions);
 assert.equal(renderAvatarSvg({ ...bloomOptions, colors: PALETTES.mono }), bloomSvg);
 assert.match(bloomSvg, /<radialGradient /);
 assert.match(renderBloomSvg({ ...bloomOptions, shape: "circle", background: "#ffffff" }), /fill="#FFFFFF"/);
+assert.match(renderBloomSvg({ ...bloomOptions, shape: "auto", background: "#ffffff" }), /<circle cx="64" cy="64" r="64" fill="#FFFFFF"\/>/);
+
+// Bloom reshapes full-bleed for circle, squircle, and square, and supports animations & interactivity.
+const bloomPoutAuto = renderBloomSvg({ avatar: "bloom/pout", shape: "auto", motion: "off" });
+const bloomPoutCircle = renderBloomSvg({ avatar: "bloom/pout", shape: "circle", motion: "off" });
+const bloomPoutSquircle = renderBloomSvg({ avatar: "bloom/pout", shape: "squircle", motion: "off" });
+const bloomPoutSquare = renderBloomSvg({ avatar: "bloom/pout", shape: "square", motion: "off" });
+assert.match(bloomPoutAuto, /viewBox="0 0 128 128"/);
+assert.match(bloomPoutAuto, /<rect x="22" y="8" width="84" height="112" rx="31"\/>/);
+assert.match(bloomPoutCircle, /viewBox="10 10 108 108"/);
+assert.match(bloomPoutCircle, /<clipPath id="[^"]+-edge"><circle cx="64" cy="64" r="54"\/><\/clipPath>/);
+assert.match(bloomPoutSquircle, /viewBox="10 10 108 108"/);
+assert.match(bloomPoutSquircle, /<clipPath id="[^"]+-edge"><rect x="10" y="10" width="108" height="108" rx="26"\/><\/clipPath>/);
+assert.match(bloomPoutSquare, /viewBox="10 10 108 108"/);
+assert.match(bloomPoutSquare, /<clipPath id="[^"]+-edge"><rect x="10" y="10" width="108" height="108"\/><\/clipPath>/);
+
+for (const item of BLOOM_AVATARS) {
+  for (const motion of ["auto", "hover", "always"]) {
+    const animated = renderBloomSvg({ avatar: item.id, motion });
+    assert.ok(animated.includes("<style>"), `Expected <style> for ${item.id} (${motion})`);
+    assert.ok(animated.includes("@keyframes "), `Expected @keyframes for ${item.id} (${motion})`);
+  }
+  const interactiveBloom = renderBloomSvg({ avatar: item.id, motion: "off", interactive: true });
+  assert.ok(interactiveBloom.includes('data-wf-interactive="true"'), `Expected interactive attr for ${item.id}`);
+  assert.ok(interactiveBloom.includes('[data-part="face"]'), `Expected interactive face CSS for ${item.id}`);
+}
 
 const bloomPair = renderToStaticMarkup(
   React.createElement(React.Fragment, null,

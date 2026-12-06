@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import {
   PALETTES,
   renderAvatarSvg,
+  resolveAvatar,
   type AvatarMotion,
   type AvatarShape,
   type AvatarVariant,
@@ -83,6 +84,8 @@ export function GET(request: NextRequest) {
           ? true
           : rawTitle.slice(0, 120);
 
+  const download = parseBoolean(params.get("download")) === true;
+
   const svg = renderAvatarSvg({
     name,
     variant,
@@ -96,15 +99,33 @@ export function GET(request: NextRequest) {
     title,
   });
 
+  const headers: Record<string, string> = {
+    "Content-Type": "image/svg+xml; charset=utf-8",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Access-Control-Allow-Origin": "*",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy":
+      "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  };
+
+  if (download) {
+    const resolved = resolveAvatar({
+      name,
+      variant,
+      avatar,
+      colors,
+      shape,
+      square,
+      background,
+    });
+    const safeSlug = resolved.slug.replace(/[^a-z0-9_-]/gi, "") || "avatar";
+    const shapeSuffix = resolved.shape === "auto" ? "" : `-${resolved.shape}`;
+    headers["Content-Disposition"] =
+      `attachment; filename="winkfold-${resolved.pack}-${safeSlug}${shapeSuffix}.svg"`;
+  }
+
   return new Response(svg, {
     status: 200,
-    headers: {
-      "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "Access-Control-Allow-Origin": "*",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy":
-        "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-    },
+    headers,
   });
 }

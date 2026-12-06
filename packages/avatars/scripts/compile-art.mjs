@@ -310,19 +310,43 @@ function compileProfile(slug, name, id, svg) {
 }
 
 function compileBloom(slug, name, id, svg) {
-  const markup = svg.match(/<svg\b[^>]*\bviewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/);
-  const baseFill = markup?.[2].match(/<rect width="128" height="128" fill="(#[\da-fA-F]{6})"\/>/);
-  if (!markup || !baseFill) {
+  const vbMatch = svg.match(/<svg\b[^>]*\bviewBox="([^"]+)"/);
+  const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
+  const bodyMatch = svg.match(/<\/style>([\s\S]*?)<\/svg>/);
+  if (!vbMatch || !styleMatch || !bodyMatch) {
     throw new Error(`Unexpected Bloom SVG structure: ${id}`);
   }
 
-  // Namespace every SVG definition so repeated inline instances can coexist.
+  const mediaBlocks = extractBalancedMediaBlocks(styleMatch[1]);
+  if (mediaBlocks.length !== 1) {
+    throw new Error(`Expected 1 @media block in Bloom ${id}, got ${mediaBlocks.length}`);
+  }
+
+  const { rules: rawRules, keyframes } = splitRulesAndKeyframes(mediaBlocks[0].inner);
+  const cleanedRules = rawRules
+    .replace(new RegExp(`\\[data-avatar="${slug}"\\]\\s*\\[data-part\\]\\{transform-box:fill-box\\}`, "g"), "")
+    .replaceAll(`[data-avatar="${slug}"]`, "{S}");
+
   const prefix = `wf-bloom-${slug}-`;
-  const body = markup[2]
+  const rawBody = bodyMatch[1];
+  const baseFill = rawBody.match(/<rect width="128" height="128" fill="(#[\da-fA-F]{6})"\/>/);
+  const clipMatch = rawBody.match(
+    new RegExp(`<clipPath id="${prefix}edge">([\\s\\S]*?)<\\/clipPath>`)
+  );
+  if (!baseFill || !clipMatch) {
+    throw new Error(`Unexpected Bloom SVG body/clipPath: ${id}`);
+  }
+
+  const defaultClip = minifySvgBody(clipMatch[1]);
+
+  // Parameterize the silhouette clipPath and namespace every SVG definition
+  // so repeated inline instances can coexist without ID collisions.
+  const body = rawBody
     .replace(/<title\b[^>]*>[\s\S]*?<\/title>/, "")
+    .replace(clipMatch[0], '<clipPath id="__ART_ID__-edge">__CLIP_SHAPE__</clipPath>')
     .replaceAll(`id="${prefix}`, 'id="__ART_ID__-')
     .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-");
-  if (!body.includes('id="__ART_ID__-edge"') || body.includes(prefix)) {
+  if (!body.includes('<clipPath id="__ART_ID__-edge">__CLIP_SHAPE__</clipPath>') || body.includes(prefix)) {
     throw new Error(`Unexpected Bloom SVG definition IDs: ${id}`);
   }
 
@@ -331,10 +355,12 @@ function compileBloom(slug, name, id, svg) {
     slug,
     pack: "bloom",
     name,
-    viewBox: markup[1],
+    viewBox: vbMatch[1],
     defaultBg: baseFill[1],
-    animRules: "",
-    keyframes: "",
+    defaultClip,
+    baseRules: "{R} [data-part]{transform-box:fill-box}",
+    animRules: cleanedRules,
+    keyframes,
     body: minifySvgBody(body),
   };
 }
@@ -359,8 +385,7 @@ async function main() {
 
   for (const item of catalog) {
     const [, slug] = item.id.split("/");
-    const artDirectory = item.pack === "bloom" ? "still" : "animated";
-    const svgPath = path.join(assetsDir, item.pack, artDirectory, `${slug}.svg`);
+    const svgPath = path.join(assetsDir, item.pack, "animated", `${slug}.svg`);
     const svg = await readFile(svgPath, "utf8");
 
     if (item.pack === "doodles") {

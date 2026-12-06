@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-bloom-smirk-title" data-avatar="smirk">
+<title id="wf-bloom-smirk-title">Smirk</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="smirk"] [data-part] { transform-box: fill-box; }
+  [data-avatar="smirk"] [data-part="expression"] { transform-origin: center; animation: bloom-smirk-expression 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  @keyframes bloom-smirk-expression {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+    14% { transform: translate(0px, 0px) rotate(0deg); }
+    23% { transform: translate(0.9px, -0.6px) rotate(-3.4deg); }
+    35% { transform: translate(0.6px, -0.4px) rotate(-2.8deg); }
+    45% { transform: translate(0px, 0px) rotate(0deg); }
+  }
+  [data-avatar="smirk"] [data-part="hair"] { transform-origin: top right; animation: bloom-smirk-hair 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  @keyframes bloom-smirk-hair {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+    15% { transform: translate(0px, 0px) rotate(0deg); }
+    25% { transform: translate(0.4px, -0.4px) rotate(-2.4deg); }
+    37% { transform: translate(0.2px, -0.2px) rotate(-1.8deg); }
+    47% { transform: translate(0px, 0px) rotate(0deg); }
+  }
+  [data-avatar="smirk"] [data-part="eye-left"],
+  [data-avatar="smirk"] [data-part="eye-right"] { transform-origin: center; animation: bloom-smirk-eyes 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  @keyframes bloom-smirk-eyes {
+    0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
+    14% { transform: translate(0px, 0px) scale(1, 1); }
+    21% { transform: translate(1.2px, -0.2px) scale(1.02, 0.88); }
+    35% { transform: translate(1.1px, -0.2px) scale(1.02, 0.9); }
+    44% { transform: translate(0px, 0px) scale(1, 1); }
+    72% { transform: translate(0px, 0px) scale(1, 1); }
+    74.5% { transform: translate(0px, 0px) scale(1.05, 0.14); }
+    77.5% { transform: translate(0px, 0px) scale(1, 1); }
+  }
+  [data-avatar="smirk"] [data-part="mouth"] { transform-origin: left center; animation: bloom-smirk-mouth 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  @keyframes bloom-smirk-mouth {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }
+    16% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }
+    24% { transform: translate(0.4px, -0.5px) rotate(-6deg) scale(1.06, 1.07); }
+    35% { transform: translate(0.3px, -0.4px) rotate(-5deg) scale(1.05, 1.05); }
+    45% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }
+  }
+}
+</style>
+<defs>
+<clipPath id="wf-bloom-smirk-edge"><circle cx="64" cy="64" r="54"/></clipPath>
+<radialGradient id="wf-bloom-smirk-wash-0" gradientUnits="userSpaceOnUse" cx="36" cy="39" r="58" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#C1E9BB"/>
+  <stop offset=".3" stop-color="#C1E9BB" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#C1E9BB" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#C1E9BB" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#C1E9BB" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wf-bloom-smirk-wash-1" gradientUnits="userSpaceOnUse" cx="62" cy="81" r="64" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#43C9BD"/>
+  <stop offset=".3" stop-color="#43C9BD" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#43C9BD" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#43C9BD" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#43C9BD" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wf-bloom-smirk-wash-2" gradientUnits="userSpaceOnUse" cx="91" cy="56" r="47" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#879FEA"/>
+  <stop offset=".3" stop-color="#879FEA" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#879FEA" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#879FEA" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#879FEA" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wf-bloom-smirk-wash-3" gradientUnits="userSpaceOnUse" cx="23" cy="92" r="49" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#9DDCDD"/>
+  <stop offset=".3" stop-color="#9DDCDD" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#9DDCDD" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#9DDCDD" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#9DDCDD" stop-opacity="0"/>
+</radialGradient>
+<filter id="wf-bloom-smirk-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".89" numOctaves="2" seed="17" stitchTiles="stitch"/>
+  <feColorMatrix type="matrix" values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .21  1 0 0 0 -.15"/>
+</filter>
+</defs>
+<g clip-path="url(#wf-bloom-smirk-edge)">
+<rect width="128" height="128" fill="#D5EEE5"/>
+<rect width="128" height="128" fill="url(#wf-bloom-smirk-wash-0)"/>
+<rect width="128" height="128" fill="url(#wf-bloom-smirk-wash-1)"/>
+<rect width="128" height="128" fill="url(#wf-bloom-smirk-wash-2)"/>
+<rect width="128" height="128" fill="url(#wf-bloom-smirk-wash-3)"/>
+<rect width="128" height="128" filter="url(#wf-bloom-smirk-grain)" opacity=".085"/>
+<g fill="#211823" color="#211823" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="hair"><path d="M63 4c-.5 8.7-6.5 14.6-17.9 18.9-2.4.9-3.1 2.8-1.8 3.7 1.2.9 3.2.6 5.8.1C65 24 72 14.3 72.4 5.9Z"/></g>
+  <g data-part="face">
+    <g data-part="expression">
+      <g data-part="eye-left"><ellipse cx="57" cy="58" rx="3.05" ry="3.05" transform="rotate(-9 57 58)"/></g>
+      <g data-part="eye-right"><ellipse cx="73" cy="57" rx="3.15" ry="3.4" transform="rotate(13 73 57)"/></g>
+      <g data-part="mouth"><path d="M54 71.8c5.9 5 13 4.6 17.8-.9l-1.6-2.4" fill="none" stroke="currentColor" stroke-width="5.35"/></g>
+    </g>
+  </g>
+</g>
+</g>
+</svg>

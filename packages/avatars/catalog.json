@@ -507,56 +507,56 @@
     "id": "bloom/chuckle",
     "pack": "bloom",
     "name": "Chuckle",
-    "src": "/art/bloom/still/chuckle.svg",
+    "src": "/art/bloom/animated/chuckle.svg",
     "still": "/art/bloom/still/chuckle.svg"
   },
   {
     "id": "bloom/peeking",
     "pack": "bloom",
     "name": "Peeking",
-    "src": "/art/bloom/still/peeking.svg",
+    "src": "/art/bloom/animated/peeking.svg",
     "still": "/art/bloom/still/peeking.svg"
   },
   {
     "id": "bloom/drowsy",
     "pack": "bloom",
     "name": "Drowsy",
-    "src": "/art/bloom/still/drowsy.svg",
+    "src": "/art/bloom/animated/drowsy.svg",
     "still": "/art/bloom/still/drowsy.svg"
   },
   {
     "id": "bloom/wink",
     "pack": "bloom",
     "name": "Wink",
-    "src": "/art/bloom/still/wink.svg",
+    "src": "/art/bloom/animated/wink.svg",
     "still": "/art/bloom/still/wink.svg"
   },
   {
     "id": "bloom/oops",
     "pack": "bloom",
     "name": "Oops",
-    "src": "/art/bloom/still/oops.svg",
+    "src": "/art/bloom/animated/oops.svg",
     "still": "/art/bloom/still/oops.svg"
   },
   {
     "id": "bloom/pout",
     "pack": "bloom",
     "name": "Pout",
-    "src": "/art/bloom/still/pout.svg",
+    "src": "/art/bloom/animated/pout.svg",
     "still": "/art/bloom/still/pout.svg"
   },
   {
     "id": "bloom/smirk",
     "pack": "bloom",
     "name": "Smirk",
-    "src": "/art/bloom/still/smirk.svg",
+    "src": "/art/bloom/animated/smirk.svg",
     "still": "/art/bloom/still/smirk.svg"
   },
   {
     "id": "bloom/giddy",
     "pack": "bloom",
     "name": "Giddy",
-    "src": "/art/bloom/still/giddy.svg",
+    "src": "/art/bloom/animated/giddy.svg",
     "still": "/art/bloom/still/giddy.svg"
   }
 ]

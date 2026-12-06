@@ -221,7 +221,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 
       const handlePointerMove = useCallback(
         (event: PointerEvent<SVGSVGElement>) => {
-          if (interactive && (pack === "blocks" || pack === "doodles")) {
+          if (interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom")) {
             const el = svgRef.current;
             if (el) {
               const rect = el.getBoundingClientRect();
@@ -253,7 +253,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 
       const handlePointerLeave = useCallback(
         (event: PointerEvent<SVGSVGElement>) => {
-          if (interactive && (pack === "blocks" || pack === "doodles")) {
+          if (interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom")) {
             const el = svgRef.current;
             if (el) {
               el.removeAttribute("data-wf-tracking");
@@ -280,7 +280,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
                 REACTION_CYCLE[cycleIndexRef.current % REACTION_CYCLE.length];
               cycleIndexRef.current += 1;
               triggerProfileReaction(next);
-            } else if (pack === "blocks" || pack === "doodles") {
+            } else if (pack === "blocks" || pack === "doodles" || pack === "bloom") {
               triggerPop();
             }
           }

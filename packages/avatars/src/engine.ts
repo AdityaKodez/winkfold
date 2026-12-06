@@ -33,7 +33,7 @@ export interface AvatarBaseOptions {
   square?: boolean;
   /** Controls built-in SVG animation playback. Defaults to "auto" (honors prefers-reduced-motion). */
   motion?: AvatarMotion;
-  /** Enables cursor eye-tracking (blocks), click/hover reactions (profiles), and playful tilt/pop (doodles). */
+  /** Enables cursor eye-tracking (blocks), click/hover reactions (profiles), and playful tilt/pop (doodles & bloom). */
   interactive?: boolean;
   /** Controlled profile reaction animation ("delight" | "curious" | "sleepy"). */
   reaction?: ProfileReaction | null;
@@ -172,7 +172,11 @@ export function resolveFromPool(
   }
 
   const effectiveViewBox =
-    item.pack === "profiles" && shape !== "auto" ? "8 8 104 104" : item.viewBox;
+    item.pack === "profiles" && shape !== "auto"
+      ? "8 8 104 104"
+      : item.pack === "bloom" && shape !== "auto"
+        ? "10 10 108 108"
+        : item.viewBox;
 
   return {
     id: item.id,
@@ -196,8 +200,6 @@ function buildCss(
   reaction: ProfileReaction | null | undefined,
   profileReactionCss?: string
 ): string {
-  if (item.pack === "bloom") return "";
-
   const rootSel = `[data-wf-id="${item.id}"]`;
   const parts: string[] = [];
 
@@ -232,7 +234,7 @@ function buildCss(
         `${rootSel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 320ms cubic-bezier(.22,1,.36,1)}` +
         `@keyframes wf-avatar-pop{0%{transform:scale(1)}35%{transform:scale(1.06,.94)}70%{transform:scale(.98,1.03)}100%{transform:scale(1)}}`
     );
-  } else if (interactive && item.pack === "doodles") {
+  } else if (interactive && (item.pack === "doodles" || item.pack === "bloom")) {
     parts.push(
       `${rootSel}[data-wf-interactive="true"] [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg));transition:transform 180ms cubic-bezier(.23,1,.32,1)}` +
         `${rootSel}[data-wf-interactive="true"][data-wf-tracking="true"] [data-part="face"]{transition:transform 55ms linear}` +
@@ -262,6 +264,7 @@ export function buildAvatarSvg(
   const motion: AvatarMotion = options.motion ?? "auto";
   const interactive = Boolean(options.interactive);
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
+  const isSquareTabby = item.id === "profiles/tabby-cat" && shape === "square";
 
   const uniqueToken = sanitizeIdToken(
     options.idPrefix ||
@@ -275,17 +278,27 @@ export function buildAvatarSvg(
       ? `<path fill="${color}" d="${item.blobPath}"/>`
       : "";
 
-  let profileClipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
-  if (item.pack === "profiles" && shape !== "auto") {
+  let clipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
+  if (item.pack === "profiles" && shape !== "auto" && !isSquareTabby) {
     if (item.clipTopY !== undefined) {
       if (shape === "squircle" || shape === "square") {
         const y = item.clipTopY;
-        profileClipShape = `<rect x="8" y="${y}" width="104" height="${+(112 - y).toFixed(2)}"/>`;
+        clipShape = `<rect x="8" y="${y}" width="104" height="${+(112 - y).toFixed(2)}"/>`;
       }
     } else if (shape === "squircle") {
-      profileClipShape = '<rect x="8" y="8" width="104" height="104" rx="25"/>';
+      clipShape = '<rect x="8" y="8" width="104" height="104" rx="25"/>';
     } else if (shape === "square") {
-      profileClipShape = '<rect x="8" y="8" width="104" height="104"/>';
+      clipShape = '<rect x="8" y="8" width="104" height="104"/>';
+    }
+  } else if (item.pack === "bloom") {
+    if (shape === "circle") {
+      clipShape = '<circle cx="64" cy="64" r="54"/>';
+    } else if (shape === "squircle") {
+      clipShape = '<rect x="10" y="10" width="108" height="108" rx="26"/>';
+    } else if (shape === "square") {
+      clipShape = '<rect x="10" y="10" width="108" height="108"/>';
+    } else {
+      clipShape = item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>';
     }
   }
 
@@ -296,7 +309,7 @@ export function buildAvatarSvg(
     .replaceAll("__INK__", inkColor ?? item.defaultInk ?? "#22204F")
     .replaceAll("__RX__", shape === "auto" ? "26" : "0")
     .replaceAll("__CLIP__", clipId)
-    .replaceAll("__CLIP_SHAPE__", profileClipShape)
+    .replaceAll("__CLIP_SHAPE__", clipShape)
     .replaceAll("__ART_ID__", uniqueToken);
 
   let innerMarkup = body;
@@ -333,7 +346,12 @@ export function buildAvatarSvg(
         `<g clip-path="url(#${frameClipId})">${body}</g>`;
     }
   } else if (item.pack === "profiles") {
-    if (shape === "auto") {
+    if (isSquareTabby) {
+      // Inset the native silhouette so the ear and nose fit inside the square.
+      innerMarkup =
+        `<rect x="8" y="8" width="104" height="104" fill="${backdropColor ?? "#b4a098"}"/>` +
+        `<g transform="translate(13 14) scale(0.84)">${body}</g>`;
+    } else if (shape === "auto") {
       if (backdropColor) {
         innerMarkup = `<circle cx="60" cy="60" r="56" fill="${backdropColor}"/>${body}`;
       }
@@ -354,17 +372,17 @@ export function buildAvatarSvg(
         `<defs><clipPath id="${frameClipId}">${shapeEl}</clipPath></defs>` +
         `<g clip-path="url(#${frameClipId})">${topBackdrop}${body}</g>`;
     }
-  } else if (item.pack === "bloom" && (shape !== "auto" || backdropColor)) {
-    const frame =
-      shape === "square"
-        ? '<rect width="128" height="128"/>'
-        : shape === "squircle"
-          ? '<rect width="128" height="128" rx="31"/>'
-          : '<circle cx="64" cy="64" r="64"/>';
-    const backdrop = backdropColor ? `<rect width="128" height="128" fill="${backdropColor}"/>` : "";
-    innerMarkup =
-      `<defs><clipPath id="${frameClipId}">${frame}</clipPath></defs>` +
-      `<g clip-path="url(#${frameClipId})">${backdrop}${body}</g>`;
+  } else if (item.pack === "bloom" && backdropColor) {
+    if (shape === "auto") {
+      innerMarkup = `<circle cx="64" cy="64" r="64" fill="${backdropColor}"/>${body}`;
+    } else {
+      innerMarkup =
+        `<defs><clipPath id="${frameClipId}">${clipShape}</clipPath></defs>` +
+        `<g clip-path="url(#${frameClipId})">` +
+        `<rect x="10" y="10" width="108" height="108" fill="${backdropColor}"/>` +
+        `${body}` +
+        `</g>`;
+    }
   }
 
   const css = buildCss(item, motion, interactive, reaction, profileReactionCss);

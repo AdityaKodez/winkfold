@@ -24,26 +24,55 @@ function toJsxAttr(value: string) {
   return /["\\{}]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
 }
 
+export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
+  return (
+    <label htmlFor={htmlFor} className="wf-docs-try-callout">
+      <span className="wf-docs-try-callout-text">Try a name</span>
+      <svg
+        viewBox="0 0 46 26"
+        fill="none"
+        aria-hidden="true"
+        className="wf-docs-try-arrow wf-docs-try-arrow-side"
+      >
+        <path d="M2.5 5.5C15 3.5 25.5 11.5 41.5 17.5" />
+        <path d="M36.8 11.8L42 17.7L34.6 19.8" />
+      </svg>
+      <svg
+        viewBox="0 0 22 18"
+        fill="none"
+        aria-hidden="true"
+        className="wf-docs-try-arrow wf-docs-try-arrow-down"
+      >
+        <path d="M3.5 3C9.5 3.5 13 8 13.5 14.5" />
+        <path d="M9.6 10.9L13.6 15.2L17.2 10.6" />
+      </svg>
+    </label>
+  );
+}
+
 export function NamePlayground() {
   const [rawName, setRawName] = useState(PLAYGROUND_FALLBACK_NAME);
   const [variant, setVariant] = useState<PlaygroundVariant>("blocks");
   const name = rawName.trim() || PLAYGROUND_FALLBACK_NAME;
-  const code = `<Avatar name=${toJsxAttr(name)} variant="${variant}"${variant === "bloom" ? "" : " interactive"} />`;
+  const code = `<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`;
 
   return (
     <div className="wf-docs-try">
-      <input
-        type="text"
-        className="wf-docs-try-input"
-        value={rawName}
-        onChange={(event) => setRawName(event.target.value)}
-        placeholder="Type a name…"
-        aria-label="Avatar name"
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        maxLength={48}
-      />
+      <div className="wf-docs-try-input-wrap">
+        <TryNameLabel htmlFor="wf-react-name-input" />
+        <input
+          id="wf-react-name-input"
+          type="text"
+          className="wf-docs-try-input"
+          value={rawName}
+          onChange={(event) => setRawName(event.target.value)}
+          placeholder="Type a name…"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={48}
+        />
+      </div>
 
       <div className="wf-docs-preview-row wf-docs-try-row" role="group" aria-label="Avatar style">
         {PLAYGROUND_VARIANTS.map((option) => (
@@ -55,7 +84,7 @@ export function NamePlayground() {
             onClick={() => setVariant(option)}
           >
             <span className="wf-docs-try-avatar">
-              <Avatar name={name} variant={option} size={56} interactive={option !== "bloom"} />
+              <Avatar name={name} variant={option} size={56} interactive />
             </span>
             <span className="wf-docs-caption">{option}</span>
           </button>
