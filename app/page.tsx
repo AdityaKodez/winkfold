@@ -11,22 +11,22 @@ function face(id: string) {
 
 const openingFaces = [
   "doodles/winking", "blocks/bright-eyed", "profiles/blue-boater",
-  "doodles/heart-eyes", "blocks/cheeky-bleb", "profiles/yellow-bow",
+  "bloom/chuckle", "doodles/heart-eyes", "blocks/cheeky-bleb", "profiles/yellow-bow",
   "doodles/sunglasses", "profiles/tabby-cat"
 ].map(face);
 
 const pieces = [
   "blocks/cheeky-bleb", "doodles/starry-grin", "profiles/flower-bob",
-  "blocks/zen-bliss", "doodles/heart-eyes", "profiles/yellow-bow",
+  "blocks/zen-bliss", "bloom/wink", "profiles/yellow-bow",
   "blocks/ecstatic-pop", "doodles/beaming", "profiles/tabby-cat",
-  "blocks/side-eye-smirk",
+  "bloom/chuckle",
   "doodles/sparkling", "profiles/floppy-dog", "blocks/manic-glee",
   "doodles/sunglasses", "profiles/blue-boater", "blocks/bright-eyed",
   "doodles/tongue-out", "profiles/round-frames", "doodles/winking",
   "blocks/wink-swagger"
 ].map(face);
 
-const packs = ["doodles", "blocks", "profiles"].map((pack) =>
+const packs = ["doodles", "blocks", "profiles", "bloom"].map((pack) =>
   catalog.filter((asset) => asset.pack === pack)
 );
 const mixed = Array.from({ length: Math.max(...packs.map((pack) => pack.length)) }, (_, i) =>

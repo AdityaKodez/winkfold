@@ -21,7 +21,7 @@ const quicksand = localFont({
 
 export const metadata: Metadata = {
   title: "Winkfold — Animated avatars",
-  description: "Meet 72 expressive SVG avatars in three illustrated collections. Pick one up and play."
+  description: "Meet 80 expressive SVG avatars across Doodles, Blocks, Profiles, and Bloom. Pick one up and play."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

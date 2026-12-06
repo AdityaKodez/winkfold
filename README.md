@@ -9,7 +9,7 @@ npm run dev
 
 ## Library (`@winkfold/avatars`)
 
-The npm workspace `@winkfold/avatars` ships 72 handcrafted animated SVGs across three styles (**Doodles**, **Blocks**, **Profiles**) as a zero-dependency React & core JS library:
+The npm workspace `@winkfold/avatars` ships 80 handcrafted SVGs across four styles (**Doodles**, **Blocks**, **Profiles**, **Bloom**) as a zero-dependency React & core JS library:
 
 ```tsx
 import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
@@ -18,7 +18,7 @@ import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
 ```
 
 - **Drop-in `boring-avatars` API:** `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, and `reaction`.
-- **Tree-shakeable subpaths:** `@winkfold/avatars/blocks`, `@winkfold/avatars/doodles`, `@winkfold/avatars/profiles`, and zero-React `@winkfold/avatars/core`.
+- **Tree-shakeable subpaths:** `@winkfold/avatars/blocks`, `@winkfold/avatars/doodles`, `@winkfold/avatars/profiles`, `@winkfold/avatars/bloom`, and zero-React `@winkfold/avatars/core`.
 - **Live SVG endpoint:** `GET /api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle` returns `image/svg+xml`.
 - Read the interactive React docs at `/react`, or inspect the catalog at `/api/avatars`.
 

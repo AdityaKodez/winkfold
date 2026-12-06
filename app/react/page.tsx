@@ -164,7 +164,8 @@ export default function ReactDocsPage() {
               </div>
               <p className="wf-docs-lead">
                 Chooses the collection: <code>doodles</code>, <code>blocks</code>,{" "}
-                <code>profiles</code>, or <code>all</code>.
+                <code>profiles</code>, or <code>bloom</code>. The default <code>all</code> pool
+                includes Doodles, Blocks, and Profiles.
               </p>
               <CodeBlock
                 language="tsx"
@@ -183,6 +184,10 @@ export default function ReactDocsPage() {
                 <div className="wf-docs-preview-item">
                   <Avatar name="Alice Paul" variant="profiles" size={52} motion="hover" />
                   <span className="wf-docs-caption">profiles</span>
+                </div>
+                <div className="wf-docs-preview-item">
+                  <Avatar name="Alice Paul" variant="bloom" size={52} motion="off" />
+                  <span className="wf-docs-caption">bloom</span>
                 </div>
               </div>
             </div>
@@ -407,6 +412,21 @@ export default function ReactDocsPage() {
                   <span className="wf-docs-row-desc">
                     <code>DoodlesAvatar</code> · 20 faces
                   </span>
+                </span>
+              </span>
+            </CopyImportRow>
+
+            <CopyImportRow
+              copy={`import { BloomAvatar } from "@winkfold/avatars/bloom";`}
+              meta="fixed palettes"
+            >
+              <span className="wf-docs-row-main">
+                <Avatar avatar="bloom/chuckle" size={28} motion="off" />
+                <span className="wf-docs-row-text">
+                  <span className="wf-docs-row-name">
+                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>bloom
+                  </span>
+                  <span className="wf-docs-row-desc"><code>BloomAvatar</code> · 8 gradient faces</span>
                 </span>
               </span>
             </CopyImportRow>

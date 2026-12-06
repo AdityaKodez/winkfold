@@ -10,18 +10,20 @@ import {
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
+import { BloomAvatar, BLOOM_AVATARS, renderBloomSvg } from "../dist/bloom.js";
 import { BlocksAvatar, BLOCKS_AVATARS, renderBlocksSvg } from "../dist/blocks.js";
 import { DoodlesAvatar, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
 import { ProfilesAvatar, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 
 // 1. Catalog counts
-assert.equal(ALL_AVATARS.length, 72);
+assert.equal(ALL_AVATARS.length, 80);
+assert.equal(BLOOM_AVATARS.length, 8);
 assert.equal(DOODLES_AVATARS.length, 20);
 assert.equal(BLOCKS_AVATARS.length, 20);
 assert.equal(PROFILES_AVATARS.length, 32);
 
 // 2. Every avatar x every shape x every motion renders cleanly with zero unresolved tokens
-const unresolvedTokens = ["__BLOB__", "__BG__", "__SKIN__", "__INK__", "__RX__", "__CLIP__", "__CLIP_SHAPE__", "{S}", "{R}"];
+const unresolvedTokens = ["__BLOB__", "__BG__", "__SKIN__", "__INK__", "__RX__", "__CLIP__", "__CLIP_SHAPE__", "__ART_ID__", "{S}", "{R}"];
 for (const item of ALL_AVATARS) {
   for (const shape of ["auto", "circle", "squircle", "square"]) {
     for (const motion of ["auto", "hover", "always", "off"]) {
@@ -57,6 +59,33 @@ const r2 = resolveAvatar({ name: "Maria Mitchell", variant: "doodles", colors: P
 assert.equal(r1.id, r2.id);
 assert.equal(r1.color, r2.color);
 assert.equal(hashSeed("Maria Mitchell"), hashSeed("Maria Mitchell"));
+
+// Bloom retains the painted gradients and keeps the original seed pool stable.
+const legacyPool = ALL_AVATARS.filter((avatar) => avatar.pack !== "bloom");
+for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
+  const originalId = legacyPool[hashSeed(name) % legacyPool.length].id;
+  assert.equal(resolveAvatar({ name }).id, originalId);
+  assert.equal(resolveAvatar({ name, variant: "all" }).id, originalId);
+  assert.equal(resolveAvatar({ name, variant: "bloom" }).pack, "bloom");
+}
+const bloomOptions = { avatar: "bloom/chuckle", motion: "off" };
+const bloomSvg = renderAvatarSvg(bloomOptions);
+assert.equal(renderAvatarSvg({ ...bloomOptions, colors: PALETTES.mono }), bloomSvg);
+assert.match(bloomSvg, /<radialGradient /);
+assert.match(renderBloomSvg({ ...bloomOptions, shape: "circle", background: "#ffffff" }), /fill="#FFFFFF"/);
+
+const bloomPair = renderToStaticMarkup(
+  React.createElement(React.Fragment, null,
+    React.createElement(BloomAvatar, bloomOptions),
+    React.createElement(Avatar, bloomOptions))
+);
+const bloomIds = [...bloomPair.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+assert.ok(bloomIds.length > 2);
+const uniqueBloomIds = new Set(bloomIds);
+assert.equal(uniqueBloomIds.size, bloomIds.length);
+for (const match of bloomPair.matchAll(/url\(#([^)]+)\)/g)) {
+  assert.ok(uniqueBloomIds.has(match[1]), `Missing Bloom definition ${match[1]}`);
+}
 
 // 4. WCAG contrast ink on doodles
 assert.equal(pickContrastInk("#111827"), "#FAF9F5");

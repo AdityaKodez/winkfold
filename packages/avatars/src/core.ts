@@ -1,6 +1,7 @@
 import {
   ALL_AVATARS,
   BLOCKS_AVATARS,
+  BLOOM_AVATARS,
   DOODLES_AVATARS,
   PROFILES_AVATARS,
   PROFILES_REACTION_CSS,
@@ -33,6 +34,7 @@ export type {
   AvatarShape,
   AvatarVariant,
   BlockAvatarId,
+  BloomAvatarId,
   CompiledAvatar,
   DoodleAvatarId,
   ProfileAvatarId,
@@ -44,6 +46,7 @@ export type { AvatarBaseOptions, BuiltAvatarSvg, PaletteName, ResolvedAvatar };
 export {
   ALL_AVATARS,
   BLOCKS_AVATARS,
+  BLOOM_AVATARS,
   DOODLES_AVATARS,
   PALETTES,
   PROFILES_AVATARS,

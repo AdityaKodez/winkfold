@@ -4,9 +4,9 @@ Drop-in animated, interactive, deterministic SVG avatars for React and the web �
 
 - **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, and Node/Edge.
 - **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, and `reaction`.
-- **72 handcrafted characters × custom palettes** — 3 styles (`doodles`, `blocks`, `profiles`) with automatic WCAG contrast ink.
+- **80 handcrafted characters** — Doodles, Blocks, and Profiles support custom palettes. Bloom uses fixed, hand-painted gradients.
 - **Interactive micro-delight** — cursor eye-tracking on `blocks`, click/hover reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`.
-- **Tree-shakeable subpaths** — import only `@winkfold/avatars/blocks`, `/doodles`, `/profiles`, or zero-React `/core`.
+- **Tree-shakeable subpaths** — import only `@winkfold/avatars/blocks`, `/doodles`, `/profiles`, `/bloom`, or zero-React `/core`.
 
 ## Quick start
 
@@ -36,11 +36,14 @@ export function UserBadge() {
 }
 ```
 
+Choose `variant="bloom"` or a specific ID such as `avatar="bloom/chuckle"` for Bloom. The default name-based selection continues to use Doodles, Blocks, and Profiles.
+
 ## Tree-shakeable imports
 
 ```tsx
 import { BlocksAvatar } from "@winkfold/avatars/blocks";
 import { DoodlesAvatar } from "@winkfold/avatars/doodles";
 import { ProfilesAvatar } from "@winkfold/avatars/profiles";
+import { BloomAvatar } from "@winkfold/avatars/bloom";
 import { renderAvatarSvg, resolveAvatar } from "@winkfold/avatars/core";
 ```

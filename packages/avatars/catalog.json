@@ -502,5 +502,61 @@
     "name": "Yellow hard hat",
     "src": "/art/profiles/animated/yellow-hard-hat.svg",
     "still": "/art/profiles/still/yellow-hard-hat.svg"
+  },
+  {
+    "id": "bloom/chuckle",
+    "pack": "bloom",
+    "name": "Chuckle",
+    "src": "/art/bloom/still/chuckle.svg",
+    "still": "/art/bloom/still/chuckle.svg"
+  },
+  {
+    "id": "bloom/peeking",
+    "pack": "bloom",
+    "name": "Peeking",
+    "src": "/art/bloom/still/peeking.svg",
+    "still": "/art/bloom/still/peeking.svg"
+  },
+  {
+    "id": "bloom/drowsy",
+    "pack": "bloom",
+    "name": "Drowsy",
+    "src": "/art/bloom/still/drowsy.svg",
+    "still": "/art/bloom/still/drowsy.svg"
+  },
+  {
+    "id": "bloom/wink",
+    "pack": "bloom",
+    "name": "Wink",
+    "src": "/art/bloom/still/wink.svg",
+    "still": "/art/bloom/still/wink.svg"
+  },
+  {
+    "id": "bloom/oops",
+    "pack": "bloom",
+    "name": "Oops",
+    "src": "/art/bloom/still/oops.svg",
+    "still": "/art/bloom/still/oops.svg"
+  },
+  {
+    "id": "bloom/pout",
+    "pack": "bloom",
+    "name": "Pout",
+    "src": "/art/bloom/still/pout.svg",
+    "still": "/art/bloom/still/pout.svg"
+  },
+  {
+    "id": "bloom/smirk",
+    "pack": "bloom",
+    "name": "Smirk",
+    "src": "/art/bloom/still/smirk.svg",
+    "still": "/art/bloom/still/smirk.svg"
+  },
+  {
+    "id": "bloom/giddy",
+    "pack": "bloom",
+    "name": "Giddy",
+    "src": "/art/bloom/still/giddy.svg",
+    "still": "/art/bloom/still/giddy.svg"
   }
 ]

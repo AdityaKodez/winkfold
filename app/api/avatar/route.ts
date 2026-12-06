@@ -8,7 +8,7 @@ import {
   type PaletteName,
 } from "@winkfold/avatars/core";
 
-const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles"]);
+const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom"]);
 const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 

@@ -49,6 +49,8 @@ const requiredPaths = [
   "dist/blocks.js",
   "dist/doodles.js",
   "dist/profiles.js",
+  "dist/bloom.js",
+  "dist/bloom.d.ts",
   "catalog.json",
 ];
 for (const required of requiredPaths) {

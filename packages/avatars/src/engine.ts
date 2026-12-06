@@ -19,13 +19,13 @@ import {
 export interface AvatarBaseOptions {
   /** Deterministic seed string (username, email, user ID, etc.). */
   name?: string;
-  /** Choose an illustrated style pack, or "all" to draw from all 72 avatars. */
+  /** Choose a pack, or "all" for the original Doodles, Blocks, and Profiles pool. */
   variant?: AvatarVariant;
   /** Pick a specific character by full ID ("doodles/winking") or slug ("winking"). */
   avatar?: AvatarId | (string & {});
   /** Pixel size or CSS length (defaults to 40). */
   size?: number | string;
-  /** Custom hex/CSS color palette array (boring-avatars compatible) or built-in palette name. */
+  /** Custom or built-in palette. Bloom retains its painted colors. */
   colors?: readonly string[] | PaletteName;
   /** Container framing shape across all packs. */
   shape?: AvatarShape;
@@ -41,7 +41,7 @@ export interface AvatarBaseOptions {
   background?: string;
   /** Accessible <title>. Pass true to use name/character name, a string for custom text, or false to omit. */
   title?: boolean | string;
-  /** Optional unique ID prefix for clipPaths (auto-generated when omitted). */
+  /** Optional prefix for SVG definition IDs (auto-generated when omitted). */
   idPrefix?: string;
 }
 
@@ -142,7 +142,8 @@ export function resolveFromPool(
     const filtered =
       options.variant && options.variant !== "all"
         ? pool.filter((entry) => entry.pack === options.variant)
-        : pool;
+        // Bloom is opt-in so existing seeds keep their original avatar.
+        : pool.filter((entry) => entry.pack !== "bloom");
     const candidates = filtered.length > 0 ? filtered : pool;
     const index = hashSeed(seed) % candidates.length;
     item = candidates[index] ?? candidates[0];
@@ -195,6 +196,8 @@ function buildCss(
   reaction: ProfileReaction | null | undefined,
   profileReactionCss?: string
 ): string {
+  if (item.pack === "bloom") return "";
+
   const rootSel = `[data-wf-id="${item.id}"]`;
   const parts: string[] = [];
 
@@ -293,7 +296,8 @@ export function buildAvatarSvg(
     .replaceAll("__INK__", inkColor ?? item.defaultInk ?? "#22204F")
     .replaceAll("__RX__", shape === "auto" ? "26" : "0")
     .replaceAll("__CLIP__", clipId)
-    .replaceAll("__CLIP_SHAPE__", profileClipShape);
+    .replaceAll("__CLIP_SHAPE__", profileClipShape)
+    .replaceAll("__ART_ID__", uniqueToken);
 
   let innerMarkup = body;
 
@@ -350,6 +354,17 @@ export function buildAvatarSvg(
         `<defs><clipPath id="${frameClipId}">${shapeEl}</clipPath></defs>` +
         `<g clip-path="url(#${frameClipId})">${topBackdrop}${body}</g>`;
     }
+  } else if (item.pack === "bloom" && (shape !== "auto" || backdropColor)) {
+    const frame =
+      shape === "square"
+        ? '<rect width="128" height="128"/>'
+        : shape === "squircle"
+          ? '<rect width="128" height="128" rx="31"/>'
+          : '<circle cx="64" cy="64" r="64"/>';
+    const backdrop = backdropColor ? `<rect width="128" height="128" fill="${backdropColor}"/>` : "";
+    innerMarkup =
+      `<defs><clipPath id="${frameClipId}">${frame}</clipPath></defs>` +
+      `<g clip-path="url(#${frameClipId})">${backdrop}${body}</g>`;
   }
 
   const css = buildCss(item, motion, interactive, reaction, profileReactionCss);

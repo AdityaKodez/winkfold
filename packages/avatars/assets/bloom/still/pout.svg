@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-bloom-pout-title">
+<title id="wf-bloom-pout-title">Pout</title>
+<defs>
+<clipPath id="wf-bloom-pout-edge"><rect x="22" y="8" width="84" height="112" rx="31"/></clipPath>
+<radialGradient id="wf-bloom-pout-wash-0" gradientUnits="userSpaceOnUse" cx="49" cy="31" r="66" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#FEA0B4"/>
+  <stop offset=".3" stop-color="#FEA0B4" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#FEA0B4" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#FEA0B4" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#FEA0B4" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wf-bloom-pout-wash-1" gradientUnits="userSpaceOnUse" cx="69" cy="76" r="60" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#D48BF1"/>
+  <stop offset=".3" stop-color="#D48BF1" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#D48BF1" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#D48BF1" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#D48BF1" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wf-bloom-pout-wash-2" gradientUnits="userSpaceOnUse" cx="88" cy="107" r="55" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#9475DF"/>
+  <stop offset=".3" stop-color="#9475DF" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#9475DF" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#9475DF" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#9475DF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wf-bloom-pout-wash-3" gradientUnits="userSpaceOnUse" cx="31" cy="96" r="47" color-interpolation="sRGB">
+  <stop offset="0" stop-color="#F8BDCB"/>
+  <stop offset=".3" stop-color="#F8BDCB" stop-opacity=".94"/>
+  <stop offset=".58" stop-color="#F8BDCB" stop-opacity=".62"/>
+  <stop offset=".82" stop-color="#F8BDCB" stop-opacity=".23"/>
+  <stop offset="1" stop-color="#F8BDCB" stop-opacity="0"/>
+</radialGradient>
+<filter id="wf-bloom-pout-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".89" numOctaves="2" seed="17" stitchTiles="stitch"/>
+  <feColorMatrix type="matrix" values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .21  1 0 0 0 -.15"/>
+</filter>
+</defs>
+<g clip-path="url(#wf-bloom-pout-edge)">
+<rect width="128" height="128" fill="#F3D9E8"/>
+<rect width="128" height="128" fill="url(#wf-bloom-pout-wash-0)"/>
+<rect width="128" height="128" fill="url(#wf-bloom-pout-wash-1)"/>
+<rect width="128" height="128" fill="url(#wf-bloom-pout-wash-2)"/>
+<rect width="128" height="128" fill="url(#wf-bloom-pout-wash-3)"/>
+<rect width="128" height="128" filter="url(#wf-bloom-pout-grain)" opacity=".085"/>
+<g fill="#211823" color="#211823" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M26 20c7 4 14 2 19-2 4-4 8-8 10-15l7 1c-1 4-3 8-5 12 7-3 13-4 20-2l9 7c-15-3-25 0-34 5.5-9 5.5-18 5.5-28 1.5Z"/>
+  <path d="M51 59q4.4 1.4 9.1-.1m9.1-.4q5.3 1.1 9-.8" fill="none" stroke="currentColor" stroke-width="5.9"/><path d="M57 77q5.5-6.5 13-3.7" fill="none" stroke="currentColor" stroke-width="5.9"/>
+</g>
+</g>
+</svg>

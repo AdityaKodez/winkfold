@@ -40,6 +40,10 @@
       "types": "./dist/profiles.d.ts",
       "import": "./dist/profiles.js"
     },
+    "./bloom": {
+      "types": "./dist/bloom.d.ts",
+      "import": "./dist/bloom.js"
+    },
     "./catalog": "./catalog.json",
     "./assets/*": "./assets/*"
   },

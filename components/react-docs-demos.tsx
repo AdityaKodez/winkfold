@@ -16,7 +16,7 @@ const getServerOrigin = () => "";
 
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 
-const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles"] as const;
+const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom"] as const;
 type PlaygroundVariant = (typeof PLAYGROUND_VARIANTS)[number];
 const PLAYGROUND_FALLBACK_NAME = "Maria Mitchell";
 
@@ -28,7 +28,7 @@ export function NamePlayground() {
   const [rawName, setRawName] = useState(PLAYGROUND_FALLBACK_NAME);
   const [variant, setVariant] = useState<PlaygroundVariant>("blocks");
   const name = rawName.trim() || PLAYGROUND_FALLBACK_NAME;
-  const code = `<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`;
+  const code = `<Avatar name=${toJsxAttr(name)} variant="${variant}"${variant === "bloom" ? "" : " interactive"} />`;
 
   return (
     <div className="wf-docs-try">
@@ -55,7 +55,7 @@ export function NamePlayground() {
             onClick={() => setVariant(option)}
           >
             <span className="wf-docs-try-avatar">
-              <Avatar name={name} variant={option} size={56} interactive />
+              <Avatar name={name} variant={option} size={56} interactive={option !== "bloom"} />
             </span>
             <span className="wf-docs-caption">{option}</span>
           </button>
