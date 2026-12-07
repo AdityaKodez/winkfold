@@ -114,7 +114,7 @@ export default function DocsPage() {
           <SponsorSlot
             sponsor={titleSponsor}
             href="/sponsor/checkout/title"
-            label={titleSponsor ? "Sponsored" : "Title sponsor"}
+            label={titleSponsor ? "Sponsor" : "Title sponsor"}
             placeholder="Your brand"
             placeholderTagline="A short one-line tagline about what you’re building."
             hint="Become the Title Sponsor · $49 for 3 months"

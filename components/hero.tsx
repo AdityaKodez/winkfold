@@ -136,6 +136,17 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
 
       <div className="wf-overlay">
         <div className="wf-center">
+          <BlurReveal delay={0.04} y={6} blur={5} className="wf-hero-sponsor">
+            <SponsorSlot
+              sponsor={titleSponsor}
+              href="/sponsor/checkout/title"
+              label="Supported by"
+              placeholder="Your brand"
+              hint="Become the Title Sponsor · $49 for 3 months"
+              variant="hero"
+            />
+          </BlurReveal>
+
           <h1 className="wf-headline">
             <span className="wf-headline-line">
               <BlurText text="A little more human." delay={0.1} stagger={0.045} />
@@ -394,17 +405,6 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
                 />
               </nav>
             </motion.div>
-          </BlurReveal>
-
-          <BlurReveal delay={0.64} y={8} blur={6} className="wf-hero-sponsor">
-            <SponsorSlot
-              sponsor={titleSponsor}
-              href="/sponsor/checkout/title"
-              label="Supported by"
-              placeholder="Your brand"
-              hint="Become the Title Sponsor · $49 for 3 months"
-              variant="hero"
-            />
           </BlurReveal>
         </div>
       </div>

@@ -19,7 +19,7 @@ import {
 
 export const runtime = "nodejs";
 
-const sessionLifetime = 24 * 60 * 60 * 1000;
+const sessionLifetime = 30 * 60 * 1000;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const maxLogoBytes = 512 * 1024;
 

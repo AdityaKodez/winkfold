@@ -3,7 +3,26 @@ import Link from "next/link";
 import { isSponsorActive, type Sponsor } from "@/lib/title-sponsor";
 import "./sponsor-pill.css";
 
-export type SponsorBadgeVariant = "hero" | "banner" | "pill" | "inline" | "compact" | "bare";
+export type SponsorBadgeVariant = "hero" | "banner" | "inline" | "compact" | "bare";
+
+function ExternalArrow() {
+  return (
+    <svg
+      className="wf-sponsor-badge-arrow"
+      viewBox="0 0 12 12"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3.5 8.5 8.5 3.5M4.25 3.5h4.25v4.25"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 interface SponsorPillProps {
   sponsor: Sponsor;
@@ -15,14 +34,14 @@ interface SponsorPillProps {
 export default function SponsorPill({
   sponsor,
   label = "Supported by",
-  variant = "pill",
+  variant = "inline",
   className,
 }: SponsorPillProps) {
   const classes = ["wf-sponsor-badge", `wf-sponsor-badge-${variant}`, className]
     .filter(Boolean)
     .join(" ");
 
-  if (variant === "banner") {
+  if (variant === "hero") {
     return (
       <a
         href={sponsor.href}
@@ -30,38 +49,59 @@ export default function SponsorPill({
         rel="sponsored noopener noreferrer"
         className={classes}
         title={sponsor.tagline ? `${sponsor.name} — ${sponsor.tagline}` : sponsor.name}
-        aria-label={`Sponsored by ${sponsor.name}`}
+        aria-label={`${label} ${sponsor.name}`}
       >
-        <span className="wf-sponsor-banner-main">
+        {label && <span className="wf-sponsor-badge-label">{label}</span>}
+        <span className="wf-sponsor-badge-brand">
           {sponsor.logo && (
             <Image
               src={sponsor.logo}
               alt=""
-              width={22}
-              height={22}
+              width={17}
+              height={17}
+              className="wf-sponsor-badge-mark"
+            />
+          )}
+          <span className="wf-sponsor-badge-name">{sponsor.name}</span>
+        </span>
+        <ExternalArrow />
+      </a>
+    );
+  }
+
+  if (variant === "banner") {
+    return (
+      <div className="wf-sponsor-block">
+        <span className="wf-sponsor-block-eyebrow">{label || "Sponsor"}</span>
+        <a
+          href={sponsor.href}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          className={classes}
+          aria-label={`Sponsored by ${sponsor.name}`}
+        >
+          {sponsor.logo && (
+            <Image
+              src={sponsor.logo}
+              alt=""
+              width={16}
+              height={16}
               className="wf-sponsor-banner-mark"
             />
           )}
           <span className="wf-sponsor-banner-copy">
             <span className="wf-sponsor-badge-name">{sponsor.name}</span>
             {sponsor.tagline && (
-              <>
-                <span className="wf-sponsor-banner-dot" aria-hidden="true">·</span>
-                <span className="wf-sponsor-banner-tagline">{sponsor.tagline}</span>
-              </>
+              <span className="wf-sponsor-banner-tagline">{sponsor.tagline}</span>
             )}
+            <ExternalArrow />
           </span>
-        </span>
-        <span className="wf-sponsor-banner-tag">
-          <span>{label || "Sponsored"}</span>
-          <span className="wf-sponsor-badge-arrow" aria-hidden="true">↗</span>
-        </span>
-      </a>
+        </a>
+      </div>
     );
   }
 
-  const iconSize = variant === "compact" || variant === "bare" ? 13 : variant === "inline" ? 14 : 16;
-  const showDivider = Boolean(label) && variant !== "compact" && variant !== "bare";
+  const iconSize = variant === "compact" || variant === "bare" ? 13 : 14;
 
   return (
     <a
@@ -73,7 +113,6 @@ export default function SponsorPill({
       aria-label={`${label ? `${label} ` : ""}${sponsor.name}`}
     >
       {label && <span className="wf-sponsor-badge-label">{label}</span>}
-      {showDivider && <span className="wf-sponsor-badge-sep" aria-hidden="true" />}
       <span className="wf-sponsor-badge-brand">
         {sponsor.logo && (
           <Image
@@ -89,11 +128,7 @@ export default function SponsorPill({
           <span className="wf-sponsor-inline-tagline">— {sponsor.tagline}</span>
         )}
       </span>
-      {variant !== "compact" && (
-        <span className="wf-sponsor-badge-arrow" aria-hidden="true">
-          ↗
-        </span>
-      )}
+      {variant !== "compact" && <ExternalArrow />}
     </a>
   );
 }
@@ -116,7 +151,7 @@ export function SponsorSlot({
   placeholder = "Your brand",
   placeholderTagline,
   hint,
-  variant = "pill",
+  variant = "inline",
   className,
 }: SponsorSlotProps) {
   if (isSponsorActive(sponsor)) {
@@ -139,7 +174,7 @@ export function SponsorSlot({
     .filter(Boolean)
     .join(" ");
 
-  if (variant === "banner") {
+  if (variant === "hero") {
     return (
       <Link
         href={href}
@@ -147,27 +182,38 @@ export function SponsorSlot({
         title={hint ?? `${placeholder} — sponsor this spot`}
         aria-label={hint ?? `Sponsor this spot (${placeholder})`}
       >
-        <span className="wf-sponsor-banner-main">
-          <span className="wf-sponsor-banner-blank" aria-hidden="true" />
-          <span className="wf-sponsor-banner-copy">
-            <span className="wf-sponsor-badge-dotted">{placeholder}</span>
-            {placeholderTagline && (
-              <>
-                <span className="wf-sponsor-banner-dot" aria-hidden="true">·</span>
-                <span className="wf-sponsor-banner-tagline">{placeholderTagline}</span>
-              </>
-            )}
-          </span>
+        {label && <span className="wf-sponsor-badge-label">{label}</span>}
+        <span className="wf-sponsor-badge-brand">
+          <span className="wf-sponsor-badge-blank" aria-hidden="true" />
+          <span className="wf-sponsor-badge-dotted">{placeholder}</span>
         </span>
-        <span className="wf-sponsor-banner-tag">
-          <span>{label || "Title sponsor"}</span>
-          <span className="wf-sponsor-badge-arrow" aria-hidden="true">↗</span>
-        </span>
+        <ExternalArrow />
       </Link>
     );
   }
 
-  const showDivider = Boolean(label) && variant !== "compact" && variant !== "bare";
+  if (variant === "banner") {
+    return (
+      <div className="wf-sponsor-block">
+        <span className="wf-sponsor-block-eyebrow">{label || "Title sponsor"}</span>
+        <Link
+          href={href}
+          className={classes}
+          title={hint ?? `${placeholder} — sponsor this spot`}
+          aria-label={hint ?? `Sponsor this spot (${placeholder})`}
+        >
+          <span className="wf-sponsor-banner-blank" aria-hidden="true" />
+          <span className="wf-sponsor-banner-copy">
+            <span className="wf-sponsor-badge-dotted">{placeholder}</span>
+            {placeholderTagline && (
+              <span className="wf-sponsor-banner-tagline">{placeholderTagline}</span>
+            )}
+            <ExternalArrow />
+          </span>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <Link
@@ -177,16 +223,11 @@ export function SponsorSlot({
       aria-label={hint ?? `Sponsor this spot (${placeholder})`}
     >
       {label && <span className="wf-sponsor-badge-label">{label}</span>}
-      {showDivider && <span className="wf-sponsor-badge-sep" aria-hidden="true" />}
       <span className="wf-sponsor-badge-brand">
         <span className="wf-sponsor-badge-blank" aria-hidden="true" />
         <span className="wf-sponsor-badge-dotted">{placeholder}</span>
       </span>
-      {variant !== "compact" && (
-        <span className="wf-sponsor-badge-arrow" aria-hidden="true">
-          ↗
-        </span>
-      )}
+      {variant !== "compact" && <ExternalArrow />}
     </Link>
   );
 }

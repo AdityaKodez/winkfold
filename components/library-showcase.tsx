@@ -11,9 +11,10 @@ import {
 } from "@winkfold/avatars/core";
 import CodeBlock from "./code-block";
 import { TryNameLabel } from "./docs-demos";
+import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 import { PACKS } from "@/lib/avatar-packs";
-import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
 
 export interface LibraryAvatarItem {
   readonly id: string;
@@ -250,7 +251,7 @@ export default function LibraryShowcase({
           <SponsorSlot
             sponsor={titleSponsor}
             href="/sponsor/checkout/title"
-            label={titleSponsor ? "Sponsored" : "Title sponsor"}
+            label={titleSponsor ? "Sponsor" : "Title sponsor"}
             placeholder="Your brand"
             placeholderTagline="A short one-line tagline about what you’re building."
             hint="Become the Title Sponsor · $49 for 3 months"
@@ -456,6 +457,7 @@ export default function LibraryShowcase({
           const items = itemsByPack[pack.id];
           const zipHref = buildZipHref(pack.id, shape);
           const sponsor = packSponsors[pack.id];
+          const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
 
           return (
             <section
@@ -471,13 +473,14 @@ export default function LibraryShowcase({
                   <span className="wf-docs-prop-default">
                     {items.length} {pack.unit}
                   </span>
+                  <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
                   <SponsorSlot
                     sponsor={sponsor}
                     href={`/sponsor/checkout/${pack.id}`}
-                    label={sponsor ? "Sponsored by" : ""}
+                    label={activeSponsor ? "by" : ""}
                     placeholder="Your brand"
                     hint={`Sponsor ${pack.label} · $9 / month`}
-                    variant="inline"
+                    variant="bare"
                   />
                 </div>
 
@@ -494,6 +497,13 @@ export default function LibraryShowcase({
               </div>
 
               <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
+                {activeSponsor && (
+                  <PackSponsorCard
+                    pack={pack.id}
+                    packLabel={pack.label}
+                    sponsor={activeSponsor}
+                  />
+                )}
                 {items.map((item) => {
                   const isCopied = copiedId === item.id;
                   const isLocated = locatedId === item.id;

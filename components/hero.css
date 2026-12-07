@@ -274,14 +274,14 @@ html.dark .wf-hero {
 
 /* ── Gooey Actions Bar (Library + Bridge + Install Command) ───────────── */
 
+.wf-hero-sponsor {
+  max-width: 100%;
+  margin-bottom: 18px;
+}
+
 .wf-actions-wrap {
   max-width: 100%;
   margin-top: 24px;
-}
-
-.wf-hero-sponsor {
-  max-width: 100%;
-  margin-top: 26px;
 }
 
 .wf-actions {
@@ -535,7 +535,7 @@ html.dark .wf-hero {
   .wf-face-tag { font-size: 0.6875rem; padding: 4px 9px; bottom: calc(100% + 10px); }
   .wf-description { margin-top: 14px; }
   .wf-actions-wrap { margin-top: 20px; width: 100%; }
-  .wf-hero-sponsor { margin-top: 22px; }
+  .wf-hero-sponsor { margin-bottom: 14px; }
   .wf-actions-impact { width: 100%; }
   .wf-actions {
     flex-direction: column;

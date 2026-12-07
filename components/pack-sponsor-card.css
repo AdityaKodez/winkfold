@@ -1,0 +1,263 @@
+/* Sculpted nested-tray botanical sponsor card for /library pack grids */
+
+.wf-pack-card-item {
+  grid-column: span 3;
+  display: grid;
+  padding-right: 10px;
+  min-width: 0;
+}
+
+.wf-pack-card-tray {
+  --pc-tray-bg: #f3f2ee;
+  --pc-tray-ring: rgb(37 35 36 / 0.065);
+  --pc-tray-inset: rgb(37 35 36 / 0.045);
+  --pc-card-top: #ffffff;
+  --pc-card-bot: #faf9f6;
+  --pc-card-hover-top: #ffffff;
+  --pc-card-hover-bot: #f7f5f0;
+  --pc-bevel-top: rgb(255 255 255 / 0.95);
+  --pc-bevel-bot: rgb(37 35 36 / 0.045);
+  --pc-card-shadow:
+    0 1px 2px rgb(37 35 36 / 0.06),
+    0 4px 12px -2px rgb(37 35 36 / 0.055),
+    0 0 0 1px rgb(37 35 36 / 0.055);
+  --pc-card-hover-shadow:
+    0 2px 4px rgb(37 35 36 / 0.075),
+    0 8px 18px -4px rgb(37 35 36 / 0.09),
+    0 0 0 1px rgb(37 35 36 / 0.095);
+  --pc-dots: rgb(37 35 36 / 0.09);
+  --pc-flora-shadow: drop-shadow(0 3px 5px rgb(37 35 36 / 0.1));
+  --wf-flora-stem: #4c7c5c;
+  --wf-flora-leaf: #478a65;
+
+  display: grid;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--pc-tray-bg);
+  box-shadow:
+    inset 0 1px 2px var(--pc-tray-inset),
+    inset 0 0 0 1px var(--pc-tray-ring);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out);
+}
+
+html.dark .wf-pack-card-tray {
+  --pc-tray-bg: #121215;
+  --pc-tray-ring: rgb(244 241 234 / 0.075);
+  --pc-tray-inset: rgb(0 0 0 / 0.55);
+  --pc-card-top: #1c1c21;
+  --pc-card-bot: #151519;
+  --pc-card-hover-top: #212127;
+  --pc-card-hover-bot: #18181d;
+  --pc-bevel-top: rgb(255 255 255 / 0.085);
+  --pc-bevel-bot: rgb(0 0 0 / 0.45);
+  --pc-card-shadow:
+    0 2px 4px rgb(0 0 0 / 0.42),
+    0 6px 14px -2px rgb(0 0 0 / 0.48),
+    0 0 0 1px rgb(244 241 234 / 0.08);
+  --pc-card-hover-shadow:
+    0 3px 6px rgb(0 0 0 / 0.48),
+    0 10px 22px -4px rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(244 241 234 / 0.14);
+  --pc-dots: rgb(244 241 234 / 0.09);
+  --pc-flora-shadow: drop-shadow(0 4px 7px rgb(0 0 0 / 0.45));
+  --wf-flora-stem: #75ae91;
+  --wf-flora-leaf: #4f9e79;
+}
+
+.wf-pack-card-tray:active {
+  transform: scale(0.99);
+}
+
+.wf-pack-card-tray:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.wf-pack-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100px;
+  padding: 13px 15px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--pc-card-top) 0%, var(--pc-card-bot) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--pc-bevel-top),
+    inset 0 -1px 0 var(--pc-bevel-bot),
+    var(--pc-card-shadow);
+  transition:
+    background 180ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-pack-card-tray:hover .wf-pack-card {
+    background: linear-gradient(180deg, var(--pc-card-hover-top) 0%, var(--pc-card-hover-bot) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--pc-bevel-top),
+      inset 0 -1px 0 var(--pc-bevel-bot),
+      var(--pc-card-hover-shadow);
+    transform: translateY(-1px);
+  }
+}
+
+.wf-pack-card-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--pc-dots) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 68% 85% at 88% 72%, rgb(0 0 0 / 0.9) 0%, transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 85% at 88% 72%, rgb(0 0 0 / 0.9) 0%, transparent 74%);
+}
+
+/* ── Botanical Corner Art ─────────────────────────────────────────────── */
+
+.wf-pack-card-flora {
+  position: absolute;
+  right: -6px;
+  bottom: -10px;
+  z-index: 1;
+  width: 104px;
+  height: 98px;
+  pointer-events: none;
+  filter: var(--pc-flora-shadow);
+  transform-origin: 78% 92%;
+  transition: transform 320ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-pack-card-tray:hover .wf-pack-card-flora {
+    transform: translateY(-2px) rotate(-2.5deg) scale(1.04);
+  }
+}
+
+/* ── Card Content ─────────────────────────────────────────────────────── */
+
+.wf-pack-card-body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 5px;
+  max-width: calc(100% - 82px);
+}
+
+.wf-pack-card-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.wf-pack-card-mark {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.wf-pack-card-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.wf-pack-card-tagline {
+  color: var(--muted-ink);
+  font-family: var(--font-sans);
+  font-size: 0.78125rem;
+  font-weight: 420;
+  line-height: 1.38;
+  letter-spacing: -0.008em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wf-pack-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-top: 2px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  opacity: 0.85;
+  transition: opacity 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-pack-card-tray:hover .wf-pack-card-link {
+    opacity: 1;
+  }
+}
+
+.wf-pack-card-arrow {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-pack-card-tray:hover .wf-pack-card-arrow {
+    transform: translate(1.25px, -1.25px);
+  }
+}
+
+@media (max-width: 600px) {
+  .wf-pack-card-item {
+    grid-column: span 4;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 440px) {
+  .wf-pack-card-item {
+    grid-column: span 3;
+  }
+
+  .wf-pack-card-flora {
+    width: 92px;
+    height: 86px;
+  }
+
+  .wf-pack-card-body {
+    max-width: calc(100% - 72px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-pack-card-tray,
+  .wf-pack-card,
+  .wf-pack-card-flora,
+  .wf-pack-card-link,
+  .wf-pack-card-arrow {
+    transition: none;
+  }
+
+  .wf-pack-card-tray:active,
+  .wf-pack-card-tray:hover .wf-pack-card,
+  .wf-pack-card-tray:hover .wf-pack-card-flora,
+  .wf-pack-card-tray:hover .wf-pack-card-arrow {
+    transform: none;
+  }
+}

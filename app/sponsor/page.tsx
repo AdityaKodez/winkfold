@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
 import GardenIllustration from "@/components/garden-illustration";
+import SponsorPill from "@/components/sponsor-pill";
 import { packPlacements, packPrice, titlePlacement } from "@/lib/sponsor-placements";
 import { bookedSponsorPlacements } from "@/lib/sponsor-store";
 import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
@@ -66,7 +67,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         <p className="wf-sponsor-notice" role="status">
           {params.status === "failed"
             ? "Payment didn’t go through. Open the sponsor spot to try again."
-            : "If your payment went through, we’ll email you to arrange your logo."}
+            : "If your payment went through, your spot is reserved—we’ll review your details and publish your brand shortly."}
         </p>
       )}
       <div className="wf-docs-sections">
@@ -80,12 +81,18 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             featured as Winkfold’s primary supporter across the site:
           </p>
           <ul className="wf-sponsor-perks">
-            <li>Home hero, directly below the main CTA</li>
+            <li>Home hero, directly above the headline</li>
             <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages (with your tagline)</li>
             <li>Top of the GitHub and npm README</li>
           </ul>
           {activeTitleSponsor ? (
-            <p className="wf-docs-lead">Currently sponsored by {activeTitleSponsor.name}.</p>
+            <div className="wf-sponsor-active-title">
+              <SponsorPill
+                sponsor={activeTitleSponsor}
+                label="Currently sponsored by"
+                variant="banner"
+              />
+            </div>
           ) : booked.has(titlePlacement.id) ? (
             <p className="wf-docs-lead">The Title Sponsor spot is currently booked.</p>
           ) : (
@@ -111,6 +118,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </ul>
           <ul className="wf-sponsor-slots">
             {packSamples.map((pack) => {
+              const activePackSponsor = isSponsorActive(packSponsors[pack.id])
+                ? packSponsors[pack.id]
+                : undefined;
               const illustration = (
                 <span className="wf-sponsor-pack">
                   <Image src={pack.still} alt="" width={24} height={24} />
@@ -119,7 +129,47 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
               );
               return (
                 <li key={pack.id}>
-                  {isSponsorActive(packSponsors[pack.id]) || booked.has(pack.id) ? (
+                  {activePackSponsor ? (
+                    <a
+                      href={activePackSponsor.href}
+                      target="_blank"
+                      rel="sponsored noopener noreferrer"
+                      className="wf-sponsor-slot wf-sponsor-slot-active"
+                      title={
+                        activePackSponsor.tagline
+                          ? `${pack.label} · ${activePackSponsor.name} — ${activePackSponsor.tagline}`
+                          : `${pack.label} · Sponsored by ${activePackSponsor.name}`
+                      }
+                      aria-label={`${pack.label} pack, sponsored by ${activePackSponsor.name}`}
+                    >
+                      <span className="wf-sponsor-slot-brand">
+                        {activePackSponsor.logo && (
+                          <Image
+                            src={activePackSponsor.logo}
+                            alt=""
+                            width={22}
+                            height={22}
+                            className="wf-sponsor-slot-brand-mark"
+                          />
+                        )}
+                        <span>{activePackSponsor.name}</span>
+                        <svg
+                          className="wf-sponsor-slot-arrow"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M3.5 8.5 8.5 3.5M4.25 3.5h4.25v4.25"
+                            stroke="currentColor"
+                            strokeWidth="1.45"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </a>
+                  ) : booked.has(pack.id) ? (
                     <span className="wf-sponsor-slot wf-sponsor-slot-booked">{illustration}<small>Booked</small></span>
                   ) : (
                     <Link className="wf-sponsor-slot" href={`/sponsor/checkout/${pack.id}`} aria-label={`Sponsor ${pack.label}`}>
