@@ -36,13 +36,17 @@ export function sponsorSiteOrigin() {
   }
 }
 
-export async function dodoRequest(path: string, init?: RequestInit) {
+export async function dodoRequest(
+  path: string,
+  init?: RequestInit & { allowNotFound?: boolean }
+) {
   const mode = sponsorPaymentMode();
   const apiKey = process.env.DODO_PAYMENTS_API_KEY;
   if (!mode || !apiKey) throw new Error("Dodo sponsor payments are missing configuration");
 
+  const { allowNotFound, ...fetchInit } = init ?? {};
   const response = await fetch(`https://${mode}.dodopayments.com${path}`, {
-    ...init,
+    ...fetchInit,
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
     headers: {
@@ -50,6 +54,7 @@ export async function dodoRequest(path: string, init?: RequestInit) {
       "Content-Type": "application/json",
     },
   });
+  if (response.status === 404 && allowNotFound) return null;
   if (!response.ok) throw new Error(`Dodo sponsor request failed (${response.status})`);
   return response.json();
 }

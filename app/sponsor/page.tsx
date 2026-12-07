@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
 import GardenIllustration from "@/components/garden-illustration";
 import SponsorPill from "@/components/sponsor-pill";
-import { packPlacements, packPrice, titlePlacement } from "@/lib/sponsor-placements";
-import { bookedSponsorPlacements, getLiveSponsors } from "@/lib/sponsor-store";
+import {
+  findSponsorPlacement,
+  packPlacements,
+  packPrice,
+  titlePlacement,
+  type SponsorPlacementId,
+} from "@/lib/sponsor-placements";
+import {
+  attemptCookieName,
+  getLiveSponsors,
+  getSponsorAvailability,
+} from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
@@ -41,13 +52,28 @@ const productAccessHref = emailHref("Product access for Aditya", [
   "How to get started: ",
 ]);
 
+function firstParam(value: string | string[] | undefined): string {
+  return typeof value === "string" ? value : Array.isArray(value) ? value[0] ?? "" : "";
+}
+
 export default async function SponsorPage({ searchParams }: PageProps<"/sponsor">) {
-  const [bookedPlacements, liveSponsors, params] = await Promise.all([
-    bookedSponsorPlacements([titlePlacement.id, ...packPlacements.map((pack) => pack.id)]),
+  const allPlacementIds: readonly SponsorPlacementId[] = [
+    titlePlacement.id,
+    ...packPlacements.map((pack) => pack.id),
+  ];
+
+  const [cookieStore, params] = await Promise.all([cookies(), searchParams]);
+  const holderAttempts: Partial<Record<SponsorPlacementId, string>> = {};
+  for (const id of allPlacementIds) {
+    const attempt = cookieStore.get(attemptCookieName(id))?.value;
+    if (attempt) holderAttempts[id] = attempt;
+  }
+
+  const [availability, liveSponsors] = await Promise.all([
+    getSponsorAvailability(allPlacementIds, { holderAttempts }),
     getLiveSponsors(),
-    searchParams,
   ]);
-  const booked = new Set(bookedPlacements);
+
   const activeTitleSponsor = isSponsorActive(liveSponsors.titleSponsor)
     ? liveSponsors.titleSponsor
     : null;
@@ -58,6 +84,74 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
     return { ...pack, still: sample.still };
   });
 
+  const checkoutParam = firstParam(params.checkout).toLowerCase();
+  const statusParam = firstParam(params.status).toLowerCase();
+  const returnedPlacement = findSponsorPlacement(firstParam(params.placement));
+  const returnedState = returnedPlacement ? availability.states[returnedPlacement.id] : undefined;
+  const isReturnedConfirmed = Boolean(
+    returnedPlacement &&
+      (returnedState?.status === "booked" ||
+        (returnedPlacement.id === "title"
+          ? Boolean(activeTitleSponsor)
+          : isSponsorActive(packSponsors[returnedPlacement.id])))
+  );
+
+  let checkoutNotice: { message: string; actionHref?: string; actionLabel?: string } | null = null;
+  if (checkoutParam === "cancelled" || (checkoutParam === "returned" && statusParam === "cancelled")) {
+    checkoutNotice = {
+      message:
+        "Checkout was cancelled before payment completed. If you still hold this spot, return to your booking to resume checkout or update your details.",
+      ...(returnedPlacement && !isReturnedConfirmed
+        ? {
+            actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
+            actionLabel: `Return to ${returnedPlacement.label} checkout`,
+          }
+        : {}),
+    };
+  } else if (checkoutParam === "returned") {
+    if (statusParam === "failed") {
+      checkoutNotice = {
+        message:
+          "Payment didn’t go through. Return to your booking to try again with a different payment method.",
+        ...(returnedPlacement && !isReturnedConfirmed
+          ? {
+              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
+              actionLabel: `Retry ${returnedPlacement.label} checkout`,
+            }
+          : {}),
+      };
+    } else if (isReturnedConfirmed) {
+      checkoutNotice = {
+        message:
+          "Thanks for sponsoring Winkfold! Your payment is confirmed and your placement is now live.",
+      };
+    } else if (statusParam === "succeeded" || statusParam === "active") {
+      checkoutNotice = {
+        message:
+          "Payment submitted. We’re waiting for final confirmation from Dodo — your placement will go live automatically once confirmed.",
+        ...(returnedPlacement
+          ? {
+              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
+              actionLabel: `Check ${returnedPlacement.label} booking`,
+            }
+          : {}),
+      };
+    } else {
+      checkoutNotice = {
+        message:
+          "Your payment is still pending confirmation. Your spot remains held while Dodo finishes processing — nothing goes live until payment confirms.",
+        ...(returnedPlacement
+          ? {
+              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
+              actionLabel: `Return to ${returnedPlacement.label} checkout`,
+            }
+          : {}),
+      };
+    }
+  }
+
+  const titleState = availability.states[titlePlacement.id];
+
   return (
     <main className="wf-docs wf-sponsor">
       <header className="wf-docs-intro">
@@ -67,13 +161,26 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         </p>
       </header>
 
-      {params.checkout === "returned" && (
-        <p className="wf-sponsor-notice" role="status">
-          {params.status === "failed"
-            ? "Payment didn’t go through. Open the sponsor spot to try again."
-            : "Thanks for sponsoring Winkfold! Your brand goes live across the site automatically once payment confirms."}
-        </p>
+      {checkoutNotice && (
+        <div className="wf-sponsor-notice" role="status">
+          <p>{checkoutNotice.message}</p>
+          {checkoutNotice.actionHref && checkoutNotice.actionLabel && (
+            <Link href={checkoutNotice.actionHref} className="wf-docs-link">
+              {checkoutNotice.actionLabel} <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </div>
       )}
+
+      {!availability.ok && (
+        <div className="wf-sponsor-notice" role="status">
+          <p>
+            Spot availability couldn’t be verified right now. Please refresh in a moment to check
+            open placements.
+          </p>
+        </div>
+      )}
+
       <div className="wf-docs-sections">
         <section className="wf-docs-section" aria-labelledby="title-sponsor">
           <div className="wf-sponsor-heading">
@@ -81,13 +188,14 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{titleSponsorPrice}</strong> / 3 months</span>
           </div>
           <p className="wf-docs-lead">
-            One-time payment, no auto-renew. Your mark, brand name, and one-line tagline are
-            featured as Winkfold’s primary supporter across the site:
+            One-time payment for 3 calendar months, no auto-renew. Your mark and brand name are
+            featured as Winkfold’s primary supporter across the site, with your one-line tagline
+            shown in full on /docs, /library, and /sponsor:
           </p>
           <ul className="wf-sponsor-perks">
-            <li>Home hero, directly above the headline</li>
-            <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages (with your tagline)</li>
-            <li>Top of the GitHub and npm README</li>
+            <li>Home hero, directly above the headline (mark &amp; brand name)</li>
+            <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages (mark, brand name, and visible tagline)</li>
+            <li>Featured as the active Title Sponsor on <Link href="/sponsor" className="wf-docs-link">/sponsor</Link></li>
           </ul>
           {activeTitleSponsor ? (
             <div className="wf-sponsor-active-title">
@@ -97,8 +205,21 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                 variant="banner"
               />
             </div>
-          ) : booked.has(titlePlacement.id) ? (
+          ) : titleState.status === "booked" ? (
             <p className="wf-docs-lead">The Title Sponsor spot is currently booked.</p>
+          ) : titleState.status === "unknown" ? (
+            <p className="wf-docs-lead">
+              Title Sponsor availability couldn’t be verified right now. Refresh in a moment to check.
+            </p>
+          ) : titleState.status === "held" && titleState.isCurrentHolder ? (
+            <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
+              <span>Resume your Title Sponsor checkout{"\u00a0"}<span aria-hidden="true">↗</span></span>
+            </Link>
+          ) : titleState.status === "held" ? (
+            <span className="wf-sponsor-slot wf-sponsor-slot-booked">
+              <span>Title Sponsor</span>
+              <small>Checkout in progress</small>
+            </span>
           ) : (
             <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
               <span>Become the Title Sponsor{"\u00a0"}<span aria-hidden="true">↗</span></span>
@@ -112,19 +233,21 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
           </div>
           <p className="wf-docs-lead">
-            Adopt one of the four avatar packs. All four packs get equal top-of-page visibility,
-            so no pack is hidden at the bottom:
+            Adopt one of the four avatar packs. All four packs appear together near the top of{" "}
+            <Link href="/library" className="wf-docs-link">/library</Link>, plus inside their own
+            pack section and in <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link>:
           </p>
           <ul className="wf-sponsor-perks">
-            <li>Above the fold in the 4-pack preview row on <Link href="/library" className="wf-docs-link">/library</Link></li>
-            <li>Beside your pack’s heading and ZIP download in <Link href="/library" className="wf-docs-link">/library</Link></li>
-            <li>Next to your pack in the <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link> subpaths list</li>
+            <li>In the 4-pack preview grid at the top of <Link href="/library" className="wf-docs-link">/library</Link> (mark &amp; brand name — 4 across on desktop, 2×2 on mobile)</li>
+            <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <Link href="/library" className="wf-docs-link">/library</Link>, plus beside its heading and ZIP download</li>
+            <li>Next to your pack in the <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link> subpaths list (mark &amp; brand name)</li>
           </ul>
           <ul className="wf-sponsor-slots">
             {packSamples.map((pack) => {
               const activePackSponsor = isSponsorActive(packSponsors[pack.id])
                 ? packSponsors[pack.id]
                 : undefined;
+              const packState = availability.states[pack.id];
               const illustration = (
                 <span className="wf-sponsor-pack">
                   <Image src={pack.still} alt="" width={24} height={24} />
@@ -174,12 +297,42 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                         </svg>
                       </span>
                     </a>
-                  ) : booked.has(pack.id) ? (
-                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">{illustration}<small>Booked</small></span>
-                  ) : (
-                    <Link className="wf-sponsor-slot" href={`/sponsor/checkout/${pack.id}`} aria-label={`Sponsor ${pack.label}`}>
+                  ) : packState.status === "booked" ? (
+                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">
                       {illustration}
-                      <span className="wf-sponsor-slot-placeholder" aria-hidden="true">+ Sponsor {pack.label}</span>
+                      <small>Booked</small>
+                    </span>
+                  ) : packState.status === "unknown" ? (
+                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">
+                      {illustration}
+                      <small>Availability unavailable</small>
+                    </span>
+                  ) : packState.status === "held" && packState.isCurrentHolder ? (
+                    <Link
+                      className="wf-sponsor-slot"
+                      href={`/sponsor/checkout/${pack.id}`}
+                      aria-label={`Resume ${pack.label} checkout`}
+                    >
+                      {illustration}
+                      <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
+                        Resume {pack.label} checkout ↗
+                      </span>
+                    </Link>
+                  ) : packState.status === "held" ? (
+                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">
+                      {illustration}
+                      <small>Checkout in progress</small>
+                    </span>
+                  ) : (
+                    <Link
+                      className="wf-sponsor-slot"
+                      href={`/sponsor/checkout/${pack.id}`}
+                      aria-label={`Sponsor ${pack.label}`}
+                    >
+                      {illustration}
+                      <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
+                        + Sponsor {pack.label}
+                      </span>
                     </Link>
                   )}
                 </li>
@@ -187,8 +340,12 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             })}
           </ul>
           <p className="wf-docs-lead">
-            One sponsor per pack, cancel anytime. We display your square mark alongside your brand name
-            so it stays crisp in both light and dark mode.
+            One sponsor per pack, cancel anytime from your Dodo billing link or email{" "}
+            <a href={`mailto:${contactEmail}`} className="wf-docs-link">
+              {contactEmail}
+            </a>
+            . We display your square mark alongside your brand name so it stays crisp in both light
+            and dark mode.
           </p>
         </section>
 

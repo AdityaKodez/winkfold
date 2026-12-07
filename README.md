@@ -33,28 +33,35 @@ npm start
 ## Sponsor checkout
 
 The form at `/sponsor/checkout/[placement]` sends buyers to Dodo’s hosted checkout.
-The Title Sponsor product is a $49 USD one-time pass for 3 months (no auto-renew), shown in the
-home hero, `/docs` & `/library` headers, and this README. Doodles, Blocks, Profiles, and Bloom
-each have a separate $9 USD monthly product shown above the fold on `/library`, beside their
-pack section, and in the `/docs` subpaths list.
+The Title Sponsor product is a $49 USD one-time pass for 3 calendar months (no auto-renew), shown
+in the home hero, `/docs` & `/library` headers (with tagline), and `/sponsor`. Doodles, Blocks,
+Profiles, and Bloom each have a separate $9 USD monthly product shown in the 4-pack preview grid
+near the top of `/library`, on a featured card (with tagline) and beside the heading in their pack
+section, and in the `/docs` subpaths list.
 
 1. Set the server environment variables from `.env.example`. The listed product IDs are
    for Dodo Live mode. For a test deployment, set `DODO_PAYMENTS_MODE=test` and use test
    product IDs, a test API key, and a test endpoint signing key. Set `SPONSOR_SITE_URL`
    to the origin hosting the form.
 2. Use a fine-grained GitHub token scoped to the private `AdityaKodez/winkfold` repository
-   with **Contents** set to **Read and write**. The webhook writes `bookings.json` on the
-   `sponsor-bookings` branch.
+   with **Contents** set to **Read and write**. The webhook writes `bookings.json` (and any
+   unmatched payment records under `reconciliation/`) on the `sponsor-bookings` branch.
 3. Enable the **Winkfold sponsor bookings** endpoint in Dodo once
    `https://winkfold.vercel.app/api/dodo-webhook` is deployed with its signing key.
-   Subscribe to `payment.succeeded`, `subscription.active`, `subscription.cancelled`, and
-   `subscription.expired`.
+   Subscribe to `payment.succeeded`, `subscription.active`, `subscription.renewed`,
+   `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`,
+   `subscription.expired`, and `subscription.failed`.
 
-Once Dodo confirms the payment or subscription, the webhook updates `bookings.json` on the
-`sponsor-bookings` branch and revalidates `/`, `/docs`, `/library`, and `/sponsor` so the
-sponsor’s name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`)
-appear live automatically. Title Sponsor passes expire automatically after 90 days; pack
-subscriptions end automatically on `subscription.cancelled` or `subscription.expired`.
+Pending checkout holds remain reserved for Dodo’s full 24-hour checkout lifetime (plus a 5-minute
+buffer) unless Dodo reports the session failed or cancelled, preventing double bookings. Once Dodo
+confirms the payment or subscription, the webhook updates `bookings.json` on the
+`sponsor-bookings` branch and revalidates `/`, `/docs`, `/library`, `/sponsor`, and
+`/sponsor/checkout/[placement]` so the sponsor’s name, tagline, link, and uploaded logo (served via
+`/api/sponsor-logo/[file]`) appear live automatically. Title Sponsor passes expire automatically
+after 3 calendar months; pack subscriptions track `paidThroughAt` and transition through a 7-day
+grace period on `subscription.on_hold` / `subscription.past_due`, recovering automatically on
+`subscription.active` / `subscription.renewed` or expiring once the grace window passes, and end
+immediately on verified `subscription.cancelled` / `subscription.expired`.
 To override an entry (for example, to swap in a custom SVG logo) or hide a booking ID,
 update `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title
 Sponsor spot.

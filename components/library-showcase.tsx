@@ -119,6 +119,173 @@ function DownloadIcon() {
   );
 }
 
+function LibraryNamePlayground({ shape, packSponsors, scrollToAvatar }: {
+  shape: AvatarShape;
+  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
+  scrollToAvatar: (avatarId: string) => void;
+}) {
+  const [rawName, setRawName] = useState(FALLBACK_NAME);
+  const [selectedPack, setSelectedPack] = useState<AvatarPack>("blocks");
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const activeName = rawName.trim() || FALLBACK_NAME;
+
+  const matchedByPack = useMemo(() => {
+    const map = {} as Record<AvatarPack, ReturnType<typeof resolveAvatar>>;
+    for (const pack of PACKS) {
+      map[pack.id] = resolveAvatar({
+        name: activeName,
+        variant: pack.id,
+        shape,
+      });
+    }
+    return map;
+  }, [activeName, shape]);
+
+  function handleShuffleName() {
+    const nextIndex = (sampleIndex + 1) % SAMPLE_NAMES.length;
+    setSampleIndex(nextIndex);
+    setRawName(SAMPLE_NAMES[nextIndex]);
+  }
+
+  const selectedMatch = matchedByPack[selectedPack];
+  const playgroundCode = [
+    `<Avatar name=${toJsxAttr(activeName)} variant="${selectedPack}"`,
+    shape !== "auto" ? ` shape="${shape}"` : "",
+    " interactive />",
+  ].join("");
+
+  return (
+    <section
+      id="try-a-name"
+      className="wf-docs-section wf-lib-try-section"
+      aria-label="Try a name"
+    >
+      <div className="wf-docs-try">
+        <div className="wf-docs-try-input-wrap">
+          <TryNameLabel htmlFor="wf-lib-name-input" />
+
+          <div className="wf-lib-input-row">
+            <input
+              id="wf-lib-name-input"
+              type="text"
+              className="wf-docs-try-input wf-lib-name-input"
+              value={rawName}
+              onChange={(event) => setRawName(event.target.value)}
+              placeholder="Type any name, email, or user ID…"
+              aria-label="Avatar name"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={64}
+            />
+            <button
+              type="button"
+              className="wf-lib-shuffle-btn"
+              onClick={handleShuffleName}
+              title="Try another sample name"
+              aria-label="Try another sample name"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2.75 5.25h2.1c1.2 0 2.05.6 2.85 1.85l2.6 3.8c.8 1.25 1.65 1.85 2.85 1.85h2.1M13 3.25l2.25 2L13 7.25M13 10.75l2.25 2L13 14.75M2.75 12.75h2.1c.95 0 1.7-.4 2.35-1.15M10.8 6.4c.65-.75 1.4-1.15 2.35-1.15h2.1" />
+              </svg>
+              <span>Shuffle</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Deterministic preview across all 4 variants */}
+        <div
+          className="wf-lib-name-grid"
+          role="group"
+          aria-label="Deterministic avatars for entered name"
+        >
+          {PACKS.map((pack) => {
+            const resolved = matchedByPack[pack.id];
+            const isSelected = selectedPack === pack.id;
+            const packSponsor = packSponsors[pack.id];
+            return (
+              <div
+                key={pack.id}
+                className="wf-lib-name-slot"
+                data-active={isSelected ? "true" : undefined}
+              >
+                <button
+                  type="button"
+                  className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedPack(pack.id)}
+                >
+                  <span className="wf-docs-try-avatar">
+                    <Avatar
+                      name={activeName}
+                      variant={pack.id}
+                      shape={shape}
+                      size={60}
+                      motion="auto"
+                      interactive
+                    />
+                  </span>
+                  <span className="wf-lib-name-meta">
+                    <span className="wf-docs-caption wf-lib-name-pack">
+                      {pack.label}
+                    </span>
+                    <span className="wf-lib-name-char">{resolved.name}</span>
+                  </span>
+                </button>
+                <div className="wf-lib-name-links">
+                  <button
+                    type="button"
+                    className="wf-lib-mini-link"
+                    onClick={() => scrollToAvatar(resolved.id)}
+                  >
+                    locate
+                  </button>
+                  <span aria-hidden="true" className="wf-docs-subtitle-sep">
+                    ·
+                  </span>
+                  <a
+                    href={buildSingleSvgHref(resolved.id, shape)}
+                    download
+                    className="wf-lib-mini-link"
+                  >
+                    svg
+                  </a>
+                </div>
+                <SponsorSlot
+                  sponsor={packSponsor}
+                  href={`/sponsor/checkout/${pack.id}`}
+                  label={packSponsor ? "by" : ""}
+                  placeholder="Your brand"
+                  hint={`Sponsor ${pack.label} · $9 / month`}
+                  variant="compact"
+                  className="wf-lib-name-sponsor"
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="wf-lib-snippet-row">
+          <div className="wf-lib-snippet-code">
+            <CodeBlock language="tsx" code={playgroundCode} compact />
+          </div>
+          <a
+            href={buildSingleSvgHref(selectedMatch.id, shape)}
+            download
+            className="wf-lib-action-btn"
+            title={`Download ${selectedMatch.name} SVG`}
+          >
+            <span className="wf-lib-action-card">
+              <DownloadIcon />
+              <span>SVG</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function LibraryShowcase({
   itemsByPack,
   totalCount,
@@ -133,17 +300,12 @@ export default function LibraryShowcase({
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const reducedMotion = useReducedMotion();
-  const [rawName, setRawName] = useState(FALLBACK_NAME);
-  const [selectedPack, setSelectedPack] = useState<AvatarPack>("blocks");
   const [shape, setShape] = useState<AvatarShape>("auto");
-  const [sampleIndex, setSampleIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [locatedId, setLocatedId] = useState<string | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
   const locateTimerRef = useRef<number | undefined>(undefined);
-
-  const activeName = rawName.trim() || FALLBACK_NAME;
 
   useEffect(() => {
     return () => {
@@ -164,24 +326,6 @@ export default function LibraryShowcase({
     document.addEventListener("pointerdown", handleOutsidePointer, true);
     return () => document.removeEventListener("pointerdown", handleOutsidePointer, true);
   }, [activeCardId]);
-
-  const matchedByPack = useMemo(() => {
-    const map = {} as Record<AvatarPack, ReturnType<typeof resolveAvatar>>;
-    for (const pack of PACKS) {
-      map[pack.id] = resolveAvatar({
-        name: activeName,
-        variant: pack.id,
-        shape,
-      });
-    }
-    return map;
-  }, [activeName, shape]);
-
-  function handleShuffleName() {
-    const nextIndex = (sampleIndex + 1) % SAMPLE_NAMES.length;
-    setSampleIndex(nextIndex);
-    setRawName(SAMPLE_NAMES[nextIndex]);
-  }
 
   async function handleCopySnippet(id: string, snippet: string) {
     try {
@@ -206,14 +350,7 @@ export default function LibraryShowcase({
     locateTimerRef.current = window.setTimeout(() => setLocatedId(null), 900);
   }
 
-  const selectedMatch = matchedByPack[selectedPack];
   const activeShapeMeta = SHAPES.find((option) => option.id === shape) ?? SHAPES[0];
-  const playgroundCode = [
-    `<Avatar name=${toJsxAttr(activeName)} variant="${selectedPack}"`,
-    shape !== "auto" ? ` shape="${shape}"` : "",
-    " interactive />",
-  ].join("");
-
   return (
     <>
       <header className="wf-docs-intro">
@@ -267,135 +404,7 @@ export default function LibraryShowcase({
       <div className="wf-docs-sections">
         {toc}
 
-        {/* Try a name */}
-        <section
-          id="try-a-name"
-          className="wf-docs-section wf-lib-try-section"
-          aria-label="Try a name"
-        >
-          <div className="wf-docs-try">
-            <div className="wf-docs-try-input-wrap">
-              <TryNameLabel htmlFor="wf-lib-name-input" />
-
-              <div className="wf-lib-input-row">
-                <input
-                  id="wf-lib-name-input"
-                  type="text"
-                  className="wf-docs-try-input wf-lib-name-input"
-                  value={rawName}
-                  onChange={(event) => setRawName(event.target.value)}
-                  placeholder="Type any name, email, or user ID…"
-                  aria-label="Avatar name"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  maxLength={64}
-                />
-                <button
-                  type="button"
-                  className="wf-lib-shuffle-btn"
-                  onClick={handleShuffleName}
-                  title="Try another sample name"
-                  aria-label="Try another sample name"
-                >
-                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M2.75 5.25h2.1c1.2 0 2.05.6 2.85 1.85l2.6 3.8c.8 1.25 1.65 1.85 2.85 1.85h2.1M13 3.25l2.25 2L13 7.25M13 10.75l2.25 2L13 14.75M2.75 12.75h2.1c.95 0 1.7-.4 2.35-1.15M10.8 6.4c.65-.75 1.4-1.15 2.35-1.15h2.1" />
-                  </svg>
-                  <span>Shuffle</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Deterministic preview across all 4 variants */}
-            <div
-              className="wf-lib-name-grid"
-              role="group"
-              aria-label="Deterministic avatars for entered name"
-            >
-              {PACKS.map((pack) => {
-                const resolved = matchedByPack[pack.id];
-                const isSelected = selectedPack === pack.id;
-                const packSponsor = packSponsors[pack.id];
-                return (
-                  <div
-                    key={pack.id}
-                    className="wf-lib-name-slot"
-                    data-active={isSelected ? "true" : undefined}
-                  >
-                    <button
-                      type="button"
-                      className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick"
-                      aria-pressed={isSelected}
-                      onClick={() => setSelectedPack(pack.id)}
-                    >
-                      <span className="wf-docs-try-avatar">
-                        <Avatar
-                          name={activeName}
-                          variant={pack.id}
-                          shape={shape}
-                          size={60}
-                          motion="auto"
-                          interactive
-                        />
-                      </span>
-                      <span className="wf-lib-name-meta">
-                        <span className="wf-docs-caption wf-lib-name-pack">
-                          {pack.label}
-                        </span>
-                        <span className="wf-lib-name-char">{resolved.name}</span>
-                      </span>
-                    </button>
-                    <div className="wf-lib-name-links">
-                      <button
-                        type="button"
-                        className="wf-lib-mini-link"
-                        onClick={() => scrollToAvatar(resolved.id)}
-                      >
-                        locate
-                      </button>
-                      <span aria-hidden="true" className="wf-docs-subtitle-sep">
-                        ·
-                      </span>
-                      <a
-                        href={buildSingleSvgHref(resolved.id, shape)}
-                        download
-                        className="wf-lib-mini-link"
-                      >
-                        svg
-                      </a>
-                    </div>
-                    <SponsorSlot
-                      sponsor={packSponsor}
-                      href={`/sponsor/checkout/${pack.id}`}
-                      label={packSponsor ? "by" : ""}
-                      placeholder="Your brand"
-                      hint={`Sponsor ${pack.label} · $9 / month`}
-                      variant="compact"
-                      className="wf-lib-name-sponsor"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="wf-lib-snippet-row">
-              <div className="wf-lib-snippet-code">
-                <CodeBlock language="tsx" code={playgroundCode} compact />
-              </div>
-              <a
-                href={buildSingleSvgHref(selectedMatch.id, shape)}
-                download
-                className="wf-lib-action-btn"
-                title={`Download ${selectedMatch.name} SVG`}
-              >
-                <span className="wf-lib-action-card">
-                  <DownloadIcon />
-                  <span>SVG</span>
-                </span>
-              </a>
-            </div>
-          </div>
-        </section>
+        <LibraryNamePlayground shape={shape} packSponsors={packSponsors} scrollToAvatar={scrollToAvatar} />
 
         {/* Shape adaptation static comparison table */}
         <section className="wf-docs-section" aria-labelledby="shapes">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { SponsorPlacementId } from "@/lib/sponsor-placements";
 
 type TextFieldName = "company" | "website" | "tagline" | "name" | "email";
@@ -19,6 +19,8 @@ const EMPTY_DRAFT: DraftFields = {
 const draftListeners = new Set<() => void>();
 let cachedRaw: string | null = null;
 let cachedDraft: DraftFields = EMPTY_DRAFT;
+let draftInitialized = false;
+let storageWriteFailed = false;
 
 function normalizeDraft(value: unknown): DraftFields {
   if (!value || typeof value !== "object") return EMPTY_DRAFT;
@@ -33,13 +35,22 @@ function normalizeDraft(value: unknown): DraftFields {
 }
 
 function getDraftSnapshot(): DraftFields {
+  if (storageWriteFailed) return cachedDraft;
   try {
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!draftInitialized) {
+      draftInitialized = true;
+      cachedRaw = raw;
+      cachedDraft = raw ? normalizeDraft(JSON.parse(raw)) : EMPTY_DRAFT;
+      return cachedDraft;
+    }
     if (raw === cachedRaw) return cachedDraft;
     cachedRaw = raw;
     cachedDraft = raw ? normalizeDraft(JSON.parse(raw)) : EMPTY_DRAFT;
     return cachedDraft;
   } catch {
+    draftInitialized = true;
+    storageWriteFailed = true;
     return cachedDraft;
   }
 }
@@ -51,6 +62,7 @@ function getServerDraftSnapshot(): DraftFields {
 function subscribeDraft(listener: () => void) {
   draftListeners.add(listener);
   function onStorage(event: StorageEvent) {
+    if (storageWriteFailed) return;
     if (event.key === null || event.key === DRAFT_STORAGE_KEY) {
       listener();
     }
@@ -65,12 +77,16 @@ function subscribeDraft(listener: () => void) {
 function updateDraftField(field: TextFieldName, value: string) {
   const next: DraftFields = { ...getDraftSnapshot(), [field]: value };
   const serialized = JSON.stringify(next);
+  draftInitialized = true;
   cachedRaw = serialized;
   cachedDraft = next;
-  try {
-    window.localStorage.setItem(DRAFT_STORAGE_KEY, serialized);
-  } catch {
-    // Keep in-memory state if storage is unavailable.
+  if (!storageWriteFailed) {
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, serialized);
+    } catch {
+      // Keep the in-memory draft authoritative once browser storage rejects writes.
+      storageWriteFailed = true;
+    }
   }
   for (const listener of draftListeners) listener();
 }
@@ -92,7 +108,15 @@ function isValidWebsite(raw: string) {
   }
 }
 
-export default function SponsorForm({ placement }: { placement: SponsorPlacementId }) {
+export default function SponsorForm({
+  placement,
+  submitLabel = "Continue to checkout",
+  existingLogoUrl,
+}: {
+  placement: SponsorPlacementId;
+  submitLabel?: string;
+  existingLogoUrl?: string;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const attemptRef = useRef<string>(null);
   const draft = useSyncExternalStore(
@@ -103,14 +127,22 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<FieldName | null>(null);
+  const [errorSeq, setErrorSeq] = useState(0);
+  const [removeExistingLogo, setRemoveExistingLogo] = useState(false);
+  const [hasNewLogo, setHasNewLogo] = useState(false);
+
+  useEffect(() => {
+    if (busy || !errorField) return;
+    const input = formRef.current?.elements.namedItem(errorField);
+    if (input instanceof HTMLElement) {
+      input.focus();
+    }
+  }, [busy, errorField, errorSeq]);
 
   function showError(message: string, field: FieldName | null = null) {
     setError(message);
     setErrorField(field);
-    if (field) {
-      const input = formRef.current?.elements.namedItem(field);
-      if (input instanceof HTMLElement) input.focus();
-    }
+    setErrorSeq((seq) => seq + 1);
   }
 
   function clearFieldError(field: FieldName) {
@@ -152,11 +184,14 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
       attempt = sessionStorage.getItem(storageKey) ?? attempt;
       sessionStorage.setItem(storageKey, attempt);
     } catch {
-      // The in-memory value also supports retrying on this page.
+      // The in-memory value and server-side cookie also support retrying on this page.
     }
     attemptRef.current = attempt;
     form.set("placement", placement);
     form.set("attempt", attempt);
+    if (existingLogoUrl && removeExistingLogo && !hasNewLogo) {
+      form.set("removeLogo", "1");
+    }
 
     setError("");
     setErrorField(null);
@@ -167,7 +202,7 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
         body: form,
         signal: AbortSignal.timeout(25000),
       });
-      const body = await response.json();
+      const body: Record<string, unknown> = await response.json().catch(() => ({}));
       if (response.ok && typeof body.checkoutUrl === "string") {
         window.location.assign(body.checkoutUrl);
         return;
@@ -254,10 +289,44 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
             accept="image/png,image/jpeg,image/webp"
             aria-describedby="sponsor-logo-note"
             aria-invalid={errorField === "logo" ? "true" : undefined}
-            onChange={() => clearFieldError("logo")}
+            onChange={(event) => {
+              const selected = Boolean(event.currentTarget.files && event.currentTarget.files.length > 0);
+              setHasNewLogo(selected);
+              if (selected) setRemoveExistingLogo(false);
+              clearFieldError("logo");
+            }}
           />
           {errorField === "logo" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
         </label>
+        {existingLogoUrl && !hasNewLogo && (
+          <div className="wf-checkout-saved-logo">
+            {removeExistingLogo ? (
+              <>
+                <span>Previously uploaded logo will be removed.</span>
+                <button
+                  type="button"
+                  className="wf-checkout-logo-toggle"
+                  onClick={() => setRemoveExistingLogo(false)}
+                >
+                  Keep logo
+                </button>
+              </>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={existingLogoUrl} alt="" width={20} height={20} />
+                <span>Saved logo will be kept unless you choose a new file.</span>
+                <button
+                  type="button"
+                  className="wf-checkout-logo-toggle"
+                  onClick={() => setRemoveExistingLogo(true)}
+                >
+                  Remove
+                </button>
+              </>
+            )}
+          </div>
+        )}
         <p id="sponsor-logo-note">Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
       </fieldset>
       <fieldset disabled={busy}>
@@ -292,11 +361,11 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
           />
           {errorField === "email" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
         </label>
-        <p id="sponsor-contact-note">We’ll use this email to follow up after payment.</p>
+        <p id="sponsor-contact-note">Used for Dodo receipts and sponsorship support if needed.</p>
       </fieldset>
       {error && !errorField && <p className="wf-checkout-error" role="alert">{error}</p>}
       <button type="submit" className="wf-checkout-submit" disabled={busy}>
-        {busy ? "Opening checkout…" : "Continue to checkout"} <span aria-hidden="true">↗</span>
+        {busy ? "Opening checkout…" : submitLabel} <span aria-hidden="true">↗</span>
       </button>
     </form>
   );

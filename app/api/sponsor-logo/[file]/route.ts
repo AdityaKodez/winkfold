@@ -8,8 +8,20 @@ export async function GET(
 ) {
   const { file } = await context.params;
   const logo = await readSponsorLogoFile(file);
-  if (!logo) {
-    return new Response("Not found", { status: 404 });
+  if (logo.status === "not_found") {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  if (logo.status === "unavailable") {
+    return new Response("Sponsor logo temporarily unavailable.", {
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "Retry-After": "60",
+      },
+    });
   }
 
   return new Response(new Uint8Array(logo.bytes), {

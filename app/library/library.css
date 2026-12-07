@@ -683,6 +683,15 @@ html.dark .wf-lib-action-btn {
 @media (max-width: 600px) {
   .wf-lib-name-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+
+  .wf-lib-name-slot {
+    gap: 2px;
+  }
+
+  .wf-lib-name-pick {
+    padding: 4px 2px 2px;
   }
 
   .wf-lib-grid {
