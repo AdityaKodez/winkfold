@@ -133,40 +133,45 @@ export function CopyImportRow({
 
   return (
     <li className="wf-docs-list-item">
-      <button
-        type="button"
-        className="wf-docs-row wf-docs-row-btn"
+      <div
+        className="wf-docs-row"
         data-copied={copied ? "true" : undefined}
-        onClick={handleCopy}
-        title={copied ? "Copied" : "Copy import"}
+        data-has-sponsor={sponsor || sponsorHref ? "true" : undefined}
       >
+        <button
+          type="button"
+          className="wf-docs-row-hit"
+          onClick={handleCopy}
+          title={copied ? "Copied" : "Copy import"}
+          aria-label={`Copy import: ${copy}`}
+        />
         {children}
-        <span className="wf-docs-row-end">
-          <span className="wf-docs-row-meta">{meta}</span>
-          <span className="wf-docs-row-copy" aria-hidden="true">
-            <svg className="wf-docs-row-copy-sheets" viewBox="0 0 18 18" fill="none">
-              <rect x="6" y="6" width="9" height="9" rx="1.75" />
-              <path d="M11.5 3.75A1.75 1.75 0 0 0 9.75 2H4a2 2 0 0 0-2 2v5.75a1.75 1.75 0 0 0 1.75 1.75" />
-            </svg>
-            <svg className="wf-docs-row-copy-check" viewBox="0 0 18 18" fill="none">
-              <path d="m4 9.25 3.25 3.25L14 5.75" />
-            </svg>
+        <div className="wf-docs-row-aside">
+          <span className="wf-docs-row-end">
+            <span className="wf-docs-row-meta">{meta}</span>
+            <span className="wf-docs-row-copy" aria-hidden="true">
+              <svg className="wf-docs-row-copy-sheets" viewBox="0 0 18 18" fill="none">
+                <rect x="6" y="6" width="9" height="9" rx="1.75" />
+                <path d="M11.5 3.75A1.75 1.75 0 0 0 9.75 2H4a2 2 0 0 0-2 2v5.75a1.75 1.75 0 0 0 1.75 1.75" />
+              </svg>
+              <svg className="wf-docs-row-copy-check" viewBox="0 0 18 18" fill="none">
+                <path d="m4 9.25 3.25 3.25L14 5.75" />
+              </svg>
+            </span>
           </span>
-          <span className="wf-docs-sr">Copy import</span>
-        </span>
-      </button>
-      {(sponsor || sponsorHref) && (
-        <div className="wf-docs-row-sponsor">
-          <SponsorSlot
-            sponsor={sponsor}
-            href={sponsorHref ?? "/sponsor"}
-            label={sponsor ? "Sponsored by" : ""}
-            placeholder="Your brand"
-            hint={sponsorLabel ? `Sponsor ${sponsorLabel} · $9 / month` : "Sponsor this pack · $9 / month"}
-            variant="inline"
-          />
+          {(sponsor || sponsorHref) && (
+            <SponsorSlot
+              sponsor={sponsor}
+              href={sponsorHref ?? "/sponsor"}
+              label={sponsor ? "by" : ""}
+              placeholder="Your brand"
+              hint={sponsorLabel ? `Sponsor ${sponsorLabel} · $9 / month` : "Sponsor this pack · $9 / month"}
+              variant="bare"
+              className="wf-docs-row-sponsor-link"
+            />
+          )}
         </div>
-      )}
+      </div>
       <span className="wf-docs-sr" aria-live="polite">
         {copied ? "Import copied to clipboard" : ""}
       </span>

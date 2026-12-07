@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Sponsor } from "@/lib/title-sponsor";
 import "./sponsor-pill.css";
 
-export type SponsorBadgeVariant = "hero" | "pill" | "inline" | "compact";
+export type SponsorBadgeVariant = "hero" | "pill" | "inline" | "compact" | "bare";
 
 interface SponsorPillProps {
   sponsor: Sponsor;
@@ -18,8 +18,8 @@ export default function SponsorPill({
   variant = "pill",
   className,
 }: SponsorPillProps) {
-  const iconSize = variant === "compact" ? 12 : variant === "inline" ? 14 : 16;
-  const showDivider = Boolean(label) && variant !== "compact";
+  const iconSize = variant === "compact" || variant === "bare" ? 13 : variant === "inline" ? 14 : 16;
+  const showDivider = Boolean(label) && variant !== "compact" && variant !== "bare";
   const classes = ["wf-sponsor-badge", `wf-sponsor-badge-${variant}`, className]
     .filter(Boolean)
     .join(" ");
@@ -86,7 +86,7 @@ export function SponsorSlot({
     );
   }
 
-  const showDivider = Boolean(label) && variant !== "compact";
+  const showDivider = Boolean(label) && variant !== "compact" && variant !== "bare";
   const classes = [
     "wf-sponsor-badge",
     `wf-sponsor-badge-${variant}`,

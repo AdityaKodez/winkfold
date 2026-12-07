@@ -118,6 +118,18 @@ html.dark .wf-sponsor-badge {
   letter-spacing: -0.01em;
 }
 
+.wf-sponsor-badge-bare {
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
 /* ── Open Placeholder State (blank space + dotted brand text) ─────────── */
 
 .wf-sponsor-badge-open.wf-sponsor-badge-hero,
@@ -138,7 +150,15 @@ html.dark .wf-sponsor-badge {
   opacity: 0.76;
 }
 
+.wf-sponsor-badge-open.wf-sponsor-badge-bare {
+  opacity: 0.74;
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-badge-bare:hover {
+    color: var(--ink);
+    opacity: 1;
+  }
   .wf-sponsor-badge-hero:hover,
   .wf-sponsor-badge-pill:hover,
   .wf-sponsor-badge-inline:hover {
@@ -199,6 +219,11 @@ html.dark .wf-sponsor-badge {
   gap: 5px;
 }
 
+.wf-sponsor-badge-compact .wf-sponsor-badge-brand,
+.wf-sponsor-badge-bare .wf-sponsor-badge-brand {
+  gap: 5px;
+}
+
 .wf-sponsor-badge-compact .wf-sponsor-badge-brand {
   gap: 4px;
 }
@@ -218,10 +243,16 @@ html.dark .wf-sponsor-badge {
   border-radius: 3.5px;
 }
 
+.wf-sponsor-badge-compact .wf-sponsor-badge-mark,
+.wf-sponsor-badge-bare .wf-sponsor-badge-mark {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+
 .wf-sponsor-badge-compact .wf-sponsor-badge-mark {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
 }
 
 /* Blank space mark placeholder for open spots */
@@ -242,10 +273,16 @@ html.dark .wf-sponsor-badge {
   border-radius: 3.5px;
 }
 
+.wf-sponsor-badge-compact .wf-sponsor-badge-blank,
+.wf-sponsor-badge-bare .wf-sponsor-badge-blank {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
 .wf-sponsor-badge-compact .wf-sponsor-badge-blank {
   width: 11px;
   height: 11px;
-  border-radius: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
