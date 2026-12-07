@@ -1,9 +1,4 @@
-"use client";
-
-import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+import type { CSSProperties, ReactNode } from "react";
 
 export function BlurText({
   text,
@@ -16,38 +11,17 @@ export function BlurText({
   stagger?: number;
   className?: string;
 }) {
-  const reducedMotion = useReducedMotion();
   const words = text.split(" ");
-
   return (
     <span className={className} aria-label={text}>
       {words.map((word, index) => (
         <span key={`${word}-${index}`} aria-hidden="true">
-          <motion.span
-            style={{ display: "inline-block", willChange: "transform, opacity, filter" }}
-            initial={
-              reducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 12, filter: "blur(10px)" }
-            }
-            animate={
-              reducedMotion
-                ? { opacity: 1 }
-                : {
-                    opacity: 1,
-                    y: 0,
-                    filter: "blur(0px)",
-                    transitionEnd: { filter: "none", willChange: "auto" },
-                  }
-            }
-            transition={{
-              duration: reducedMotion ? 0.2 : 0.44,
-              delay: delay + index * stagger,
-              ease: EASE_OUT,
-            }}
+          <span
+            className="wf-reveal wf-reveal-inline"
+            style={{ animationDelay: `${delay + index * stagger}s` }}
           >
             {word}
-          </motion.span>
+          </span>
           {index < words.length - 1 ? " " : null}
         </span>
       ))}
@@ -61,7 +35,7 @@ export function BlurReveal({
   y = 10,
   blur = 8,
   duration = 0.44,
-  className,
+  className = "",
   inline = false,
 }: {
   children: ReactNode;
@@ -72,35 +46,18 @@ export function BlurReveal({
   className?: string;
   inline?: boolean;
 }) {
-  const reducedMotion = useReducedMotion();
-  const Component = inline ? motion.span : motion.div;
-
+  const Tag = inline ? "span" : "div";
   return (
-    <Component
-      className={className}
-      style={inline ? { display: "inline-block" } : undefined}
-      initial={
-        reducedMotion
-          ? { opacity: 0 }
-          : { opacity: 0, y, filter: `blur(${blur}px)` }
-      }
-      animate={
-        reducedMotion
-          ? { opacity: 1 }
-          : {
-              opacity: 1,
-              y: 0,
-              filter: "blur(0px)",
-              transitionEnd: { filter: "none", willChange: "auto" },
-            }
-      }
-      transition={{
-        duration: reducedMotion ? 0.2 : duration,
-        delay,
-        ease: EASE_OUT,
-      }}
+    <Tag
+      className={`wf-reveal ${inline ? "wf-reveal-inline" : ""} ${className}`.trim()}
+      style={{
+        animationDelay: `${delay}s`,
+        "--reveal-duration": `${duration}s`,
+        "--reveal-y": `${y}px`,
+        "--reveal-blur": `${blur}px`,
+      } as CSSProperties}
     >
       {children}
-    </Component>
+    </Tag>
   );
 }
