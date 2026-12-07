@@ -6,5 +6,15 @@
     "checkoutUrl": "https://checkout.dodopayments.com/session/cks_0NtZK1Zbkp52wYYsveL23",
     "sessionId": "cks_0NtZK1Zbkp52wYYsveL23",
     "expiresAt": 1796733744892
+  },
+  "live/doodles": {
+    "id": "3b8fb091-713c-4ff3-b197-9b5f3cc91f1f",
+    "attempt": "6b3b3950-cf7f-45be-8626-c78020e04cd4",
+    "state": "pending",
+    "checkoutUrl": "https://checkout.dodopayments.com/session/cks_0NtZxhVSedMkUpum3USsI",
+    "sessionId": "cks_0NtZxhVSedMkUpum3USsI",
+    "createdAt": 1796659861561,
+    "expiresAt": 1796746561561,
+    "submissionHash": "92b6e4b24bc93270ef19438b56c43e477847159b097ed85dec40a87ba72c1a51"
   }
 }
