@@ -583,8 +583,8 @@ export function serializeBuiltSvg(built: BuiltAvatarSvg, size: number | string =
     : ' aria-hidden="true"';
   const classAttr = built.rootClass ? ` class="${built.rootClass}"` : "";
   let dataStr = "";
-  for (const key in built.dataAttributes) {
-    dataStr += ` ${key}="${escapeXml(built.dataAttributes[key])}"`;
+  for (const [key, value] of Object.entries(built.dataAttributes)) {
+    dataStr += ` ${key}="${escapeXml(value)}"`;
   }
   const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
   const styleTag = built.css ? `<style>${built.css}</style>` : "";

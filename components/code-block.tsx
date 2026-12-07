@@ -40,6 +40,20 @@ function LanguageLogo({ language }: { language: CodeLanguage }) {
       </svg>
     );
   }
+  if (language === "js") {
+    return (
+      <svg className="wf-code-lang-icon wf-code-lang-js" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="16" height="16" rx="3.5" fill="currentColor" />
+        <path
+          d="M9.2 9.25v3.95c0 .95-.5 1.55-1.4 1.55-.65 0-1.1-.3-1.35-.75M14.8 10.5c-.25-.5-.8-.8-1.45-.8-.8 0-1.35.42-1.35 1.08 0 .6.4.9 1.25 1.18l.42.14c.75.25 1.18.55 1.18 1.22 0 .82-.68 1.33-1.65 1.33-.8 0-1.42-.32-1.78-.92"
+          stroke="#1e1b18"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
   if (language === "html") {
     return (
       <svg className="wf-code-lang-icon wf-code-lang-html" viewBox="0 0 20 20" fill="none" aria-hidden="true">

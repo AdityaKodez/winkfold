@@ -68,7 +68,6 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 
     const reactId = useId();
     const svgRef = useRef<SVGSVGElement | null>(null);
-    const rectRef = useRef<DOMRect | null>(null);
     const reactionTimerRef = useRef<number | undefined>(undefined);
     const popTimerRef = useRef<number | undefined>(undefined);
     const cycleIndexRef = useRef(0);
@@ -162,9 +161,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 
     const handlePointerEnter = useCallback(
       (event: PointerEvent<SVGSVGElement>) => {
-        if (isTrackable && svgRef.current) {
-          rectRef.current = svgRef.current.getBoundingClientRect();
-        } else if (
+        if (
           interactive &&
           pack === "profiles" &&
           !isControlledReaction &&
@@ -175,14 +172,14 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
         }
         onPointerEnter?.(event);
       },
-      [isTrackable, interactive, pack, isControlledReaction, localReaction, triggerProfileReaction, onPointerEnter]
+      [interactive, pack, isControlledReaction, localReaction, triggerProfileReaction, onPointerEnter]
     );
 
     const handlePointerMove = useCallback(
       (event: PointerEvent<SVGSVGElement>) => {
         const el = isTrackable ? svgRef.current : null;
         if (el) {
-          const rect = rectRef.current ?? (rectRef.current = el.getBoundingClientRect());
+          const rect = el.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
             const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
             const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
@@ -204,7 +201,6 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 
     const handlePointerLeave = useCallback(
       (event: PointerEvent<SVGSVGElement>) => {
-        rectRef.current = null;
         const el = isTrackable ? svgRef.current : null;
         if (el) {
           el.removeAttribute("data-wf-tracking");

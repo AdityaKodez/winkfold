@@ -36,7 +36,7 @@ const BASH_SUBCOMMANDS = new Set([
 // Sticky O(N) regexes avoid slicing the remaining source string on every token.
 const RE_WS = /\s+/y;
 const RE_BASH_WORD = /[^\s]+/y;
-const RE_QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/y;
+const RE_QUOTED = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/y;
 const RE_JSX_CLOSE = /<\/([A-Za-z_][\w.-]*)/y;
 const RE_JSX_OPEN = /<([A-Za-z_][\w.-]*)/y;
 const RE_NUMBER = /\d+(?:\.\d+)?/y;

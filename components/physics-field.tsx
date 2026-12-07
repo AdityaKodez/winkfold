@@ -922,10 +922,10 @@ const PhysicsField = memo(function PhysicsField({
         }
       }
 
-      const pointerPos = (event: PointerEvent) => ({
-        x: event.clientX - stageRect.left,
-        y: event.clientY - stageRect.top,
-      });
+      const pointerPos = (event: PointerEvent) => {
+        const rect = stage.getBoundingClientRect();
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      };
 
       const hit = (target: EventTarget | null) =>
         target instanceof Element ? elementToProp.get(target.closest(".field-piece")!) : undefined;
@@ -937,7 +937,6 @@ const PhysicsField = memo(function PhysicsField({
           entranceTimer = undefined;
           arrange(!motion.matches);
         }
-        stageRect = stage.getBoundingClientRect();
         const prop = hit(event.target);
         const anchor = pointerPos(event);
 
@@ -1164,6 +1163,8 @@ const PhysicsField = memo(function PhysicsField({
         Engine.clear(engine);
         delete stage.dataset.ready;
       };
+    }).catch(() => {
+      if (!disposed) stage.dataset.ready = "";
     });
 
     return () => {

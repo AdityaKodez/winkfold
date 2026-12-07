@@ -27,7 +27,21 @@ const SRGB_TO_LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
 });
 
-const paletteCache = new WeakMap<readonly string[], readonly string[] | undefined>();
+type PaletteCacheEntry = {
+  snapshot: readonly string[];
+  result: readonly string[] | undefined;
+};
+
+const paletteCache = new WeakMap<readonly string[], PaletteCacheEntry>();
+
+function trimFast(raw: string): string {
+  const len = raw.length;
+  if (len === 0) return raw;
+  const first = raw.charCodeAt(0);
+  const last = raw.charCodeAt(len - 1);
+  // Any ASCII control/space (<= 32) or non-ASCII (> 126, e.g. NBSP/BOM) falls back to full trim().
+  return first <= 32 || first > 126 || last <= 32 || last > 126 ? raw.trim() : raw;
+}
 
 function hexNibble(code: number): number {
   if (code >= 48 && code <= 57) return code - 48;
@@ -37,8 +51,7 @@ function hexNibble(code: number): number {
 }
 
 function parseHexInt(raw: string): number {
-  const len = raw.length;
-  const s = len > 0 && (raw.charCodeAt(0) <= 32 || raw.charCodeAt(len - 1) <= 32) ? raw.trim() : raw;
+  const s = trimFast(raw);
   const slen = s.length;
   const start = slen > 0 && s.charCodeAt(0) === 35 ? 1 : 0;
   const hexLen = slen - start;
@@ -63,8 +76,7 @@ function parseHexInt(raw: string): number {
 }
 
 export function normalizeColor(raw: string): string {
-  const len = raw.length;
-  const s = len > 0 && (raw.charCodeAt(0) <= 32 || raw.charCodeAt(len - 1) <= 32) ? raw.trim() : raw;
+  const s = trimFast(raw);
   const slen = s.length;
   const start = slen > 0 && s.charCodeAt(0) === 35 ? 1 : 0;
   const hexLen = slen - start;
@@ -132,9 +144,19 @@ export function resolvePalette(
 ): readonly string[] | undefined {
   if (!colors) return undefined;
   if (typeof colors === "string") return PALETTES[colors];
-  if (paletteCache.has(colors)) return paletteCache.get(colors);
+  const cached = paletteCache.get(colors);
+  if (cached && cached.snapshot.length === colors.length) {
+    let same = true;
+    for (let i = 0; i < colors.length; i++) {
+      if (cached.snapshot[i] !== colors[i]) {
+        same = false;
+        break;
+      }
+    }
+    if (same) return cached.result;
+  }
   const cleaned = colors.map(normalizeColor).filter(Boolean);
   const result = cleaned.length > 0 ? cleaned : undefined;
-  paletteCache.set(colors, result);
+  paletteCache.set(colors, { snapshot: colors.slice(), result });
   return result;
 }

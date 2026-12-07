@@ -93,6 +93,8 @@ html.dark .wf-code-lang-react { color: #58c4dc; }
 .wf-code-lang-ts { color: #3178c6; }
 html.dark .wf-code-lang-ts { color: #60a5fa; }
 
+.wf-code-lang-js { color: #eab308; }
+
 .wf-code-lang-bash { color: var(--muted-ink); }
 
 .wf-code-lang-html { color: #d9532f; }
