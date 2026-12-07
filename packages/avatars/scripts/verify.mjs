@@ -23,7 +23,7 @@ assert.equal(BLOCKS_AVATARS.length, 20);
 assert.equal(PROFILES_AVATARS.length, 32);
 
 // 2. Every avatar x every shape x every motion renders cleanly with zero unresolved tokens
-const unresolvedTokens = ["__BLOB__", "__BG__", "__SKIN__", "__INK__", "__RX__", "__CLIP__", "__CLIP_SHAPE__", "__ART_ID__", "{S}", "{R}"];
+const unresolvedTokens = ["__BLOB__", "__BG__", "__SKIN__", "__INK__", "__RX__", "__CLIP__", "__CLIP_SHAPE__", "__ART_ID__", "__FRAMED_FILL__", "{S}", "{R}"];
 for (const item of ALL_AVATARS) {
   for (const shape of ["auto", "circle", "squircle", "square"]) {
     for (const motion of ["auto", "hover", "always", "off"]) {
@@ -53,14 +53,26 @@ for (const item of ALL_AVATARS) {
   }
 }
 
-// The square Tabby keeps its native head clip inside a full square backdrop.
+// Framed Tabby renders full-bleed with redrawn square/squircle stripes and tucked inner ear.
 const tabbyOptions = { avatar: "profiles/tabby-cat", motion: "off" };
 const squareTabby = renderProfilesSvg({ ...tabbyOptions, shape: "square" });
+const squircleTabby = renderProfilesSvg({ ...tabbyOptions, shape: "squircle" });
+const autoTabby = renderProfilesSvg({ ...tabbyOptions, shape: "auto" });
+assert.match(autoTabby, /data-layer="headwear"/);
 assert.match(squareTabby, /viewBox="8 8 104 104"/);
-assert.match(squareTabby, /<rect x="8" y="8" width="104" height="104" fill="#b4a098"\/>/);
-assert.match(squareTabby, /<clipPath id="[^"]+-head"><circle cx="60" cy="60" r="52"\s*\/><\/clipPath>/);
+assert.match(squareTabby, /<rect x="8" y="8" width="104" height="104"\/>/);
+assert.doesNotMatch(squareTabby, /data-layer="headwear"/);
+assert.doesNotMatch(squircleTabby, /data-layer="headwear"/);
+assert.match(squareTabby, /fill="#edabb0"/);
+assert.match(squircleTabby, /fill="#edabb0"/);
 assert.equal(renderAvatarSvg({ ...tabbyOptions, square: true }), squareTabby);
 assert.match(renderProfilesSvg({ ...tabbyOptions, shape: "square", background: "#ffffff" }), /<rect x="8" y="8" width="104" height="104" fill="#FFFFFF"\/>/);
+
+// Profiles with circular hairlines receive framed fills for squircle/square without affecting auto/circle.
+const chestnutSquare = renderProfilesSvg({ avatar: "profiles/chestnut-fringe", shape: "square", motion: "off" });
+const chestnutAuto = renderProfilesSvg({ avatar: "profiles/chestnut-fringe", shape: "auto", motion: "off" });
+assert.match(chestnutSquare, /<rect x="6" y="6" width="108" height="32\.5" fill="#a06a3d"\/>/);
+assert.doesNotMatch(chestnutAuto, /<rect x="6" y="6" width="108" height="32\.5" fill="#a06a3d"\/>/);
 
 // 3. Determinism & independent color hashing
 const r1 = resolveAvatar({ name: "Maria Mitchell", variant: "doodles", colors: PALETTES.vivid });

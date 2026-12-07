@@ -114,6 +114,12 @@ html.dark .wf-docs-wildflowers {
   letter-spacing: -0.008em;
 }
 
+.wf-docs-intro-sponsor {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+
 .wf-docs-link {
   color: var(--ink);
   font-weight: 500;
@@ -473,6 +479,18 @@ html.dark .wf-docs-wildflowers {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.wf-docs-list-item {
+  display: grid;
+  gap: 4px;
+}
+
+.wf-docs-row-sponsor {
+  display: flex;
+  align-items: center;
+  margin-top: -4px;
+  padding: 0 0 8px 40px;
 }
 
 .wf-docs-row {

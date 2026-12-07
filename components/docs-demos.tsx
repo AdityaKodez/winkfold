@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
+import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
+import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
 const getOrigin = () => window.location.origin;
@@ -99,10 +101,16 @@ export function NamePlayground() {
 export function CopyImportRow({
   copy,
   meta,
+  sponsor,
+  sponsorHref,
+  sponsorLabel,
   children,
 }: {
   copy: string;
   meta: string;
+  sponsor?: Sponsor;
+  sponsorHref?: string;
+  sponsorLabel?: string;
   children: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
@@ -124,7 +132,7 @@ export function CopyImportRow({
   }
 
   return (
-    <li>
+    <li className="wf-docs-list-item">
       <button
         type="button"
         className="wf-docs-row wf-docs-row-btn"
@@ -147,6 +155,18 @@ export function CopyImportRow({
           <span className="wf-docs-sr">Copy import</span>
         </span>
       </button>
+      {(sponsor || sponsorHref) && (
+        <div className="wf-docs-row-sponsor">
+          <SponsorSlot
+            sponsor={sponsor}
+            href={sponsorHref ?? "/sponsor"}
+            label={sponsor ? "Sponsored by" : ""}
+            placeholder="Your brand"
+            hint={sponsorLabel ? `Sponsor ${sponsorLabel} · $9 / month` : "Sponsor this pack · $9 / month"}
+            variant="inline"
+          />
+        </div>
+      )}
       <span className="wf-docs-sr" aria-live="polite">
         {copied ? "Import copied to clipboard" : ""}
       </span>

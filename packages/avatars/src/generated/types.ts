@@ -18,6 +18,10 @@ export interface CompiledAvatar {
   readonly defaultClip?: string;
   readonly clipTopY?: number;
   readonly topFill?: string;
+  readonly framedFill?: string;
+  readonly framedOverlay?: string;
+  readonly framedHair?: string;
+  readonly hideHeadwearOnFramed?: boolean;
   readonly rootClass?: string;
   readonly baseRules?: string;
   readonly animRules: string;

@@ -1,7 +1,6 @@
 .wf-hero {
   --hero-floor-gap: 22px;
   --dot-grid-color: rgb(37 35 36 / 0.115);
-  --corner-mark-color: rgb(37 35 36 / 0.14);
   --desk-shelf-edge: rgb(37 35 36 / 0.05);
   --desk-shelf-mid: rgb(37 35 36 / 0.075);
   --face-tag-bg: rgb(255 255 255 / 0.95);
@@ -44,7 +43,6 @@
 
 html.dark .wf-hero {
   --dot-grid-color: rgb(244 241 234 / 0.11);
-  --corner-mark-color: rgb(244 241 234 / 0.16);
   --desk-shelf-edge: rgb(244 241 234 / 0.06);
   --desk-shelf-mid: rgb(244 241 234 / 0.11);
   --face-tag-bg: rgb(34 32 36 / 0.96);
@@ -99,25 +97,6 @@ html.dark .wf-hero {
   -webkit-mask-image: radial-gradient(ellipse 50% 44% at 50% 38%, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.32) 56%, transparent 100%);
 }
 
-.wf-corner-marks {
-  position: absolute;
-  inset: clamp(16px, 2.4vw, 28px);
-}
-
-.wf-corner-mark {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border-color: var(--corner-mark-color);
-  border-style: solid;
-  border-width: 0;
-}
-
-.wf-corner-mark[data-pos="tl"] { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
-.wf-corner-mark[data-pos="tr"] { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
-.wf-corner-mark[data-pos="bl"] { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
-.wf-corner-mark[data-pos="br"] { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
-
 .wf-desk-shelf {
   position: absolute;
   inset-inline: 0;
@@ -139,26 +118,6 @@ html.dark .wf-hero {
     var(--desk-shelf-edge) 82%,
     transparent 97%
   );
-}
-
-.wf-desk-hint {
-  position: absolute;
-  z-index: 2;
-  inset-inline: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  height: var(--hero-floor-gap);
-  margin: 0;
-  color: var(--muted-ink);
-  font: 0.625rem / 1 ui-monospace, monospace;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 180ms var(--ease-out);
-}
-
-.wf-desk-hint[aria-hidden="true"] {
-  opacity: 0;
 }
 
 .wf-overlay {
@@ -318,6 +277,11 @@ html.dark .wf-hero {
 .wf-actions-wrap {
   max-width: 100%;
   margin-top: 24px;
+}
+
+.wf-hero-sponsor {
+  max-width: 100%;
+  margin-top: 26px;
 }
 
 .wf-actions {
@@ -571,6 +535,7 @@ html.dark .wf-hero {
   .wf-face-tag { font-size: 0.6875rem; padding: 4px 9px; bottom: calc(100% + 10px); }
   .wf-description { margin-top: 14px; }
   .wf-actions-wrap { margin-top: 20px; width: 100%; }
+  .wf-hero-sponsor { margin-top: 22px; }
   .wf-actions-impact { width: 100%; }
   .wf-actions {
     flex-direction: column;
@@ -595,8 +560,7 @@ html.dark .wf-hero {
   .wf-inline-face,
   .wf-library-link,
   .wf-command,
-  .wf-pill-content,
-  .wf-desk-hint {
+  .wf-pill-content {
     transition: none;
   }
   .wf-library-link:active .wf-pill-content,

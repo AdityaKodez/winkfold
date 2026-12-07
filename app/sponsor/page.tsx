@@ -3,18 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
 import GardenIllustration from "@/components/garden-illustration";
-import { PACKS } from "@/lib/avatar-packs";
-import { titleSponsor } from "@/lib/title-sponsor";
+import { packPlacements, packPrice, titlePlacement } from "@/lib/sponsor-placements";
+import { bookedSponsorPlacements } from "@/lib/sponsor-store";
+import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
 
-const packPrice = "$9";
-const titleSponsorPrice = "$49";
+const titleSponsorPrice = titlePlacement.price;
 const contactEmail = "adityakodez@gmail.com";
 
 export const metadata: Metadata = {
   title: "Sponsor · Winkfold",
-  description: `Sponsor an avatar pack for ${packPrice} per month, become the navbar’s Title Sponsor for ${titleSponsorPrice} once, or offer Aditya access to your product.`,
+  description: `Become Winkfold’s Title Sponsor for ${titleSponsorPrice} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`,
 };
 
 const cottageGardenPlants = [
@@ -31,17 +31,6 @@ function emailHref(subject: string, lines: string[]) {
   return `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-function sponsorInquiry(placement: string, price: string) {
-  return emailHref(`Winkfold sponsorship · ${placement}`, [
-    `Hi Aditya, I'd like to book ${placement} for ${price}.`,
-    "",
-    "Project name: ",
-    "Website: ",
-    "Logo link: ",
-    "One-line description: ",
-  ]);
-}
-
 const productAccessHref = emailHref("Product access for Aditya", [
   "Hi Aditya, I'd like to give you access to my product.",
   "",
@@ -51,7 +40,18 @@ const productAccessHref = emailHref("Product access for Aditya", [
   "How to get started: ",
 ]);
 
-export default function SponsorPage() {
+export default async function SponsorPage({ searchParams }: PageProps<"/sponsor">) {
+  const [bookedPlacements, params] = await Promise.all([
+    bookedSponsorPlacements([titlePlacement.id, ...packPlacements.map((pack) => pack.id)]),
+    searchParams,
+  ]);
+  const booked = new Set(bookedPlacements);
+  const packSamples = packPlacements.map((pack) => {
+    const sample = catalog.find((item) => item.id === pack.sampleId);
+    if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
+    return { ...pack, still: sample.still };
+  });
+
   return (
     <main className="wf-docs wf-sponsor">
       <header className="wf-docs-intro">
@@ -61,25 +61,36 @@ export default function SponsorPage() {
         </p>
       </header>
 
+      {params.checkout === "returned" && (
+        <p className="wf-sponsor-notice" role="status">
+          {params.status === "failed"
+            ? "Payment didn’t go through. Open the sponsor spot to try again."
+            : "If your payment went through, we’ll email you to arrange your logo."}
+        </p>
+      )}
       <div className="wf-docs-sections">
         <section className="wf-docs-section" aria-labelledby="title-sponsor">
           <div className="wf-sponsor-heading">
             <h2 id="title-sponsor" className="wf-docs-section-title">Title Sponsor</h2>
-            <span className="wf-sponsor-price"><strong>{titleSponsorPrice}</strong> / lifetime</span>
+            <span className="wf-sponsor-price"><strong>{titleSponsorPrice}</strong> / 3 months</span>
           </div>
           <p className="wf-docs-lead">
-            One brand gets the logo spot at the top left of Winkfold’s navbar, beside the Winkfold icon.
-            The logo links to your product from every page.
+            One-time payment, no auto-renew. Your mark and brand name are featured as Winkfold’s
+            primary supporter across the site:
           </p>
+          <ul className="wf-sponsor-perks">
+            <li>Home hero, directly below the main CTA</li>
+            <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages</li>
+            <li>Top of the GitHub and npm README</li>
+          </ul>
           {titleSponsor ? (
             <p className="wf-docs-lead">Currently sponsored by {titleSponsor.name}.</p>
+          ) : booked.has(titlePlacement.id) ? (
+            <p className="wf-docs-lead">The Title Sponsor spot is currently booked.</p>
           ) : (
-            <a
-              href={sponsorInquiry("the lifetime Title Sponsor spot in the navbar", titleSponsorPrice)}
-              className="wf-sponsor-slot"
-            >
+            <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
               <span>Become the Title Sponsor{"\u00a0"}<span aria-hidden="true">↗</span></span>
-            </a>
+            </Link>
           )}
         </section>
 
@@ -89,35 +100,39 @@ export default function SponsorPage() {
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
           </div>
           <p className="wf-docs-lead">
-            Your logo and product link appear above your chosen pack in the{" "}
-            <Link href="/library" className="wf-docs-link">avatar library</Link>.
+            Adopt one of the four avatar packs. All four packs get equal top-of-page visibility,
+            so no pack is hidden at the bottom:
           </p>
+          <ul className="wf-sponsor-perks">
+            <li>Above the fold in the 4-pack preview row on <Link href="/library" className="wf-docs-link">/library</Link></li>
+            <li>Beside your pack’s heading and ZIP download in <Link href="/library" className="wf-docs-link">/library</Link></li>
+            <li>Next to your pack in the <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link> subpaths list</li>
+          </ul>
           <ul className="wf-sponsor-slots">
-            {PACKS.map((pack) => {
-              const sample = catalog.find((item) => item.id === pack.sampleId);
-              if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
-
+            {packSamples.map((pack) => {
+              const illustration = (
+                <span className="wf-sponsor-pack">
+                  <Image src={pack.still} alt="" width={24} height={24} />
+                  {pack.label}
+                </span>
+              );
               return (
                 <li key={pack.id}>
-                  <a
-                    className="wf-sponsor-slot"
-                    href={sponsorInquiry(`the ${pack.label} pack in the Library`, `${packPrice} per month`)}
-                    aria-label={`Sponsor ${pack.label} for ${packPrice} per month by email`}
-                  >
-                    <span className="wf-sponsor-pack" aria-hidden="true">
-                      <Image src={sample.still} alt="" width={24} height={24} />
-                      {pack.label}
-                    </span>
-                    <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
-                      + Your logo here
-                    </span>
-                  </a>
+                  {packSponsors[pack.id] || booked.has(pack.id) ? (
+                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">{illustration}<small>Booked</small></span>
+                  ) : (
+                    <Link className="wf-sponsor-slot" href={`/sponsor/checkout/${pack.id}`} aria-label={`Sponsor ${pack.label}`}>
+                      {illustration}
+                      <span className="wf-sponsor-slot-placeholder" aria-hidden="true">+ Sponsor {pack.label}</span>
+                    </Link>
+                  )}
                 </li>
               );
             })}
           </ul>
           <p className="wf-docs-lead">
-            Each pack has one sponsor. I’ll confirm availability by email before sending a payment link.
+            One sponsor per pack, cancel anytime. We display your square mark alongside your brand name
+            so it stays crisp in both light and dark mode.
           </p>
         </section>
 

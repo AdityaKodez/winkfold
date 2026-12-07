@@ -33,7 +33,12 @@ export function BlurText({
             animate={
               reducedMotion
                 ? { opacity: 1 }
-                : { opacity: 1, y: 0, filter: "blur(0px)" }
+                : {
+                    opacity: 1,
+                    y: 0,
+                    filter: "blur(0px)",
+                    transitionEnd: { filter: "none", willChange: "auto" },
+                  }
             }
             transition={{
               duration: reducedMotion ? 0.2 : 0.44,
@@ -82,7 +87,12 @@ export function BlurReveal({
       animate={
         reducedMotion
           ? { opacity: 1 }
-          : { opacity: 1, y: 0, filter: "blur(0px)" }
+          : {
+              opacity: 1,
+              y: 0,
+              filter: "blur(0px)",
+              transitionEnd: { filter: "none", willChange: "auto" },
+            }
       }
       transition={{
         duration: reducedMotion ? 0.2 : duration,

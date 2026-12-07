@@ -13,6 +13,8 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motio
 import { BlurReveal, BlurText } from "./blur-text";
 import InstallCommand from "./install-command";
 import PhysicsField, { type LaunchFace } from "./physics-field";
+import { SponsorSlot } from "./sponsor-pill";
+import type { TitleSponsor } from "@/lib/title-sponsor";
 import "./hero.css";
 
 type Avatar = { id: string; pack?: string; name: string; src: string; still: string };
@@ -38,10 +40,11 @@ function subscribeReducedMotion(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
-export default function Hero({ faces, pieces, packageName }: {
+export default function Hero({ faces, pieces, packageName, titleSponsor }: {
   faces: Avatar[];
   pieces: Avatar[];
   packageName: string;
+  titleSponsor: TitleSponsor | null;
 }) {
   const uid = useId().replace(/:/g, "");
   const reducedMotion = useSyncExternalStore(
@@ -57,10 +60,8 @@ export default function Hero({ faces, pieces, packageName }: {
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceFocused, setFaceFocused] = useState(false);
-  const [hasPlayed, setHasPlayed] = useState(false);
   const activeFace = faces[activeIndex] ?? faces[0];
   const showFaceTag = faceHovered || faceFocused;
-  const dismissDeskHint = useCallback(() => setHasPlayed(true), []);
 
   // Smooth pointer-tracking tilt & peel spring for the inline headline avatar.
   const faceRotateRaw = useMotionValue(-6);
@@ -130,12 +131,6 @@ export default function Hero({ faces, pieces, packageName }: {
     <main className="wf-hero">
       <div className="wf-surface" aria-hidden="true">
         <div className="wf-dot-grid" />
-        <div className="wf-corner-marks">
-          <span className="wf-corner-mark" data-pos="tl" />
-          <span className="wf-corner-mark" data-pos="tr" />
-          <span className="wf-corner-mark" data-pos="bl" />
-          <span className="wf-corner-mark" data-pos="br" />
-        </div>
         <div className="wf-desk-shelf" />
       </div>
 
@@ -400,6 +395,17 @@ export default function Hero({ faces, pieces, packageName }: {
               </nav>
             </motion.div>
           </BlurReveal>
+
+          <BlurReveal delay={0.64} y={8} blur={6} className="wf-hero-sponsor">
+            <SponsorSlot
+              sponsor={titleSponsor}
+              href="/sponsor/checkout/title"
+              label="Supported by"
+              placeholder="Your brand"
+              hint="Become the Title Sponsor · $49 for 3 months"
+              variant="hero"
+            />
+          </BlurReveal>
         </div>
       </div>
 
@@ -409,14 +415,8 @@ export default function Hero({ faces, pieces, packageName }: {
         launchRef={launchRef}
         colliderRef={actionsRef}
         onColliderImpact={handleColliderImpact}
-        onFirstInteraction={dismissDeskHint}
         entranceDelayMs={380}
       />
-      {faces.length > 0 && (
-        <p className="wf-desk-hint" aria-hidden={hasPlayed || undefined}>
-          Drag to scatter stickers
-        </p>
-      )}
     </main>
   );
 }

@@ -1,0 +1,66 @@
+import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import type { SponsorPlacementId } from "@/lib/sponsor-placements";
+
+const productEnv = {
+  title: "DODO_SPONSOR_TITLE_PRODUCT_ID",
+  doodles: "DODO_SPONSOR_DOODLES_PRODUCT_ID",
+  blocks: "DODO_SPONSOR_BLOCKS_PRODUCT_ID",
+  profiles: "DODO_SPONSOR_PROFILES_PRODUCT_ID",
+  bloom: "DODO_SPONSOR_BLOOM_PRODUCT_ID",
+} satisfies Record<SponsorPlacementId, string>;
+
+export const sponsorSource = "winkfold-sponsor";
+
+export function sponsorPaymentMode() {
+  const mode = process.env.DODO_PAYMENTS_MODE;
+  return mode === "live" || mode === "test" ? mode : undefined;
+}
+
+export function sponsorProductId(id: SponsorPlacementId) {
+  const product = process.env[productEnv[id]]?.trim();
+  return product && /^pdt_[a-zA-Z0-9]+$/.test(product) ? product : undefined;
+}
+
+export function isManuallyBooked(id: SponsorPlacementId) {
+  return id === "title" ? titleSponsor !== null : Boolean(packSponsors[id]);
+}
+
+export function sponsorSiteOrigin() {
+  try {
+    const url = new URL(process.env.SPONSOR_SITE_URL ?? "");
+    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) {
+      return url.origin;
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+export async function dodoRequest(path: string, init?: RequestInit) {
+  const mode = sponsorPaymentMode();
+  const apiKey = process.env.DODO_PAYMENTS_API_KEY;
+  if (!mode || !apiKey) throw new Error("Dodo sponsor payments are missing configuration");
+
+  const response = await fetch(`https://${mode}.dodopayments.com${path}`, {
+    ...init,
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+  });
+  if (!response.ok) throw new Error(`Dodo sponsor request failed (${response.status})`);
+  return response.json();
+}
+
+export function isCheckoutUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    const host = sponsorPaymentMode() === "test" ? "test.checkout.dodopayments.com" : "checkout.dodopayments.com";
+    return url.origin === `https://${host}` && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}

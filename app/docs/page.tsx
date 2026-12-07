@@ -4,6 +4,7 @@ import { PALETTES } from "@winkfold/avatars/core";
 import catalog from "@winkfold/avatars/catalog";
 import CodeBlock from "@/components/code-block";
 import DocsWildflowers from "@/components/docs-wildflowers";
+import { SponsorSlot } from "@/components/sponsor-pill";
 import {
   CopyImportRow,
   DocsToc,
@@ -13,6 +14,7 @@ import {
   type DocsTocItem,
 } from "@/components/docs-demos";
 import { packageDownload, packageName } from "@/lib/avatar-package";
+import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
 import "./docs.css";
 
 export const metadata: Metadata = {
@@ -107,6 +109,17 @@ export default function DocsPage() {
           </a>{" "}
           directly.
         </p>
+
+        <div className="wf-docs-intro-sponsor">
+          <SponsorSlot
+            sponsor={titleSponsor}
+            href="/sponsor/checkout/title"
+            label="Supported by"
+            placeholder="Your brand"
+            hint="Become the Title Sponsor · $49 for 3 months"
+            variant="pill"
+          />
+        </div>
       </header>
 
       <div className="wf-docs-sections">
@@ -376,6 +389,9 @@ export default function DocsPage() {
             <CopyImportRow
               copy={`import { BlocksAvatar } from "@winkfold/avatars/blocks";`}
               meta="~14 KB gz"
+              sponsor={packSponsors.blocks}
+              sponsorHref="/sponsor/checkout/blocks"
+              sponsorLabel="Blocks"
             >
               <span className="wf-docs-row-main">
                 <Avatar avatar="blocks/cheeky-bleb" size={28} motion="hover" />
@@ -393,6 +409,9 @@ export default function DocsPage() {
             <CopyImportRow
               copy={`import { ProfilesAvatar } from "@winkfold/avatars/profiles";`}
               meta="~30 KB gz"
+              sponsor={packSponsors.profiles}
+              sponsorHref="/sponsor/checkout/profiles"
+              sponsorLabel="Profiles"
             >
               <span className="wf-docs-row-main">
                 <Avatar avatar="profiles/tabby-cat" size={28} motion="hover" />
@@ -410,6 +429,9 @@ export default function DocsPage() {
             <CopyImportRow
               copy={`import { DoodlesAvatar } from "@winkfold/avatars/doodles";`}
               meta="~34 KB gz"
+              sponsor={packSponsors.doodles}
+              sponsorHref="/sponsor/checkout/doodles"
+              sponsorLabel="Doodles"
             >
               <span className="wf-docs-row-main">
                 <Avatar avatar="doodles/starry-grin" size={28} motion="hover" />
@@ -427,6 +449,9 @@ export default function DocsPage() {
             <CopyImportRow
               copy={`import { BloomAvatar } from "@winkfold/avatars/bloom";`}
               meta="fixed palettes"
+              sponsor={packSponsors.bloom}
+              sponsorHref="/sponsor/checkout/bloom"
+              sponsorLabel="Bloom"
             >
               <span className="wf-docs-row-main">
                 <Avatar avatar="bloom/chuckle" size={28} motion="hover" />

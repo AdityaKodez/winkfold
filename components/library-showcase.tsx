@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Avatar from "@winkfold/avatars";
 import {
   resolveAvatar,
@@ -11,7 +11,9 @@ import {
 } from "@winkfold/avatars/core";
 import CodeBlock from "./code-block";
 import { TryNameLabel } from "./docs-demos";
+import { SponsorSlot } from "./sponsor-pill";
 import { PACKS } from "@/lib/avatar-packs";
+import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
 
 export interface LibraryAvatarItem {
   readonly id: string;
@@ -116,20 +118,6 @@ function DownloadIcon() {
   );
 }
 
-function CopyGlyph() {
-  return (
-    <>
-      <svg className="wf-lib-copy-sheets" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <rect x="6" y="6" width="9" height="9" rx="1.75" />
-        <path d="M11.5 3.75A1.75 1.75 0 0 0 9.75 2H4a2 2 0 0 0-2 2v5.75a1.75 1.75 0 0 0 1.75 1.75" />
-      </svg>
-      <svg className="wf-lib-copy-check" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <path d="m4 9.25 3.25 3.25L14 5.75" />
-      </svg>
-    </>
-  );
-}
-
 export default function LibraryShowcase({
   itemsByPack,
   totalCount,
@@ -146,6 +134,7 @@ export default function LibraryShowcase({
   const [sampleIndex, setSampleIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [locatedId, setLocatedId] = useState<string | null>(null);
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
   const locateTimerRef = useRef<number | undefined>(undefined);
 
@@ -157,6 +146,19 @@ export default function LibraryShowcase({
       window.clearTimeout(locateTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!activeCardId) return;
+    function handleOutsidePointer(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && target.closest(`[data-avatar-card="${activeCardId}"]`)) {
+        return;
+      }
+      setActiveCardId(null);
+    }
+    document.addEventListener("pointerdown", handleOutsidePointer, true);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer, true);
+  }, [activeCardId]);
 
   const matchedByPack = useMemo(() => {
     const map = {} as Record<AvatarPack, ReturnType<typeof resolveAvatar>>;
@@ -243,6 +245,17 @@ export default function LibraryShowcase({
           </Link>
           .
         </p>
+
+        <div className="wf-docs-intro-sponsor">
+          <SponsorSlot
+            sponsor={titleSponsor}
+            href="/sponsor/checkout/title"
+            label="Supported by"
+            placeholder="Your brand"
+            hint="Become the Title Sponsor · $49 for 3 months"
+            variant="pill"
+          />
+        </div>
       </header>
 
       <div className="wf-docs-sections">
@@ -296,6 +309,7 @@ export default function LibraryShowcase({
               {PACKS.map((pack) => {
                 const resolved = matchedByPack[pack.id];
                 const isSelected = selectedPack === pack.id;
+                const packSponsor = packSponsors[pack.id];
                 return (
                   <div
                     key={pack.id}
@@ -344,6 +358,15 @@ export default function LibraryShowcase({
                         svg
                       </a>
                     </div>
+                    <SponsorSlot
+                      sponsor={packSponsor}
+                      href={`/sponsor/checkout/${pack.id}`}
+                      label={packSponsor ? "by" : ""}
+                      placeholder="Your brand"
+                      hint={`Sponsor ${pack.label} · $9 / month`}
+                      variant="compact"
+                      className="wf-lib-name-sponsor"
+                    />
                   </div>
                 );
               })}
@@ -431,6 +454,7 @@ export default function LibraryShowcase({
         {PACKS.map((pack) => {
           const items = itemsByPack[pack.id];
           const zipHref = buildZipHref(pack.id, shape);
+          const sponsor = packSponsors[pack.id];
 
           return (
             <section
@@ -446,6 +470,14 @@ export default function LibraryShowcase({
                   <span className="wf-docs-prop-default">
                     {items.length} {pack.unit}
                   </span>
+                  <SponsorSlot
+                    sponsor={sponsor}
+                    href={`/sponsor/checkout/${pack.id}`}
+                    label={sponsor ? "Sponsored by" : ""}
+                    placeholder="Your brand"
+                    hint={`Sponsor ${pack.label} · $9 / month`}
+                    variant="inline"
+                  />
                 </div>
 
                 <a
@@ -464,6 +496,7 @@ export default function LibraryShowcase({
                 {items.map((item) => {
                   const isCopied = copiedId === item.id;
                   const isLocated = locatedId === item.id;
+                  const isActive = activeCardId === item.id;
                   const snippet = buildAvatarSnippet(item.id, shape);
                   const svgHref = buildSingleSvgHref(item.id, shape);
 
@@ -472,37 +505,19 @@ export default function LibraryShowcase({
                       key={item.id}
                       id={`avatar-${item.id.replace("/", "-")}`}
                       className="wf-lib-card"
+                      data-avatar-card={item.id}
+                      data-active={isActive ? "true" : undefined}
                       data-copied={isCopied ? "true" : undefined}
                       data-located={isLocated ? "true" : undefined}
+                      onPointerUp={(event) => {
+                        if (event.pointerType === "mouse") return;
+                        const target = event.target;
+                        if (target instanceof Element && target.closest(".wf-lib-card-actions")) {
+                          return;
+                        }
+                        setActiveCardId((curr) => (curr === item.id ? null : item.id));
+                      }}
                     >
-                      <div className="wf-lib-card-actions">
-                        <button
-                          type="button"
-                          className="wf-lib-icon-btn"
-                          data-copied={isCopied ? "true" : undefined}
-                          onClick={() => handleCopySnippet(item.id, snippet)}
-                          title={
-                            isCopied
-                              ? "Copied JSX"
-                              : `Copy JSX for ${item.name}`
-                          }
-                          aria-label={`Copy JSX for ${item.name}`}
-                        >
-                          <span className="wf-lib-copy-icon">
-                            <CopyGlyph />
-                          </span>
-                        </button>
-                        <a
-                          href={svgHref}
-                          download
-                          className="wf-lib-icon-btn"
-                          title={`Download ${item.name} SVG`}
-                          aria-label={`Download ${item.name} SVG`}
-                        >
-                          <DownloadIcon />
-                        </a>
-                      </div>
-
                       <div className="wf-lib-card-stage">
                         <Avatar
                           avatar={item.id}
@@ -517,6 +532,35 @@ export default function LibraryShowcase({
                       <span className="wf-docs-caption wf-lib-card-name">
                         {item.name}
                       </span>
+
+                      <div className="wf-lib-card-actions">
+                        <button
+                          type="button"
+                          className="wf-lib-mini-link"
+                          data-copied={isCopied ? "true" : undefined}
+                          onClick={() => handleCopySnippet(item.id, snippet)}
+                          title={
+                            isCopied
+                              ? "Copied JSX"
+                              : `Copy JSX for ${item.name}`
+                          }
+                          aria-label={`Copy JSX for ${item.name}`}
+                        >
+                          {isCopied ? "copied" : "copy"}
+                        </button>
+                        <span aria-hidden="true" className="wf-docs-subtitle-sep">
+                          ·
+                        </span>
+                        <a
+                          href={svgHref}
+                          download
+                          className="wf-lib-mini-link"
+                          title={`Download ${item.name} SVG`}
+                          aria-label={`Download ${item.name} SVG`}
+                        >
+                          svg
+                        </a>
+                      </div>
                     </li>
                   );
                 })}
@@ -529,9 +573,19 @@ export default function LibraryShowcase({
       <div className="wf-lib-shape-dock-wrap">
         <div className="wf-lib-shape-dock">
           <span className="wf-lib-shape-dock-label" aria-hidden="true">
-            {activeShapeMeta.title}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={activeShapeMeta.id}
+                className="wf-lib-shape-dock-label-text"
+                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }}
+                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
+                transition={{ duration: reducedMotion ? 0.08 : 0.14, ease: EASE_OUT }}
+              >
+                {activeShapeMeta.title}
+              </motion.span>
+            </AnimatePresence>
           </span>
-          <span className="wf-lib-shape-dock-sep" aria-hidden="true" />
           <div
             className="wf-lib-shape-switch"
             role="radiogroup"

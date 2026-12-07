@@ -222,10 +222,50 @@ const DOME_PROFILE_TOP_FILLS = {
   "yellow-hard-hat": { topY: 43.25, fill: "#ffdb55" },
   "blue-visor": { topY: 34, fill: "#160203" },
   "felt-fedora": { topY: 29, fill: "#d4b8a1" },
-  "golden-quiff": { topY: 26, fill: "#c29b36" },
+  "golden-quiff": { topY: 31.5, fill: "#b77f26" },
   "green-helmet": { topY: 39, fill: "#22885e" },
   "swept-bun": { topY: 32, fill: "#231a18" },
   "victory-roll": { topY: 32, fill: "#160203" },
+};
+
+// Extra corner/edge fills rendered inside the profile (above skin, below face/hair/detail)
+// when framed as squircle or square so circular hairlines never expose bare skin corners.
+const FRAMED_PROFILE_FILLS = {
+  "bald-moustache": '<rect x="94" y="109" width="20" height="5" fill="#91816e"/>',
+  "chestnut-fringe": '<rect x="6" y="6" width="108" height="32.5" fill="#a06a3d"/>',
+  "combed-side-part": '<rect x="100" y="109" width="16" height="5" fill="#160203"/>',
+  "golden-quiff": '<rect x="94" y="102" width="20" height="12" fill="#b77f26"/>',
+  "green-helmet": '<path fill="#22885e" d="M88 92H114V114H88Z"/>',
+  "round-frames": '<path fill="#794740" d="M6 6H24V34C17 34 11 31 6 26Z M90 95L114 70V114H90Z"/>',
+  "scalloped-bob": '<path fill="#70413c" d="M6 6H20V37C14 36 10 34 6 31Z"/>',
+  "swept-bun": '<path fill="#231a18" d="M96 95L114 62V114H94Z"/>',
+  "victory-roll": '<rect x="104" y="64" width="10" height="34" fill="#160203"/>',
+  "yellow-bow": '<path fill="#160203" d="M6 6H14V34H6Z M94 100L114 74V114H94Z"/>',
+};
+
+// Full-bleed hat overlays rendered above headwear when framed as squircle or square
+// so tilted crowns and hat bands extend cleanly edge-to-edge.
+const FRAMED_PROFILE_OVERLAYS = {
+  "blue-boater":
+    '<path fill="#dbd7d1" d="M4 4H116V39L4 23Z"/>' +
+    '<path fill="#317bb9" d="M4 11.6L116 27.5V38L4 21.2Z"/>' +
+    '<path fill="none" stroke="#2b72ad" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" d="M12 13.4L10.3 21.4 M21 14.7L19.3 22.7 M30 16L28.3 24 M39 17.2L37.5 25.4 M48 18.5L46.7 26.6 M58 20L57 28 M68 21.4L67.3 29.5 M78 22.8L77.4 30.9 M88 24.4L87.7 32.4 M98 25.8L97.9 34 M108 27.2L108.1 35.4"/>' +
+    '<path fill="#ece8e1" d="M2.8 23.15C28.6 23.5 94.5 33.75 122.7 40.05L121.4 41.85L2.8 24.65Z"/>',
+  "felt-fedora":
+    '<path fill="#70433e" d="M6 22.8H114V31.2H6Z"/>' +
+    '<path fill="#d4b8a1" d="M-1 32.1Q59 26.6 121 31.75V33.55H-1Z"/>',
+};
+
+// Profiles whose headwear layer belongs exclusively to a protruding silhouette outside the
+// circular frame (e.g. tabby-cat's outer ear inner triangle) and should be hidden when cropped.
+const HIDE_HEADWEAR_ON_FRAMED = new Set(["tabby-cat"]);
+
+// Custom redrawn hair/marking layers for square and squircle frames so organic circular
+// markings adapt natively to straight box edges.
+const FRAMED_PROFILE_HAIR = {
+  "tabby-cat":
+    '<path fill="#c39f63" d="M21 6H31.5C30.5 14.5 28.6 20.5 25.8 25.4C23.3 20.5 21.7 14.5 21 6ZM38 6H50C48.8 15.8 46.8 22.5 43.8 27C41 22.4 39.1 15.8 38 6ZM56.5 6H67.5C66.4 14.2 64.5 19.8 61.9 24.4C59.5 19.8 57.6 14.2 56.5 6ZM72.5 51.5L116 30.5V44.8ZM77.5 60.8L116 54.5V70.5ZM74 68.8L116 82.5V97Z"/>' +
+    '<path fill="#edabb0" d="M82.8 18.2Q81.2 16.4 83.4 15.6L97.4 12.2Q99.8 11.6 99.4 14.2L97.2 27.2Q96.8 29.6 94.6 28Z"/>',
 };
 
 function compileProfile(slug, name, id, svg) {
@@ -282,12 +322,23 @@ function compileProfile(slug, name, id, svg) {
   const defaultBg = skinMatch ? skinMatch[1] : "#f7c5ad";
 
   const topFill = domeOverride?.fill;
+  const framedFill = FRAMED_PROFILE_FILLS[slug];
+  const framedOverlay = FRAMED_PROFILE_OVERLAYS[slug];
+  const framedHair = FRAMED_PROFILE_HAIR[slug];
+  const hideHeadwearOnFramed = HIDE_HEADWEAR_ON_FRAMED.has(slug);
 
   body = body
     .replace(clipBlockMatch[0], '<clipPath id="__CLIP__">__CLIP_SHAPE__</clipPath>')
     .replaceAll(`id="${clipId}"`, 'id="__CLIP__"')
     .replaceAll(`url(#${clipId})`, "url(#__CLIP__)")
     .replaceAll(`fill="${defaultBg}"`, 'fill="__SKIN__"');
+
+  if (framedFill) {
+    body = body.replace(
+      /(<rect data-layer="skin"[^>]*\/>)/,
+      "$1__FRAMED_FILL__"
+    );
+  }
 
   return {
     record: {
@@ -300,6 +351,10 @@ function compileProfile(slug, name, id, svg) {
       defaultClip,
       ...(clipTopY !== undefined ? { clipTopY } : {}),
       ...(topFill ? { topFill } : {}),
+      ...(framedFill ? { framedFill } : {}),
+      ...(framedOverlay ? { framedOverlay } : {}),
+      ...(framedHair ? { framedHair } : {}),
+      ...(hideHeadwearOnFramed ? { hideHeadwearOnFramed: true } : {}),
       baseRules,
       animRules,
       keyframes,
@@ -427,6 +482,10 @@ export interface CompiledAvatar {
   readonly defaultClip?: string;
   readonly clipTopY?: number;
   readonly topFill?: string;
+  readonly framedFill?: string;
+  readonly framedOverlay?: string;
+  readonly framedHair?: string;
+  readonly hideHeadwearOnFramed?: boolean;
   readonly rootClass?: string;
   readonly baseRules?: string;
   readonly animRules: string;

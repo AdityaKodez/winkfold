@@ -1,0 +1,311 @@
+/* Editorial sponsor badge + open dotted slot across Hero, Docs, and Library */
+
+.wf-sponsor-badge {
+  --sp-bg: rgb(255 255 255 / 0.86);
+  --sp-hover-bg: #f6f4ef;
+  --sp-open-bg: rgb(255 255 255 / 0.56);
+  --sp-border: rgb(37 35 36 / 0.11);
+  --sp-hover-border: rgb(37 35 36 / 0.24);
+  --sp-dash-border: rgb(37 35 36 / 0.19);
+  --sp-dash-hover: rgb(37 35 36 / 0.38);
+  --sp-blank-border: rgb(37 35 36 / 0.3);
+  --sp-blank-bg: rgb(37 35 36 / 0.025);
+  --sp-sep: rgb(37 35 36 / 0.14);
+  --sp-inset-top: rgb(255 255 255 / 0.85);
+  --sp-shadow:
+    0 2px 8px rgb(37 35 36 / 0.05),
+    0 1px 1px rgb(37 35 36 / 0.035);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  color: var(--muted-ink);
+  font-family: var(--font-display);
+  text-decoration: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+html.dark .wf-sponsor-badge {
+  --sp-bg: rgb(24 23 26 / 0.86);
+  --sp-hover-bg: #1e1d21;
+  --sp-open-bg: rgb(24 23 26 / 0.52);
+  --sp-border: rgb(244 241 234 / 0.13);
+  --sp-hover-border: rgb(244 241 234 / 0.28);
+  --sp-dash-border: rgb(244 241 234 / 0.2);
+  --sp-dash-hover: rgb(244 241 234 / 0.42);
+  --sp-blank-border: rgb(244 241 234 / 0.3);
+  --sp-blank-bg: rgb(244 241 234 / 0.035);
+  --sp-sep: rgb(244 241 234 / 0.16);
+  --sp-inset-top: rgb(255 255 255 / 0.06);
+  --sp-shadow:
+    0 3px 12px rgb(0 0 0 / 0.38),
+    0 1px 2px rgb(0 0 0 / 0.28);
+}
+
+.wf-sponsor-badge:active {
+  transform: scale(0.98);
+}
+
+.wf-sponsor-badge:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ── Hero & Header Pill Variants ──────────────────────────────────────── */
+
+.wf-sponsor-badge-hero {
+  height: 32px;
+  padding: 0 12px 0 13px;
+  border: 1px solid var(--sp-border);
+  border-radius: 9999px;
+  background: var(--sp-bg);
+  box-shadow:
+    inset 0 1px 0 var(--sp-inset-top),
+    var(--sp-shadow);
+  font-size: 0.78125rem;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.wf-sponsor-badge-pill {
+  height: 30px;
+  padding: 0 11px 0 12px;
+  border: 1px solid var(--sp-border);
+  border-radius: 9999px;
+  background: var(--sp-bg);
+  box-shadow: inset 0 1px 0 var(--sp-inset-top);
+  font-size: 0.75rem;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+
+.wf-sponsor-badge-inline {
+  gap: 6px;
+  height: 25px;
+  padding: 0 9px;
+  border: 1px solid var(--sp-border);
+  border-radius: 9999px;
+  background: transparent;
+  font-size: 0.71875rem;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.wf-sponsor-badge-compact {
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  font-size: 0.6875rem;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* ── Open Placeholder State (blank space + dotted brand text) ─────────── */
+
+.wf-sponsor-badge-open.wf-sponsor-badge-hero,
+.wf-sponsor-badge-open.wf-sponsor-badge-pill {
+  border-style: dashed;
+  border-color: var(--sp-dash-border);
+  background: var(--sp-open-bg);
+  box-shadow: none;
+}
+
+.wf-sponsor-badge-open.wf-sponsor-badge-inline {
+  border-style: dashed;
+  border-color: var(--sp-dash-border);
+  opacity: 0.86;
+}
+
+.wf-sponsor-badge-open.wf-sponsor-badge-compact {
+  opacity: 0.76;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-badge-hero:hover,
+  .wf-sponsor-badge-pill:hover,
+  .wf-sponsor-badge-inline:hover {
+    background: var(--sp-hover-bg);
+    border-color: var(--sp-hover-border);
+    color: var(--ink);
+  }
+
+  .wf-sponsor-badge-open.wf-sponsor-badge-hero:hover,
+  .wf-sponsor-badge-open.wf-sponsor-badge-pill:hover,
+  .wf-sponsor-badge-open.wf-sponsor-badge-inline:hover {
+    border-color: var(--sp-dash-hover);
+    opacity: 1;
+  }
+
+  .wf-sponsor-badge-compact:hover {
+    background: var(--sp-hover-bg);
+    border-color: var(--sp-dash-border);
+    color: var(--ink);
+    opacity: 1;
+  }
+
+  .wf-sponsor-badge-open.wf-sponsor-badge-compact:hover {
+    border-style: dashed;
+  }
+}
+
+/* ── Inner Anatomy ────────────────────────────────────────────────────── */
+
+.wf-sponsor-badge-label {
+  flex: none;
+  color: var(--muted-ink);
+  font-weight: 520;
+  white-space: nowrap;
+}
+
+.wf-sponsor-badge-sep {
+  flex: none;
+  width: 1px;
+  height: 11px;
+  background: var(--sp-sep);
+}
+
+.wf-sponsor-badge-inline .wf-sponsor-badge-sep {
+  height: 9px;
+}
+
+.wf-sponsor-badge-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 670;
+}
+
+.wf-sponsor-badge-inline .wf-sponsor-badge-brand {
+  gap: 5px;
+}
+
+.wf-sponsor-badge-compact .wf-sponsor-badge-brand {
+  gap: 4px;
+}
+
+.wf-sponsor-badge-mark {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.wf-sponsor-badge-inline .wf-sponsor-badge-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+}
+
+.wf-sponsor-badge-compact .wf-sponsor-badge-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Blank space mark placeholder for open spots */
+.wf-sponsor-badge-blank {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1.25px dashed var(--sp-blank-border);
+  border-radius: 4.5px;
+  background: var(--sp-blank-bg);
+  transition: border-color 160ms var(--ease-out);
+}
+
+.wf-sponsor-badge-inline .wf-sponsor-badge-blank {
+  width: 13px;
+  height: 13px;
+  border-radius: 3.5px;
+}
+
+.wf-sponsor-badge-compact .wf-sponsor-badge-blank {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-badge-open:hover .wf-sponsor-badge-blank {
+    border-color: var(--ink);
+  }
+}
+
+.wf-sponsor-badge-name,
+.wf-sponsor-badge-dotted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dotted brand text for open spots */
+.wf-sponsor-badge-dotted {
+  color: var(--muted-ink);
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--sp-blank-border);
+  text-underline-offset: 3px;
+  transition:
+    color 160ms var(--ease-out),
+    text-decoration-color 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-badge-open:hover .wf-sponsor-badge-dotted {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+}
+
+.wf-sponsor-badge-arrow {
+  flex: none;
+  font-size: 0.72em;
+  opacity: 0.55;
+  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-badge:hover .wf-sponsor-badge-arrow {
+    opacity: 1;
+    transform: translate(1.5px, -1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-sponsor-badge,
+  .wf-sponsor-badge-blank,
+  .wf-sponsor-badge-dotted,
+  .wf-sponsor-badge-arrow {
+    transition: none;
+  }
+  .wf-sponsor-badge:active,
+  .wf-sponsor-badge:hover .wf-sponsor-badge-arrow {
+    transform: none;
+  }
+}

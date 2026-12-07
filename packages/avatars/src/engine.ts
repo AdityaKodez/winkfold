@@ -264,7 +264,7 @@ export function buildAvatarSvg(
   const motion: AvatarMotion = options.motion ?? "auto";
   const interactive = Boolean(options.interactive);
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
-  const isSquareTabby = item.id === "profiles/tabby-cat" && shape === "square";
+  const isBoxFramed = shape === "squircle" || shape === "square";
 
   const uniqueToken = sanitizeIdToken(
     options.idPrefix ||
@@ -279,9 +279,9 @@ export function buildAvatarSvg(
       : "";
 
   let clipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
-  if (item.pack === "profiles" && shape !== "auto" && !isSquareTabby) {
+  if (item.pack === "profiles" && shape !== "auto") {
     if (item.clipTopY !== undefined) {
-      if (shape === "squircle" || shape === "square") {
+      if (isBoxFramed) {
         const y = item.clipTopY;
         clipShape = `<rect x="8" y="${y}" width="104" height="${+(112 - y).toFixed(2)}"/>`;
       }
@@ -302,7 +302,7 @@ export function buildAvatarSvg(
     }
   }
 
-  const body = item.body
+  let body = item.body
     .replaceAll("__BLOB__", blobMarkup)
     .replaceAll("__BG__", color)
     .replaceAll("__SKIN__", color)
@@ -310,7 +310,19 @@ export function buildAvatarSvg(
     .replaceAll("__RX__", shape === "auto" ? "26" : "0")
     .replaceAll("__CLIP__", clipId)
     .replaceAll("__CLIP_SHAPE__", clipShape)
-    .replaceAll("__ART_ID__", uniqueToken);
+    .replaceAll("__ART_ID__", uniqueToken)
+    .replaceAll("__FRAMED_FILL__", isBoxFramed && item.framedFill ? item.framedFill : "");
+
+  if (item.pack === "profiles" && shape !== "auto" && item.hideHeadwearOnFramed) {
+    body = body.replace(/<g data-layer="headwear">[\s\S]*?<\/g>/, "");
+  }
+
+  if (item.pack === "profiles" && isBoxFramed && item.framedHair) {
+    body = body.replace(
+      /<g data-layer="hair">[\s\S]*?<\/g>/,
+      `<g data-layer="hair">${item.framedHair}</g>`
+    );
+  }
 
   let innerMarkup = body;
 
@@ -346,12 +358,7 @@ export function buildAvatarSvg(
         `<g clip-path="url(#${frameClipId})">${body}</g>`;
     }
   } else if (item.pack === "profiles") {
-    if (isSquareTabby) {
-      // Inset the native silhouette so the ear and nose fit inside the square.
-      innerMarkup =
-        `<rect x="8" y="8" width="104" height="104" fill="${backdropColor ?? "#b4a098"}"/>` +
-        `<g transform="translate(13 14) scale(0.84)">${body}</g>`;
-    } else if (shape === "auto") {
+    if (shape === "auto") {
       if (backdropColor) {
         innerMarkup = `<circle cx="60" cy="60" r="56" fill="${backdropColor}"/>${body}`;
       }
@@ -368,9 +375,10 @@ export function buildAvatarSvg(
           : item.topFill
             ? `<rect x="8" y="8" width="104" height="104" fill="${item.topFill}"/>`
             : "";
+      const framedOverlay = item.framedOverlay ?? "";
       innerMarkup =
         `<defs><clipPath id="${frameClipId}">${shapeEl}</clipPath></defs>` +
-        `<g clip-path="url(#${frameClipId})">${topBackdrop}${body}</g>`;
+        `<g clip-path="url(#${frameClipId})">${topBackdrop}${body}${framedOverlay}</g>`;
     }
   } else if (item.pack === "bloom" && backdropColor) {
     if (shape === "auto") {

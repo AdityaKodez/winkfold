@@ -8,6 +8,7 @@
   pointer-events: auto;
   touch-action: none;
   isolation: isolate;
+  contain: layout style;
   container-type: inline-size;
 }
 
@@ -33,6 +34,13 @@
   -webkit-tap-highlight-color: transparent;
   cursor: grab;
   pointer-events: auto;
+  contain: layout style;
+  backface-visibility: hidden;
+}
+
+.field-piece[data-moving],
+.field-piece[data-grabbed] {
+  will-change: transform;
 }
 
 .field-piece.is-spawned {
@@ -56,7 +64,7 @@
 
 .field-piece.is-spawned:not(.is-inline-launch) picture {
   animation: wf-spawn-pop 280ms var(--ease-out) both;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .field-piece.is-spawned[data-exiting] picture {
@@ -72,12 +80,12 @@
   65% {
     opacity: 1;
     transform: scale(1.08);
-    filter: blur(0px);
+    filter: none;
   }
   100% {
     opacity: 1;
     transform: scale(1);
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -85,7 +93,7 @@
   0% {
     opacity: 1;
     transform: scale(1) translateY(0);
-    filter: blur(0px);
+    filter: none;
   }
   100% {
     opacity: 0;
