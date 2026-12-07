@@ -1,13 +1,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import { PACKS } from "@/lib/avatar-packs";
-import {
-  dodoRequest,
-  isCheckoutUrl,
-  isManuallyBooked,
-  sponsorPaymentMode,
-} from "@/lib/sponsor-payments";
-import type { SponsorPlacementId } from "@/lib/sponsor-placements";
+import { dodoRequest, isCheckoutUrl, isManuallyBooked, sponsorPaymentMode } from "@/lib/sponsor-payments";
+import { normalizeWebsiteUrl, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import {
   hiddenBookingIds,
   isSponsorActive,
@@ -82,11 +77,17 @@ export type PlacementAvailabilityState = {
   isCurrentHolder?: boolean;
   resumeUrl?: string;
   existingLogoUrl?: `/${string}`;
+  booking?: Booking;
 };
 
 export type SponsorAvailabilityResult = {
   ok: boolean;
   states: Record<SponsorPlacementId, PlacementAvailabilityState>;
+};
+
+export type LiveSponsors = {
+  titleSponsor: TitleSponsor | null;
+  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 };
 
 export const TITLE_SPONSOR_MONTHS = 3;
@@ -99,73 +100,44 @@ const branch = "sponsor-bookings";
 const logoFilePattern = /^[a-f0-9-]{36}\.(png|jpg|webp)$/i;
 const lastGoodBookingsByMode = new Map<string, Bookings>();
 
-export function attemptCookieName(placement: SponsorPlacementId): string {
-  return `wf_sponsor_attempt_${placement}`;
-}
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+export const attemptCookieName = (placement: SponsorPlacementId) =>
+  `wf_sponsor_attempt_${placement}`;
 
 export function addCalendarMonths(timestampMs: number, months: number): number {
   const start = new Date(timestampMs);
   const targetMonthIndex = start.getUTCMonth() + months;
   const year = start.getUTCFullYear() + Math.floor(targetMonthIndex / 12);
   const month = ((targetMonthIndex % 12) + 12) % 12;
-  const daysInTargetMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const day = Math.min(start.getUTCDate(), daysInTargetMonth);
+  const day = Math.min(start.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
   return Date.UTC(
-    year,
-    month,
-    day,
-    start.getUTCHours(),
-    start.getUTCMinutes(),
-    start.getUTCSeconds(),
-    start.getUTCMilliseconds()
+    year, month, day,
+    start.getUTCHours(), start.getUTCMinutes(), start.getUTCSeconds(), start.getUTCMilliseconds()
   );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function isBookingActive(booking: unknown, now = Date.now()): booking is PaidBooking {
   if (!isRecord(booking) || booking.state !== "paid") return false;
-  if (booking.endsAt !== undefined) {
-    return typeof booking.endsAt === "number" && Number.isFinite(booking.endsAt) && booking.endsAt > now;
-  }
+  if (booking.endsAt !== undefined) return isFiniteNumber(booking.endsAt) && booking.endsAt > now;
   if (booking.subscriptionStatus === "on_hold" || booking.subscriptionStatus === "past_due") {
-    const graceActive =
-      typeof booking.graceEndsAt === "number" &&
-      Number.isFinite(booking.graceEndsAt) &&
-      booking.graceEndsAt > now;
-    const paidActive =
-      typeof booking.paidThroughAt === "number" &&
-      Number.isFinite(booking.paidThroughAt) &&
-      booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
+    const graceActive = isFiniteNumber(booking.graceEndsAt) && booking.graceEndsAt > now;
+    const paidActive = isFiniteNumber(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
     return graceActive || paidActive;
   }
   if (booking.paidThroughAt !== undefined) {
-    return (
-      typeof booking.paidThroughAt === "number" &&
-      Number.isFinite(booking.paidThroughAt) &&
-      booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now
-    );
+    return isFiniteNumber(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
   }
   if (booking.paidAt !== undefined) {
-    return (
-      typeof booking.paidAt === "number" &&
-      Number.isFinite(booking.paidAt) &&
-      addCalendarMonths(booking.paidAt, 1) + SUBSCRIPTION_GRACE_PERIOD_MS > now
-    );
+    return isFiniteNumber(booking.paidAt) && addCalendarMonths(booking.paidAt, 1) + SUBSCRIPTION_GRACE_PERIOD_MS > now;
   }
   return false;
 }
 
 export function isBookingHeld(booking: unknown, now = Date.now()): booking is PendingBooking {
-  return (
-    isRecord(booking) &&
-    booking.state === "pending" &&
-    typeof booking.expiresAt === "number" &&
-    Number.isFinite(booking.expiresAt) &&
-    booking.expiresAt > now
-  );
+  return isRecord(booking) && booking.state === "pending" && isFiniteNumber(booking.expiresAt) && booking.expiresAt > now;
 }
 
 export type DodoCheckoutState =
@@ -175,8 +147,6 @@ export type DodoCheckoutState =
   | "in_progress_or_paid"
   | "unknown";
 
-// Intent statuses where no money has been captured yet. The buyer can still finish
-// or retry these, so they behave like an open checkout until the hold expires.
 const RETRYABLE_INTENT_STATUSES = new Set([
   "requires_customer_action",
   "requires_merchant_action",
@@ -189,9 +159,7 @@ export async function inspectDodoCheckoutSession(
   holdExpiresAt: number,
   now: number
 ): Promise<DodoCheckoutState> {
-  const status = await dodoRequest(`/checkouts/${encodeURIComponent(sessionId)}`, {
-    allowNotFound: true,
-  });
+  const status = await dodoRequest(`/checkouts/${encodeURIComponent(sessionId)}`, { allowNotFound: true });
   if (!status) return "terminated";
   if (status.id !== sessionId) return "unknown";
 
@@ -199,21 +167,16 @@ export async function inspectDodoCheckoutSession(
   const paymentId = typeof status.payment_id === "string" ? status.payment_id : null;
 
   if (paymentStatus === "failed" || paymentStatus === "cancelled") return "terminated";
-
   if (paymentStatus == null && paymentId == null) {
-    const dodoCreatedAt =
-      typeof status.created_at === "string" ? Date.parse(status.created_at) : Number.NaN;
+    const dodoCreatedAt = typeof status.created_at === "string" ? Date.parse(status.created_at) : Number.NaN;
     const providerExpiresAt = Number.isFinite(dodoCreatedAt)
       ? dodoCreatedAt + DODO_CHECKOUT_LIFETIME_MS + CHECKOUT_EXPIRY_BUFFER_MS
       : 0;
-    const effectiveExpiresAt = Math.max(holdExpiresAt, providerExpiresAt);
-    return now >= effectiveExpiresAt ? "expired_unpaid" : "open_unpaid";
+    return now >= Math.max(holdExpiresAt, providerExpiresAt) ? "expired_unpaid" : "open_unpaid";
   }
-
   if (paymentStatus !== null && RETRYABLE_INTENT_STATUSES.has(paymentStatus)) {
     return now >= holdExpiresAt ? "expired_unpaid" : "open_unpaid";
   }
-
   return "in_progress_or_paid";
 }
 
@@ -223,23 +186,10 @@ function bookingKey(id: SponsorPlacementId) {
   return `${mode}/${id}`;
 }
 
-function safeSponsorHref(value: unknown): Sponsor["href"] | undefined {
-  if (typeof value !== "string") return undefined;
-  try {
-    const url = new URL(value);
-    if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
-      return url.href as Sponsor["href"];
-    }
-  } catch {
-    return undefined;
-  }
-}
-
 function logoPathToUrl(logoPath: unknown): `/${string}` | undefined {
   if (typeof logoPath !== "string" || !logoPath.startsWith("logos/")) return undefined;
   const file = logoPath.slice("logos/".length);
-  if (!logoFilePattern.test(file)) return undefined;
-  return `/api/sponsor-logo/${file}`;
+  return logoFilePattern.test(file) ? `/api/sponsor-logo/${file}` : undefined;
 }
 
 function bookingToSponsor(booking: unknown): Sponsor | undefined {
@@ -247,16 +197,14 @@ function bookingToSponsor(booking: unknown): Sponsor | undefined {
     if (!isRecord(booking)) return undefined;
     const id = typeof booking.id === "string" ? booking.id : "";
     if (!id || hiddenBookingIds.includes(id)) return undefined;
-    const href = safeSponsorHref(booking.website);
+    const href = normalizeWebsiteUrl(booking.website, { requireScheme: true, requireDot: false });
     const name = typeof booking.company === "string" ? booking.company.trim() : "";
     if (!href || !name) return undefined;
-    const tagline =
-      typeof booking.tagline === "string" ? booking.tagline.trim() || undefined : undefined;
+    const tagline = typeof booking.tagline === "string" ? booking.tagline.trim() || undefined : undefined;
     const logo = logoPathToUrl(booking.logoPath);
-    const endsAt =
-      typeof booking.endsAt === "number" && Number.isFinite(booking.endsAt)
-        ? new Date(booking.endsAt).toISOString().slice(0, 10)
-        : undefined;
+    const endsAt = isFiniteNumber(booking.endsAt)
+      ? new Date(booking.endsAt).toISOString().slice(0, 10)
+      : undefined;
     return { name, href, logo, tagline, endsAt };
   } catch {
     return undefined;
@@ -291,14 +239,10 @@ async function readBookings(options?: { revalidateSeconds?: number }) {
     throw new Error("Invalid GitHub sponsor records");
   }
   const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
-  if (!isRecord(bookings)) {
-    throw new Error("Invalid GitHub sponsor records");
-  }
+  if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
   const typedBookings = bookings as Bookings;
   const mode = sponsorPaymentMode();
-  if (mode) {
-    lastGoodBookingsByMode.set(mode, typedBookings);
-  }
+  if (mode) lastGoodBookingsByMode.set(mode, typedBookings);
   return { bookings: typedBookings, sha: file.sha };
 }
 
@@ -319,7 +263,7 @@ export async function updateSponsorBooking(
   update: (current: Booking | undefined) => Booking | undefined
 ): Promise<UpdateSponsorBookingResult> {
   const key = bookingKey(id);
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const { bookings, sha } = await readBookings();
     const current = bookings[key];
     const next = update(current);
@@ -335,9 +279,7 @@ export async function updateSponsorBooking(
     });
     if (response.ok) {
       const mode = sponsorPaymentMode();
-      if (mode) {
-        lastGoodBookingsByMode.set(mode, updatedBookings);
-      }
+      if (mode) lastGoodBookingsByMode.set(mode, updatedBookings);
       return { previous: current, booking: next, updated: true };
     }
     if (response.status !== 409) {
@@ -382,7 +324,6 @@ export async function saveSponsorLogo(path: string, content: string): Promise<bo
   if (response.status !== 409 && response.status !== 422) {
     throw new Error(`GitHub sponsor logo could not be written (${response.status})`);
   }
-
   const existing = await githubContents(path, { method: "HEAD" });
   if (existing.ok) return true;
   throw new Error(`GitHub sponsor logo could not be checked (${existing.status})`);
@@ -400,12 +341,10 @@ export async function readSponsorLogoFile(file: string): Promise<SponsorLogoResu
       return { status: "unavailable" };
     }
     const ext = file.split(".").pop()?.toLowerCase();
-    const contentType =
-      ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
     return {
       status: "ok",
       bytes: Buffer.from(payload.content, "base64"),
-      contentType,
+      contentType: ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg",
     };
   } catch (error) {
     console.error("Could not read sponsor logo from GitHub", error);
@@ -419,78 +358,89 @@ export function revalidateSponsorPages(placementId?: SponsorPlacementId) {
   revalidatePath("/docs");
   revalidatePath("/library");
   revalidatePath("/sponsor");
-  if (placementId) {
-    revalidatePath(`/sponsor/checkout/${placementId}`);
-  } else {
-    revalidatePath("/sponsor/checkout/[placement]", "page");
-  }
+  if (placementId) revalidatePath(`/sponsor/checkout/${placementId}`);
+  else revalidatePath("/sponsor/checkout/[placement]", "page");
 }
 
-function resolveSponsorsFromBookings(
-  bookings: Bookings,
-  manualTitle: TitleSponsor | null,
-  manualPacks: Partial<Record<AvatarPack, Sponsor>>,
-  now: number
-) {
-  let resolvedTitle = manualTitle;
-  const resolvedPacks: Partial<Record<AvatarPack, Sponsor>> = { ...manualPacks };
-
-  if (!resolvedTitle) {
-    try {
-      const booking = bookings[bookingKey("title")];
-      if (isBookingActive(booking, now)) {
-        resolvedTitle = bookingToSponsor(booking) ?? null;
-      }
-    } catch {
-      // Ignore a malformed title booking so other placements still render.
-    }
-  }
-
-  for (const pack of PACKS) {
-    if (resolvedPacks[pack.id]) continue;
-    try {
-      const booking = bookings[bookingKey(pack.id)];
-      if (isBookingActive(booking, now)) {
-        const mapped = bookingToSponsor(booking);
-        if (mapped) resolvedPacks[pack.id] = mapped;
-      }
-    } catch {
-      // Validate each pack record independently.
-    }
-  }
-
-  return { titleSponsor: resolvedTitle, packSponsors: resolvedPacks };
-}
-
-export async function getLiveSponsors(): Promise<{
-  titleSponsor: TitleSponsor | null;
-  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
-}> {
-  const now = Date.now();
-  const manualTitle = isSponsorActive(manualTitleSponsor, now) ? manualTitleSponsor : null;
-  const manualPacks: Partial<Record<AvatarPack, Sponsor>> = {};
+function getManualSponsors(now: number): LiveSponsors {
+  const titleSponsor = isSponsorActive(manualTitleSponsor, now) ? manualTitleSponsor : null;
+  const packSponsors: Partial<Record<AvatarPack, Sponsor>> = {};
   for (const pack of PACKS) {
     const manual = manualPackSponsors[pack.id];
-    if (isSponsorActive(manual, now)) {
-      manualPacks[pack.id] = manual;
+    if (isSponsorActive(manual, now)) packSponsors[pack.id] = manual;
+  }
+  return { titleSponsor, packSponsors };
+}
+
+function resolveSponsorsFromBookings(bookings: Bookings, manual: LiveSponsors, now: number): LiveSponsors {
+  let titleSponsor = manual.titleSponsor;
+  const packSponsors: Partial<Record<AvatarPack, Sponsor>> = { ...manual.packSponsors };
+
+  if (!titleSponsor) {
+    const booking = bookings[bookingKey("title")];
+    if (isBookingActive(booking, now)) titleSponsor = bookingToSponsor(booking) ?? null;
+  }
+  for (const pack of PACKS) {
+    if (packSponsors[pack.id]) continue;
+    const booking = bookings[bookingKey(pack.id)];
+    if (isBookingActive(booking, now)) {
+      const mapped = bookingToSponsor(booking);
+      if (mapped) packSponsors[pack.id] = mapped;
     }
   }
+  return { titleSponsor, packSponsors };
+}
 
-  const mode = sponsorPaymentMode();
-  if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) {
-    return { titleSponsor: manualTitle, packSponsors: manualPacks };
+function evaluateAvailability(
+  placements: readonly SponsorPlacementId[],
+  bookings: Bookings | null,
+  holderAttempts: Partial<Record<SponsorPlacementId, string>> | undefined,
+  now: number
+): SponsorAvailabilityResult {
+  const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
+  for (const id of placements) {
+    if (isManuallyBooked(id)) {
+      states[id] = { status: "booked" };
+    } else if (!bookings) {
+      states[id] = { status: "unknown" };
+    } else {
+      const booking = bookings[bookingKey(id)];
+      if (isBookingActive(booking, now)) {
+        states[id] = { status: "booked", booking };
+      } else if (isBookingHeld(booking, now)) {
+        const holderAttempt = holderAttempts?.[id];
+        const isCurrentHolder =
+          typeof holderAttempt === "string" && holderAttempt.length > 0 && booking.attempt === holderAttempt;
+        const existingLogoUrl = isCurrentHolder ? logoPathToUrl(booking.logoPath) : undefined;
+        states[id] = {
+          status: "held",
+          heldUntil: booking.expiresAt,
+          isCurrentHolder,
+          ...(isCurrentHolder && isCheckoutUrl(booking.checkoutUrl) ? { resumeUrl: booking.checkoutUrl } : {}),
+          ...(existingLogoUrl ? { existingLogoUrl } : {}),
+          booking,
+        };
+      } else {
+        states[id] = { status: "open", booking };
+      }
+    }
   }
+  return { ok: bookings !== null, states };
+}
+
+export async function getLiveSponsors(): Promise<LiveSponsors> {
+  const now = Date.now();
+  const manual = getManualSponsors(now);
+  const mode = sponsorPaymentMode();
+  if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) return manual;
 
   try {
     const { bookings } = await readBookings({ revalidateSeconds: 300 });
-    return resolveSponsorsFromBookings(bookings, manualTitle, manualPacks, now);
+    return resolveSponsorsFromBookings(bookings, manual, now);
   } catch (error) {
     console.error("Could not load live sponsors from GitHub", error);
     const cached = lastGoodBookingsByMode.get(mode);
-    if (cached) {
-      return resolveSponsorsFromBookings(cached, manualTitle, manualPacks, now);
-    }
-    return { titleSponsor: manualTitle, packSponsors: manualPacks };
+    return cached ? resolveSponsorsFromBookings(cached, manual, now) : manual;
   }
 }
 
@@ -500,57 +450,30 @@ export async function getSponsorAvailability(
     holderAttempts?: Partial<Record<SponsorPlacementId, string>>;
     fresh?: boolean;
   }
-): Promise<SponsorAvailabilityResult> {
-  const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
-  for (const id of placements) {
-    states[id] = isManuallyBooked(id) ? { status: "booked" } : { status: "open" };
-  }
-
+): Promise<SponsorAvailabilityResult & { liveSponsors: LiveSponsors }> {
+  const now = Date.now();
+  const manual = getManualSponsors(now);
   const mode = sponsorPaymentMode();
   if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) {
-    return { ok: true, states };
+    const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
+    for (const id of placements) {
+      states[id] = isManuallyBooked(id) ? { status: "booked" } : { status: "open" };
+    }
+    return { ok: true, states, liveSponsors: manual };
   }
 
   try {
-    const { bookings } = await readBookings(
-      options?.fresh ? undefined : { revalidateSeconds: 300 }
-    );
-    const now = Date.now();
-    for (const id of placements) {
-      if (states[id].status === "booked") continue;
-      const booking = bookings[bookingKey(id)];
-      if (isBookingActive(booking, now)) {
-        states[id] = { status: "booked" };
-      } else if (isBookingHeld(booking, now)) {
-        const holderAttempt = options?.holderAttempts?.[id];
-        const isCurrentHolder =
-          typeof holderAttempt === "string" && holderAttempt.length > 0 && booking.attempt === holderAttempt;
-        const existingLogoUrl = isCurrentHolder ? logoPathToUrl(booking.logoPath) : undefined;
-        states[id] = {
-          status: "held",
-          heldUntil: booking.expiresAt,
-          isCurrentHolder,
-          ...(isCurrentHolder && isCheckoutUrl(booking.checkoutUrl)
-            ? { resumeUrl: booking.checkoutUrl }
-            : {}),
-          ...(existingLogoUrl ? { existingLogoUrl } : {}),
-        };
-      } else {
-        states[id] = { status: "open" };
-      }
-    }
-    return { ok: true, states };
+    const { bookings } = await readBookings(options?.fresh ? undefined : { revalidateSeconds: 300 });
+    return {
+      ...evaluateAvailability(placements, bookings, options?.holderAttempts, now),
+      liveSponsors: resolveSponsorsFromBookings(bookings, manual, now),
+    };
   } catch (error) {
     console.error("Could not load sponsor placement availability", error);
-    for (const id of placements) {
-      if (states[id].status !== "booked") {
-        states[id] = { status: "unknown" };
-      }
-    }
-    return { ok: false, states };
+    const cached = lastGoodBookingsByMode.get(mode);
+    return {
+      ...evaluateAvailability(placements, null, options?.holderAttempts, now),
+      liveSponsors: cached ? resolveSponsorsFromBookings(cached, manual, now) : manual,
+    };
   }
-}
-
-export function resetSponsorStoreCache() {
-  lastGoodBookingsByMode.clear();
 }

@@ -1,20 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Avatar from "@winkfold/avatars";
-import {
-  resolveAvatar,
-  type AvatarPack,
-  type AvatarShape,
-} from "@winkfold/avatars/core";
-import CodeBlock from "./code-block";
-import { TryNameLabel } from "./docs-demos";
-import PackSponsorCard from "./pack-sponsor-card";
-import { SponsorSlot } from "./sponsor-pill";
+import { resolveAvatar, type AvatarPack, type AvatarShape } from "@winkfold/avatars/core";
+import { useReducedMotion } from "@/lib/motion";
 import { PACKS } from "@/lib/avatar-packs";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
+import CodeBlock from "./code-block";
+import { TryNameLabel } from "./docs-demos";
+import { DownloadIcon, toJsxAttr } from "./icons";
+import PackSponsorCard from "./pack-sponsor-card";
+import { SponsorSlot } from "./sponsor-pill";
 
 export interface LibraryAvatarItem {
   readonly id: string;
@@ -23,108 +20,164 @@ export interface LibraryAvatarItem {
   readonly name: string;
 }
 
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
-
-const SHAPES: readonly {
-  readonly id: AvatarShape;
-  readonly label: string;
-  readonly title: string;
-  readonly tooltip: string;
-}[] = [
+const SHAPES = [
   { id: "auto", label: "auto", title: "Auto", tooltip: "Auto (native silhouettes)" },
   { id: "circle", label: "circle", title: "Circle", tooltip: "Circle" },
   { id: "squircle", label: "squircle", title: "Squircle", tooltip: "Squircle" },
   { id: "square", label: "square", title: "Square", tooltip: "Square" },
-];
+] as const satisfies readonly { id: AvatarShape; label: string; title: string; tooltip: string }[];
 
 const SAMPLE_NAMES = [
-  "Maria Mitchell",
-  "Ada Lovelace",
-  "Alan Turing",
-  "Katherine Johnson",
-  "Grace Hopper",
-  "Hedy Lamarr",
-  "Mary Edwards",
-  "Alice Paul",
+  "Maria Mitchell", "Ada Lovelace", "Alan Turing", "Katherine Johnson",
+  "Grace Hopper", "Hedy Lamarr", "Mary Edwards", "Alice Paul",
 ] as const;
 
-const FALLBACK_NAME = "Maria Mitchell";
+const FALLBACK_NAME = SAMPLE_NAMES[0];
 
-function toJsxAttr(value: string) {
-  return /["\\{}]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
-}
+const buildZipHref = (pack: AvatarPack | "all", shape: AvatarShape) =>
+  `/api/avatars/zip?pack=${pack}${shape !== "auto" ? `&shape=${shape}` : ""}`;
 
-function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape): string {
-  const params = new URLSearchParams({ pack });
-  if (shape !== "auto") {
-    params.set("shape", shape);
-  }
-  return `/api/avatars/zip?${params.toString()}`;
-}
+const buildSingleSvgHref = (avatarId: string, shape: AvatarShape) =>
+  `/api/avatar?avatar=${encodeURIComponent(avatarId)}&size=128&motion=auto&download=1${shape !== "auto" ? `&shape=${shape}` : ""}`;
 
-function buildSingleSvgHref(avatarId: string, shape: AvatarShape): string {
-  const params = new URLSearchParams({
-    avatar: avatarId,
-    size: "128",
-    motion: "auto",
-    download: "1",
-  });
-  if (shape !== "auto") {
-    params.set("shape", shape);
-  }
-  return `/api/avatar?${params.toString()}`;
-}
-
-function buildAvatarSnippet(avatarId: string, shape: AvatarShape): string {
-  const parts = [`avatar="${avatarId}"`];
-  if (shape !== "auto") parts.push(`shape="${shape}"`);
-  parts.push("interactive");
-  return `<Avatar ${parts.join(" ")} />`;
-}
+const buildAvatarSnippet = (avatarId: string, shape: AvatarShape) =>
+  `<Avatar avatar="${avatarId}"${shape !== "auto" ? ` shape="${shape}"` : ""} interactive />`;
 
 function ShapeGlyph({ shape }: { shape: AvatarShape }) {
-  if (shape === "circle") {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="wf-lib-shape-glyph">
-        <circle cx="8" cy="8" r="5.75" />
-      </svg>
-    );
-  }
-  if (shape === "squircle") {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="wf-lib-shape-glyph">
-        <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="3.75" />
-      </svg>
-    );
-  }
-  if (shape === "square") {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="wf-lib-shape-glyph">
-        <rect x="2.5" y="2.5" width="11" height="11" rx="0.75" />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="wf-lib-shape-glyph">
-      <path d="M8 1.75c1.9 0 2.5 1.35 3.9 2.35 1.4 1 2.45 1.65 2.35 3.9-.1 2.25-1.4 2.65-2.35 3.9-.95 1.25-1.8 2.35-3.9 2.35s-2.95-1.1-3.9-2.35C3.15 10.65 1.85 10.25 1.75 8c-.1-2.25.95-2.9 2.35-3.9 1.4-1 2-2.35 3.9-2.35Z" />
+      {shape === "circle" ? (
+        <circle cx="8" cy="8" r="5.75" />
+      ) : shape === "squircle" ? (
+        <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="3.75" />
+      ) : shape === "square" ? (
+        <rect x="2.5" y="2.5" width="11" height="11" rx="0.75" />
+      ) : (
+        <path d="M8 1.75c1.9 0 2.5 1.35 3.9 2.35 1.4 1 2.45 1.65 2.35 3.9-.1 2.25-1.4 2.65-2.35 3.9-.95 1.25-1.8 2.35-3.9 2.35s-2.95-1.1-3.9-2.35C3.15 10.65 1.85 10.25 1.75 8c-.1-2.25.95-2.9 2.35-3.9 1.4-1 2-2.35 3.9-2.35Z" />
+      )}
     </svg>
   );
 }
 
-function DownloadIcon() {
+const LibraryAvatarCard = memo(function LibraryAvatarCard({
+  item,
+  shape,
+  isCopied,
+  isLocated,
+  isActive,
+  onCopy,
+  onTap,
+}: {
+  item: LibraryAvatarItem;
+  shape: AvatarShape;
+  isCopied: boolean;
+  isLocated: boolean;
+  isActive: boolean;
+  onCopy: (id: string, snippet: string) => void;
+  onTap: (id: string) => void;
+}) {
+  const snippet = buildAvatarSnippet(item.id, shape);
+  const svgHref = buildSingleSvgHref(item.id, shape);
+
   return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 2.5v7.25M5 7.25 8 10.25l3-3M2.75 11.75v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1" />
-    </svg>
-  );
-}
+    <li
+      id={`avatar-${item.id.replace("/", "-")}`}
+      className="wf-lib-card"
+      data-avatar-card={item.id}
+      data-active={isActive ? "true" : undefined}
+      data-copied={isCopied ? "true" : undefined}
+      data-located={isLocated ? "true" : undefined}
+      onPointerUp={(event) => {
+        if (event.pointerType === "mouse") return;
+        if (event.target instanceof Element && event.target.closest(".wf-lib-card-actions")) return;
+        onTap(item.id);
+      }}
+    >
+      <div className="wf-lib-card-stage">
+        <Avatar
+          avatar={item.id}
+          embedStyles={false}
+          shape={shape}
+          size={56}
+          motion="hover"
+          interactive
+          title={item.name}
+        />
+      </div>
 
-function LibraryNamePlayground({ shape, packSponsors, scrollToAvatar }: {
+      <span className="wf-docs-caption wf-lib-card-name">{item.name}</span>
+
+      <div className="wf-lib-card-actions">
+        <button
+          type="button"
+          className="wf-lib-mini-link"
+          data-copied={isCopied ? "true" : undefined}
+          onClick={() => onCopy(item.id, snippet)}
+          title={isCopied ? "Copied JSX" : `Copy JSX for ${item.name}`}
+          aria-label={`Copy JSX for ${item.name}`}
+        >
+          {isCopied ? "copied" : "copy"}
+        </button>
+        <span aria-hidden="true" className="wf-docs-subtitle-sep">·</span>
+        <a
+          href={svgHref}
+          download
+          className="wf-lib-mini-link"
+          title={`Download ${item.name} SVG`}
+          aria-label={`Download ${item.name} SVG`}
+        >
+          svg
+        </a>
+      </div>
+    </li>
+  );
+});
+
+const ShapeMatrixSection = memo(function ShapeMatrixSection() {
+  return (
+    <section className="wf-docs-section" aria-labelledby="shapes">
+      <h2 id="shapes" className="wf-docs-section-title">Shapes</h2>
+      <div className="wf-lib-matrix" role="table" aria-label="Shape adaptation across packs">
+        <div className="wf-lib-matrix-head" role="row">
+          <span className="wf-lib-matrix-corner" role="columnheader">Pack</span>
+          {SHAPES.map((option) => (
+            <span key={option.id} className="wf-lib-matrix-col" role="columnheader">
+              {option.label}
+            </span>
+          ))}
+        </div>
+        <div className="wf-lib-matrix-rows" role="rowgroup">
+          {PACKS.map((pack) => (
+            <div key={pack.id} className="wf-lib-matrix-row" role="row">
+              <div className="wf-lib-matrix-label" role="rowheader">
+                <a href={`#${pack.id}`} className="wf-lib-matrix-pack">{pack.label}</a>
+              </div>
+              <div className="wf-lib-matrix-cells">
+                {SHAPES.map((option) => (
+                  <div key={option.id} className="wf-lib-matrix-cell" role="cell">
+                    <Avatar avatar={pack.sampleId} embedStyles={false} shape={option.id} size={48} motion="hover" />
+                    <span className="wf-lib-matrix-cell-caption">{option.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+});
+
+function LibraryNamePlayground({
+  shape,
+  packSponsors,
+  scrollToAvatar,
+}: {
   shape: AvatarShape;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
   scrollToAvatar: (avatarId: string) => void;
 }) {
-  const [rawName, setRawName] = useState(FALLBACK_NAME);
+  const [rawName, setRawName] = useState<string>(FALLBACK_NAME);
   const [selectedPack, setSelectedPack] = useState<AvatarPack>("blocks");
   const [sampleIndex, setSampleIndex] = useState(0);
   const activeName = rawName.trim() || FALLBACK_NAME;
@@ -132,38 +185,19 @@ function LibraryNamePlayground({ shape, packSponsors, scrollToAvatar }: {
   const matchedByPack = useMemo(() => {
     const map = {} as Record<AvatarPack, ReturnType<typeof resolveAvatar>>;
     for (const pack of PACKS) {
-      map[pack.id] = resolveAvatar({
-        name: activeName,
-        variant: pack.id,
-        shape,
-      });
+      map[pack.id] = resolveAvatar({ name: activeName, variant: pack.id, shape });
     }
     return map;
   }, [activeName, shape]);
 
-  function handleShuffleName() {
-    const nextIndex = (sampleIndex + 1) % SAMPLE_NAMES.length;
-    setSampleIndex(nextIndex);
-    setRawName(SAMPLE_NAMES[nextIndex]);
-  }
-
   const selectedMatch = matchedByPack[selectedPack];
-  const playgroundCode = [
-    `<Avatar name=${toJsxAttr(activeName)} variant="${selectedPack}"`,
-    shape !== "auto" ? ` shape="${shape}"` : "",
-    " interactive />",
-  ].join("");
+  const playgroundCode = `<Avatar name=${toJsxAttr(activeName)} variant="${selectedPack}"${shape !== "auto" ? ` shape="${shape}"` : ""} interactive />`;
 
   return (
-    <section
-      id="try-a-name"
-      className="wf-docs-section wf-lib-try-section"
-      aria-label="Try a name"
-    >
+    <section id="try-a-name" className="wf-docs-section wf-lib-try-section" aria-label="Try a name">
       <div className="wf-docs-try">
         <div className="wf-docs-try-input-wrap">
           <TryNameLabel htmlFor="wf-lib-name-input" />
-
           <div className="wf-lib-input-row">
             <input
               id="wf-lib-name-input"
@@ -181,7 +215,11 @@ function LibraryNamePlayground({ shape, packSponsors, scrollToAvatar }: {
             <button
               type="button"
               className="wf-lib-shuffle-btn"
-              onClick={handleShuffleName}
+              onClick={() => {
+                const next = (sampleIndex + 1) % SAMPLE_NAMES.length;
+                setSampleIndex(next);
+                setRawName(SAMPLE_NAMES[next]);
+              }}
               title="Try another sample name"
               aria-label="Try another sample name"
             >
@@ -193,22 +231,13 @@ function LibraryNamePlayground({ shape, packSponsors, scrollToAvatar }: {
           </div>
         </div>
 
-        {/* Deterministic preview across all 4 variants */}
-        <div
-          className="wf-lib-name-grid"
-          role="group"
-          aria-label="Deterministic avatars for entered name"
-        >
+        <div className="wf-lib-name-grid" role="group" aria-label="Deterministic avatars for entered name">
           {PACKS.map((pack) => {
             const resolved = matchedByPack[pack.id];
             const isSelected = selectedPack === pack.id;
             const packSponsor = packSponsors[pack.id];
             return (
-              <div
-                key={pack.id}
-                className="wf-lib-name-slot"
-                data-active={isSelected ? "true" : undefined}
-              >
+              <div key={pack.id} className="wf-lib-name-slot" data-active={isSelected ? "true" : undefined}>
                 <button
                   type="button"
                   className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick"
@@ -216,38 +245,19 @@ function LibraryNamePlayground({ shape, packSponsors, scrollToAvatar }: {
                   onClick={() => setSelectedPack(pack.id)}
                 >
                   <span className="wf-docs-try-avatar">
-                    <Avatar
-                      name={activeName}
-                      variant={pack.id}
-                      shape={shape}
-                      size={60}
-                      motion="auto"
-                      interactive
-                    />
+                    <Avatar name={activeName} variant={pack.id} shape={shape} size={60} motion="auto" interactive embedStyles={false} />
                   </span>
                   <span className="wf-lib-name-meta">
-                    <span className="wf-docs-caption wf-lib-name-pack">
-                      {pack.label}
-                    </span>
+                    <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
                     <span className="wf-lib-name-char">{resolved.name}</span>
                   </span>
                 </button>
                 <div className="wf-lib-name-links">
-                  <button
-                    type="button"
-                    className="wf-lib-mini-link"
-                    onClick={() => scrollToAvatar(resolved.id)}
-                  >
+                  <button type="button" className="wf-lib-mini-link" onClick={() => scrollToAvatar(resolved.id)}>
                     locate
                   </button>
-                  <span aria-hidden="true" className="wf-docs-subtitle-sep">
-                    ·
-                  </span>
-                  <a
-                    href={buildSingleSvgHref(resolved.id, shape)}
-                    download
-                    className="wf-lib-mini-link"
-                  >
+                  <span aria-hidden="true" className="wf-docs-subtitle-sep">·</span>
+                  <a href={buildSingleSvgHref(resolved.id, shape)} download className="wf-lib-mini-link">
                     svg
                   </a>
                 </div>
@@ -307,18 +317,15 @@ export default function LibraryShowcase({
   const copyTimerRef = useRef<number | undefined>(undefined);
   const locateTimerRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
-    return () => {
-      window.clearTimeout(copyTimerRef.current);
-      window.clearTimeout(locateTimerRef.current);
-    };
+  useEffect(() => () => {
+    window.clearTimeout(copyTimerRef.current);
+    window.clearTimeout(locateTimerRef.current);
   }, []);
 
   useEffect(() => {
     if (!activeCardId) return;
     function handleOutsidePointer(event: PointerEvent) {
-      const target = event.target;
-      if (target instanceof Element && target.closest(`[data-avatar-card="${activeCardId}"]`)) {
+      if (event.target instanceof Element && event.target.closest(`[data-avatar-card="${activeCardId}"]`)) {
         return;
       }
       setActiveCardId(null);
@@ -327,7 +334,7 @@ export default function LibraryShowcase({
     return () => document.removeEventListener("pointerdown", handleOutsidePointer, true);
   }, [activeCardId]);
 
-  async function handleCopySnippet(id: string, snippet: string) {
+  const handleCopySnippet = useCallback(async (id: string, snippet: string) => {
     try {
       await navigator.clipboard.writeText(snippet);
       setCopiedId(id);
@@ -336,21 +343,27 @@ export default function LibraryShowcase({
     } catch {
       setCopiedId(null);
     }
-  }
+  }, []);
 
-  function scrollToAvatar(avatarId: string) {
-    const el = document.getElementById(`avatar-${avatarId.replace("/", "-")}`);
-    if (!el) return;
-    el.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "center",
-    });
-    setLocatedId(avatarId);
-    window.clearTimeout(locateTimerRef.current);
-    locateTimerRef.current = window.setTimeout(() => setLocatedId(null), 900);
-  }
+  const handleTapCard = useCallback((id: string) => {
+    setActiveCardId((curr) => (curr === id ? null : id));
+  }, []);
 
-  const activeShapeMeta = SHAPES.find((option) => option.id === shape) ?? SHAPES[0];
+  const scrollToAvatar = useCallback(
+    (avatarId: string) => {
+      const el = document.getElementById(`avatar-${avatarId.replace("/", "-")}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      setLocatedId(avatarId);
+      window.clearTimeout(locateTimerRef.current);
+      locateTimerRef.current = window.setTimeout(() => setLocatedId(null), 900);
+    },
+    [reducedMotion]
+  );
+
+  const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === shape));
+  const activeShapeMeta = SHAPES[activeShapeIndex];
+
   return (
     <>
       <header className="wf-docs-intro">
@@ -358,13 +371,9 @@ export default function LibraryShowcase({
           <h1 className="wf-docs-title">Library</h1>
           <div className="wf-docs-subtitle-row">
             <span>{totalCount} SVGs</span>
-            <span className="wf-docs-subtitle-sep" aria-hidden="true">
-              ·
-            </span>
+            <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>4 packs</span>
-            <span className="wf-docs-subtitle-sep" aria-hidden="true">
-              ·
-            </span>
+            <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>animated &amp; still</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <Link href="/sponsor" className="wf-docs-link">Sponsor a pack</Link>
@@ -372,20 +381,12 @@ export default function LibraryShowcase({
         </div>
 
         <p className="wf-docs-summary">
-          Browse every avatar across Doodles, Blocks, Profiles, and Bloom.
-          Download{" "}
-          <a
-            href={buildZipHref("all", shape)}
-            download
-            className="wf-docs-link"
-          >
+          Browse every avatar across Doodles, Blocks, Profiles, and Bloom. Download{" "}
+          <a href={buildZipHref("all", shape)} download className="wf-docs-link">
             all {totalCount} SVGs (.zip)
           </a>{" "}
           or jump to the{" "}
-          <Link href="/docs" className="wf-docs-link">
-            docs
-          </Link>
-          .
+          <Link href="/docs" className="wf-docs-link">docs</Link>.
         </p>
 
         <div className="wf-docs-intro-sponsor">
@@ -403,90 +404,22 @@ export default function LibraryShowcase({
 
       <div className="wf-docs-sections">
         {toc}
-
         <LibraryNamePlayground shape={shape} packSponsors={packSponsors} scrollToAvatar={scrollToAvatar} />
+        <ShapeMatrixSection />
 
-        {/* Shape adaptation static comparison table */}
-        <section className="wf-docs-section" aria-labelledby="shapes">
-          <h2 id="shapes" className="wf-docs-section-title">
-            Shapes
-          </h2>
-
-          <div
-            className="wf-lib-matrix"
-            role="table"
-            aria-label="Shape adaptation across packs"
-          >
-            <div className="wf-lib-matrix-head" role="row">
-              <span className="wf-lib-matrix-corner" role="columnheader">
-                Pack
-              </span>
-              {SHAPES.map((option) => (
-                <span
-                  key={option.id}
-                  className="wf-lib-matrix-col"
-                  role="columnheader"
-                >
-                  {option.label}
-                </span>
-              ))}
-            </div>
-
-            <div className="wf-lib-matrix-rows" role="rowgroup">
-              {PACKS.map((pack) => (
-                <div key={pack.id} className="wf-lib-matrix-row" role="row">
-                  <div className="wf-lib-matrix-label" role="rowheader">
-                    <a href={`#${pack.id}`} className="wf-lib-matrix-pack">
-                      {pack.label}
-                    </a>
-                  </div>
-                  <div className="wf-lib-matrix-cells">
-                    {SHAPES.map((option) => (
-                      <div
-                        key={option.id}
-                        className="wf-lib-matrix-cell"
-                        role="cell"
-                      >
-                        <Avatar
-                          avatar={pack.sampleId}
-                          shape={option.id}
-                          size={48}
-                          motion="hover"
-                        />
-                        <span className="wf-lib-matrix-cell-caption">
-                          {option.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Dedicated section for each of the 4 avatar packs */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href="/library/avatar-styles.css" />
         {PACKS.map((pack) => {
           const items = itemsByPack[pack.id];
-          const zipHref = buildZipHref(pack.id, shape);
           const sponsor = packSponsors[pack.id];
           const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
 
           return (
-            <section
-              key={pack.id}
-              className="wf-docs-section"
-              aria-labelledby={pack.id}
-            >
+            <section key={pack.id} className="wf-docs-section" aria-labelledby={pack.id}>
               <div className="wf-lib-pack-head">
                 <div className="wf-lib-pack-title-row">
-                  <h2 id={pack.id} className="wf-docs-section-title">
-                    {pack.label}
-                  </h2>
-                  <span className="wf-docs-prop-default">
-                    {items.length} {pack.unit}
-                  </span>
+                  <h2 id={pack.id} className="wf-docs-section-title">{pack.label}</h2>
+                  <span className="wf-docs-prop-default">{items.length} {pack.unit}</span>
                   <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
                   <SponsorSlot
                     sponsor={sponsor}
@@ -499,7 +432,7 @@ export default function LibraryShowcase({
                 </div>
 
                 <a
-                  href={zipHref}
+                  href={buildZipHref(pack.id, shape)}
                   download
                   className="wf-lib-zip-btn"
                   title={`Download ${pack.label} pack (${items.length} SVGs · ${shape})`}
@@ -512,84 +445,20 @@ export default function LibraryShowcase({
 
               <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
                 {activeSponsor && (
-                  <PackSponsorCard
-                    pack={pack.id}
-                    packLabel={pack.label}
-                    sponsor={activeSponsor}
-                  />
+                  <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />
                 )}
-                {items.map((item) => {
-                  const isCopied = copiedId === item.id;
-                  const isLocated = locatedId === item.id;
-                  const isActive = activeCardId === item.id;
-                  const snippet = buildAvatarSnippet(item.id, shape);
-                  const svgHref = buildSingleSvgHref(item.id, shape);
-
-                  return (
-                    <li
-                      key={item.id}
-                      id={`avatar-${item.id.replace("/", "-")}`}
-                      className="wf-lib-card"
-                      data-avatar-card={item.id}
-                      data-active={isActive ? "true" : undefined}
-                      data-copied={isCopied ? "true" : undefined}
-                      data-located={isLocated ? "true" : undefined}
-                      onPointerUp={(event) => {
-                        if (event.pointerType === "mouse") return;
-                        const target = event.target;
-                        if (target instanceof Element && target.closest(".wf-lib-card-actions")) {
-                          return;
-                        }
-                        setActiveCardId((curr) => (curr === item.id ? null : item.id));
-                      }}
-                    >
-                      <div className="wf-lib-card-stage">
-                        <Avatar
-                          avatar={item.id}
-                          embedStyles={false}
-                          shape={shape}
-                          size={56}
-                          motion="hover"
-                          interactive
-                          title={item.name}
-                        />
-                      </div>
-
-                      <span className="wf-docs-caption wf-lib-card-name">
-                        {item.name}
-                      </span>
-
-                      <div className="wf-lib-card-actions">
-                        <button
-                          type="button"
-                          className="wf-lib-mini-link"
-                          data-copied={isCopied ? "true" : undefined}
-                          onClick={() => handleCopySnippet(item.id, snippet)}
-                          title={
-                            isCopied
-                              ? "Copied JSX"
-                              : `Copy JSX for ${item.name}`
-                          }
-                          aria-label={`Copy JSX for ${item.name}`}
-                        >
-                          {isCopied ? "copied" : "copy"}
-                        </button>
-                        <span aria-hidden="true" className="wf-docs-subtitle-sep">
-                          ·
-                        </span>
-                        <a
-                          href={svgHref}
-                          download
-                          className="wf-lib-mini-link"
-                          title={`Download ${item.name} SVG`}
-                          aria-label={`Download ${item.name} SVG`}
-                        >
-                          svg
-                        </a>
-                      </div>
-                    </li>
-                  );
-                })}
+                {items.map((item) => (
+                  <LibraryAvatarCard
+                    key={item.id}
+                    item={item}
+                    shape={shape}
+                    isCopied={copiedId === item.id}
+                    isLocated={locatedId === item.id}
+                    isActive={activeCardId === item.id}
+                    onCopy={handleCopySnippet}
+                    onTap={handleTapCard}
+                  />
+                ))}
               </ul>
             </section>
           );
@@ -599,24 +468,17 @@ export default function LibraryShowcase({
       <div className="wf-lib-shape-dock-wrap">
         <div className="wf-lib-shape-dock">
           <span className="wf-lib-shape-dock-label" aria-hidden="true">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={activeShapeMeta.id}
-                className="wf-lib-shape-dock-label-text"
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }}
-                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
-                transition={{ duration: reducedMotion ? 0.08 : 0.14, ease: EASE_OUT }}
-              >
-                {activeShapeMeta.title}
-              </motion.span>
-            </AnimatePresence>
+            <span key={activeShapeMeta.id} className="wf-lib-shape-dock-label-text">
+              {activeShapeMeta.title}
+            </span>
           </span>
           <div
             className="wf-lib-shape-switch"
             role="radiogroup"
             aria-label="Avatar shape"
+            style={{ "--shape-idx": activeShapeIndex } as CSSProperties}
           >
+            <span className="wf-lib-shape-pill-bg" aria-hidden="true" />
             {SHAPES.map((option) => {
               const active = shape === option.id;
               return (
@@ -631,17 +493,6 @@ export default function LibraryShowcase({
                   data-active={active ? "true" : undefined}
                   onClick={() => setShape(option.id)}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="wf-lib-shape-indicator"
-                      className="wf-lib-shape-pill-bg"
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.22, ease: EASE_OUT }
-                      }
-                    />
-                  )}
                   <span className="wf-lib-shape-pill-content">
                     <ShapeGlyph shape={option.id} />
                   </span>

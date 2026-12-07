@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
+import { useCopied } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
+import { CopyIcon, toJsxAttr } from "./icons";
 import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
@@ -17,34 +13,18 @@ const getOrigin = () => window.location.origin;
 const getServerOrigin = () => "";
 
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-
 const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom"] as const;
-type PlaygroundVariant = (typeof PLAYGROUND_VARIANTS)[number];
 const PLAYGROUND_FALLBACK_NAME = "Maria Mitchell";
-
-function toJsxAttr(value: string) {
-  return /["\\{}]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
-}
 
 export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
   return (
     <label htmlFor={htmlFor} className="wf-docs-try-callout">
       <span className="wf-docs-try-callout-text">Try a name</span>
-      <svg
-        viewBox="0 0 46 26"
-        fill="none"
-        aria-hidden="true"
-        className="wf-docs-try-arrow wf-docs-try-arrow-side"
-      >
+      <svg viewBox="0 0 46 26" fill="none" aria-hidden="true" className="wf-docs-try-arrow wf-docs-try-arrow-side">
         <path d="M2.5 5.5C15 3.5 25.5 11.5 41.5 17.5" />
         <path d="M36.8 11.8L42 17.7L34.6 19.8" />
       </svg>
-      <svg
-        viewBox="0 0 22 18"
-        fill="none"
-        aria-hidden="true"
-        className="wf-docs-try-arrow wf-docs-try-arrow-down"
-      >
+      <svg viewBox="0 0 22 18" fill="none" aria-hidden="true" className="wf-docs-try-arrow wf-docs-try-arrow-down">
         <path d="M3.5 3C9.5 3.5 13 8 13.5 14.5" />
         <path d="M9.6 10.9L13.6 15.2L17.2 10.6" />
       </svg>
@@ -54,9 +34,8 @@ export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
 
 export function NamePlayground() {
   const [rawName, setRawName] = useState(PLAYGROUND_FALLBACK_NAME);
-  const [variant, setVariant] = useState<PlaygroundVariant>("blocks");
+  const [variant, setVariant] = useState<(typeof PLAYGROUND_VARIANTS)[number]>("blocks");
   const name = rawName.trim() || PLAYGROUND_FALLBACK_NAME;
-  const code = `<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`;
 
   return (
     <div className="wf-docs-try">
@@ -86,20 +65,20 @@ export function NamePlayground() {
             onClick={() => setVariant(option)}
           >
             <span className="wf-docs-try-avatar">
-              <Avatar name={name} variant={option} size={56} interactive />
+              <Avatar name={name} variant={option} size={56} interactive embedStyles={false} />
             </span>
             <span className="wf-docs-caption">{option}</span>
           </button>
         ))}
       </div>
 
-      <CodeBlock language="tsx" code={code} compact />
+      <CodeBlock language="tsx" code={`<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`} compact />
     </div>
   );
 }
 
 export function CopyImportRow({
-  copy,
+  copy: textToCopy,
   meta,
   sponsor,
   sponsorHref,
@@ -113,23 +92,7 @@ export function CopyImportRow({
   sponsorLabel?: string;
   children: ReactNode;
 }) {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    return () => window.clearTimeout(timerRef.current);
-  }, []);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(copy);
-      setCopied(true);
-      window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  }
+  const { copied, copy } = useCopied();
 
   return (
     <li className="wf-docs-list-item">
@@ -141,22 +104,16 @@ export function CopyImportRow({
         <button
           type="button"
           className="wf-docs-row-hit"
-          onClick={handleCopy}
+          onClick={() => copy(textToCopy)}
           title={copied ? "Copied" : "Copy import"}
-          aria-label={`Copy import: ${copy}`}
+          aria-label={`Copy import: ${textToCopy}`}
         />
         {children}
         <div className="wf-docs-row-aside">
           <span className="wf-docs-row-end">
             <span className="wf-docs-row-meta">{meta}</span>
             <span className="wf-docs-row-copy" aria-hidden="true">
-              <svg className="wf-docs-row-copy-sheets" viewBox="0 0 18 18" fill="none">
-                <rect x="6" y="6" width="9" height="9" rx="1.75" />
-                <path d="M11.5 3.75A1.75 1.75 0 0 0 9.75 2H4a2 2 0 0 0-2 2v5.75a1.75 1.75 0 0 0 1.75 1.75" />
-              </svg>
-              <svg className="wf-docs-row-copy-check" viewBox="0 0 18 18" fill="none">
-                <path d="m4 9.25 3.25 3.25L14 5.75" />
-              </svg>
+              <CopyIcon sheetsClass="wf-docs-row-copy-sheets" checkClass="wf-docs-row-copy-check" />
             </span>
           </span>
           {(sponsor || sponsorHref) && (
@@ -194,22 +151,13 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
 
     function update() {
       frame = 0;
-      const scrollBottom = window.scrollY + window.innerHeight;
-      const atBottom = scrollBottom >= document.documentElement.scrollHeight - 2;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       let current: string | null = null;
-
       for (const item of items) {
         const el = document.getElementById(item.id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= TOC_ACTIVATION_OFFSET) {
-          current = item.id;
-        }
+        if (el && el.getBoundingClientRect().top <= TOC_ACTIVATION_OFFSET) current = item.id;
       }
-
-      if (atBottom && items.length > 0) {
-        current = items[items.length - 1].id;
-      }
-
+      if (atBottom && items.length > 0) current = items[items.length - 1].id;
       setActiveId(current);
     }
 
@@ -220,7 +168,6 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
@@ -255,16 +202,10 @@ export function InteractivePreview() {
   const [tick, setTick] = useState(0);
   const activeReaction = reactionIndex >= 0 ? REACTIONS[reactionIndex] : null;
 
-  function cycleReaction() {
-    const next = (reactionIndex + 1) % REACTIONS.length;
-    setReactionIndex(next);
-    setTick((n) => n + 1);
-  }
-
   return (
     <div className="wf-docs-preview-row">
       <div className="wf-docs-preview-item">
-        <Avatar avatar="blocks/bright-eyed" size={56} interactive title="Eye-tracking block" />
+        <Avatar avatar="blocks/bright-eyed" size={56} interactive embedStyles={false} title="Eye-tracking block" />
         <span className="wf-docs-caption">eye tracking</span>
       </div>
 
@@ -272,7 +213,10 @@ export function InteractivePreview() {
         <button
           type="button"
           className="wf-docs-bare-btn"
-          onClick={cycleReaction}
+          onClick={() => {
+            setReactionIndex((i) => (i + 1) % REACTIONS.length);
+            setTick((n) => n + 1);
+          }}
           aria-label="Trigger profile avatar reaction"
           title="Click to trigger reaction"
         >
@@ -282,6 +226,7 @@ export function InteractivePreview() {
             size={56}
             shape="circle"
             interactive
+            embedStyles={false}
             reaction={activeReaction}
           />
         </button>
@@ -291,7 +236,7 @@ export function InteractivePreview() {
       </div>
 
       <div className="wf-docs-preview-item">
-        <Avatar avatar="doodles/starry-grin" size={56} interactive title="Tilt and pop doodle" />
+        <Avatar avatar="doodles/starry-grin" size={56} interactive embedStyles={false} title="Tilt and pop doodle" />
         <span className="wf-docs-caption">tilt &amp; pop</span>
       </div>
     </div>

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Avatar, { AvatarGroup } from "@winkfold/avatars";
-import { PALETTES } from "@winkfold/avatars/core";
+import { PALETTES, type AvatarPack } from "@winkfold/avatars/core";
 import catalog from "@winkfold/avatars/catalog";
 import CodeBlock from "@/components/code-block";
-import DocsWildflowers from "@/components/docs-wildflowers";
+import GardenIllustration from "@/components/garden-illustration";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import {
   CopyImportRow,
@@ -53,11 +53,19 @@ const svg = renderAvatarSvg({
   size: 96,
 });`;
 
+const VARIANTS: readonly AvatarPack[] = ["doodles", "blocks", "profiles", "bloom"];
 const SIZES = [24, 32, 40, 56, 80] as const;
-
 const PALETTE_PREVIEWS = ["vivid", "editorial", "ocean", "mono"] as const;
-
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
+
+const SUBPATH_PACKS = [
+  { id: "blocks", label: "Blocks", comp: "BlocksAvatar", desc: "20 blocks", meta: "~14 KB gz", avatar: "blocks/cheeky-bleb" },
+  { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: "32 portraits", meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
+  { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: "20 faces", meta: "~34 KB gz", avatar: "doodles/starry-grin" },
+  { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: "8 gradient faces", meta: "fixed palettes", avatar: "bloom/chuckle" },
+] as const satisfies readonly {
+  id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string;
+}[];
 
 const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "installation", label: "Installation" },
@@ -68,6 +76,21 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "server-api", label: "URL API" },
 ];
 
+// Bloom centers and stem roots in react-wildflowers.svg's viewBox coordinates.
+const WILDFLOWERS = [
+  { id: "blush-spray", x: 33, y: 17, rootX: 13 },
+  { id: "blue-star", x: 101, y: 54, rootX: 53 },
+  { id: "golden-spray", x: 45, y: 104, rootX: 53 },
+  { id: "coral-poppy", x: 145, y: 97, rootX: 139 },
+  { id: "periwinkle-daisy", x: 211, y: 77, rootX: 214 },
+  { id: "tall-buttercup", x: 337, y: 53, rootX: 346 },
+  { id: "little-buttercup", x: 268, y: 104, rootX: 306 },
+  { id: "field-buttercup", x: 368, y: 104, rootX: 346 },
+  { id: "cornflower", x: 461, y: 70, rootX: 445 },
+  { id: "lavender-buds", x: 407, y: 116, rootX: 441 },
+  { id: "orange-cup", x: 554, y: 102, rootX: 545 },
+] as const;
+
 export default async function DocsPage() {
   const { titleSponsor, packSponsors } = await getLiveSponsors();
   return (
@@ -77,13 +100,9 @@ export default async function DocsPage() {
           <h1 className="wf-docs-title">Docs</h1>
           <div className="wf-docs-subtitle-row">
             <code>@winkfold/avatars</code>
-            <span className="wf-docs-subtitle-sep" aria-hidden="true">
-              ·
-            </span>
+            <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>{catalog.length} SVGs</span>
-            <span className="wf-docs-subtitle-sep" aria-hidden="true">
-              ·
-            </span>
+            <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>zero deps</span>
           </div>
         </div>
@@ -91,23 +110,12 @@ export default async function DocsPage() {
         <p className="wf-docs-summary">
           Animated inline SVG avatars for React with deterministic palettes,
           cursor eye-tracking, and SSR support. Install from{" "}
-          <a
-            href={`https://www.npmjs.com/package/${packageName}`}
-            target="_blank"
-            rel="noreferrer"
-            className="wf-docs-link"
-          >
+          <a href={`https://www.npmjs.com/package/${packageName}`} target="_blank" rel="noreferrer" className="wf-docs-link">
             npm
           </a>
           , download the{" "}
-          <a href={packageDownload} download className="wf-docs-link">
-            tarball
-          </a>
-          , or hit{" "}
-          <a
-            href="/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96"
-            className="wf-docs-link"
-          >
+          <a href={packageDownload} download className="wf-docs-link">tarball</a>, or hit{" "}
+          <a href="/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96" className="wf-docs-link">
             /api/avatar
           </a>{" "}
           directly.
@@ -127,61 +135,49 @@ export default async function DocsPage() {
       </header>
 
       <div className="wf-docs-sections">
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/library/avatar-styles.css" />
         <DocsToc items={TOC_ITEMS} />
 
-        {/* Try a name */}
         <section className="wf-docs-section" aria-label="Try a name">
           <NamePlayground />
         </section>
 
-        {/* Installation */}
         <section className="wf-docs-section" aria-labelledby="installation">
-          <h2 id="installation" className="wf-docs-section-title">
-            Installation
-          </h2>
+          <h2 id="installation" className="wf-docs-section-title">Installation</h2>
           <CodeBlock language="bash" code={`npm install ${packageName}`} />
         </section>
 
-        {/* Usage */}
         <section className="wf-docs-section" aria-labelledby="usage">
           <div className="wf-docs-section-header">
-            <h2 id="usage" className="wf-docs-section-title">
-              Usage
-            </h2>
+            <h2 id="usage" className="wf-docs-section-title">Usage</h2>
             <p className="wf-docs-lead">
-              Pass any name, email, or user ID. Drop-in compatible with{" "}
-              <code>boring-avatars</code>.
+              Pass any name, email, or user ID. Drop-in compatible with <code>boring-avatars</code>.
             </p>
           </div>
           <CodeBlock language="tsx" code={USAGE_SNIPPET} />
           <div className="wf-docs-preview">
-            <Avatar name="Maria Mitchell" variant="blocks" size={56} interactive title />
+            <Avatar name="Maria Mitchell" variant="blocks" size={56} interactive title embedStyles={false} />
           </div>
         </section>
 
-        {/* Props */}
         <section className="wf-docs-section" aria-labelledby="props">
-          <h2 id="props" className="wf-docs-section-title">
-            Props
-          </h2>
+          <h2 id="props" className="wf-docs-section-title">Props</h2>
 
           <div className="wf-docs-props">
-            {/* Name */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Name</h3>
               </div>
               <p className="wf-docs-lead">
-                Used to deterministically pick the avatar. Can be a username, email,
-                or any string.
+                Used to deterministically pick the avatar. Can be a username, email, or any string.
               </p>
               <CodeBlock language="tsx" code={`<Avatar name="Maria Mitchell" />`} compact />
               <div className="wf-docs-preview">
-                <Avatar name="Maria Mitchell" size={52} title />
+                <Avatar name="Maria Mitchell" size={52} title embedStyles={false} />
               </div>
             </div>
 
-            {/* Variant */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Variant</h3>
@@ -192,32 +188,17 @@ export default async function DocsPage() {
                 <code>profiles</code>, or <code>bloom</code>. The default <code>all</code> pool
                 includes Doodles, Blocks, and Profiles.
               </p>
-              <CodeBlock
-                language="tsx"
-                code={`<Avatar name="Alice Paul" variant="blocks" />`}
-                compact
-              />
+              <CodeBlock language="tsx" code={`<Avatar name="Alice Paul" variant="blocks" />`} compact />
               <div className="wf-docs-preview-row">
-                <div className="wf-docs-preview-item">
-                  <Avatar name="Alice Paul" variant="doodles" size={52} motion="hover" />
-                  <span className="wf-docs-caption">doodles</span>
-                </div>
-                <div className="wf-docs-preview-item">
-                  <Avatar name="Alice Paul" variant="blocks" size={52} motion="hover" />
-                  <span className="wf-docs-caption">blocks</span>
-                </div>
-                <div className="wf-docs-preview-item">
-                  <Avatar name="Alice Paul" variant="profiles" size={52} motion="hover" />
-                  <span className="wf-docs-caption">profiles</span>
-                </div>
-                <div className="wf-docs-preview-item">
-                  <Avatar name="Alice Paul" variant="bloom" size={52} motion="hover" />
-                  <span className="wf-docs-caption">bloom</span>
-                </div>
+                {VARIANTS.map((v) => (
+                  <div key={v} className="wf-docs-preview-item">
+                    <Avatar name="Alice Paul" variant={v} size={52} motion="hover" embedStyles={false} />
+                    <span className="wf-docs-caption">{v}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Size */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Size</h3>
@@ -226,19 +207,12 @@ export default async function DocsPage() {
               <p className="wf-docs-lead">
                 Sets the rendered pixel size of the avatar. Defaults to <code>40</code>.
               </p>
-              <CodeBlock
-                language="tsx"
-                code={`<Avatar name="Mary Edwards" size={80} />`}
-                compact
-              />
+              <CodeBlock language="tsx" code={`<Avatar name="Mary Edwards" size={80} />`} compact />
               <div className="wf-docs-preview-row wf-docs-preview-row-baseline">
                 {SIZES.map((size) => (
                   <div key={size} className="wf-docs-preview-item">
-                    <Avatar name="Mary Edwards" size={size} title={`Mary Edwards (${size}px)`} />
-                    <span
-                      className="wf-docs-caption"
-                      data-active={size === 40 ? "true" : undefined}
-                    >
+                    <Avatar name="Mary Edwards" size={size} title={`Mary Edwards (${size}px)`} embedStyles={false} />
+                    <span className="wf-docs-caption" data-active={size === 40 ? "true" : undefined}>
                       {size}
                     </span>
                   </div>
@@ -246,7 +220,6 @@ export default async function DocsPage() {
               </div>
             </div>
 
-            {/* Shape */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Shape</h3>
@@ -256,35 +229,25 @@ export default async function DocsPage() {
                 Clips the avatar to <code>circle</code>, <code>squircle</code>,{" "}
                 <code>square</code>, or <code>auto</code> (native silhouette).
               </p>
-              <CodeBlock
-                language="tsx"
-                code={`<Avatar name="Ada Lovelace" shape="circle" />`}
-                compact
-              />
+              <CodeBlock language="tsx" code={`<Avatar name="Ada Lovelace" shape="circle" />`} compact />
               <div className="wf-docs-preview-row">
                 {SHAPES.map((shape) => (
                   <div key={shape} className="wf-docs-preview-item">
-                    <Avatar avatar="doodles/winking" size={52} shape={shape} />
+                    <Avatar avatar="doodles/winking" size={52} shape={shape} embedStyles={false} />
                     <span className="wf-docs-caption">{shape}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Colors */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Colors</h3>
               </div>
               <p className="wf-docs-lead">
-                Pass a preset from <code>PALETTES</code> or any array of hex colors to
-                recolor avatars deterministically.
+                Pass a preset from <code>PALETTES</code> or any array of hex colors to recolor avatars deterministically.
               </p>
-              <CodeBlock
-                language="tsx"
-                code={`<Avatar name="Ada Lovelace" colors={PALETTES.vivid} shape="circle" />`}
-                compact
-              />
+              <CodeBlock language="tsx" code={`<Avatar name="Ada Lovelace" colors={PALETTES.vivid} shape="circle" />`} compact />
               <div className="wf-docs-preview-row">
                 {PALETTE_PREVIEWS.map((palette) => (
                   <div key={palette} className="wf-docs-preview-item">
@@ -295,16 +258,13 @@ export default async function DocsPage() {
                       shape="circle"
                       size={48}
                       motion="hover"
+                      embedStyles={false}
                       title={`Ada Lovelace (${palette})`}
                     />
                     <span className="wf-docs-caption">{palette}</span>
                     <span className="wf-docs-swatches" aria-hidden="true">
                       {PALETTES[palette].slice(0, 5).map((hex) => (
-                        <span
-                          key={hex}
-                          className="wf-docs-swatch"
-                          style={{ background: hex }}
-                        />
+                        <span key={hex} className="wf-docs-swatch" style={{ background: hex }} />
                       ))}
                     </span>
                   </div>
@@ -312,168 +272,88 @@ export default async function DocsPage() {
               </div>
             </div>
 
-            {/* Motion */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Motion</h3>
                 <span className="wf-docs-prop-default">default &quot;auto&quot;</span>
               </div>
               <p className="wf-docs-lead">
-                Controls SVG animation: <code>auto</code>, <code>hover</code>,{" "}
-                <code>always</code>, or <code>off</code>.
+                Controls SVG animation: <code>auto</code>, <code>hover</code>, <code>always</code>, or <code>off</code>.
               </p>
-              <CodeBlock
-                language="tsx"
-                code={`<Avatar name="Katherine Johnson" variant="doodles" motion="hover" />`}
-                compact
-              />
+              <CodeBlock language="tsx" code={`<Avatar name="Katherine Johnson" variant="doodles" motion="hover" />`} compact />
               <div className="wf-docs-preview-row">
                 <div className="wf-docs-preview-item">
-                  <Avatar avatar="doodles/heart-eyes" size={56} motion="hover" title="Heart Eyes" />
+                  <Avatar avatar="doodles/heart-eyes" size={56} motion="hover" title="Heart Eyes" embedStyles={false} />
                   <span className="wf-docs-caption">hover to play</span>
                 </div>
               </div>
             </div>
 
-            {/* Interactive */}
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head">
                 <h3 className="wf-docs-prop-title">Interactive</h3>
                 <span className="wf-docs-prop-default">default false</span>
               </div>
               <p className="wf-docs-lead">
-                Adds subtle cursor eye-tracking on blocks, reactions on profiles, and
-                tilt on doodles and bloom.
+                Adds subtle cursor eye-tracking on blocks, reactions on profiles, and tilt on doodles and bloom.
               </p>
-              <CodeBlock
-                language="tsx"
-                code={`<Avatar name="Alan Turing" variant="blocks" interactive />`}
-                compact
-              />
+              <CodeBlock language="tsx" code={`<Avatar name="Alan Turing" variant="blocks" interactive />`} compact />
               <InteractivePreview />
             </div>
           </div>
         </section>
 
-        {/* AvatarGroup */}
         <section className="wf-docs-section" aria-labelledby="avatar-group">
           <div className="wf-docs-section-header">
-            <h2 id="avatar-group" className="wf-docs-section-title">
-              AvatarGroup
-            </h2>
+            <h2 id="avatar-group" className="wf-docs-section-title">AvatarGroup</h2>
             <p className="wf-docs-lead">
-              Stack avatars with <code>max</code> and a clickable <code>+N</code>{" "}
-              overflow list.
+              Stack avatars with <code>max</code> and a clickable <code>+N</code> overflow list.
             </p>
           </div>
           <CodeBlock language="tsx" code={GROUP_SNIPPET} />
           <div className="wf-docs-preview wf-docs-preview-group">
-            <AvatarGroup
-              names={GROUP_NAMES}
-              size={44}
-              max={4}
-              shape="circle"
-              interactive
-            />
+            <AvatarGroup names={GROUP_NAMES} size={44} max={4} shape="circle" interactive embedStyles={false} />
           </div>
         </section>
 
-        {/* Subpaths */}
         <section className="wf-docs-section" aria-labelledby="subpaths">
           <div className="wf-docs-section-header">
-            <h2 id="subpaths" className="wf-docs-section-title">
-              Subpaths
-            </h2>
+            <h2 id="subpaths" className="wf-docs-section-title">Subpaths</h2>
             <p className="wf-docs-lead">
               Import a single pack to keep unused collections out of your bundle.
             </p>
           </div>
 
           <ul className="wf-docs-list">
-            <CopyImportRow
-              copy={`import { BlocksAvatar } from "@winkfold/avatars/blocks";`}
-              meta="~14 KB gz"
-              sponsor={packSponsors.blocks}
-              sponsorHref="/sponsor/checkout/blocks"
-              sponsorLabel="Blocks"
-            >
-              <span className="wf-docs-row-main">
-                <Avatar avatar="blocks/cheeky-bleb" size={28} motion="hover" />
-                <span className="wf-docs-row-text">
-                  <span className="wf-docs-row-name">
-                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>blocks
-                  </span>
-                  <span className="wf-docs-row-desc">
-                    <code>BlocksAvatar</code> · 20 blocks
-                  </span>
-                </span>
-              </span>
-            </CopyImportRow>
-
-            <CopyImportRow
-              copy={`import { ProfilesAvatar } from "@winkfold/avatars/profiles";`}
-              meta="~30 KB gz"
-              sponsor={packSponsors.profiles}
-              sponsorHref="/sponsor/checkout/profiles"
-              sponsorLabel="Profiles"
-            >
-              <span className="wf-docs-row-main">
-                <Avatar avatar="profiles/tabby-cat" size={28} motion="hover" />
-                <span className="wf-docs-row-text">
-                  <span className="wf-docs-row-name">
-                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>profiles
-                  </span>
-                  <span className="wf-docs-row-desc">
-                    <code>ProfilesAvatar</code> · 32 portraits
+            {SUBPATH_PACKS.map((p) => (
+              <CopyImportRow
+                key={p.id}
+                copy={`import { ${p.comp} } from "@winkfold/avatars/${p.id}";`}
+                meta={p.meta}
+                sponsor={packSponsors[p.id]}
+                sponsorHref={`/sponsor/checkout/${p.id}`}
+                sponsorLabel={p.label}
+              >
+                <span className="wf-docs-row-main">
+                  <Avatar avatar={p.avatar} size={28} motion="hover" embedStyles={false} />
+                  <span className="wf-docs-row-text">
+                    <span className="wf-docs-row-name">
+                      <span className="wf-docs-row-prefix">@winkfold/avatars/</span>{p.id}
+                    </span>
+                    <span className="wf-docs-row-desc">
+                      <code>{p.comp}</code> · {p.desc}
+                    </span>
                   </span>
                 </span>
-              </span>
-            </CopyImportRow>
-
-            <CopyImportRow
-              copy={`import { DoodlesAvatar } from "@winkfold/avatars/doodles";`}
-              meta="~34 KB gz"
-              sponsor={packSponsors.doodles}
-              sponsorHref="/sponsor/checkout/doodles"
-              sponsorLabel="Doodles"
-            >
-              <span className="wf-docs-row-main">
-                <Avatar avatar="doodles/starry-grin" size={28} motion="hover" />
-                <span className="wf-docs-row-text">
-                  <span className="wf-docs-row-name">
-                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>doodles
-                  </span>
-                  <span className="wf-docs-row-desc">
-                    <code>DoodlesAvatar</code> · 20 faces
-                  </span>
-                </span>
-              </span>
-            </CopyImportRow>
-
-            <CopyImportRow
-              copy={`import { BloomAvatar } from "@winkfold/avatars/bloom";`}
-              meta="fixed palettes"
-              sponsor={packSponsors.bloom}
-              sponsorHref="/sponsor/checkout/bloom"
-              sponsorLabel="Bloom"
-            >
-              <span className="wf-docs-row-main">
-                <Avatar avatar="bloom/chuckle" size={28} motion="hover" />
-                <span className="wf-docs-row-text">
-                  <span className="wf-docs-row-name">
-                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>bloom
-                  </span>
-                  <span className="wf-docs-row-desc"><code>BloomAvatar</code> · 8 gradient faces</span>
-                </span>
-              </span>
-            </CopyImportRow>
+              </CopyImportRow>
+            ))}
 
             <CopyImportRow
               copy={`import { renderAvatarSvg, renderAvatarDataUri } from "@winkfold/avatars/core";`}
               meta="no react"
             >
               <span className="wf-docs-row-main">
-                <Avatar avatar="doodles/winking" size={28} shape="circle" motion="off" />
+                <Avatar avatar="doodles/winking" size={28} shape="circle" motion="off" embedStyles={false} />
                 <span className="wf-docs-row-text">
                   <span className="wf-docs-row-name">
                     <span className="wf-docs-row-prefix">@winkfold/avatars/</span>core
@@ -487,12 +367,9 @@ export default async function DocsPage() {
           </ul>
         </section>
 
-        {/* URL API & Core */}
         <section className="wf-docs-section" aria-labelledby="server-api">
           <div className="wf-docs-section-header">
-            <h2 id="server-api" className="wf-docs-section-title">
-              URL API &amp; Core
-            </h2>
+            <h2 id="server-api" className="wf-docs-section-title">URL API &amp; Core</h2>
             <p className="wf-docs-lead">
               Embed via <code>/api/avatar</code> or generate SVG strings outside React.
             </p>
@@ -501,7 +378,7 @@ export default async function DocsPage() {
           <CodeBlock language="ts" code={CORE_SNIPPET} />
         </section>
       </div>
-      <DocsWildflowers />
+      <GardenIllustration source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
     </main>
   );
 }

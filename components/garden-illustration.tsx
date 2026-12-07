@@ -1,87 +1,94 @@
 "use client";
 
-import {
-  motion, stagger, useMotionTemplate, useMotionValue, useMotionValueEvent,
-  useReducedMotion, useSpring, type MotionValue, type Variants,
-} from "framer-motion";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createSpringSystem, useReducedMotion, type SpringSpec } from "@/lib/motion";
 
-type GardenPlant = {
-  id: string;
-  x: number;
-  y: number;
-  rootX: number;
+export type GardenPlant = {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rootX: number;
 };
 
-type PointerPosition = { x: number; y: number } | null;
-const stemSpring = { stiffness: 270, damping: 17, mass: 0.65 };
-
-const meadow: Variants = {
-  resting: {},
-  blooming: { transition: { delayChildren: stagger(0.045) } },
-};
-
-const sprig: Variants = {
-  resting: (lean: number) => ({
-    opacity: 0,
-    transform: `translateY(5px) rotate(${lean}deg) scaleY(0.85)`,
-  }),
-  blooming: {
-    opacity: 1,
-    transform: "translateY(0px) rotate(0deg) scaleY(1)",
-    transition: {
-      duration: 0.78,
-      ease: [0.22, 1, 0.36, 1],
-      opacity: { duration: 0.35 },
-    },
-  },
-};
-
-function Plant({
-  plant, pointer, lean, source,
-}: {
-  plant: GardenPlant;
-  source: string;
-  pointer: MotionValue<PointerPosition>;
-  lean: number;
-}) {
-  const angle = useSpring(0, stemSpring);
-  const scale = useSpring(1, stemSpring);
-  const transform = useMotionTemplate`rotate(${angle}deg) scale(${scale})`;
-
-  useMotionValueEvent(pointer, "change", (point) => {
-    const dx = point ? plant.x - point.x : 0;
-    const distance = point ? Math.hypot(dx, plant.y - point.y) : Infinity;
-    const influence = Math.max(0, 1 - distance / 84);
-    angle.set(15 * influence * Math.max(-1, Math.min(1, dx / 28)));
-    scale.set(1 + 0.075 * influence);
-  });
-
-  return (
-    <motion.g custom={lean} variants={sprig}>
-      <motion.use
-        href={`${source}#${plant.id}`}
-        style={{ transform, transformOrigin: `${plant.rootX}px 100%` }}
-      />
-    </motion.g>
-  );
-}
+const STEM_SPRING = { stiffness: 270, damping: 17, mass: 0.65 };
 
 export default function GardenIllustration({
-  source, plants, viewBox, foreground,
+  source,
+  plants,
+  viewBox,
+  foreground,
 }: {
   source: string;
   plants: readonly GardenPlant[];
   viewBox: string;
   foreground?: string;
 }) {
-  const pointer = useMotionValue<PointerPosition>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const useRefs = useRef<(SVGUseElement | null)[]>([]);
+  const springsRef = useRef<ReturnType<typeof createSpringSystem<string>> | null>(null);
   const reducedMotion = useReducedMotion();
+  const [blooming, setBlooming] = useState(false);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || blooming) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = window.requestAnimationFrame(() => setBlooming(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setBlooming(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [blooming]);
+
+  useEffect(() => {
+    const specs: Record<string, SpringSpec> = {};
+    for (let i = 0; i < plants.length; i++) {
+      specs[`a${i}`] = { ...STEM_SPRING, initial: 0, precision: 0.01 };
+      specs[`s${i}`] = { ...STEM_SPRING, initial: 1, precision: 0.0005 };
+    }
+    const sys = createSpringSystem(specs, (vals) => {
+      for (let i = 0; i < plants.length; i++) {
+        const el = useRefs.current[i];
+        if (!el) continue;
+        el.style.transform = `rotate(${vals[`a${i}`].toFixed(2)}deg) scale(${vals[`s${i}`].toFixed(4)})`;
+      }
+    });
+    springsRef.current = sys;
+    return () => {
+      sys.stop();
+      springsRef.current = null;
+    };
+  }, [plants]);
+
+  function setPointer(point: { x: number; y: number } | null) {
+    const sys = springsRef.current;
+    if (!sys) return;
+    for (let i = 0; i < plants.length; i++) {
+      const plant = plants[i];
+      const dx = point ? plant.x - point.x : 0;
+      const dist = point ? Math.hypot(dx, plant.y - point.y) : Infinity;
+      const influence = Math.max(0, 1 - dist / 84);
+      sys.set(`a${i}`, 15 * influence * Math.max(-1, Math.min(1, dx / 28)));
+      sys.set(`s${i}`, 1 + 0.075 * influence);
+    }
+  }
 
   return (
-    <motion.svg
+    <svg
+      ref={svgRef}
       aria-hidden="true"
       focusable="false"
       className="wf-docs-wildflowers"
+      data-blooming={blooming ? "true" : undefined}
       viewBox={viewBox}
       fill="none"
       onPointerMove={(event) => {
@@ -89,28 +96,34 @@ export default function GardenIllustration({
         const svg = event.currentTarget;
         const rect = svg.getBoundingClientRect();
         const box = svg.viewBox.baseVal;
-        pointer.set({
+        setPointer({
           x: box.x + ((event.clientX - rect.left) / rect.width) * box.width,
           y: box.y + ((event.clientY - rect.top) / rect.height) * box.height,
         });
       }}
-      onPointerLeave={() => pointer.set(null)}
-      onPointerCancel={() => pointer.set(null)}
-      initial="resting"
-      whileInView="blooming"
-      viewport={{ once: true, amount: 0.08 }}
-      variants={meadow}
+      onPointerLeave={() => setPointer(null)}
+      onPointerCancel={() => setPointer(null)}
     >
       {plants.map((plant, index) => (
-        <Plant
+        <g
           key={plant.id}
-          plant={plant}
-          source={source}
-          pointer={pointer}
-          lean={index % 2 ? 3 : -3}
-        />
+          style={
+            {
+              "--i": index,
+              "--lean": `${index % 2 ? 3 : -3}deg`,
+            } as CSSProperties
+          }
+        >
+          <use
+            ref={(el) => {
+              useRefs.current[index] = el;
+            }}
+            href={`${source}#${plant.id}`}
+            style={{ transformOrigin: `${plant.rootX}px 100%` }}
+          />
+        </g>
       ))}
       {foreground && <use href={`${source}#${foreground}`} />}
-    </motion.svg>
+    </svg>
   );
 }

@@ -1,4 +1,4 @@
-export type CodeLanguage = "tsx" | "jsx" | "ts" | "js" | "bash" | "json" | "html" | "css";
+export type CodeLanguage = "tsx" | "jsx" | "ts" | "js" | "bash" | "html";
 
 export type TokenType =
   | "plain"
@@ -20,105 +20,65 @@ export interface SyntaxToken {
 }
 
 const JS_KEYWORDS = new Set([
-  "import",
-  "from",
-  "export",
-  "default",
-  "function",
-  "return",
-  "const",
-  "let",
-  "var",
-  "type",
-  "interface",
-  "as",
-  "if",
-  "else",
-  "for",
-  "of",
-  "in",
-  "new",
-  "true",
-  "false",
-  "null",
-  "undefined",
-  "async",
-  "await",
-  "typeof",
-  "readonly",
+  "import", "from", "export", "default", "function", "return", "const", "let", "var",
+  "type", "interface", "as", "if", "else", "for", "of", "in", "new", "true", "false",
+  "null", "undefined", "async", "await", "typeof", "readonly",
 ]);
 
 const BASH_COMMANDS = new Set([
-  "npm",
-  "npx",
-  "pnpm",
-  "yarn",
-  "bun",
-  "bunx",
-  "curl",
-  "cd",
-  "mkdir",
-  "ls",
-  "git",
-  "node",
+  "npm", "npx", "pnpm", "yarn", "bun", "bunx", "curl", "cd", "mkdir", "ls", "git", "node",
 ]);
 
 const BASH_SUBCOMMANDS = new Set([
-  "install",
-  "i",
-  "add",
-  "run",
-  "dev",
-  "build",
-  "start",
-  "test",
-  "pack",
+  "install", "i", "add", "run", "dev", "build", "start", "test", "pack",
 ]);
+
+// Sticky O(N) regexes avoid slicing the remaining source string on every token.
+const RE_WS = /\s+/y;
+const RE_BASH_WORD = /[^\s]+/y;
+const RE_QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/y;
+const RE_JSX_CLOSE = /<\/([A-Za-z_][\w.-]*)/y;
+const RE_JSX_OPEN = /<([A-Za-z_][\w.-]*)/y;
+const RE_NUMBER = /\d+(?:\.\d+)?/y;
+const RE_IDENT = /[A-Za-z_$][\w$-]*/y;
+
+function matchAt(re: RegExp, input: string, index: number): RegExpExecArray | null {
+  re.lastIndex = index;
+  return re.exec(input);
+}
 
 function tokenizeBash(code: string): SyntaxToken[] {
   const tokens: SyntaxToken[] = [];
   const lines = code.split("\n");
 
-  lines.forEach((line, lineIndex) => {
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     if (lineIndex > 0) tokens.push({ type: "plain", value: "\n" });
-
+    const line = lines[lineIndex];
     let i = 0;
     let isFirstWord = true;
     let expectSubcommand = false;
 
     while (i < line.length) {
-      if (/\s/.test(line[i])) {
-        let j = i;
-        while (j < line.length && /\s/.test(line[j])) j++;
-        tokens.push({ type: "plain", value: line.slice(i, j) });
-        i = j;
+      const ws = matchAt(RE_WS, line, i);
+      if (ws) {
+        tokens.push({ type: "plain", value: ws[0] });
+        i += ws[0].length;
         continue;
       }
-
       if (line[i] === "#") {
         tokens.push({ type: "comment", value: line.slice(i) });
         break;
       }
-
       if (line[i] === '"' || line[i] === "'") {
-        const quote = line[i];
-        let j = i + 1;
-        while (j < line.length && line[j] !== quote) {
-          if (line[j] === "\\") j++;
-          j++;
-        }
-        if (j < line.length) j++;
-        tokens.push({ type: "string", value: line.slice(i, j) });
+        const quoted = matchAt(RE_QUOTED, line, i);
+        const value = quoted ? quoted[0] : line.slice(i);
+        tokens.push({ type: "string", value });
         isFirstWord = false;
         expectSubcommand = false;
-        i = j;
+        i += value.length;
         continue;
       }
-
-      let j = i;
-      while (j < line.length && !/\s/.test(line[j])) j++;
-      const word = line.slice(i, j);
-
+      const word = matchAt(RE_BASH_WORD, line, i)![0];
       if (isFirstWord && BASH_COMMANDS.has(word)) {
         tokens.push({ type: "fn", value: word });
         isFirstWord = false;
@@ -137,73 +97,9 @@ function tokenizeBash(code: string): SyntaxToken[] {
         isFirstWord = false;
         expectSubcommand = false;
       }
-
-      i = j;
+      i += word.length;
     }
-  });
-
-  return tokens;
-}
-
-function tokenizeJson(code: string): SyntaxToken[] {
-  const tokens: SyntaxToken[] = [];
-  let i = 0;
-
-  while (i < code.length) {
-    const ch = code[i];
-
-    if (/\s/.test(ch)) {
-      let j = i;
-      while (j < code.length && /\s/.test(code[j])) j++;
-      tokens.push({ type: "plain", value: code.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    if (ch === '"') {
-      let j = i + 1;
-      while (j < code.length && code[j] !== '"') {
-        if (code[j] === "\\") j++;
-        j++;
-      }
-      if (j < code.length) j++;
-      const str = code.slice(i, j);
-      let k = j;
-      while (k < code.length && /\s/.test(code[k])) k++;
-      const isKey = code[k] === ":";
-      tokens.push({ type: isKey ? "property" : "string", value: str });
-      i = j;
-      continue;
-    }
-
-    if (/[0-9-]/.test(ch)) {
-      const match = code.slice(i).match(/^-?\d+(?:\.\d+)?/);
-      if (match) {
-        tokens.push({ type: "number", value: match[0] });
-        i += match[0].length;
-        continue;
-      }
-    }
-
-    if (code.startsWith("true", i) || code.startsWith("false", i) || code.startsWith("null", i)) {
-      const match = code.slice(i).match(/^(?:true|false|null)\b/);
-      if (match) {
-        tokens.push({ type: "keyword", value: match[0] });
-        i += match[0].length;
-        continue;
-      }
-    }
-
-    if ("{}[]:,".includes(ch)) {
-      tokens.push({ type: "punct", value: ch });
-      i++;
-      continue;
-    }
-
-    tokens.push({ type: "plain", value: ch });
-    i++;
   }
-
   return tokens;
 }
 
@@ -212,192 +108,149 @@ function tokenizeJsxTsx(code: string): SyntaxToken[] {
   let i = 0;
   let inTag = false;
   let tagBraceDepth = 0;
+  let prevNonSpace = "";
+
+  const push = (type: TokenType, value: string, nonSpace = true) => {
+    tokens.push({ type, value });
+    if (nonSpace) prevNonSpace = value;
+  };
 
   while (i < code.length) {
     const ch = code[i];
 
-    // Whitespace
-    if (/\s/.test(ch)) {
-      let j = i;
-      while (j < code.length && /\s/.test(code[j])) j++;
-      tokens.push({ type: "plain", value: code.slice(i, j) });
-      i = j;
+    const ws = matchAt(RE_WS, code, i);
+    if (ws) {
+      push("plain", ws[0], false);
+      i += ws[0].length;
       continue;
     }
 
-    // Line comment
     if (ch === "/" && code[i + 1] === "/") {
-      let j = i + 2;
-      while (j < code.length && code[j] !== "\n") j++;
-      tokens.push({ type: "comment", value: code.slice(i, j) });
-      i = j;
+      const nl = code.indexOf("\n", i + 2);
+      const end = nl === -1 ? code.length : nl;
+      push("comment", code.slice(i, end));
+      i = end;
       continue;
     }
 
-    // Block comment
     if (ch === "/" && code[i + 1] === "*") {
       const end = code.indexOf("*/", i + 2);
       const j = end === -1 ? code.length : end + 2;
-      tokens.push({ type: "comment", value: code.slice(i, j) });
+      push("comment", code.slice(i, j));
       i = j;
       continue;
     }
 
-    // Strings & template literals
     if (ch === '"' || ch === "'" || ch === "`") {
-      const quote = ch;
-      let j = i + 1;
-      while (j < code.length && code[j] !== quote) {
-        if (code[j] === "\\") j++;
-        j++;
-      }
-      if (j < code.length) j++;
-      tokens.push({ type: "string", value: code.slice(i, j) });
-      i = j;
+      const quoted = matchAt(RE_QUOTED, code, i);
+      const value = quoted ? quoted[0] : code.slice(i);
+      push("string", value);
+      i += value.length;
       continue;
     }
 
-    // JSX opening or closing tag: <Component, <div, </Component
     if (ch === "<" && (!inTag || tagBraceDepth > 0)) {
-      const closingMatch = code.slice(i).match(/^<\/([A-Za-z_][\w.-]*)/);
-      if (closingMatch) {
-        tokens.push({ type: "punct", value: "</" });
-        const name = closingMatch[1];
-        tokens.push({
-          type: /^[A-Z]/.test(name) ? "component" : "tag",
-          value: name,
-        });
+      const tagMatch = matchAt(RE_JSX_CLOSE, code, i) ?? matchAt(RE_JSX_OPEN, code, i);
+      if (tagMatch) {
+        const isClosing = tagMatch[0].startsWith("</");
+        push("punct", isClosing ? "</" : "<");
+        const name = tagMatch[1];
+        push(name.charCodeAt(0) >= 65 && name.charCodeAt(0) <= 90 ? "component" : "tag", name);
         inTag = true;
         tagBraceDepth = 0;
-        i += closingMatch[0].length;
-        continue;
-      }
-
-      const openMatch = code.slice(i).match(/^<([A-Za-z_][\w.-]*)/);
-      if (openMatch) {
-        tokens.push({ type: "punct", value: "<" });
-        const name = openMatch[1];
-        tokens.push({
-          type: /^[A-Z]/.test(name) ? "component" : "tag",
-          value: name,
-        });
-        inTag = true;
-        tagBraceDepth = 0;
-        i += openMatch[0].length;
+        i += tagMatch[0].length;
         continue;
       }
     }
 
-    // JSX self-closing or tag end (only when outside {...} expressions)
-    if (inTag && tagBraceDepth === 0 && ch === "/" && code[i + 1] === ">") {
-      tokens.push({ type: "punct", value: "/>" });
-      inTag = false;
-      i += 2;
-      continue;
+    if (inTag && tagBraceDepth === 0) {
+      if (ch === "/" && code[i + 1] === ">") {
+        push("punct", "/>");
+        inTag = false;
+        i += 2;
+        continue;
+      }
+      if (ch === ">") {
+        push("punct", ">");
+        inTag = false;
+        i++;
+        continue;
+      }
     }
 
-    if (inTag && tagBraceDepth === 0 && ch === ">") {
-      tokens.push({ type: "punct", value: ">" });
-      inTag = false;
-      i++;
-      continue;
-    }
-
-    // Track brace depth inside JSX tag expressions like size={48}
     if (inTag && ch === "{") {
       tagBraceDepth++;
-      tokens.push({ type: "punct", value: "{" });
+      push("punct", "{");
       i++;
       continue;
     }
 
     if (inTag && ch === "}" && tagBraceDepth > 0) {
       tagBraceDepth--;
-      tokens.push({ type: "punct", value: "}" });
+      push("punct", "}");
       i++;
       continue;
     }
 
-    // Numbers
-    if (/[0-9]/.test(ch)) {
-      const match = code.slice(i).match(/^\d+(?:\.\d+)?/);
-      if (match) {
-        tokens.push({ type: "number", value: match[0] });
-        i += match[0].length;
+    if (ch >= "0" && ch <= "9") {
+      const num = matchAt(RE_NUMBER, code, i);
+      if (num) {
+        push("number", num[0]);
+        i += num[0].length;
         continue;
       }
     }
 
-    // Identifiers, keywords, attributes, functions, components
-    if (/[A-Za-z_$]/.test(ch)) {
-      const match = code.slice(i).match(/^[A-Za-z_$][\w$-]*/);
-      if (match) {
-        const word = match[0];
-        const nextChar = code[i + word.length];
-        const prevNonSpace = (() => {
-          for (let k = tokens.length - 1; k >= 0; k--) {
-            if (tokens[k].value.trim() !== "") return tokens[k];
-          }
-          return null;
-        })();
+    const ident = matchAt(RE_IDENT, code, i);
+    if (ident) {
+      const word = ident[0];
+      const nextChar = code[i + word.length];
+      const firstCode = word.charCodeAt(0);
+      const isUpper = firstCode >= 65 && firstCode <= 90;
+      const isLower = firstCode >= 97 && firstCode <= 122;
 
-        if (inTag && tagBraceDepth === 0 && nextChar === "=") {
-          tokens.push({ type: "attr", value: word });
-        } else if (inTag && tagBraceDepth === 0 && !JS_KEYWORDS.has(word) && /^[a-z]/.test(word)) {
-          tokens.push({ type: "attr", value: word });
-        } else if (JS_KEYWORDS.has(word)) {
-          tokens.push({ type: "keyword", value: word });
-        } else if (nextChar === "(") {
-          tokens.push({ type: "fn", value: word });
-        } else if (prevNonSpace?.value === ".") {
-          tokens.push({ type: "property", value: word });
-        } else if (/^[A-Z]/.test(word)) {
-          tokens.push({ type: "component", value: word });
-        } else if (nextChar === ":" && prevNonSpace?.value !== "?") {
-          tokens.push({ type: "property", value: word });
-        } else {
-          tokens.push({ type: "plain", value: word });
-        }
-
-        i += word.length;
-        continue;
+      if (inTag && tagBraceDepth === 0 && (nextChar === "=" || (!JS_KEYWORDS.has(word) && isLower))) {
+        push("attr", word);
+      } else if (JS_KEYWORDS.has(word)) {
+        push("keyword", word);
+      } else if (nextChar === "(") {
+        push("fn", word);
+      } else if (prevNonSpace === ".") {
+        push("property", word);
+      } else if (isUpper) {
+        push("component", word);
+      } else if (nextChar === ":" && prevNonSpace !== "?") {
+        push("property", word);
+      } else {
+        push("plain", word);
       }
+      i += word.length;
+      continue;
     }
 
-    // Multi-char operators & punctuation
     if (ch === "=" && code[i + 1] === ">") {
-      tokens.push({ type: "keyword", value: "=>" });
+      push("keyword", "=>");
       i += 2;
       continue;
     }
 
-    if ("{}[]().,;:=<>+-*/!?&|".includes(ch)) {
-      tokens.push({ type: "punct", value: ch });
-      i++;
-      continue;
-    }
-
-    tokens.push({ type: "plain", value: ch });
+    push("{}[]().,;:=<>+-*/!?&|".includes(ch) ? "punct" : "plain", ch);
     i++;
   }
 
   return tokens;
 }
 
-export function highlightCode(code: string, language: CodeLanguage): SyntaxToken[] {
+const highlightCache = new Map<string, readonly SyntaxToken[]>();
+
+export function highlightCode(code: string, language: CodeLanguage): readonly SyntaxToken[] {
   const trimmed = code.replace(/^\n+|\n+$/g, "");
-  switch (language) {
-    case "bash":
-      return tokenizeBash(trimmed);
-    case "json":
-      return tokenizeJson(trimmed);
-    case "tsx":
-    case "jsx":
-    case "ts":
-    case "js":
-    case "html":
-    case "css":
-    default:
-      return tokenizeJsxTsx(trimmed);
-  }
+  const key = `${language}:${trimmed}`;
+  const cached = highlightCache.get(key);
+  if (cached) return cached;
+
+  const tokens = language === "bash" ? tokenizeBash(trimmed) : tokenizeJsxTsx(trimmed);
+  if (highlightCache.size >= 128) highlightCache.clear();
+  highlightCache.set(key, tokens);
+  return tokens;
 }

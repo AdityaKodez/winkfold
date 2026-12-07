@@ -41,7 +41,8 @@ const result = execFileSync(
   { cwd: packageDirectory, encoding: "utf8" }
 );
 
-const [{ filename, files }] = JSON.parse(result);
+const packed = JSON.parse(result);
+const { filename, files } = Array.isArray(packed) ? packed[0] : Object.values(packed)[0];
 const requiredPaths = [
   "dist/index.js",
   "dist/index.d.ts",

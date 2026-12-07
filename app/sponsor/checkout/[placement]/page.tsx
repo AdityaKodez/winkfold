@@ -8,7 +8,7 @@ import {
   attemptCookieName,
   getSponsorAvailability,
   inspectDodoCheckoutSession,
-  readSponsorBooking,
+  type Booking,
 } from "@/lib/sponsor-store";
 import SponsorForm from "./sponsor-form";
 import "../../../docs/docs.css";
@@ -23,30 +23,22 @@ export const metadata: Metadata = {
 type HolderSessionState = "resumable" | "retryable" | "processing" | "unknown";
 
 async function inspectHolderSession(
-  placementId: Parameters<typeof readSponsorBooking>[0],
+  booking: Booking | undefined,
   holderAttempt: string
 ): Promise<{ state: HolderSessionState; resumeUrl?: string }> {
+  if (!booking || booking.state !== "pending" || booking.attempt !== holderAttempt) {
+    return { state: "unknown" };
+  }
   try {
-    const booking = await readSponsorBooking(placementId);
-    if (!booking || booking.state !== "pending" || booking.attempt !== holderAttempt) {
-      return { state: "unknown" };
-    }
-    const sessionState = await inspectDodoCheckoutSession(
-      booking.sessionId,
-      booking.expiresAt,
-      Date.now()
-    );
-    if (sessionState === "terminated" || sessionState === "expired_unpaid") {
-      return { state: "retryable" };
-    }
+    const sessionState = await inspectDodoCheckoutSession(booking.sessionId, booking.expiresAt, Date.now());
+    if (sessionState === "terminated" || sessionState === "expired_unpaid") return { state: "retryable" };
     if (sessionState === "open_unpaid") {
       return {
         state: "resumable",
         resumeUrl: isCheckoutUrl(booking.checkoutUrl) ? booking.checkoutUrl : undefined,
       };
     }
-    if (sessionState === "in_progress_or_paid") return { state: "processing" };
-    return { state: "unknown" };
+    return { state: sessionState === "in_progress_or_paid" ? "processing" : "unknown" };
   } catch {
     return { state: "unknown" };
   }
@@ -67,11 +59,10 @@ export default async function SponsorCheckoutPage({
   });
   const state = availability.states[placement.id];
 
-  // Inspect the holder's session even after the local hold expires: Dodo may
-  // still be processing a payment, and the form must not be shown in that case.
+  // Reuse the booking already fetched above instead of doing a second GitHub API round-trip.
   const holderSession =
     holderAttempt && state.status !== "booked" && state.status !== "unknown"
-      ? await inspectHolderSession(placement.id, holderAttempt)
+      ? await inspectHolderSession(state.booking, holderAttempt)
       : null;
 
   return (
@@ -96,18 +87,14 @@ export default async function SponsorCheckoutPage({
       </header>
 
       {state.status === "booked" ? (
-        <p role="status" className="wf-checkout-error">
-          This sponsor spot is already booked.
-        </p>
+        <p role="status" className="wf-checkout-error">This sponsor spot is already booked.</p>
       ) : state.status === "unknown" ? (
         <p role="status" className="wf-checkout-error">
-          We couldn’t verify availability for this spot right now. Please refresh in a moment and
-          try again.
+          We couldn’t verify availability for this spot right now. Please refresh in a moment and try again.
         </p>
       ) : state.status === "held" && !state.isCurrentHolder ? (
         <p role="status" className="wf-checkout-status">
-          This sponsor spot currently has a checkout in progress. Check back later if the
-          reservation expires.
+          This sponsor spot currently has a checkout in progress. Check back later if the reservation expires.
         </p>
       ) : holderSession?.state === "processing" ? (
         <p role="status" className="wf-checkout-status">

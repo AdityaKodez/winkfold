@@ -1,61 +1,40 @@
 import type { NextRequest } from "next/server";
-import {
-  ALL_AVATARS,
-  renderAvatarSvg,
-  type AvatarPack,
-  type AvatarShape,
-} from "@winkfold/avatars/core";
+import { ALL_AVATARS, renderAvatarSvg, type AvatarPack, type AvatarShape } from "@winkfold/avatars/core";
 import { createZip, type ZipEntryInput } from "@/lib/zip";
 
 type ZipPackParam = AvatarPack | "all";
+const VALID_PACKS = new Set<ZipPackParam>(["all", "doodles", "blocks", "profiles", "bloom"]);
+const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 
-const VALID_PACKS = new Set<ZipPackParam>([
-  "all",
-  "doodles",
-  "blocks",
-  "profiles",
-  "bloom",
-]);
-
-const VALID_SHAPES = new Set<AvatarShape>([
-  "auto",
-  "circle",
-  "squircle",
-  "square",
-]);
-
-function parseSize(value: string | null): number {
-  if (!value) return 128;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return 128;
-  return Math.max(32, Math.min(512, Math.round(parsed)));
-}
-
-// The library offers five pack selections in four shapes at 128px.
-// Custom sizes stay on demand so user input cannot grow this cache.
+// Cache the 20 standard 128px library archives; custom sizes stay uncached.
 const libraryArchives = new Map<string, Buffer<ArrayBuffer>>();
 
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-
   const rawPack = (params.get("pack") ?? params.get("variant"))?.trim().toLowerCase();
   const pack: ZipPackParam =
-    rawPack && VALID_PACKS.has(rawPack as ZipPackParam)
-      ? (rawPack as ZipPackParam)
-      : "all";
-
+    rawPack && VALID_PACKS.has(rawPack as ZipPackParam) ? (rawPack as ZipPackParam) : "all";
   const rawShape = params.get("shape")?.trim().toLowerCase();
   const shape: AvatarShape =
-    rawShape && VALID_SHAPES.has(rawShape as AvatarShape)
-      ? (rawShape as AvatarShape)
-      : "auto";
+    rawShape && VALID_SHAPES.has(rawShape as AvatarShape) ? (rawShape as AvatarShape) : "auto";
+  const parsedSize = Number(params.get("size"));
+  const size = params.get("size") && Number.isFinite(parsedSize)
+    ? Math.max(32, Math.min(512, Math.round(parsedSize)))
+    : 128;
 
-  const size = parseSize(params.get("size"));
-  const shapeSuffix = shape === "auto" ? "" : `-${shape}`;
-  const filename = `winkfold-${pack}${shapeSuffix}.zip`;
+  const filename = `winkfold-${pack}${shape === "auto" ? "" : `-${shape}`}.zip`;
   let zip = size === 128 ? libraryArchives.get(filename) : undefined;
   if (!zip) {
-    zip = buildArchive(pack, shape, size);
+    const items = pack === "all" ? ALL_AVATARS : ALL_AVATARS.filter((item) => item.pack === pack);
+    const entries: ZipEntryInput[] = [];
+    for (const item of items) {
+      const prefix = pack === "all" ? `${item.pack}/` : "";
+      entries.push(
+        { name: `${prefix}animated/${item.slug}.svg`, data: renderAvatarSvg({ avatar: item.id, shape, size, motion: "auto", title: item.name }) },
+        { name: `${prefix}still/${item.slug}.svg`, data: renderAvatarSvg({ avatar: item.id, shape, size, motion: "off", title: item.name }) }
+      );
+    }
+    zip = Buffer.from(createZip(entries));
     if (size === 128) libraryArchives.set(filename, zip);
   }
 
@@ -68,45 +47,4 @@ export function GET(request: NextRequest) {
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
-
-function buildArchive(pack: ZipPackParam, shape: AvatarShape, size: number) {
-  const items =
-    pack === "all"
-      ? ALL_AVATARS
-      : ALL_AVATARS.filter((item) => item.pack === pack);
-
-  const entries: ZipEntryInput[] = [];
-
-  for (const item of items) {
-    const prefix = pack === "all" ? `${item.pack}/` : "";
-
-    const animatedSvg = renderAvatarSvg({
-      avatar: item.id,
-      shape,
-      size,
-      motion: "auto",
-      title: item.name,
-    });
-    const stillSvg = renderAvatarSvg({
-      avatar: item.id,
-      shape,
-      size,
-      motion: "off",
-      title: item.name,
-    });
-
-    entries.push(
-      {
-        name: `${prefix}animated/${item.slug}.svg`,
-        data: animatedSvg,
-      },
-      {
-        name: `${prefix}still/${item.slug}.svg`,
-        data: stillSvg,
-      }
-    );
-  }
-
-  return Buffer.from(createZip(entries));
 }

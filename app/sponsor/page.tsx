@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
 import GardenIllustration from "@/components/garden-illustration";
+import { ExternalArrow } from "@/components/icons";
 import SponsorPill from "@/components/sponsor-pill";
 import {
   findSponsorPlacement,
@@ -12,11 +13,7 @@ import {
   titlePlacement,
   type SponsorPlacementId,
 } from "@/lib/sponsor-placements";
-import {
-  attemptCookieName,
-  getLiveSponsors,
-  getSponsorAvailability,
-} from "@/lib/sponsor-store";
+import { attemptCookieName, getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
@@ -29,65 +26,58 @@ export const metadata: Metadata = {
   description: `Become Winkfold’s Title Sponsor for ${titleSponsorPrice} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`,
 };
 
-const cottageGardenPlants = [
+const ALL_PLACEMENT_IDS: readonly SponsorPlacementId[] = [
+  titlePlacement.id,
+  ...packPlacements.map((pack) => pack.id),
+];
+
+const PACK_SAMPLES = packPlacements.map((pack) => {
+  const sample = catalog.find((item) => item.id === pack.sampleId);
+  if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
+  return { ...pack, still: sample.still };
+});
+
+const COTTAGE_GARDEN_PLANTS = [
   { id: "nasturtiums", x: 65, y: 102, rootX: 88 },
   { id: "garden-sage", x: 131, y: 50, rootX: 148 },
   { id: "chamomile", x: 211, y: 97, rootX: 196 },
   { id: "pink-cosmos", x: 406, y: 43, rootX: 424 },
   { id: "rose-cosmos", x: 472, y: 62, rootX: 454 },
   { id: "trailing-nasturtiums", x: 540, y: 103, rootX: 521 },
-];
+] as const;
 
-function emailHref(subject: string, lines: string[]) {
-  const body = lines.join("\r\n");
-  return `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
+const productAccessHref = `mailto:${contactEmail}?subject=${encodeURIComponent("Product access for Aditya")}&body=${encodeURIComponent(
+  [
+    "Hi Aditya, I'd like to give you access to my product.",
+    "",
+    "Product name: ",
+    "Website: ",
+    "Access I can offer: ",
+    "How to get started: ",
+  ].join("\r\n")
+)}`;
 
-const productAccessHref = emailHref("Product access for Aditya", [
-  "Hi Aditya, I'd like to give you access to my product.",
-  "",
-  "Product name: ",
-  "Website: ",
-  "Access I can offer: ",
-  "How to get started: ",
-]);
-
-function firstParam(value: string | string[] | undefined): string {
-  return typeof value === "string" ? value : Array.isArray(value) ? value[0] ?? "" : "";
-}
+const firstParam = (value: string | string[] | undefined) =>
+  typeof value === "string" ? value : Array.isArray(value) ? value[0] ?? "" : "";
 
 export default async function SponsorPage({ searchParams }: PageProps<"/sponsor">) {
-  const allPlacementIds: readonly SponsorPlacementId[] = [
-    titlePlacement.id,
-    ...packPlacements.map((pack) => pack.id),
-  ];
-
   const [cookieStore, params] = await Promise.all([cookies(), searchParams]);
   const holderAttempts: Partial<Record<SponsorPlacementId, string>> = {};
-  for (const id of allPlacementIds) {
+  for (const id of ALL_PLACEMENT_IDS) {
     const attempt = cookieStore.get(attemptCookieName(id))?.value;
     if (attempt) holderAttempts[id] = attempt;
   }
 
-  const [availability, liveSponsors] = await Promise.all([
-    getSponsorAvailability(allPlacementIds, { holderAttempts }),
-    getLiveSponsors(),
-  ]);
+  // Single bookings.json read serves both placement availability and live sponsors.
+  const { ok, states, liveSponsors } = await getSponsorAvailability(ALL_PLACEMENT_IDS, { holderAttempts });
 
-  const activeTitleSponsor = isSponsorActive(liveSponsors.titleSponsor)
-    ? liveSponsors.titleSponsor
-    : null;
-  const packSponsors = liveSponsors.packSponsors;
-  const packSamples = packPlacements.map((pack) => {
-    const sample = catalog.find((item) => item.id === pack.sampleId);
-    if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
-    return { ...pack, still: sample.still };
-  });
+  const activeTitleSponsor = isSponsorActive(liveSponsors.titleSponsor) ? liveSponsors.titleSponsor : null;
+  const { packSponsors } = liveSponsors;
 
   const checkoutParam = firstParam(params.checkout).toLowerCase();
   const statusParam = firstParam(params.status).toLowerCase();
   const returnedPlacement = findSponsorPlacement(firstParam(params.placement));
-  const returnedState = returnedPlacement ? availability.states[returnedPlacement.id] : undefined;
+  const returnedState = returnedPlacement ? states[returnedPlacement.id] : undefined;
   const isReturnedConfirmed = Boolean(
     returnedPlacement &&
       (returnedState?.status === "booked" ||
@@ -96,61 +86,46 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           : isSponsorActive(packSponsors[returnedPlacement.id])))
   );
 
+  const actionFor = (verb: string) =>
+    returnedPlacement
+      ? { actionHref: `/sponsor/checkout/${returnedPlacement.id}`, actionLabel: `${verb} ${returnedPlacement.label} checkout` }
+      : {};
+
   let checkoutNotice: { message: string; actionHref?: string; actionLabel?: string } | null = null;
   if (checkoutParam === "cancelled" || (checkoutParam === "returned" && statusParam === "cancelled")) {
     checkoutNotice = {
       message:
         "Checkout was cancelled before payment completed. If you still hold this spot, return to your booking to resume checkout or update your details.",
-      ...(returnedPlacement && !isReturnedConfirmed
-        ? {
-            actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
-            actionLabel: `Return to ${returnedPlacement.label} checkout`,
-          }
-        : {}),
+      ...(!isReturnedConfirmed ? actionFor("Return to") : {}),
     };
   } else if (checkoutParam === "returned") {
     if (statusParam === "failed") {
       checkoutNotice = {
-        message:
-          "Payment didn’t go through. Return to your booking to try again with a different payment method.",
-        ...(returnedPlacement && !isReturnedConfirmed
-          ? {
-              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
-              actionLabel: `Retry ${returnedPlacement.label} checkout`,
-            }
-          : {}),
+        message: "Payment didn’t go through. Return to your booking to try again with a different payment method.",
+        ...(!isReturnedConfirmed ? actionFor("Retry") : {}),
       };
     } else if (isReturnedConfirmed) {
       checkoutNotice = {
-        message:
-          "Thanks for sponsoring Winkfold! Your payment is confirmed and your placement is now live.",
+        message: "Thanks for sponsoring Winkfold! Your payment is confirmed and your placement is now live.",
       };
     } else if (statusParam === "succeeded" || statusParam === "active") {
       checkoutNotice = {
         message:
           "Payment submitted. We’re waiting for final confirmation from Dodo — your placement will go live automatically once confirmed.",
         ...(returnedPlacement
-          ? {
-              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
-              actionLabel: `Check ${returnedPlacement.label} booking`,
-            }
+          ? { actionHref: `/sponsor/checkout/${returnedPlacement.id}`, actionLabel: `Check ${returnedPlacement.label} booking` }
           : {}),
       };
     } else {
       checkoutNotice = {
         message:
           "Your payment is still pending confirmation. Your spot remains held while Dodo finishes processing — nothing goes live until payment confirms.",
-        ...(returnedPlacement
-          ? {
-              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
-              actionLabel: `Return to ${returnedPlacement.label} checkout`,
-            }
-          : {}),
+        ...actionFor("Return to"),
       };
     }
   }
 
-  const titleState = availability.states[titlePlacement.id];
+  const titleState = states[titlePlacement.id];
 
   return (
     <main className="wf-docs wf-sponsor">
@@ -172,11 +147,10 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         </div>
       )}
 
-      {!availability.ok && (
+      {!ok && (
         <div className="wf-sponsor-notice" role="status">
           <p>
-            Spot availability couldn’t be verified right now. Please refresh in a moment to check
-            open placements.
+            Spot availability couldn’t be verified right now. Please refresh in a moment to check open placements.
           </p>
         </div>
       )}
@@ -199,11 +173,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </ul>
           {activeTitleSponsor ? (
             <div className="wf-sponsor-active-title">
-              <SponsorPill
-                sponsor={activeTitleSponsor}
-                label="Currently sponsored by"
-                variant="banner"
-              />
+              <SponsorPill sponsor={activeTitleSponsor} label="Currently sponsored by" variant="banner" />
             </div>
           ) : titleState.status === "booked" ? (
             <p className="wf-docs-lead">The Title Sponsor spot is currently booked.</p>
@@ -211,18 +181,17 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <p className="wf-docs-lead">
               Title Sponsor availability couldn’t be verified right now. Refresh in a moment to check.
             </p>
-          ) : titleState.status === "held" && titleState.isCurrentHolder ? (
-            <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
-              <span>Resume your Title Sponsor checkout{"\u00a0"}<span aria-hidden="true">↗</span></span>
-            </Link>
-          ) : titleState.status === "held" ? (
+          ) : titleState.status === "held" && !titleState.isCurrentHolder ? (
             <span className="wf-sponsor-slot wf-sponsor-slot-booked">
               <span>Title Sponsor</span>
               <small>Checkout in progress</small>
             </span>
           ) : (
             <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
-              <span>Become the Title Sponsor{"\u00a0"}<span aria-hidden="true">↗</span></span>
+              <span>
+                {titleState.status === "held" ? "Resume your Title Sponsor checkout" : "Become the Title Sponsor"}
+                {"\u00a0"}<span aria-hidden="true">↗</span>
+              </span>
             </Link>
           )}
         </section>
@@ -243,11 +212,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <li>Next to your pack in the <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link> subpaths list (mark &amp; brand name)</li>
           </ul>
           <ul className="wf-sponsor-slots">
-            {packSamples.map((pack) => {
-              const activePackSponsor = isSponsorActive(packSponsors[pack.id])
-                ? packSponsors[pack.id]
-                : undefined;
-              const packState = availability.states[pack.id];
+            {PACK_SAMPLES.map((pack) => {
+              const activePackSponsor = isSponsorActive(packSponsors[pack.id]) ? packSponsors[pack.id] : undefined;
+              const packState = states[pack.id];
               const illustration = (
                 <span className="wf-sponsor-pack">
                   <Image src={pack.still} alt="" width={24} height={24} />
@@ -281,57 +248,29 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                           />
                         )}
                         <span>{activePackSponsor.name}</span>
-                        <svg
-                          className="wf-sponsor-slot-arrow"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M3.5 8.5 8.5 3.5M4.25 3.5h4.25v4.25"
-                            stroke="currentColor"
-                            strokeWidth="1.45"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                        <ExternalArrow className="wf-sponsor-slot-arrow" />
                       </span>
                     </a>
-                  ) : packState.status === "booked" ? (
+                  ) : packState.status === "booked" || packState.status === "unknown" || (packState.status === "held" && !packState.isCurrentHolder) ? (
                     <span className="wf-sponsor-slot wf-sponsor-slot-booked">
                       {illustration}
-                      <small>Booked</small>
-                    </span>
-                  ) : packState.status === "unknown" ? (
-                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">
-                      {illustration}
-                      <small>Availability unavailable</small>
-                    </span>
-                  ) : packState.status === "held" && packState.isCurrentHolder ? (
-                    <Link
-                      className="wf-sponsor-slot"
-                      href={`/sponsor/checkout/${pack.id}`}
-                      aria-label={`Resume ${pack.label} checkout`}
-                    >
-                      {illustration}
-                      <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
-                        Resume {pack.label} checkout ↗
-                      </span>
-                    </Link>
-                  ) : packState.status === "held" ? (
-                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">
-                      {illustration}
-                      <small>Checkout in progress</small>
+                      <small>
+                        {packState.status === "booked"
+                          ? "Booked"
+                          : packState.status === "unknown"
+                            ? "Availability unavailable"
+                            : "Checkout in progress"}
+                      </small>
                     </span>
                   ) : (
                     <Link
                       className="wf-sponsor-slot"
                       href={`/sponsor/checkout/${pack.id}`}
-                      aria-label={`Sponsor ${pack.label}`}
+                      aria-label={packState.status === "held" ? `Resume ${pack.label} checkout` : `Sponsor ${pack.label}`}
                     >
                       {illustration}
                       <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
-                        + Sponsor {pack.label}
+                        {packState.status === "held" ? `Resume ${pack.label} checkout ↗` : `+ Sponsor ${pack.label}`}
                       </span>
                     </Link>
                   )}
@@ -341,11 +280,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </ul>
           <p className="wf-docs-lead">
             One sponsor per pack, cancel anytime from your Dodo billing link or email{" "}
-            <a href={`mailto:${contactEmail}`} className="wf-docs-link">
-              {contactEmail}
-            </a>
-            . We display your square mark alongside your brand name so it stays crisp in both light
-            and dark mode.
+            <a href={`mailto:${contactEmail}`} className="wf-docs-link">{contactEmail}</a>.
+            We display your square mark alongside your brand name so it stays crisp in both light and dark mode.
           </p>
         </section>
 
@@ -378,7 +314,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         <GardenIllustration
           source="/sponsor-cottage-garden.svg"
           viewBox="0 0 600 156"
-          plants={cottageGardenPlants}
+          plants={COTTAGE_GARDEN_PLANTS}
           foreground="watering-can"
         />
       </footer>

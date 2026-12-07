@@ -9,7 +9,12 @@ import {
   sponsorSiteOrigin,
   sponsorSource,
 } from "@/lib/sponsor-payments";
-import { findSponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
+import {
+  findSponsorPlacement,
+  normalizeWebsiteUrl,
+  SPONSOR_EMAIL_RE,
+  type SponsorPlacementId,
+} from "@/lib/sponsor-placements";
 import {
   attemptCookieName,
   CHECKOUT_EXPIRY_BUFFER_MS,
@@ -39,24 +44,6 @@ function reject(message: string, status: number, fieldName?: string) {
 function field(value: unknown, max: number) {
   const text = typeof value === "string" ? value.trim() : "";
   return text && text.length <= max && !/[\u0000-\u001f\u007f]/.test(text) ? text : "";
-}
-
-function websiteUrl(input: string) {
-  if (!input || /\s/.test(input)) return undefined;
-  try {
-    const url = new URL(input.includes("://") ? input : `https://${input}`);
-    if (
-      ["https:", "http:"].includes(url.protocol) &&
-      url.hostname.includes(".") &&
-      !url.username &&
-      !url.password &&
-      url.href.length <= 500
-    ) {
-      return url.href;
-    }
-  } catch {
-    return undefined;
-  }
 }
 
 function unavailable(message = "This spot is booked or has a checkout in progress.") {
@@ -140,7 +127,7 @@ export async function POST(request: Request) {
 
   const placement = findSponsorPlacement(form.get("placement"));
   const company = field(form.get("company"), 100);
-  const website = websiteUrl(field(form.get("website"), 480));
+  const website = normalizeWebsiteUrl(field(form.get("website"), 480));
   const tagline = field(form.get("tagline"), 120);
   const name = field(form.get("name"), 100);
   const email = field(form.get("email"), 254);
@@ -152,7 +139,7 @@ export async function POST(request: Request) {
   if (!website) return reject("Enter a valid website URL (for example, yourcompany.com).", 400, "website");
   if (!tagline) return reject("Enter a short tagline describing your product.", 400, "tagline");
   if (!name) return reject("Enter your full name.", 400, "name");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!SPONSOR_EMAIL_RE.test(email)) {
     return reject("Enter a valid email address.", 400, "email");
   }
 

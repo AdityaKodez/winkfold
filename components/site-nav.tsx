@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTheme } from "next-themes";
+import { useReducedMotion } from "@/lib/motion";
 import "./site-nav.css";
 
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 const subscribe = () => () => {};
 
 const NAV_ITEMS = [
@@ -16,19 +22,19 @@ const NAV_ITEMS = [
   { href: "/sponsor", label: "Sponsor" },
 ] as const;
 
-type NavHref = (typeof NAV_ITEMS)[number]["href"];
-
 export default function SiteNav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const reducedMotion = useReducedMotion();
   const { resolvedTheme, setTheme } = useTheme();
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false
-  );
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const [scrolled, setScrolled] = useState(false);
+
+  const activePillRef = useRef<HTMLSpanElement>(null);
+  const prevPillRectRef = useRef<{ left: number; width: number } | null>(null);
+  const activeHref = NAV_ITEMS.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+  )?.href;
 
   const isDark = mounted && resolvedTheme === "dark";
   const themeLabel = mounted
@@ -36,10 +42,6 @@ export default function SiteNav() {
       ? "Switch to light mode"
       : "Switch to dark mode"
     : "Toggle color theme";
-
-  function isItemActive(href: NavHref) {
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
 
   function handleToggleTheme() {
     setTheme(isDark ? "light" : "dark");
@@ -83,6 +85,31 @@ export default function SiteNav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // FLIP-animate the active tab indicator between route tabs without framer-motion.
+  useLayoutEffect(() => {
+    const pill = activePillRef.current;
+    if (!pill) {
+      prevPillRectRef.current = null;
+      return;
+    }
+    const rect = pill.getBoundingClientRect();
+    const prev = prevPillRectRef.current;
+    prevPillRectRef.current = { left: rect.left, width: rect.width };
+    if (!prev || reducedMotion || rect.width <= 0) return;
+
+    const dx = prev.left - rect.left;
+    const sx = prev.width / rect.width;
+    if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+
+    pill.animate(
+      [
+        { transform: `translateX(${dx}px) scaleX(${sx})` },
+        { transform: "translateX(0) scaleX(1)" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  }, [activeHref, reducedMotion]);
 
   return (
     <header
@@ -136,38 +163,30 @@ export default function SiteNav() {
           </Link>
         </div>
 
-        <LayoutGroup id="wf-nav">
-          <nav className="wf-nav-links" aria-label="Primary">
-            {NAV_ITEMS.map((item) => {
-              const active = isItemActive(item.href);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="wf-nav-tab"
-                  data-label={item.label}
-                  data-active={active ? "true" : undefined}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="wf-nav-tab-active"
-                      className="wf-nav-tab-active"
-                      aria-hidden="true"
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.22, ease: EASE_OUT }
-                      }
-                    />
-                  )}
-                  <span className="wf-nav-tab-label">{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </LayoutGroup>
+        <nav className="wf-nav-links" aria-label="Primary">
+          {NAV_ITEMS.map((item) => {
+            const active = activeHref === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="wf-nav-tab"
+                data-label={item.label}
+                data-active={active ? "true" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
+                {active && (
+                  <span
+                    ref={activePillRef}
+                    className="wf-nav-tab-active"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="wf-nav-tab-label">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
         <div className="wf-nav-actions">
           <button
@@ -191,9 +210,7 @@ export default function SiteNav() {
                   strokeLinecap="round"
                 >
                   <path d="M12 9c0 1.8-1.2 3.1-3 3.1-1.7 0-3.1-1.2-3.1-3S7.1 6 9 6c1.7 0 3 1.3 3 3Z" />
-                  <path
-                    d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1"
-                  />
+                  <path d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1" />
                 </svg>
                 <svg
                   className="wf-nav-theme-moon"
@@ -203,9 +220,7 @@ export default function SiteNav() {
                   strokeWidth="1.65"
                   strokeLinejoin="round"
                 >
-                  <path
-                    d="M14.7 10.5c-1.1 3.3-4.1 5-7.2 4.1C4.3 13.7 2.7 10.5 3.7 7.5c.7-2.2 2.5-3.6 4.6-4-1 3.7 2 7.6 6.4 7Z"
-                  />
+                  <path d="M14.7 10.5c-1.1 3.3-4.1 5-7.2 4.1C4.3 13.7 2.7 10.5 3.7 7.5c.7-2.2 2.5-3.6 4.6-4-1 3.7 2 7.6 6.4 7Z" />
                 </svg>
               </span>
             ) : (
