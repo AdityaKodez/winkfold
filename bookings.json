@@ -1,1 +1,10 @@
-{}
+{
+  "live/title": {
+    "id": "f54028e9-573b-421c-9886-dcbd51ab57af",
+    "attempt": "cac2e90f-7927-4b2e-ae40-4519aaf1f820",
+    "state": "pending",
+    "checkoutUrl": "https://checkout.dodopayments.com/session/cks_0NtZK1Zbkp52wYYsveL23",
+    "sessionId": "cks_0NtZK1Zbkp52wYYsveL23",
+    "expiresAt": 1796733744892
+  }
+}
