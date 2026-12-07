@@ -7,6 +7,7 @@ import {
   PROFILES_REACTION_CSS,
 } from "./generated/index.js";
 import {
+  buildAvatarCss,
   buildAvatarSvg,
   hashSeed,
   renderSvgFromPool,
@@ -51,6 +52,7 @@ export {
   PALETTES,
   PROFILES_AVATARS,
   PROFILES_REACTION_CSS,
+  buildAvatarCss,
   buildAvatarSvg,
   hashSeed,
   normalizeColor,

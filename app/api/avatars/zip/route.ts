@@ -31,6 +31,10 @@ function parseSize(value: string | null): number {
   return Math.max(32, Math.min(512, Math.round(parsed)));
 }
 
+// The library offers five pack selections in four shapes at 128px.
+// Custom sizes stay on demand so user input cannot grow this cache.
+const libraryArchives = new Map<string, Buffer<ArrayBuffer>>();
+
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
 
@@ -47,7 +51,26 @@ export function GET(request: NextRequest) {
       : "auto";
 
   const size = parseSize(params.get("size"));
+  const shapeSuffix = shape === "auto" ? "" : `-${shape}`;
+  const filename = `winkfold-${pack}${shapeSuffix}.zip`;
+  let zip = size === 128 ? libraryArchives.get(filename) : undefined;
+  if (!zip) {
+    zip = buildArchive(pack, shape, size);
+    if (size === 128) libraryArchives.set(filename, zip);
+  }
 
+  return new Response(zip, {
+    headers: {
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Content-Length": String(zip.byteLength),
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+function buildArchive(pack: ZipPackParam, shape: AvatarShape, size: number) {
   const items =
     pack === "all"
       ? ALL_AVATARS
@@ -85,18 +108,5 @@ export function GET(request: NextRequest) {
     );
   }
 
-  const zipBytes = createZip(entries);
-  const shapeSuffix = shape === "auto" ? "" : `-${shape}`;
-  const filename = `winkfold-${pack}${shapeSuffix}.zip`;
-
-  return new Response(Buffer.from(zipBytes), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Content-Length": String(zipBytes.byteLength),
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return Buffer.from(createZip(entries));
 }

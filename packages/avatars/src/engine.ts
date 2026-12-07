@@ -193,7 +193,7 @@ export function resolveFromPool(
   };
 }
 
-function buildCss(
+export function buildAvatarCss(
   item: CompiledAvatar,
   motion: AvatarMotion,
   interactive: boolean,
@@ -220,7 +220,7 @@ function buildCss(
       `@media (prefers-reduced-motion:no-preference){${item.animRules.replaceAll("{S}", sel)}${item.keyframes}}`
     );
   } else if (motion === "hover") {
-    const sel = `:is(${rootSel}[data-wf-motion="hover"]:hover,${rootSel}[data-wf-motion="hover"]:focus-visible,${rootSel}[data-wf-motion="hover"][data-wf-active="true"])`;
+    const sel = `${rootSel}[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])`;
     parts.push(
       `@media (prefers-reduced-motion:no-preference){${item.animRules.replaceAll("{S}", sel)}${item.keyframes}}`
     );
@@ -257,7 +257,8 @@ function buildCss(
 export function buildAvatarSvg(
   pool: readonly CompiledAvatar[],
   options: AvatarBaseOptions = {},
-  profileReactionCss?: string
+  profileReactionCss?: string,
+  embedStyles = true
 ): BuiltAvatarSvg {
   const resolved = resolveFromPool(pool, options);
   const { item, shape, color, inkColor, backdropColor } = resolved;
@@ -393,7 +394,7 @@ export function buildAvatarSvg(
     }
   }
 
-  const css = buildCss(item, motion, interactive, reaction, profileReactionCss);
+  const css = embedStyles ? buildAvatarCss(item, motion, interactive, reaction, profileReactionCss) : "";
 
   const dataAttributes: Record<string, string> = {
     "data-wf-id": item.id,

@@ -466,6 +466,7 @@ export default function LibraryShowcase({
         </section>
 
         {/* Dedicated section for each of the 4 avatar packs */}
+        <link rel="stylesheet" href="/library/avatar-styles.css" />
         {PACKS.map((pack) => {
           const items = itemsByPack[pack.id];
           const zipHref = buildZipHref(pack.id, shape);
@@ -545,6 +546,7 @@ export default function LibraryShowcase({
                       <div className="wf-lib-card-stage">
                         <Avatar
                           avatar={item.id}
+                          embedStyles={false}
                           shape={shape}
                           size={56}
                           motion="hover"

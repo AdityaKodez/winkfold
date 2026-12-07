@@ -46,6 +46,8 @@ export interface AvatarProps
     Omit<AvatarBaseOptions, "idPrefix"> {
   /** Fired when an interactive profile avatar triggers a reaction. */
   onReaction?: (reaction: ProfileReaction) => void;
+  /** Set to false when the page supplies the avatar's animation CSS in a stylesheet. */
+  embedStyles?: boolean;
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
@@ -80,6 +82,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
         reaction,
         background,
         title = false,
+        embedStyles = true,
         onReaction,
         className,
         style,
@@ -120,7 +123,8 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
               title,
               idPrefix: `wf${reactId}`,
             },
-            profileReactionCss
+            profileReactionCss,
+            embedStyles
           ),
         [
           name,
@@ -135,6 +139,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
           needsReactionCss,
           background,
           title,
+          embedStyles,
           reactId,
         ]
       );
