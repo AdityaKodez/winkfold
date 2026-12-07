@@ -25,8 +25,8 @@ const maxLogoBytes = 512 * 1024;
 
 type Logo = { extension: "png" | "jpg" | "webp"; content: string };
 
-function reject(message: string, status: number) {
-  return Response.json({ error: message }, { status });
+function reject(message: string, status: number, fieldName?: string) {
+  return Response.json(fieldName ? { error: message, field: fieldName } : { error: message }, { status });
 }
 
 function field(value: unknown, max: number) {
@@ -92,9 +92,15 @@ export async function POST(request: Request) {
   const name = field(form.get("name"), 100);
   const email = field(form.get("email"), 254);
   const attempt = field(form.get("attempt"), 36);
-  if (!placement || !company || !website || !tagline || !name ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !uuid.test(attempt)) {
-    return reject("Enter a company, valid website, tagline, name and valid email.", 400);
+  if (!placement || !uuid.test(attempt)) {
+    return reject("Invalid checkout session. Refresh the page and try again.", 400);
+  }
+  if (!company) return reject("Enter your company or product name.", 400, "company");
+  if (!website) return reject("Enter a valid website URL (for example, yourcompany.com).", 400, "website");
+  if (!tagline) return reject("Enter a short tagline describing your product.", 400, "tagline");
+  if (!name) return reject("Enter your full name.", 400, "name");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return reject("Enter a valid email address.", 400, "email");
   }
   const productId = sponsorProductId(placement.id);
   if (!productId) return reject("Checkout for this spot is temporarily unavailable.", 503);
@@ -103,9 +109,9 @@ export async function POST(request: Request) {
   try {
     const upload = form.get("logo");
     const file = upload instanceof File && upload.size > 0 ? upload : undefined;
-    if (file && file.size > maxLogoBytes) return reject("The logo must be 512 KB or smaller.", 413);
+    if (file && file.size > maxLogoBytes) return reject("The logo must be 512 KB or smaller.", 413, "logo");
     const logo = file ? await readLogo(file) : undefined;
-    if (file && !logo) return reject("Choose a PNG, JPEG, or WebP logo.", 400);
+    if (file && !logo) return reject("Choose a PNG, JPEG, or WebP logo.", 400, "logo");
 
     const existing = await readSponsorBooking(placement.id);
     if (isBookingActive(existing)) return unavailable();
