@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isCheckoutUrl } from "@/lib/sponsor-payments";
 import { findSponsorPlacement } from "@/lib/sponsor-placements";
-import {
-  attemptCookieName,
-  getSponsorAvailability,
-  inspectDodoCheckoutSession,
-  type Booking,
-} from "@/lib/sponsor-store";
+import { getSponsorAvailability } from "@/lib/sponsor-store";
 import SponsorForm from "./sponsor-form";
 import "../../../docs/docs.css";
 import "../../sponsor.css";
@@ -20,30 +13,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type HolderSessionState = "resumable" | "retryable" | "processing" | "unknown";
-
-async function inspectHolderSession(
-  booking: Booking | undefined,
-  holderAttempt: string
-): Promise<{ state: HolderSessionState; resumeUrl?: string }> {
-  if (!booking || booking.state !== "pending" || booking.attempt !== holderAttempt) {
-    return { state: "unknown" };
-  }
-  try {
-    const sessionState = await inspectDodoCheckoutSession(booking.sessionId, booking.expiresAt, Date.now());
-    if (sessionState === "terminated" || sessionState === "expired_unpaid") return { state: "retryable" };
-    if (sessionState === "open_unpaid") {
-      return {
-        state: "resumable",
-        resumeUrl: isCheckoutUrl(booking.checkoutUrl) ? booking.checkoutUrl : undefined,
-      };
-    }
-    return { state: sessionState === "in_progress_or_paid" ? "processing" : "unknown" };
-  } catch {
-    return { state: "unknown" };
-  }
-}
-
 export default async function SponsorCheckoutPage({
   params,
 }: PageProps<"/sponsor/checkout/[placement]">) {
@@ -51,19 +20,8 @@ export default async function SponsorCheckoutPage({
   const placement = findSponsorPlacement(id);
   if (!placement) notFound();
 
-  const cookieStore = await cookies();
-  const holderAttempt = cookieStore.get(attemptCookieName(placement.id))?.value;
-  const availability = await getSponsorAvailability([placement.id], {
-    holderAttempts: holderAttempt ? { [placement.id]: holderAttempt } : undefined,
-    fresh: true,
-  });
+  const availability = await getSponsorAvailability([placement.id], { fresh: true });
   const state = availability.states[placement.id];
-
-  // Reuse the booking already fetched above instead of doing a second GitHub API round-trip.
-  const holderSession =
-    holderAttempt && state.status !== "booked" && state.status !== "unknown"
-      ? await inspectHolderSession(state.booking, holderAttempt)
-      : null;
 
   return (
     <main className="wf-docs wf-checkout">
@@ -87,59 +45,16 @@ export default async function SponsorCheckoutPage({
       </header>
 
       {state.status === "booked" ? (
-        <p role="status" className="wf-checkout-error">This sponsor spot is already booked.</p>
+        <p role="status" className="wf-checkout-error">
+          This sponsor spot is already booked.
+        </p>
       ) : state.status === "unknown" ? (
         <p role="status" className="wf-checkout-error">
-          We couldn’t verify availability for this spot right now. Please refresh in a moment and try again.
-        </p>
-      ) : state.status === "held" && !state.isCurrentHolder ? (
-        <p role="status" className="wf-checkout-status">
-          This sponsor spot currently has a checkout in progress. Check back later if the reservation expires.
-        </p>
-      ) : holderSession?.state === "processing" ? (
-        <p role="status" className="wf-checkout-status">
-          Your payment for this spot is already processing or confirmed. Your placement will go live
-          automatically once confirmation completes.
+          We couldn’t verify availability for this spot right now. Please refresh in a moment and
+          try again.
         </p>
       ) : (
-        <>
-          {state.status === "held" && state.isCurrentHolder && (
-            <div className="wf-checkout-hold-banner" role="status">
-              {holderSession?.state === "retryable" ? (
-                <p>
-                  Your previous payment attempt didn’t complete. Your spot is still held — review or
-                  edit your details below and submit to start a fresh checkout.
-                </p>
-              ) : holderSession?.state === "resumable" && holderSession.resumeUrl ? (
-                <>
-                  <p>
-                    You have an active checkout hold for this spot. Resume your existing checkout,
-                    or edit your details below to open a fresh one.
-                  </p>
-                  <a href={holderSession.resumeUrl} className="wf-checkout-resume">
-                    Resume existing checkout <span aria-hidden="true">↗</span>
-                  </a>
-                </>
-              ) : (
-                <p>
-                  You have a checkout hold in progress for this spot. Submit below to continue or
-                  update your details.
-                </p>
-              )}
-            </div>
-          )}
-          <SponsorForm
-            placement={placement.id}
-            existingLogoUrl={state.isCurrentHolder ? state.existingLogoUrl : undefined}
-            submitLabel={
-              state.status === "held" && state.isCurrentHolder
-                ? holderSession?.state === "retryable"
-                  ? "Try checkout again"
-                  : "Update & open checkout"
-                : "Continue to checkout"
-            }
-          />
-        </>
+        <SponsorForm placement={placement.id} />
       )}
     </main>
   );

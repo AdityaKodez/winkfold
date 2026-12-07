@@ -11,9 +11,9 @@ type TextFieldName = "company" | "website" | "tagline" | "name" | "email";
 type FieldName = TextFieldName | "logo";
 type DraftFields = Record<TextFieldName, string>;
 
-const VALID_FIELDS = new Set<string>(["company", "website", "tagline", "logo", "name", "email"]);
 const DRAFT_STORAGE_KEY = "winkfold-sponsor-draft";
 const EMPTY_DRAFT: DraftFields = { company: "", website: "", tagline: "", name: "", email: "" };
+const VALID_FIELDS = new Set<FieldName>(["company", "website", "tagline", "logo", "name", "email"]);
 
 const draftListeners = new Set<() => void>();
 let cachedRaw: string | null = null;
@@ -23,14 +23,13 @@ let storageWriteFailed = false;
 
 function normalizeDraft(value: unknown): DraftFields {
   if (!value || typeof value !== "object") return EMPTY_DRAFT;
-  const record = value as Record<string, unknown>;
-  const str = (k: TextFieldName) => (typeof record[k] === "string" ? record[k] : "");
+  const r = value as Record<string, unknown>;
   return {
-    company: str("company"),
-    website: str("website"),
-    tagline: str("tagline"),
-    name: str("name"),
-    email: str("email"),
+    company: typeof r.company === "string" ? r.company : "",
+    website: typeof r.website === "string" ? r.website : "",
+    tagline: typeof r.tagline === "string" ? r.tagline : "",
+    name: typeof r.name === "string" ? r.name : "",
+    email: typeof r.email === "string" ? r.email : "",
   };
 }
 
@@ -38,10 +37,11 @@ function getDraftSnapshot(): DraftFields {
   if (storageWriteFailed) return cachedDraft;
   try {
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (draftInitialized && raw === cachedRaw) return cachedDraft;
-    draftInitialized = true;
-    cachedRaw = raw;
-    cachedDraft = raw ? normalizeDraft(JSON.parse(raw)) : EMPTY_DRAFT;
+    if (!draftInitialized || raw !== cachedRaw) {
+      draftInitialized = true;
+      cachedRaw = raw;
+      cachedDraft = raw ? normalizeDraft(JSON.parse(raw)) : EMPTY_DRAFT;
+    }
     return cachedDraft;
   } catch {
     draftInitialized = true;
@@ -54,9 +54,9 @@ const getServerDraftSnapshot = (): DraftFields => EMPTY_DRAFT;
 
 function subscribeDraft(listener: () => void) {
   draftListeners.add(listener);
-  function onStorage(event: StorageEvent) {
+  const onStorage = (event: StorageEvent) => {
     if (!storageWriteFailed && (event.key === null || event.key === DRAFT_STORAGE_KEY)) listener();
-  }
+  };
   window.addEventListener("storage", onStorage);
   return () => {
     draftListeners.delete(listener);
@@ -82,22 +82,15 @@ function updateDraftField(field: TextFieldName, value: string) {
 
 export default function SponsorForm({
   placement,
-  submitLabel = "Continue to checkout",
-  existingLogoUrl,
 }: {
   placement: SponsorPlacementId;
-  submitLabel?: string;
-  existingLogoUrl?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const attemptRef = useRef<string>(null);
   const draft = useSyncExternalStore(subscribeDraft, getDraftSnapshot, getServerDraftSnapshot);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<FieldName | null>(null);
   const [errorSeq, setErrorSeq] = useState(0);
-  const [removeExistingLogo, setRemoveExistingLogo] = useState(false);
-  const [hasNewLogo, setHasNewLogo] = useState(false);
 
   useEffect(() => {
     if (busy || !errorField) return;
@@ -138,18 +131,7 @@ export default function SponsorForm({
       return showError("Enter a valid email address.", "email");
     }
 
-    const storageKey = `winkfold-sponsor-${placement}`;
-    let attempt = attemptRef.current ?? crypto.randomUUID();
-    try {
-      attempt = sessionStorage.getItem(storageKey) ?? attempt;
-      sessionStorage.setItem(storageKey, attempt);
-    } catch {
-      // In-memory attempt and server-side cookie also support retrying on this page.
-    }
-    attemptRef.current = attempt;
     form.set("placement", placement);
-    form.set("attempt", attempt);
-    if (existingLogoUrl && removeExistingLogo && !hasNewLogo) form.set("removeLogo", "1");
 
     setError("");
     setErrorField(null);
@@ -165,9 +147,10 @@ export default function SponsorForm({
         window.location.assign(body.checkoutUrl);
         return;
       }
-      const field = typeof body.field === "string" && VALID_FIELDS.has(body.field)
-        ? (body.field as FieldName)
-        : null;
+      const field =
+        typeof body.field === "string" && VALID_FIELDS.has(body.field as FieldName)
+          ? (body.field as FieldName)
+          : null;
       showError(
         typeof body.error === "string" ? body.error : "Checkout could not start. Please try again.",
         field
@@ -180,7 +163,11 @@ export default function SponsorForm({
   }
 
   const fieldError = (field: FieldName) =>
-    errorField === field ? <span className="wf-checkout-field-error" role="alert">{error}</span> : null;
+    errorField === field ? (
+      <span className="wf-checkout-field-error" role="alert">
+        {error}
+      </span>
+    ) : null;
 
   return (
     <form
@@ -204,7 +191,7 @@ export default function SponsorForm({
             required
             value={draft.company}
             aria-invalid={errorField === "company" ? "true" : undefined}
-            onChange={(e) => handleTextChange("company", e.target.value)}
+            onChange={(event) => handleTextChange("company", event.target.value)}
           />
           {fieldError("company")}
         </label>
@@ -219,7 +206,7 @@ export default function SponsorForm({
             required
             value={draft.website}
             aria-invalid={errorField === "website" ? "true" : undefined}
-            onChange={(e) => handleTextChange("website", e.target.value)}
+            onChange={(event) => handleTextChange("website", event.target.value)}
           />
           {fieldError("website")}
         </label>
@@ -232,7 +219,7 @@ export default function SponsorForm({
             required
             value={draft.tagline}
             aria-invalid={errorField === "tagline" ? "true" : undefined}
-            onChange={(e) => handleTextChange("tagline", e.target.value)}
+            onChange={(event) => handleTextChange("tagline", event.target.value)}
           />
           {fieldError("tagline")}
         </label>
@@ -244,37 +231,13 @@ export default function SponsorForm({
             accept="image/png,image/jpeg,image/webp"
             aria-describedby="sponsor-logo-note"
             aria-invalid={errorField === "logo" ? "true" : undefined}
-            onChange={(e) => {
-              const selected = Boolean(e.currentTarget.files?.length);
-              setHasNewLogo(selected);
-              if (selected) setRemoveExistingLogo(false);
-              clearFieldError("logo");
-            }}
+            onChange={() => clearFieldError("logo")}
           />
           {fieldError("logo")}
         </label>
-        {existingLogoUrl && !hasNewLogo && (
-          <div className="wf-checkout-saved-logo">
-            {removeExistingLogo ? (
-              <>
-                <span>Previously uploaded logo will be removed.</span>
-                <button type="button" className="wf-checkout-logo-toggle" onClick={() => setRemoveExistingLogo(false)}>
-                  Keep logo
-                </button>
-              </>
-            ) : (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={existingLogoUrl} alt="" width={20} height={20} />
-                <span>Saved logo will be kept unless you choose a new file.</span>
-                <button type="button" className="wf-checkout-logo-toggle" onClick={() => setRemoveExistingLogo(true)}>
-                  Remove
-                </button>
-              </>
-            )}
-          </div>
-        )}
-        <p id="sponsor-logo-note">Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
+        <p id="sponsor-logo-note">
+          Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).
+        </p>
       </fieldset>
       <fieldset disabled={busy}>
         <legend>Contact details</legend>
@@ -288,7 +251,7 @@ export default function SponsorForm({
             required
             value={draft.name}
             aria-invalid={errorField === "name" ? "true" : undefined}
-            onChange={(e) => handleTextChange("name", e.target.value)}
+            onChange={(event) => handleTextChange("name", event.target.value)}
           />
           {fieldError("name")}
         </label>
@@ -303,7 +266,7 @@ export default function SponsorForm({
             aria-describedby="sponsor-contact-note"
             value={draft.email}
             aria-invalid={errorField === "email" ? "true" : undefined}
-            onChange={(e) => handleTextChange("email", e.target.value)}
+            onChange={(event) => handleTextChange("email", event.target.value)}
             required
           />
           {fieldError("email")}
@@ -312,7 +275,7 @@ export default function SponsorForm({
       </fieldset>
       {error && !errorField && <p className="wf-checkout-error" role="alert">{error}</p>}
       <button type="submit" className="wf-checkout-submit" disabled={busy}>
-        {busy ? "Opening checkout…" : submitLabel} <span aria-hidden="true">↗</span>
+        {busy ? "Opening checkout…" : "Continue to checkout"} <span aria-hidden="true">↗</span>
       </button>
     </form>
   );

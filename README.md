@@ -52,16 +52,17 @@ section, and in the `/docs` subpaths list.
    `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`,
    `subscription.expired`, and `subscription.failed`.
 
-Pending checkout holds remain reserved for Dodo’s full 24-hour checkout lifetime (plus a 5-minute
-buffer) unless Dodo reports the session failed or cancelled, preventing double bookings. Once Dodo
-confirms the payment or subscription, the webhook updates `bookings.json` on the
-`sponsor-bookings` branch and revalidates `/`, `/docs`, `/library`, `/sponsor`, and
+Open placements are never locked while someone is on Dodo’s hosted checkout — the first confirmed
+payment wins. Once Dodo confirms the payment or subscription, the webhook updates `bookings.json` on
+the `sponsor-bookings` branch and revalidates `/`, `/docs`, `/library`, `/sponsor`, and
 `/sponsor/checkout/[placement]` so the sponsor’s name, tagline, link, and uploaded logo (served via
-`/api/sponsor-logo/[file]`) appear live automatically. Title Sponsor passes expire automatically
-after 3 calendar months; pack subscriptions track `paidThroughAt` and transition through a 7-day
-grace period on `subscription.on_hold` / `subscription.past_due`, recovering automatically on
+`/api/sponsor-logo/[file]`) appear live automatically. If two buyers complete checkout for the same
+placement simultaneously, the webhook keeps the winning booking, automatically cancels any colliding
+subscription and refunds the colliding payment via Dodo’s API, and records the outcome under
+`reconciliation/`. Title Sponsor passes expire automatically after 3 calendar months; pack
+subscriptions track `paidThroughAt` and transition through a 7-day grace period on
+`subscription.on_hold` / `subscription.past_due`, recovering automatically on
 `subscription.active` / `subscription.renewed` or expiring once the grace window passes, and end
-immediately on verified `subscription.cancelled` / `subscription.expired`.
-To override an entry (for example, to swap in a custom SVG logo) or hide a booking ID,
-update `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title
-Sponsor spot.
+immediately on verified `subscription.cancelled` / `subscription.expired`. To override an entry
+(for example, to swap in a custom SVG logo) or hide a booking ID, update `lib/title-sponsor.ts`.
+Review one-time refunds in Dodo before reopening a Title Sponsor spot.

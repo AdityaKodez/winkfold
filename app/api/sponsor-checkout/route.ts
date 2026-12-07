@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { decodeSponsorLogo } from "@/lib/sponsor-logo";
 import {
   dodoRequest,
@@ -13,97 +13,25 @@ import {
   findSponsorPlacement,
   normalizeWebsiteUrl,
   SPONSOR_EMAIL_RE,
-  type SponsorPlacementId,
 } from "@/lib/sponsor-placements";
 import {
-  attemptCookieName,
-  CHECKOUT_EXPIRY_BUFFER_MS,
-  DODO_CHECKOUT_LIFETIME_MS,
-  inspectDodoCheckoutSession,
   isBookingActive,
   readSponsorBooking,
-  revalidateSponsorPages,
   saveSponsorLogo,
-  updateSponsorBooking,
-  type PendingBooking,
 } from "@/lib/sponsor-store";
 
 export const runtime = "nodejs";
 
-const sessionLifetime = DODO_CHECKOUT_LIFETIME_MS + CHECKOUT_EXPIRY_BUFFER_MS;
-const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const maxLogoBytes = 512 * 1024;
 
-function reject(message: string, status: number, fieldName?: string) {
-  return Response.json(
-    fieldName ? { error: message, field: fieldName } : { error: message },
-    { status }
-  );
-}
+const reject = (message: string, status: number, fieldName?: string) =>
+  Response.json(fieldName ? { error: message, field: fieldName } : { error: message }, { status });
+
+const unavailable = (message = "This spot is already booked.") => reject(message, 409);
 
 function field(value: unknown, max: number) {
   const text = typeof value === "string" ? value.trim() : "";
   return text && text.length <= max && !/[\u0000-\u001f\u007f]/.test(text) ? text : "";
-}
-
-function unavailable(message = "This spot is booked or has a checkout in progress.") {
-  return reject(message, 409);
-}
-
-function readCookie(cookieHeader: string | null, name: string): string | undefined {
-  if (!cookieHeader) return undefined;
-  for (const part of cookieHeader.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq === -1) continue;
-    if (part.slice(0, eq).trim() === name) {
-      try {
-        return decodeURIComponent(part.slice(eq + 1).trim());
-      } catch {
-        return undefined;
-      }
-    }
-  }
-  return undefined;
-}
-
-function checkoutSuccessResponse(
-  checkoutUrl: string,
-  placement: SponsorPlacementId,
-  attempt: string,
-  origin: string
-) {
-  const maxAge = Math.ceil(sessionLifetime / 1000);
-  const secure = origin.startsWith("https://") ? "; Secure" : "";
-  return Response.json(
-    { checkoutUrl },
-    {
-      headers: {
-        "Set-Cookie": `${attemptCookieName(placement)}=${encodeURIComponent(attempt)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`,
-      },
-    }
-  );
-}
-
-function computeSubmissionHash(input: {
-  company: string;
-  website: string;
-  tagline: string;
-  name: string;
-  email: string;
-  logoSha256?: string;
-}): string {
-  return createHash("sha256")
-    .update(
-      JSON.stringify([
-        input.company,
-        input.website,
-        input.tagline,
-        input.name,
-        input.email.toLowerCase(),
-        input.logoSha256 ?? "",
-      ])
-    )
-    .digest("hex");
 }
 
 export async function POST(request: Request) {
@@ -131,17 +59,12 @@ export async function POST(request: Request) {
   const tagline = field(form.get("tagline"), 120);
   const name = field(form.get("name"), 100);
   const email = field(form.get("email"), 254);
-  const formAttempt = field(form.get("attempt"), 36);
-  if (!placement || !uuid.test(formAttempt)) {
-    return reject("Invalid checkout session. Refresh the page and try again.", 400);
-  }
+  if (!placement) return reject("Invalid sponsor placement. Refresh the page and try again.", 400);
   if (!company) return reject("Enter your company or product name.", 400, "company");
   if (!website) return reject("Enter a valid website URL (for example, yourcompany.com).", 400, "website");
   if (!tagline) return reject("Enter a short tagline describing your product.", 400, "tagline");
   if (!name) return reject("Enter your full name.", 400, "name");
-  if (!SPONSOR_EMAIL_RE.test(email)) {
-    return reject("Enter a valid email address.", 400, "email");
-  }
+  if (!SPONSOR_EMAIL_RE.test(email)) return reject("Enter a valid email address.", 400, "email");
 
   const productId = sponsorProductId(placement.id);
   if (!productId) return reject("Checkout for this spot is temporarily unavailable.", 503);
@@ -157,76 +80,14 @@ export async function POST(request: Request) {
     if (file && !logo) {
       return reject("Choose a valid, complete PNG, JPEG, or WebP logo.", 400, "logo");
     }
-    const removeLogo = form.get("removeLogo") === "1";
 
-    const now = Date.now();
     const existing = await readSponsorBooking(placement.id);
-    if (isBookingActive(existing, now)) return unavailable();
-
-    const cookieAttempt = readCookie(
-      request.headers.get("cookie"),
-      attemptCookieName(placement.id)
-    );
-    const attempt =
-      existing?.state === "pending" &&
-      cookieAttempt &&
-      uuid.test(cookieAttempt) &&
-      existing.attempt === cookieAttempt
-        ? cookieAttempt
-        : formAttempt;
-
-    const isExistingHolder = existing?.state === "pending" && existing.attempt === attempt;
-    const preservedLogoPath =
-      !logo && !removeLogo && isExistingHolder ? existing.logoPath : undefined;
-    const preservedLogoSha256 =
-      !logo && !removeLogo && isExistingHolder ? existing.logoSha256 : undefined;
-    const effectiveLogoSha256 = logo?.sha256 ?? preservedLogoSha256;
-
-    const submissionHash = computeSubmissionHash({
-      company,
-      website,
-      tagline,
-      name,
-      email,
-      logoSha256: effectiveLogoSha256,
-    });
-
-    if (existing?.state === "pending") {
-      const isHolder = isExistingHolder;
-
-      if (!isHolder && existing.expiresAt > now) {
-        return unavailable();
-      }
-
-      const dodoState = await inspectDodoCheckoutSession(existing.sessionId, existing.expiresAt, now);
-      if (dodoState === "in_progress_or_paid" || dodoState === "unknown") {
-        return unavailable(
-          isHolder
-            ? "Payment for this checkout is already in progress or completed."
-            : "This spot is booked or has a checkout in progress."
-        );
-      }
-
-      if (!isHolder && dodoState === "open_unpaid") {
-        return unavailable();
-      }
-
-      if (isHolder && dodoState === "open_unpaid") {
-        const isIdentical =
-          Boolean(existing.submissionHash) && existing.submissionHash === submissionHash;
-        if (isIdentical && isCheckoutUrl(existing.checkoutUrl)) {
-          return checkoutSuccessResponse(existing.checkoutUrl, placement.id, attempt, origin);
-        }
-        // Holder corrected their details or changed/removed their logo: fall through to create a fresh session.
-      }
-    }
+    if (isBookingActive(existing, Date.now())) return unavailable();
 
     const id = randomUUID();
-    const logoPath = logo ? `logos/${id}.${logo.extension}` : preservedLogoPath;
-    // Upload the optional logo before creating the checkout session or committing the booking
-    // so a failed upload never strands a reservation.
-    if (logo && logoPath) {
-      await saveSponsorLogo(logoPath, logo.content);
+    const logoFile = logo ? `${id}.${logo.extension}` : undefined;
+    if (logo && logoFile) {
+      await saveSponsorLogo(`logos/${logoFile}`, logo.content);
     }
 
     const returnUrl = `${origin}/sponsor?checkout=returned&placement=${encodeURIComponent(placement.id)}`;
@@ -244,6 +105,7 @@ export async function POST(request: Request) {
           company,
           website,
           tagline,
+          ...(logoFile ? { logo_file: logoFile } : {}),
         },
         return_url: returnUrl,
         cancel_url: cancelUrl,
@@ -253,34 +115,7 @@ export async function POST(request: Request) {
       throw new Error("Dodo did not return a hosted sponsor checkout");
     }
 
-    const createdAt = Date.now();
-    const pending: PendingBooking = {
-      id,
-      attempt,
-      state: "pending",
-      checkoutUrl: session.checkout_url,
-      sessionId: session.session_id,
-      createdAt,
-      expiresAt: createdAt + sessionLifetime,
-      logoPath,
-      logoSha256: effectiveLogoSha256,
-      submissionHash,
-    };
-
-    // Only the checkout whose reservation wins can be returned to a buyer.
-    const saved = await updateSponsorBooking(placement.id, (current) => {
-      if (current?.id !== existing?.id || current?.state !== existing?.state) return current;
-      return pending;
-    });
-    if (saved.updated && saved.booking?.state === "pending" && saved.booking.id === id) {
-      try {
-        revalidateSponsorPages(placement.id);
-      } catch {
-        // Ignore revalidation errors outside a Next.js request store.
-      }
-      return checkoutSuccessResponse(saved.booking.checkoutUrl, placement.id, attempt, origin);
-    }
-    return unavailable();
+    return Response.json({ checkoutUrl: session.checkout_url });
   } catch (error) {
     console.error("Sponsor checkout could not be created", error);
     return reject("Checkout could not start. Please try again.", 502);

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
@@ -13,7 +12,7 @@ import {
   titlePlacement,
   type SponsorPlacementId,
 } from "@/lib/sponsor-placements";
-import { attemptCookieName, getSponsorAvailability } from "@/lib/sponsor-store";
+import { getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
@@ -26,6 +25,15 @@ export const metadata: Metadata = {
   description: `Become Winkfold’s Title Sponsor for ${titleSponsorPrice} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`,
 };
 
+const COTTAGE_GARDEN_PLANTS = [
+  { id: "nasturtiums", x: 65, y: 102, rootX: 88 },
+  { id: "garden-sage", x: 131, y: 50, rootX: 148 },
+  { id: "chamomile", x: 211, y: 97, rootX: 196 },
+  { id: "pink-cosmos", x: 406, y: 43, rootX: 424 },
+  { id: "rose-cosmos", x: 472, y: 62, rootX: 454 },
+  { id: "trailing-nasturtiums", x: 540, y: 103, rootX: 521 },
+];
+
 const ALL_PLACEMENT_IDS: readonly SponsorPlacementId[] = [
   titlePlacement.id,
   ...packPlacements.map((pack) => pack.id),
@@ -36,15 +44,6 @@ const PACK_SAMPLES = packPlacements.map((pack) => {
   if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
   return { ...pack, still: sample.still };
 });
-
-const COTTAGE_GARDEN_PLANTS = [
-  { id: "nasturtiums", x: 65, y: 102, rootX: 88 },
-  { id: "garden-sage", x: 131, y: 50, rootX: 148 },
-  { id: "chamomile", x: 211, y: 97, rootX: 196 },
-  { id: "pink-cosmos", x: 406, y: 43, rootX: 424 },
-  { id: "rose-cosmos", x: 472, y: 62, rootX: 454 },
-  { id: "trailing-nasturtiums", x: 540, y: 103, rootX: 521 },
-] as const;
 
 const productAccessHref = `mailto:${contactEmail}?subject=${encodeURIComponent("Product access for Aditya")}&body=${encodeURIComponent(
   [
@@ -57,21 +56,19 @@ const productAccessHref = `mailto:${contactEmail}?subject=${encodeURIComponent("
   ].join("\r\n")
 )}`;
 
-const firstParam = (value: string | string[] | undefined) =>
+const firstParam = (value: string | string[] | undefined): string =>
   typeof value === "string" ? value : Array.isArray(value) ? value[0] ?? "" : "";
 
 export default async function SponsorPage({ searchParams }: PageProps<"/sponsor">) {
-  const [cookieStore, params] = await Promise.all([cookies(), searchParams]);
-  const holderAttempts: Partial<Record<SponsorPlacementId, string>> = {};
-  for (const id of ALL_PLACEMENT_IDS) {
-    const attempt = cookieStore.get(attemptCookieName(id))?.value;
-    if (attempt) holderAttempts[id] = attempt;
-  }
+  const [params, availability] = await Promise.all([
+    searchParams,
+    getSponsorAvailability(ALL_PLACEMENT_IDS),
+  ]);
 
-  // Single bookings.json read serves both placement availability and live sponsors.
-  const { ok, states, liveSponsors } = await getSponsorAvailability(ALL_PLACEMENT_IDS, { holderAttempts });
-
-  const activeTitleSponsor = isSponsorActive(liveSponsors.titleSponsor) ? liveSponsors.titleSponsor : null;
+  const { states, liveSponsors } = availability;
+  const activeTitleSponsor = isSponsorActive(liveSponsors.titleSponsor)
+    ? liveSponsors.titleSponsor
+    : null;
   const { packSponsors } = liveSponsors;
 
   const checkoutParam = firstParam(params.checkout).toLowerCase();
@@ -86,41 +83,44 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           : isSponsorActive(packSponsors[returnedPlacement.id])))
   );
 
-  const actionFor = (verb: string) =>
-    returnedPlacement
-      ? { actionHref: `/sponsor/checkout/${returnedPlacement.id}`, actionLabel: `${verb} ${returnedPlacement.label} checkout` }
-      : {};
-
   let checkoutNotice: { message: string; actionHref?: string; actionLabel?: string } | null = null;
   if (checkoutParam === "cancelled" || (checkoutParam === "returned" && statusParam === "cancelled")) {
     checkoutNotice = {
       message:
-        "Checkout was cancelled before payment completed. If you still hold this spot, return to your booking to resume checkout or update your details.",
-      ...(!isReturnedConfirmed ? actionFor("Return to") : {}),
+        "Checkout was cancelled before payment completed. You can return to the checkout form anytime while this spot is open.",
+      ...(returnedPlacement && !isReturnedConfirmed
+        ? {
+            actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
+            actionLabel: `Return to ${returnedPlacement.label} checkout`,
+          }
+        : {}),
     };
   } else if (checkoutParam === "returned") {
     if (statusParam === "failed") {
       checkoutNotice = {
-        message: "Payment didn’t go through. Return to your booking to try again with a different payment method.",
-        ...(!isReturnedConfirmed ? actionFor("Retry") : {}),
+        message:
+          "Payment didn’t go through. Return to the checkout form to try again with a different payment method.",
+        ...(returnedPlacement && !isReturnedConfirmed
+          ? {
+              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
+              actionLabel: `Retry ${returnedPlacement.label} checkout`,
+            }
+          : {}),
       };
     } else if (isReturnedConfirmed) {
       checkoutNotice = {
-        message: "Thanks for sponsoring Winkfold! Your payment is confirmed and your placement is now live.",
+        message:
+          "Thanks for sponsoring Winkfold! Your payment is confirmed and your placement is now live.",
       };
     } else if (statusParam === "succeeded" || statusParam === "active") {
       checkoutNotice = {
         message:
           "Payment submitted. We’re waiting for final confirmation from Dodo — your placement will go live automatically once confirmed.",
-        ...(returnedPlacement
-          ? { actionHref: `/sponsor/checkout/${returnedPlacement.id}`, actionLabel: `Check ${returnedPlacement.label} booking` }
-          : {}),
       };
     } else {
       checkoutNotice = {
         message:
-          "Your payment is still pending confirmation. Your spot remains held while Dodo finishes processing — nothing goes live until payment confirms.",
-        ...actionFor("Return to"),
+          "Your payment is still pending confirmation. Your placement will go live automatically once Dodo confirms it — if another buyer completed checkout first, your payment will be refunded automatically.",
       };
     }
   }
@@ -147,10 +147,11 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         </div>
       )}
 
-      {!ok && (
+      {!availability.ok && (
         <div className="wf-sponsor-notice" role="status">
           <p>
-            Spot availability couldn’t be verified right now. Please refresh in a moment to check open placements.
+            Spot availability couldn’t be verified right now. Please refresh in a moment to check
+            open placements.
           </p>
         </div>
       )}
@@ -173,7 +174,11 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </ul>
           {activeTitleSponsor ? (
             <div className="wf-sponsor-active-title">
-              <SponsorPill sponsor={activeTitleSponsor} label="Currently sponsored by" variant="banner" />
+              <SponsorPill
+                sponsor={activeTitleSponsor}
+                label="Currently sponsored by"
+                variant="banner"
+              />
             </div>
           ) : titleState.status === "booked" ? (
             <p className="wf-docs-lead">The Title Sponsor spot is currently booked.</p>
@@ -181,17 +186,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <p className="wf-docs-lead">
               Title Sponsor availability couldn’t be verified right now. Refresh in a moment to check.
             </p>
-          ) : titleState.status === "held" && !titleState.isCurrentHolder ? (
-            <span className="wf-sponsor-slot wf-sponsor-slot-booked">
-              <span>Title Sponsor</span>
-              <small>Checkout in progress</small>
-            </span>
           ) : (
             <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
-              <span>
-                {titleState.status === "held" ? "Resume your Title Sponsor checkout" : "Become the Title Sponsor"}
-                {"\u00a0"}<span aria-hidden="true">↗</span>
-              </span>
+              <span>Become the Title Sponsor{"\u00a0"}<span aria-hidden="true">↗</span></span>
             </Link>
           )}
         </section>
@@ -213,7 +210,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </ul>
           <ul className="wf-sponsor-slots">
             {PACK_SAMPLES.map((pack) => {
-              const activePackSponsor = isSponsorActive(packSponsors[pack.id]) ? packSponsors[pack.id] : undefined;
+              const activePackSponsor = isSponsorActive(packSponsors[pack.id])
+                ? packSponsors[pack.id]
+                : undefined;
               const packState = states[pack.id];
               const illustration = (
                 <span className="wf-sponsor-pack">
@@ -251,26 +250,22 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                         <ExternalArrow className="wf-sponsor-slot-arrow" />
                       </span>
                     </a>
-                  ) : packState.status === "booked" || packState.status === "unknown" || (packState.status === "held" && !packState.isCurrentHolder) ? (
+                  ) : packState.status === "booked" || packState.status === "unknown" ? (
                     <span className="wf-sponsor-slot wf-sponsor-slot-booked">
                       {illustration}
                       <small>
-                        {packState.status === "booked"
-                          ? "Booked"
-                          : packState.status === "unknown"
-                            ? "Availability unavailable"
-                            : "Checkout in progress"}
+                        {packState.status === "booked" ? "Booked" : "Availability unavailable"}
                       </small>
                     </span>
                   ) : (
                     <Link
                       className="wf-sponsor-slot"
                       href={`/sponsor/checkout/${pack.id}`}
-                      aria-label={packState.status === "held" ? `Resume ${pack.label} checkout` : `Sponsor ${pack.label}`}
+                      aria-label={`Sponsor ${pack.label}`}
                     >
                       {illustration}
                       <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
-                        {packState.status === "held" ? `Resume ${pack.label} checkout ↗` : `+ Sponsor ${pack.label}`}
+                        + Sponsor {pack.label}
                       </span>
                     </Link>
                   )}
@@ -280,8 +275,11 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </ul>
           <p className="wf-docs-lead">
             One sponsor per pack, cancel anytime from your Dodo billing link or email{" "}
-            <a href={`mailto:${contactEmail}`} className="wf-docs-link">{contactEmail}</a>.
-            We display your square mark alongside your brand name so it stays crisp in both light and dark mode.
+            <a href={`mailto:${contactEmail}`} className="wf-docs-link">
+              {contactEmail}
+            </a>
+            . We display your square mark alongside your brand name so it stays crisp in both light
+            and dark mode.
           </p>
         </section>
 
