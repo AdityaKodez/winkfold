@@ -1,4 +1,4 @@
-import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
 import type { SponsorPlacementId } from "@/lib/sponsor-placements";
 
 const productEnv = {
@@ -22,7 +22,7 @@ export function sponsorProductId(id: SponsorPlacementId) {
 }
 
 export function isManuallyBooked(id: SponsorPlacementId) {
-  return id === "title" ? titleSponsor !== null : Boolean(packSponsors[id]);
+  return id === "title" ? isSponsorActive(titleSponsor) : isSponsorActive(packSponsors[id]);
 }
 
 export function sponsorSiteOrigin() {

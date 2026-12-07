@@ -5,7 +5,7 @@ import catalog from "@winkfold/avatars/catalog";
 import GardenIllustration from "@/components/garden-illustration";
 import { packPlacements, packPrice, titlePlacement } from "@/lib/sponsor-placements";
 import { bookedSponsorPlacements } from "@/lib/sponsor-store";
-import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
 
@@ -46,6 +46,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
     searchParams,
   ]);
   const booked = new Set(bookedPlacements);
+  const activeTitleSponsor = isSponsorActive(titleSponsor) ? titleSponsor : null;
   const packSamples = packPlacements.map((pack) => {
     const sample = catalog.find((item) => item.id === pack.sampleId);
     if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
@@ -75,16 +76,16 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{titleSponsorPrice}</strong> / 3 months</span>
           </div>
           <p className="wf-docs-lead">
-            One-time payment, no auto-renew. Your mark and brand name are featured as Winkfold’s
-            primary supporter across the site:
+            One-time payment, no auto-renew. Your mark, brand name, and one-line tagline are
+            featured as Winkfold’s primary supporter across the site:
           </p>
           <ul className="wf-sponsor-perks">
             <li>Home hero, directly below the main CTA</li>
-            <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages</li>
+            <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages (with your tagline)</li>
             <li>Top of the GitHub and npm README</li>
           </ul>
-          {titleSponsor ? (
-            <p className="wf-docs-lead">Currently sponsored by {titleSponsor.name}.</p>
+          {activeTitleSponsor ? (
+            <p className="wf-docs-lead">Currently sponsored by {activeTitleSponsor.name}.</p>
           ) : booked.has(titlePlacement.id) ? (
             <p className="wf-docs-lead">The Title Sponsor spot is currently booked.</p>
           ) : (
@@ -118,7 +119,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
               );
               return (
                 <li key={pack.id}>
-                  {packSponsors[pack.id] || booked.has(pack.id) ? (
+                  {isSponsorActive(packSponsors[pack.id]) || booked.has(pack.id) ? (
                     <span className="wf-sponsor-slot wf-sponsor-slot-booked">{illustration}<small>Booked</small></span>
                   ) : (
                     <Link className="wf-sponsor-slot" href={`/sponsor/checkout/${pack.id}`} aria-label={`Sponsor ${pack.label}`}>

@@ -1,4 +1,4 @@
-/* Editorial sponsor badge + open dotted slot across Hero, Docs, and Library */
+/* Editorial sponsor badge, full-width header banner, and open dotted slots */
 
 .wf-sponsor-badge {
   --sp-bg: rgb(255 255 255 / 0.86);
@@ -36,13 +36,13 @@
 
 html.dark .wf-sponsor-badge {
   --sp-bg: rgb(24 23 26 / 0.86);
-  --sp-hover-bg: #1e1d21;
-  --sp-open-bg: rgb(24 23 26 / 0.52);
+  --sp-hover-bg: #18181b;
+  --sp-open-bg: rgb(24 23 26 / 0.45);
   --sp-border: rgb(244 241 234 / 0.13);
   --sp-hover-border: rgb(244 241 234 / 0.28);
-  --sp-dash-border: rgb(244 241 234 / 0.2);
-  --sp-dash-hover: rgb(244 241 234 / 0.42);
-  --sp-blank-border: rgb(244 241 234 / 0.3);
+  --sp-dash-border: rgb(244 241 234 / 0.18);
+  --sp-dash-hover: rgb(244 241 234 / 0.38);
+  --sp-blank-border: rgb(244 241 234 / 0.28);
   --sp-blank-bg: rgb(244 241 234 / 0.035);
   --sp-sep: rgb(244 241 234 / 0.16);
   --sp-inset-top: rgb(255 255 255 / 0.06);
@@ -52,7 +52,7 @@ html.dark .wf-sponsor-badge {
 }
 
 .wf-sponsor-badge:active {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .wf-sponsor-badge:focus-visible {
@@ -60,7 +60,137 @@ html.dark .wf-sponsor-badge {
   outline-offset: 3px;
 }
 
-/* ── Hero & Header Pill Variants ──────────────────────────────────────── */
+/* ── Full-Width Editorial Header Banner (/docs & /library) ────────────── */
+
+.wf-sponsor-badge-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--sp-border);
+  border-radius: 13px;
+  background: var(--sp-bg);
+  box-shadow: inset 0 1px 0 var(--sp-inset-top);
+}
+
+.wf-sponsor-badge-open.wf-sponsor-badge-banner {
+  border-style: dashed;
+  border-color: var(--sp-dash-border);
+  background: transparent;
+  box-shadow: none;
+}
+
+.wf-sponsor-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.wf-sponsor-banner-mark {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.wf-sponsor-banner-blank {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.25px dashed var(--sp-blank-border);
+  border-radius: 6px;
+  background: var(--sp-blank-bg);
+  transition: border-color 160ms var(--ease-out);
+}
+
+.wf-sponsor-banner-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  min-width: 0;
+  font-size: 0.84375rem;
+  line-height: 1.4;
+}
+
+.wf-sponsor-banner-copy .wf-sponsor-badge-name {
+  color: var(--ink);
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.wf-sponsor-banner-copy .wf-sponsor-badge-dotted {
+  font-size: 0.84375rem;
+  letter-spacing: -0.015em;
+}
+
+.wf-sponsor-banner-dot {
+  color: var(--muted-ink);
+  opacity: 0.45;
+  flex: none;
+}
+
+.wf-sponsor-banner-tagline {
+  color: var(--muted-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 420;
+  letter-spacing: -0.006em;
+  min-width: 0;
+}
+
+.wf-sponsor-banner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--muted-ink);
+  font-family: var(--font-display);
+  font-size: 0.71875rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-badge-banner:hover {
+    background: var(--sp-hover-bg);
+    border-color: var(--sp-hover-border);
+    color: var(--ink);
+  }
+
+  .wf-sponsor-badge-open.wf-sponsor-badge-banner:hover {
+    border-color: var(--sp-dash-hover);
+  }
+
+  .wf-sponsor-badge-open.wf-sponsor-badge-banner:hover .wf-sponsor-banner-blank {
+    border-color: var(--ink);
+  }
+
+  .wf-sponsor-badge-banner:hover .wf-sponsor-banner-tag {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 560px) {
+  .wf-sponsor-badge-banner {
+    align-items: flex-start;
+    padding: 10px 11px;
+  }
+
+  .wf-sponsor-banner-tag {
+    padding-top: 2px;
+  }
+}
+
+/* ── Hero & Compact Pill Variants ─────────────────────────────────────── */
 
 .wf-sponsor-badge-hero {
   height: 32px;
@@ -73,7 +203,7 @@ html.dark .wf-sponsor-badge {
     var(--sp-shadow);
   font-size: 0.78125rem;
   font-weight: 560;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.012em;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -88,7 +218,7 @@ html.dark .wf-sponsor-badge {
   box-shadow: inset 0 1px 0 var(--sp-inset-top);
   font-size: 0.75rem;
   font-weight: 560;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.012em;
 }
 
@@ -101,7 +231,7 @@ html.dark .wf-sponsor-badge {
   background: transparent;
   font-size: 0.71875rem;
   font-weight: 560;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
@@ -114,7 +244,7 @@ html.dark .wf-sponsor-badge {
   background: transparent;
   font-size: 0.6875rem;
   font-weight: 560;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
@@ -159,6 +289,7 @@ html.dark .wf-sponsor-badge {
     color: var(--ink);
     opacity: 1;
   }
+
   .wf-sponsor-badge-hero:hover,
   .wf-sponsor-badge-pill:hover,
   .wf-sponsor-badge-inline:hover {
@@ -189,6 +320,8 @@ html.dark .wf-sponsor-badge {
 /* ── Inner Anatomy ────────────────────────────────────────────────────── */
 
 .wf-sponsor-badge-label {
+  display: inline-flex;
+  align-items: center;
   flex: none;
   color: var(--muted-ink);
   font-weight: 520;
@@ -198,12 +331,12 @@ html.dark .wf-sponsor-badge {
 .wf-sponsor-badge-sep {
   flex: none;
   width: 1px;
-  height: 11px;
+  height: 12px;
   background: var(--sp-sep);
 }
 
 .wf-sponsor-badge-inline .wf-sponsor-badge-sep {
-  height: 9px;
+  height: 10px;
 }
 
 .wf-sponsor-badge-brand {
@@ -215,17 +348,23 @@ html.dark .wf-sponsor-badge {
   font-weight: 670;
 }
 
-.wf-sponsor-badge-inline .wf-sponsor-badge-brand {
-  gap: 5px;
-}
-
-.wf-sponsor-badge-compact .wf-sponsor-badge-brand,
+.wf-sponsor-badge-inline .wf-sponsor-badge-brand,
 .wf-sponsor-badge-bare .wf-sponsor-badge-brand {
   gap: 5px;
 }
 
 .wf-sponsor-badge-compact .wf-sponsor-badge-brand {
   gap: 4px;
+}
+
+.wf-sponsor-inline-tagline {
+  color: var(--muted-ink);
+  font-family: var(--font-sans);
+  font-weight: 420;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
 }
 
 .wf-sponsor-badge-mark {
@@ -243,7 +382,6 @@ html.dark .wf-sponsor-badge {
   border-radius: 3.5px;
 }
 
-.wf-sponsor-badge-compact .wf-sponsor-badge-mark,
 .wf-sponsor-badge-bare .wf-sponsor-badge-mark {
   width: 13px;
   height: 13px;
@@ -253,16 +391,17 @@ html.dark .wf-sponsor-badge {
 .wf-sponsor-badge-compact .wf-sponsor-badge-mark {
   width: 12px;
   height: 12px;
+  border-radius: 3px;
 }
 
 /* Blank space mark placeholder for open spots */
 .wf-sponsor-badge-blank {
   display: inline-block;
   flex: none;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border: 1.25px dashed var(--sp-blank-border);
-  border-radius: 4.5px;
+  border-radius: 4px;
   background: var(--sp-blank-bg);
   transition: border-color 160ms var(--ease-out);
 }
@@ -273,7 +412,6 @@ html.dark .wf-sponsor-badge {
   border-radius: 3.5px;
 }
 
-.wf-sponsor-badge-compact .wf-sponsor-badge-blank,
 .wf-sponsor-badge-bare .wf-sponsor-badge-blank {
   width: 12px;
   height: 12px;
@@ -283,6 +421,7 @@ html.dark .wf-sponsor-badge {
 .wf-sponsor-badge-compact .wf-sponsor-badge-blank {
   width: 11px;
   height: 11px;
+  border-radius: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -321,8 +460,11 @@ html.dark .wf-sponsor-badge {
 }
 
 .wf-sponsor-badge-arrow {
+  display: inline-flex;
+  align-items: center;
   flex: none;
-  font-size: 0.72em;
+  font-size: 0.78em;
+  line-height: 1;
   opacity: 0.55;
   transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
 }
@@ -337,6 +479,7 @@ html.dark .wf-sponsor-badge {
 @media (prefers-reduced-motion: reduce) {
   .wf-sponsor-badge,
   .wf-sponsor-badge-blank,
+  .wf-sponsor-banner-blank,
   .wf-sponsor-badge-dotted,
   .wf-sponsor-badge-arrow {
     transition: none;

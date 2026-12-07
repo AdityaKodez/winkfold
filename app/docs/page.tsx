@@ -114,10 +114,11 @@ export default function DocsPage() {
           <SponsorSlot
             sponsor={titleSponsor}
             href="/sponsor/checkout/title"
-            label="Supported by"
+            label={titleSponsor ? "Sponsored" : "Title sponsor"}
             placeholder="Your brand"
+            placeholderTagline="A short one-line tagline about what you’re building."
             hint="Become the Title Sponsor · $49 for 3 months"
-            variant="pill"
+            variant="banner"
           />
         </div>
       </header>

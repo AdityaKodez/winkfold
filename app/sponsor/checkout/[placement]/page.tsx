@@ -34,8 +34,8 @@ export default async function SponsorCheckoutPage({ params }: PageProps<"/sponso
         </div>
         <p>
           {placement.id === "title"
-            ? "One-time payment for 3 months (no auto-renew). Your mark and name appear in the home hero, top of /docs and /library, and the README."
-            : `Monthly sponsorship, cancel anytime. Your mark and name appear above the fold on /library, beside ${placement.label}, and in /docs.`}
+            ? "One-time payment for 3 months (no auto-renew). Your mark, name, and tagline appear in the home hero, top of /docs and /library, and the README."
+            : `Monthly sponsorship, cancel anytime. Your mark, name, and tagline appear above the fold on /library, beside ${placement.label}, and in /docs.`}
         </p>
       </header>
       {booked
