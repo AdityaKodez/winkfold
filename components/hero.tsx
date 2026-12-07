@@ -1,15 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore
-} from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import { BlurReveal, BlurText } from "./blur-text";
 import InstallCommand from "./install-command";
 import PhysicsField, { type LaunchFace } from "./physics-field";
@@ -19,108 +12,125 @@ import "./hero.css";
 
 type Avatar = { id: string; pack?: string; name: string; src: string; still: string };
 
-const motionQuery = "(prefers-reduced-motion: reduce)";
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 const FACE_SPRING = { stiffness: 360, damping: 24, mass: 0.6 };
 const IMPACT_SPRING = { stiffness: 520, damping: 24, mass: 0.5 };
-const PACK_LABELS: Record<string, string> = {
-  doodles: "Doodles",
-  blocks: "Blocks",
-  profiles: "Profiles"
-};
 
 function getPackLabel(avatar: Avatar): string {
   const key = avatar.pack ?? avatar.id.split("/")[0] ?? "";
-  return PACK_LABELS[key] ?? (key ? key[0].toUpperCase() + key.slice(1) : "Avatar");
+  return key ? key[0].toUpperCase() + key.slice(1) : "Avatar";
 }
 
-function subscribeReducedMotion(callback: () => void) {
-  const media = window.matchMedia(motionQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-
-export default function Hero({ faces, pieces, packageName, titleSponsor }: {
+export default function Hero({
+  faces,
+  pieces,
+  packageName,
+  titleSponsor,
+}: {
   faces: Avatar[];
   pieces: Avatar[];
   packageName: string;
   titleSponsor: TitleSponsor | null;
 }) {
   const uid = useId().replace(/:/g, "");
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(motionQuery).matches,
-    () => false
-  );
+  const reducedMotion = useReducedMotion();
   const launchRef = useRef<LaunchFace | null>(null);
   const actionsRef = useRef<HTMLElement>(null);
+  const faceBtnRef = useRef<HTMLButtonElement>(null);
+  const actionsImpactRef = useRef<HTMLDivElement>(null);
   const impactResetRef = useRef<number | undefined>(undefined);
-  const [runawayId, setRunawayId] = useState<string | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const faceExitTimerRef = useRef<number | undefined>(undefined);
+  const springsRef = useRef<ReturnType<
+    typeof createSpringSystem<"rotate" | "x" | "y" | "scale" | "dip">
+  > | null>(null);
+
+  const [faceState, setFaceState] = useState<{
+    index: number;
+    departing: Avatar | null;
+    animated: boolean;
+  }>({ index: 0, departing: null, animated: false });
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceFocused, setFaceFocused] = useState(false);
-  const activeFace = faces[activeIndex] ?? faces[0];
+
+  const activeFace = faces[faceState.index] ?? faces[0];
   const showFaceTag = faceHovered || faceFocused;
 
-  // Smooth pointer-tracking tilt & peel spring for the inline headline avatar.
-  const faceRotateRaw = useMotionValue(-6);
-  const faceXRaw = useMotionValue(0);
-  const faceYRaw = useMotionValue(0);
-  const faceScaleRaw = useMotionValue(1);
-  const faceRotate = useSpring(faceRotateRaw, FACE_SPRING);
-  const faceX = useSpring(faceXRaw, FACE_SPRING);
-  const faceY = useSpring(faceYRaw, FACE_SPRING);
-  const faceScale = useSpring(faceScaleRaw, FACE_SPRING);
-
-  // Subtle 1–2.5px micro-dip when falling stickers bonk off the gooey CTA pill.
-  const actionsDipRaw = useMotionValue(0);
-  const actionsDip = useSpring(actionsDipRaw, IMPACT_SPRING);
-
-  const handleColliderImpact = useCallback(
-    (intensity: number) => {
-      if (reducedMotion) return;
-      actionsDipRaw.set(1.1 + intensity * 1.4);
+  useEffect(() => {
+    const sys = createSpringSystem(
+      {
+        rotate: { ...FACE_SPRING, initial: -6, precision: 0.01 },
+        x: { ...FACE_SPRING, initial: 0, precision: 0.01 },
+        y: { ...FACE_SPRING, initial: 0, precision: 0.01 },
+        scale: { ...FACE_SPRING, initial: 1, precision: 0.0005 },
+        dip: { ...IMPACT_SPRING, initial: 0, precision: 0.01 },
+      },
+      (v) => {
+        if (faceBtnRef.current) {
+          faceBtnRef.current.style.transform = `translate3d(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px, 0) rotate(${v.rotate.toFixed(2)}deg) scale(${v.scale.toFixed(4)})`;
+        }
+        if (actionsImpactRef.current) {
+          actionsImpactRef.current.style.transform =
+            v.dip === 0 ? "" : `translate3d(0, ${v.dip.toFixed(2)}px, 0)`;
+        }
+      }
+    );
+    springsRef.current = sys;
+    return () => {
+      sys.stop();
+      springsRef.current = null;
       window.clearTimeout(impactResetRef.current);
-      impactResetRef.current = window.setTimeout(() => {
-        actionsDipRaw.set(0);
-      }, 75);
-    },
-    [reducedMotion, actionsDipRaw]
-  );
-
-  useEffect(() => () => {
-    window.clearTimeout(impactResetRef.current);
+      window.clearTimeout(faceExitTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
     if (reducedMotion) {
-      faceRotateRaw.set(-6);
-      faceXRaw.set(0);
-      faceYRaw.set(0);
-      faceScaleRaw.set(1);
-      actionsDipRaw.set(0);
+      springsRef.current?.jump({ rotate: -6, x: 0, y: 0, scale: 1, dip: 0 });
     }
-  }, [reducedMotion, faceRotateRaw, faceXRaw, faceYRaw, faceScaleRaw, actionsDipRaw]);
+  }, [reducedMotion]);
+
+  const advanceFace = useCallback(
+    (runaway: boolean) => {
+      window.clearTimeout(faceExitTimerRef.current);
+      setFaceState((curr) => {
+        const nextIndex = (curr.index + 1) % faces.length;
+        const departing = runaway ? null : (faces[curr.index] ?? null);
+        return { index: nextIndex, departing, animated: true };
+      });
+      if (!runaway) {
+        faceExitTimerRef.current = window.setTimeout(
+          () => setFaceState((curr) => (curr.departing ? { ...curr, departing: null } : curr)),
+          reducedMotion ? 160 : 260
+        );
+      }
+    },
+    [faces, reducedMotion]
+  );
+
+  const handleColliderImpact = useCallback(
+    (intensity: number) => {
+      if (reducedMotion) return;
+      springsRef.current?.set("dip", 1.1 + intensity * 1.4);
+      window.clearTimeout(impactResetRef.current);
+      impactResetRef.current = window.setTimeout(() => {
+        springsRef.current?.set("dip", 0);
+      }, 75);
+    },
+    [reducedMotion]
+  );
 
   useEffect(() => {
     if (reducedMotion || showFaceTag || faces.length < 2) return;
-    const timer = window.setTimeout(
-      () => {
-        setRunawayId(null);
-        setActiveIndex((current) => (current + 1) % faces.length);
-      },
-      4000
-    );
+    const timer = window.setTimeout(() => advanceFace(false), 4000);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, reducedMotion, showFaceTag, faces.length]);
+  }, [faceState.index, reducedMotion, showFaceTag, faces.length, advanceFace]);
 
   useEffect(() => {
     if (faces.length < 2) return;
-    const next = faces[(activeIndex + 1) % faces.length];
+    const next = faces[(faceState.index + 1) % faces.length];
     const image = new window.Image();
     image.src = reducedMotion ? next.still : next.src;
-  }, [faces, activeIndex, reducedMotion]);
+  }, [faces, faceState.index, reducedMotion]);
 
   const gooGradH = `wf-goo-h-${uid}`;
   const gooEdgeTopH = `wf-goo-et-${uid}`;
@@ -156,51 +166,24 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
               {activeFace && (
                 <BlurReveal inline delay={0.3} y={10} blur={8}>
                   <span className="wf-inline-wrap">
-                    <AnimatePresence>
-                      {showFaceTag && (
-                        <motion.span
-                          className="wf-face-tag"
-                          aria-hidden="true"
-                          initial={
-                            reducedMotion
-                              ? { opacity: 0, x: "-50%" }
-                              : { opacity: 0, y: 4, x: "-50%", scale: 0.96 }
-                          }
-                          animate={
-                            reducedMotion
-                              ? { opacity: 1, x: "-50%" }
-                              : { opacity: 1, y: 0, x: "-50%", scale: 1 }
-                          }
-                          exit={
-                            reducedMotion
-                              ? { opacity: 0, x: "-50%" }
-                              : { opacity: 0, y: 3, x: "-50%", scale: 0.97 }
-                          }
-                          transition={{ duration: reducedMotion ? 0.12 : 0.16, ease: EASE_OUT }}
-                        >
-                          <AnimatePresence mode="wait" initial={false}>
-                            <motion.span
-                              key={activeFace.id}
-                              className="wf-face-tag-meta"
-                              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }}
-                              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
-                              transition={{ duration: 0.14, ease: EASE_OUT }}
-                            >
-                              <span className="wf-face-tag-pack">{getPackLabel(activeFace)}</span>
-                              <span className="wf-face-tag-dot">·</span>
-                              <span>{activeFace.name}</span>
-                            </motion.span>
-                          </AnimatePresence>
-                          <span className="wf-face-tag-sep" />
-                          <span className="wf-face-tag-cta">
-                            {reducedMotion ? "Click to swap" : "Click to toss"}
-                          </span>
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
+                    <span
+                      className="wf-face-tag"
+                      data-open={showFaceTag ? "true" : undefined}
+                      aria-hidden="true"
+                    >
+                      <span key={activeFace.id} className="wf-face-tag-meta">
+                        <span className="wf-face-tag-pack">{getPackLabel(activeFace)}</span>
+                        <span className="wf-face-tag-dot">·</span>
+                        <span>{activeFace.name}</span>
+                      </span>
+                      <span className="wf-face-tag-sep" />
+                      <span className="wf-face-tag-cta">
+                        {reducedMotion ? "Click to swap" : "Click to toss"}
+                      </span>
+                    </span>
 
-                    <motion.button
+                    <button
+                      ref={faceBtnRef}
                       type="button"
                       className="wf-inline-face"
                       aria-label={
@@ -208,17 +191,12 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
                           ? `Change inline avatar (${activeFace.name})`
                           : `Toss ${activeFace.name} avatar`
                       }
-                      style={
-                        reducedMotion
-                          ? { rotate: -6 }
-                          : { rotate: faceRotate, x: faceX, y: faceY, scale: faceScale }
-                      }
                       onPointerEnter={(event) => {
                         if (event.pointerType === "mouse") {
                           setFaceHovered(true);
                           if (!reducedMotion) {
-                            faceRotateRaw.set(0);
-                            faceScaleRaw.set(1.06);
+                            springsRef.current?.set("rotate", 0);
+                            springsRef.current?.set("scale", 1.06);
                           }
                         }
                       }}
@@ -227,72 +205,54 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
                         const rect = event.currentTarget.getBoundingClientRect();
                         const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
                         const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
-                        faceRotateRaw.set(nx * 7.5);
-                        faceXRaw.set(nx * 2.5);
-                        faceYRaw.set(ny * 2);
-                        faceScaleRaw.set(1.06);
+                        springsRef.current?.set("rotate", nx * 7.5);
+                        springsRef.current?.set("x", nx * 2.5);
+                        springsRef.current?.set("y", ny * 2);
+                        springsRef.current?.set("scale", 1.06);
                       }}
                       onPointerLeave={() => {
                         setFaceHovered(false);
                         if (!reducedMotion) {
-                          faceRotateRaw.set(-6);
-                          faceXRaw.set(0);
-                          faceYRaw.set(0);
-                          faceScaleRaw.set(1);
+                          springsRef.current?.set("rotate", -6);
+                          springsRef.current?.set("x", 0);
+                          springsRef.current?.set("y", 0);
+                          springsRef.current?.set("scale", 1);
                         }
                       }}
                       onPointerDown={() => {
-                        if (!reducedMotion) faceScaleRaw.set(0.95);
+                        if (!reducedMotion) springsRef.current?.set("scale", 0.95);
                       }}
                       onPointerUp={() => {
-                        if (!reducedMotion) faceScaleRaw.set(faceHovered ? 1.06 : 1);
+                        if (!reducedMotion) springsRef.current?.set("scale", faceHovered ? 1.06 : 1);
                       }}
                       onFocus={(event) => {
-                        if (event.currentTarget.matches(":focus-visible")) {
-                          setFaceFocused(true);
-                        }
+                        if (event.currentTarget.matches(":focus-visible")) setFaceFocused(true);
                       }}
                       onBlur={() => setFaceFocused(false)}
                       onClick={(event) => {
-                        if (faces.length > 1) {
-                          if (!reducedMotion && launchRef.current) {
-                            launchRef.current(activeFace, event.currentTarget);
-                            setRunawayId(activeFace.id);
-                          }
-                          setActiveIndex((current) => (current + 1) % faces.length);
-                        }
+                        if (faces.length <= 1) return;
+                        const tossed = !reducedMotion && Boolean(launchRef.current);
+                        if (tossed) launchRef.current!(activeFace, event.currentTarget);
+                        advanceFace(tossed);
                       }}
                     >
-                      <AnimatePresence mode="popLayout" initial={false} custom={runawayId}>
-                        <motion.picture
-                          key={activeFace.id}
-                          className="wf-face-picture"
-                          initial={
-                            reducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, y: "10%", scale: 0.92, filter: "blur(4px)" }
-                          }
-                          animate={
-                            reducedMotion
-                              ? { opacity: 1 }
-                              : { opacity: 1, y: "0%", scale: 1, filter: "blur(0px)" }
-                          }
-                          variants={{
-                            leave: (departingId: string | null) =>
-                              departingId === activeFace.id
-                                ? { opacity: 0, transition: { duration: 0 } }
-                                : reducedMotion
-                                  ? { opacity: 0 }
-                                  : { opacity: 0, y: "-10%", scale: 0.92, filter: "blur(4px)" }
-                          }}
-                          exit="leave"
-                          transition={{ duration: reducedMotion ? 0.14 : 0.24, ease: EASE_OUT }}
+                      {faceState.departing && (
+                        <picture
+                          key={`out-${faceState.departing.id}`}
+                          className="wf-face-picture wf-face-picture-out"
                         >
-                          <source media={motionQuery} srcSet={activeFace.still} />
-                          <img src={activeFace.src} alt="" draggable={false} />
-                        </motion.picture>
-                      </AnimatePresence>
-                    </motion.button>
+                          <source media={REDUCED_MOTION_QUERY} srcSet={faceState.departing.still} />
+                          <img src={faceState.departing.src} alt="" draggable={false} />
+                        </picture>
+                      )}
+                      <picture
+                        key={activeFace.id}
+                        className={`wf-face-picture${faceState.animated ? " wf-face-picture-in" : ""}`}
+                      >
+                        <source media={REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
+                        <img src={activeFace.src} alt="" draggable={false} />
+                      </picture>
+                    </button>
                   </span>
                 </BlurReveal>
               )}{" "}
@@ -309,10 +269,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
           </p>
 
           <BlurReveal delay={0.54} y={10} blur={8} className="wf-actions-wrap">
-            <motion.div
-              className="wf-actions-impact"
-              style={reducedMotion ? undefined : { y: actionsDip }}
-            >
+            <div ref={actionsImpactRef} className="wf-actions-impact">
               <nav
                 ref={actionsRef}
                 className="wf-actions"
@@ -338,13 +295,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
                 </Link>
 
                 <span className="wf-goo-bridge" aria-hidden="true">
-                  {/* Horizontal analytic metaball bridge (desktop/tablet) */}
-                  <svg
-                    className="wf-goo-svg wf-goo-svg-h"
-                    viewBox="0 0 32 44"
-                    width="32"
-                    height="44"
-                  >
+                  <svg className="wf-goo-svg wf-goo-svg-h" viewBox="0 0 32 44" width="32" height="44">
                     <defs>
                       <linearGradient id={gooGradH} x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="28%" className="wf-goo-stop-left" />
@@ -377,13 +328,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
                     />
                   </svg>
 
-                  {/* Vertical analytic metaball bridge (mobile stacked layout) */}
-                  <svg
-                    className="wf-goo-svg wf-goo-svg-v"
-                    viewBox="0 0 44 28"
-                    width="44"
-                    height="28"
-                  >
+                  <svg className="wf-goo-svg wf-goo-svg-v" viewBox="0 0 44 28" width="44" height="28">
                     <defs>
                       <linearGradient id={gooGradV} x1="0%" y1="0%" x2="0%" y2="100%">
                         <stop offset="28%" className="wf-goo-stop-left" />
@@ -404,7 +349,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: {
                   }
                 />
               </nav>
-            </motion.div>
+            </div>
           </BlurReveal>
         </div>
       </div>

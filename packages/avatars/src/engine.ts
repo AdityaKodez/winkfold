@@ -1,3 +1,4 @@
+import { PROFILES_BASE_RULES } from "./generated/profile-reactions.js";
 import type {
   AvatarId,
   AvatarMotion,
@@ -81,24 +82,35 @@ export function hashSeed(input: string): number {
 
 const SAFE_COLOR_RE =
   /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color-mix)\([^<>;"']+\)|[a-zA-Z]{3,24})$/;
+const XML_SPECIAL_RE = /[&<>"']/;
+const ID_UNSAFE_RE = /[^a-zA-Z0-9_-]/g;
 
 export function sanitizeCssColor(color: string | undefined): string | undefined {
   if (!color) return undefined;
   const normalized = normalizeColor(color);
+  // Fast-path common normalized #RRGGBB strings without invoking the full regex.
+  if (normalized.length === 7 && normalized.charCodeAt(0) === 35) {
+    let valid = true;
+    for (let i = 1; i < 7; i++) {
+      const c = normalized.charCodeAt(i);
+      if (!((c >= 48 && c <= 57) || (c >= 65 && c <= 70))) {
+        valid = false;
+        break;
+      }
+    }
+    if (valid) return normalized;
+  }
   return SAFE_COLOR_RE.test(normalized) ? normalized : undefined;
 }
 
 export function escapeXml(value: string): string {
+  if (!XML_SPECIAL_RE.test(value)) return value;
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-}
-
-function sanitizeIdToken(raw: string): string {
-  return raw.replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
 export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape {
@@ -110,10 +122,64 @@ export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape
 
 function resolveProfileSkinColor(paletteColor: string): string {
   const lum = relativeLuminance(paletteColor);
-  if (lum !== null && lum < 0.16) {
-    return tintColor(paletteColor, 0.42);
+  return lum !== null && lum < 0.16 ? tintColor(paletteColor, 0.42) : paletteColor;
+}
+
+// ── O(1) Pool Indexing ──────────────────────────────────────────────────────
+
+interface PoolIndex {
+  byId: Map<string, CompiledAvatar>;
+  bySlug: Map<string, CompiledAvatar>;
+  byVariant: Record<AvatarVariant, readonly CompiledAvatar[]>;
+}
+
+const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
+
+function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
+  let index = poolIndexCache.get(pool);
+  if (index) return index;
+
+  const byId = new Map<string, CompiledAvatar>();
+  const bySlug = new Map<string, CompiledAvatar>();
+  const all: CompiledAvatar[] = [];
+  const doodles: CompiledAvatar[] = [];
+  const blocks: CompiledAvatar[] = [];
+  const profiles: CompiledAvatar[] = [];
+  const bloom: CompiledAvatar[] = [];
+
+  for (let i = 0; i < pool.length; i++) {
+    const entry = pool[i];
+    const idLower = entry.id.toLowerCase();
+    const slugLower = entry.slug.toLowerCase();
+    byId.set(idLower, entry);
+    if (!bySlug.has(slugLower)) bySlug.set(slugLower, entry);
+    if (entry.pack === "doodles") {
+      doodles.push(entry);
+      all.push(entry);
+    } else if (entry.pack === "blocks") {
+      blocks.push(entry);
+      all.push(entry);
+    } else if (entry.pack === "profiles") {
+      profiles.push(entry);
+      all.push(entry);
+    } else if (entry.pack === "bloom") {
+      bloom.push(entry);
+    }
   }
-  return paletteColor;
+
+  index = {
+    byId,
+    bySlug,
+    byVariant: {
+      all: all.length > 0 ? all : pool,
+      doodles: doodles.length > 0 ? doodles : pool,
+      blocks: blocks.length > 0 ? blocks : pool,
+      profiles: profiles.length > 0 ? profiles : pool,
+      bloom: bloom.length > 0 ? bloom : pool,
+    },
+  };
+  poolIndexCache.set(pool, index);
+  return index;
 }
 
 export function resolveFromPool(
@@ -127,26 +193,22 @@ export function resolveFromPool(
     throw new Error("Winkfold avatar pool is empty.");
   }
 
+  const index = getPoolIndex(pool);
   const seed = options.name?.trim() || "Winkfold";
   const shape = resolveShape(options.shape, options.square);
 
   let item: CompiledAvatar | undefined;
   if (options.avatar) {
-    const query = options.avatar.trim().toLowerCase();
-    item =
-      pool.find((entry) => entry.id.toLowerCase() === query) ??
-      pool.find((entry) => entry.slug.toLowerCase() === query);
+    item = index.byId.get(options.avatar) ?? index.bySlug.get(options.avatar);
+    if (!item) {
+      const query = options.avatar.trim().toLowerCase();
+      item = index.byId.get(query) ?? index.bySlug.get(query);
+    }
   }
 
   if (!item) {
-    const filtered =
-      options.variant && options.variant !== "all"
-        ? pool.filter((entry) => entry.pack === options.variant)
-        // Bloom is opt-in so existing seeds keep their original avatar.
-        : pool.filter((entry) => entry.pack !== "bloom");
-    const candidates = filtered.length > 0 ? filtered : pool;
-    const index = hashSeed(seed) % candidates.length;
-    item = candidates[index] ?? candidates[0];
+    const candidates = index.byVariant[options.variant ?? "all"] ?? index.byVariant.all;
+    item = candidates[hashSeed(seed) % candidates.length] ?? candidates[0];
   }
 
   const palette = resolvePalette(options.colors);
@@ -154,11 +216,10 @@ export function resolveFromPool(
     ? palette[hashSeed(`${seed}::wf-color`) % palette.length]
     : undefined;
   const paletteColor = sanitizeCssColor(rawPaletteColor);
-  const explicitBg = sanitizeCssColor(options.background);
+  const backdropColor = sanitizeCssColor(options.background);
 
   let color = item.defaultBg;
   let inkColor = item.defaultInk;
-  const backdropColor = explicitBg;
 
   if (item.pack === "doodles") {
     color = paletteColor ?? item.defaultBg;
@@ -171,7 +232,7 @@ export function resolveFromPool(
     color = paletteColor ? resolveProfileSkinColor(paletteColor) : item.defaultBg;
   }
 
-  const effectiveViewBox =
+  const viewBox =
     item.pack === "profiles" && shape !== "auto"
       ? "8 8 104 104"
       : item.pack === "bloom" && shape !== "auto"
@@ -188,10 +249,26 @@ export function resolveFromPool(
     color,
     inkColor,
     backdropColor,
-    viewBox: effectiveViewBox,
+    viewBox,
     item,
   };
 }
+
+// ── Cached CSS Builder ──────────────────────────────────────────────────────
+
+const PACK_BASE_RULES: Record<AvatarPack, string> = {
+  doodles: "{R} [data-part]{transform-box:fill-box}",
+  bloom: "{R} [data-part]{transform-box:fill-box}",
+  blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
+  profiles: PROFILES_BASE_RULES,
+};
+
+interface CssCacheEntry {
+  slots: (string | undefined)[];
+  profileCss?: string;
+}
+
+const cssCache = new WeakMap<CompiledAvatar, CssCacheEntry>();
 
 export function buildAvatarCss(
   item: CompiledAvatar,
@@ -200,24 +277,33 @@ export function buildAvatarCss(
   reaction: ProfileReaction | null | undefined,
   profileReactionCss?: string
 ): string {
+  const hasReaction = Boolean(reaction);
+  const hasProfileCss = Boolean(profileReactionCss);
+  const motionCode = motion === "auto" ? 0 : motion === "hover" ? 1 : motion === "always" ? 2 : 3;
+  const slot = (motionCode << 3) | (interactive ? 4 : 0) | (hasReaction ? 2 : 0) | (hasProfileCss ? 1 : 0);
+
+  let entry = cssCache.get(item);
+  if (entry) {
+    const cached = entry.slots[slot];
+    if (cached !== undefined && (!hasProfileCss || entry.profileCss === profileReactionCss)) {
+      return cached;
+    }
+  }
+
   const rootSel = `[data-wf-id="${item.id}"]`;
   const parts: string[] = [];
 
-  const needsBase =
-    motion !== "off" || interactive || Boolean(reaction);
-
-  if (needsBase && item.baseRules) {
-    parts.push(item.baseRules.replaceAll("{R}", rootSel));
+  if (motion !== "off" || interactive || hasReaction) {
+    const base = PACK_BASE_RULES[item.pack] + (item.baseRules ?? "");
+    if (base) parts.push(base.replaceAll("{R}", rootSel));
   }
 
   if (motion === "always") {
-    const sel = `${rootSel}[data-wf-motion="always"]`;
-    parts.push(item.animRules.replaceAll("{S}", sel));
+    parts.push(item.animRules.replaceAll("{S}", `${rootSel}[data-wf-motion="always"]`));
     parts.push(item.keyframes);
   } else if (motion === "auto") {
-    const sel = `${rootSel}[data-wf-motion="auto"]`;
     parts.push(
-      `@media (prefers-reduced-motion:no-preference){${item.animRules.replaceAll("{S}", sel)}${item.keyframes}}`
+      `@media (prefers-reduced-motion:no-preference){${item.animRules.replaceAll("{S}", `${rootSel}[data-wf-motion="auto"]`)}${item.keyframes}}`
     );
   } else if (motion === "hover") {
     const sel = `${rootSel}[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])`;
@@ -243,15 +329,99 @@ export function buildAvatarCss(
     );
   }
 
-  if (item.pack === "profiles" && (interactive || reaction) && profileReactionCss) {
-    if (motion === "always") {
-      parts.push(profileReactionCss);
-    } else {
-      parts.push(`@media (prefers-reduced-motion:no-preference){${profileReactionCss}}`);
-    }
+  if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
+    parts.push(
+      motion === "always"
+        ? profileReactionCss
+        : `@media (prefers-reduced-motion:no-preference){${profileReactionCss}}`
+    );
   }
 
-  return parts.join("");
+  const css = parts.join("");
+  if (!entry) {
+    entry = { slots: new Array(32) };
+    cssCache.set(item, entry);
+  }
+  if (hasProfileCss) entry.profileCss = profileReactionCss;
+  entry.slots[slot] = css;
+  return css;
+}
+
+// ── Single-Pass Pre-Compiled Body Templates ─────────────────────────────────
+
+const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL)__/g;
+const TOKEN_IDS: Record<string, number> = {
+  BLOB: 0,
+  BG: 1,
+  SKIN: 2,
+  INK: 3,
+  RX: 4,
+  CLIP: 5,
+  CLIP_SHAPE: 6,
+  ART_ID: 7,
+  FRAMED_FILL: 8,
+};
+
+interface CompiledTemplate {
+  parts: string[];
+  tokens: number[];
+}
+
+interface BodyVariants {
+  base: CompiledTemplate;
+  framedCircle?: CompiledTemplate;
+  framedBox?: CompiledTemplate;
+}
+
+const bodyTemplateCache = new WeakMap<CompiledAvatar, BodyVariants>();
+
+function compileTemplate(markup: string): CompiledTemplate {
+  const parts: string[] = [];
+  const tokens: number[] = [];
+  let lastIndex = 0;
+  TOKEN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = TOKEN_RE.exec(markup)) !== null) {
+    parts.push(markup.slice(lastIndex, match.index));
+    tokens.push(TOKEN_IDS[match[1]]);
+    lastIndex = match.index + match[0].length;
+  }
+  parts.push(markup.slice(lastIndex));
+  return { parts, tokens };
+}
+
+function getBodyVariants(item: CompiledAvatar): BodyVariants {
+  let variants = bodyTemplateCache.get(item);
+  if (variants) return variants;
+
+  const base = compileTemplate(item.body);
+  let framedCircle: CompiledTemplate | undefined;
+  let framedBox: CompiledTemplate | undefined;
+
+  if (item.pack === "profiles" && (item.hideHeadwearOnFramed || item.framedHair)) {
+    const circleSrc = item.hideHeadwearOnFramed
+      ? item.body.replace(/<g data-layer="headwear">[\s\S]*?<\/g>/, "")
+      : item.body;
+    if (item.hideHeadwearOnFramed) framedCircle = compileTemplate(circleSrc);
+
+    const boxSrc = item.framedHair
+      ? circleSrc.replace(/<g data-layer="hair">[\s\S]*?<\/g>/, `<g data-layer="hair">${item.framedHair}</g>`)
+      : circleSrc;
+    framedBox = boxSrc === circleSrc ? framedCircle : compileTemplate(boxSrc);
+  }
+
+  variants = { base, framedCircle, framedBox };
+  bodyTemplateCache.set(item, variants);
+  return variants;
+}
+
+function renderTemplate(tpl: CompiledTemplate, values: readonly string[]): string {
+  const { parts, tokens } = tpl;
+  let out = parts[0];
+  for (let i = 0; i < tokens.length; i++) {
+    out += values[tokens[i]] + parts[i + 1];
+  }
+  return out;
 }
 
 export function buildAvatarSvg(
@@ -267,10 +437,9 @@ export function buildAvatarSvg(
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
   const isBoxFramed = shape === "squircle" || shape === "square";
 
-  const uniqueToken = sanitizeIdToken(
-    options.idPrefix ||
-      `wf-${hashSeed(`${item.id}:${resolved.seed}:${shape}:${color}`).toString(36)}`
-  );
+  const uniqueToken = options.idPrefix
+    ? options.idPrefix.replace(ID_UNSAFE_RE, "")
+    : `wf-${hashSeed(`${item.id}:${resolved.seed}:${shape}:${color}`).toString(36)}`;
   const clipId = `${uniqueToken}-head`;
   const frameClipId = `${uniqueToken}-frame`;
 
@@ -292,38 +461,33 @@ export function buildAvatarSvg(
       clipShape = '<rect x="8" y="8" width="104" height="104"/>';
     }
   } else if (item.pack === "bloom") {
-    if (shape === "circle") {
-      clipShape = '<circle cx="64" cy="64" r="54"/>';
-    } else if (shape === "squircle") {
-      clipShape = '<rect x="10" y="10" width="108" height="108" rx="26"/>';
-    } else if (shape === "square") {
-      clipShape = '<rect x="10" y="10" width="108" height="108"/>';
-    } else {
-      clipShape = item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>';
-    }
+    clipShape =
+      shape === "circle"
+        ? '<circle cx="64" cy="64" r="54"/>'
+        : shape === "squircle"
+          ? '<rect x="10" y="10" width="108" height="108" rx="26"/>'
+          : shape === "square"
+            ? '<rect x="10" y="10" width="108" height="108"/>'
+            : (item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>');
   }
 
-  let body = item.body
-    .replaceAll("__BLOB__", blobMarkup)
-    .replaceAll("__BG__", color)
-    .replaceAll("__SKIN__", color)
-    .replaceAll("__INK__", inkColor ?? item.defaultInk ?? "#22204F")
-    .replaceAll("__RX__", shape === "auto" ? "26" : "0")
-    .replaceAll("__CLIP__", clipId)
-    .replaceAll("__CLIP_SHAPE__", clipShape)
-    .replaceAll("__ART_ID__", uniqueToken)
-    .replaceAll("__FRAMED_FILL__", isBoxFramed && item.framedFill ? item.framedFill : "");
+  const variants = getBodyVariants(item);
+  const tpl =
+    item.pack === "profiles" && shape !== "auto"
+      ? (isBoxFramed ? variants.framedBox ?? variants.base : variants.framedCircle ?? variants.base)
+      : variants.base;
 
-  if (item.pack === "profiles" && shape !== "auto" && item.hideHeadwearOnFramed) {
-    body = body.replace(/<g data-layer="headwear">[\s\S]*?<\/g>/, "");
-  }
-
-  if (item.pack === "profiles" && isBoxFramed && item.framedHair) {
-    body = body.replace(
-      /<g data-layer="hair">[\s\S]*?<\/g>/,
-      `<g data-layer="hair">${item.framedHair}</g>`
-    );
-  }
+  const body = renderTemplate(tpl, [
+    blobMarkup,
+    color,
+    color,
+    inkColor ?? item.defaultInk ?? "#22204F",
+    shape === "auto" ? "26" : "0",
+    clipId,
+    clipShape,
+    uniqueToken,
+    isBoxFramed && item.framedFill ? item.framedFill : "",
+  ]);
 
   let innerMarkup = body;
 
@@ -345,8 +509,7 @@ export function buildAvatarSvg(
         `<defs><clipPath id="${frameClipId}">${shapeEl}</clipPath></defs>` +
         `<g clip-path="url(#${frameClipId})">` +
         `<rect x="0" y="0" width="100" height="100" fill="${color}"/>` +
-        `<g transform="translate(-5 -5) scale(1.1)">${body}</g>` +
-        `</g>`;
+        `<g transform="translate(-5 -5) scale(1.1)">${body}</g></g>`;
     }
   } else if (item.pack === "blocks") {
     if (shape === "circle") {
@@ -370,28 +533,18 @@ export function buildAvatarSvg(
           : shape === "squircle"
             ? '<rect x="8" y="8" width="104" height="104" rx="25"/>'
             : '<rect x="8" y="8" width="104" height="104"/>';
-      const topBackdrop =
-        backdropColor
-          ? `<rect x="8" y="8" width="104" height="104" fill="${backdropColor}"/>`
-          : item.topFill
-            ? `<rect x="8" y="8" width="104" height="104" fill="${item.topFill}"/>`
-            : "";
-      const framedOverlay = item.framedOverlay ?? "";
+      const fill = backdropColor || item.topFill;
+      const topBackdrop = fill ? `<rect x="8" y="8" width="104" height="104" fill="${fill}"/>` : "";
       innerMarkup =
         `<defs><clipPath id="${frameClipId}">${shapeEl}</clipPath></defs>` +
-        `<g clip-path="url(#${frameClipId})">${topBackdrop}${body}${framedOverlay}</g>`;
+        `<g clip-path="url(#${frameClipId})">${topBackdrop}${body}${item.framedOverlay ?? ""}</g>`;
     }
   } else if (item.pack === "bloom" && backdropColor) {
-    if (shape === "auto") {
-      innerMarkup = `<circle cx="64" cy="64" r="64" fill="${backdropColor}"/>${body}`;
-    } else {
-      innerMarkup =
-        `<defs><clipPath id="${frameClipId}">${clipShape}</clipPath></defs>` +
-        `<g clip-path="url(#${frameClipId})">` +
-        `<rect x="10" y="10" width="108" height="108" fill="${backdropColor}"/>` +
-        `${body}` +
-        `</g>`;
-    }
+    innerMarkup =
+      shape === "auto"
+        ? `<circle cx="64" cy="64" r="64" fill="${backdropColor}"/>${body}`
+        : `<defs><clipPath id="${frameClipId}">${clipShape}</clipPath></defs>` +
+          `<g clip-path="url(#${frameClipId})"><rect x="10" y="10" width="108" height="108" fill="${backdropColor}"/>${body}</g>`;
   }
 
   const css = embedStyles ? buildAvatarCss(item, motion, interactive, reaction, profileReactionCss) : "";
@@ -402,19 +555,15 @@ export function buildAvatarSvg(
     "data-wf-motion": motion,
     "data-wf-shape": shape,
   };
-  if (interactive) {
-    dataAttributes["data-wf-interactive"] = "true";
-  }
-  if (reaction) {
-    dataAttributes["data-pa-reaction"] = reaction;
-  }
+  if (interactive) dataAttributes["data-wf-interactive"] = "true";
+  if (reaction) dataAttributes["data-pa-reaction"] = reaction;
 
-  let titleText: string | undefined;
-  if (typeof options.title === "string" && options.title.trim()) {
-    titleText = options.title.trim();
-  } else if (options.title === true) {
-    titleText = options.name?.trim() || item.name;
-  }
+  const titleText =
+    typeof options.title === "string"
+      ? options.title.trim() || undefined
+      : options.title === true
+        ? options.name?.trim() || item.name
+        : undefined;
 
   return {
     resolved,
@@ -427,42 +576,28 @@ export function buildAvatarSvg(
   };
 }
 
+export function serializeBuiltSvg(built: BuiltAvatarSvg, size: number | string = 40): string {
+  const sizeAttr = typeof size === "number" ? String(size) : escapeXml(String(size));
+  const titleAttr = built.titleText
+    ? ` role="img" aria-label="${escapeXml(built.titleText)}"`
+    : ' aria-hidden="true"';
+  const classAttr = built.rootClass ? ` class="${built.rootClass}"` : "";
+  let dataStr = "";
+  for (const [key, value] of Object.entries(built.dataAttributes)) {
+    dataStr += ` ${key}="${escapeXml(value)}"`;
+  }
+  const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
+  const styleTag = built.css ? `<style>${built.css}</style>` : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${built.viewBox}" width="${sizeAttr}" height="${sizeAttr}" fill="none"${titleAttr}${classAttr}${dataStr}>${titleTag}${styleTag}${built.innerMarkup}</svg>`;
+}
+
 export function renderSvgFromPool(
   pool: readonly CompiledAvatar[],
   options: AvatarBaseOptions = {},
   profileReactionCss?: string
 ): string {
-  const built = buildAvatarSvg(pool, options, profileReactionCss);
-  const size = options.size ?? 40;
-  const sizeAttr = typeof size === "number" ? String(size) : escapeXml(String(size));
-
-  const attrs: string[] = [
-    'xmlns="http://www.w3.org/2000/svg"',
-    `viewBox="${built.viewBox}"`,
-    `width="${sizeAttr}"`,
-    `height="${sizeAttr}"`,
-    'fill="none"',
-  ];
-
-  if (built.titleText) {
-    attrs.push('role="img"');
-    attrs.push(`aria-label="${escapeXml(built.titleText)}"`);
-  } else {
-    attrs.push('aria-hidden="true"');
-  }
-
-  if (built.rootClass) {
-    attrs.push(`class="${built.rootClass}"`);
-  }
-
-  for (const [key, value] of Object.entries(built.dataAttributes)) {
-    attrs.push(`${key}="${escapeXml(value)}"`);
-  }
-
-  const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-  const styleTag = built.css ? `<style>${built.css}</style>` : "";
-
-  return `<svg ${attrs.join(" ")}>${titleTag}${styleTag}${built.innerMarkup}</svg>`;
+  return serializeBuiltSvg(buildAvatarSvg(pool, options, profileReactionCss), options.size);
 }
 
 export function toSvgDataUri(svgMarkup: string): string {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CopyIcon } from "./icons";
 
 export default function InstallCommand({
   packageName,
@@ -57,13 +58,7 @@ export default function InstallCommand({
           </code>
           <span className="wf-copy-badge" aria-hidden="true">
             <span className="wf-copy-icon">
-              <svg className="wf-copy-sheets" viewBox="0 0 18 18" fill="none">
-                <rect x="6" y="6" width="9" height="9" rx="1.75" />
-                <path d="M11.5 3.75A1.75 1.75 0 0 0 9.75 2H4a2 2 0 0 0-2 2v5.75a1.75 1.75 0 0 0 1.75 1.75" />
-              </svg>
-              <svg className="wf-copy-check" viewBox="0 0 18 18" fill="none">
-                <path d="m4 9.25 3.25 3.25L14 5.75" />
-              </svg>
+              <CopyIcon sheetsClass="wf-copy-sheets" checkClass="wf-copy-check" />
             </span>
           </span>
         </span>

@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import { PACKS } from "@/lib/avatar-packs";
 import { isManuallyBooked, sponsorPaymentMode } from "@/lib/sponsor-payments";
-import type { SponsorPlacementId } from "@/lib/sponsor-placements";
+import { normalizeWebsiteUrl, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import {
   hiddenBookingIds,
   isSponsorActive,
@@ -40,6 +40,11 @@ export type PaidBooking = {
 
 export type Booking = PaidBooking | LegacyPendingBooking;
 type Bookings = Record<string, Booking | undefined>;
+
+export type LiveSponsors = {
+  titleSponsor: TitleSponsor | null;
+  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
+};
 
 export type UnmatchedSponsorPayment = {
   reason: string;
@@ -111,39 +116,24 @@ export function addCalendarMonths(timestampMs: number, months: number): number {
   );
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isFiniteNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 export function isBookingActive(booking: unknown, now = Date.now()): booking is PaidBooking {
   if (!isRecord(booking) || booking.state !== "paid") return false;
-  if (booking.endsAt !== undefined) {
-    return typeof booking.endsAt === "number" && Number.isFinite(booking.endsAt) && booking.endsAt > now;
-  }
+  if (booking.endsAt !== undefined) return isFiniteNum(booking.endsAt) && booking.endsAt > now;
   if (booking.subscriptionStatus === "on_hold" || booking.subscriptionStatus === "past_due") {
-    const graceActive =
-      typeof booking.graceEndsAt === "number" &&
-      Number.isFinite(booking.graceEndsAt) &&
-      booking.graceEndsAt > now;
-    const paidActive =
-      typeof booking.paidThroughAt === "number" &&
-      Number.isFinite(booking.paidThroughAt) &&
-      booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
-    return graceActive || paidActive;
+    return (
+      (isFiniteNum(booking.graceEndsAt) && booking.graceEndsAt > now) ||
+      (isFiniteNum(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now)
+    );
   }
   if (booking.paidThroughAt !== undefined) {
-    return (
-      typeof booking.paidThroughAt === "number" &&
-      Number.isFinite(booking.paidThroughAt) &&
-      booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now
-    );
+    return isFiniteNum(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
   }
   if (booking.paidAt !== undefined) {
-    return (
-      typeof booking.paidAt === "number" &&
-      Number.isFinite(booking.paidAt) &&
-      addCalendarMonths(booking.paidAt, 1) + SUBSCRIPTION_GRACE_PERIOD_MS > now
-    );
+    return isFiniteNum(booking.paidAt) && addCalendarMonths(booking.paidAt, 1) + SUBSCRIPTION_GRACE_PERIOD_MS > now;
   }
   return false;
 }
@@ -154,23 +144,10 @@ function bookingKey(id: SponsorPlacementId) {
   return `${mode}/${id}`;
 }
 
-function safeSponsorHref(value: unknown): Sponsor["href"] | undefined {
-  if (typeof value !== "string") return undefined;
-  try {
-    const url = new URL(value);
-    if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
-      return url.href as Sponsor["href"];
-    }
-  } catch {
-    return undefined;
-  }
-}
-
 function logoPathToUrl(logoPath: unknown): `/${string}` | undefined {
   if (typeof logoPath !== "string" || !logoPath.startsWith("logos/")) return undefined;
   const file = logoPath.slice("logos/".length);
-  if (!logoFilePattern.test(file)) return undefined;
-  return `/api/sponsor-logo/${file}`;
+  return logoFilePattern.test(file) ? `/api/sponsor-logo/${file}` : undefined;
 }
 
 function bookingToSponsor(booking: unknown): Sponsor | undefined {
@@ -178,16 +155,12 @@ function bookingToSponsor(booking: unknown): Sponsor | undefined {
     if (!isRecord(booking)) return undefined;
     const id = typeof booking.id === "string" ? booking.id : "";
     if (!id || hiddenBookingIds.includes(id)) return undefined;
-    const href = safeSponsorHref(booking.website);
+    const href = normalizeWebsiteUrl(booking.website, { requireScheme: true, requireDot: false });
     const name = typeof booking.company === "string" ? booking.company.trim() : "";
     if (!href || !name) return undefined;
-    const tagline =
-      typeof booking.tagline === "string" ? booking.tagline.trim() || undefined : undefined;
+    const tagline = typeof booking.tagline === "string" ? booking.tagline.trim() || undefined : undefined;
     const logo = logoPathToUrl(booking.logoPath);
-    const endsAt =
-      typeof booking.endsAt === "number" && Number.isFinite(booking.endsAt)
-        ? new Date(booking.endsAt).toISOString().slice(0, 10)
-        : undefined;
+    const endsAt = isFiniteNum(booking.endsAt) ? new Date(booking.endsAt).toISOString().slice(0, 10) : undefined;
     return { name, href, logo, tagline, endsAt };
   } catch {
     return undefined;
@@ -222,14 +195,10 @@ async function readBookings(options?: { revalidateSeconds?: number }) {
     throw new Error("Invalid GitHub sponsor records");
   }
   const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
-  if (!isRecord(bookings)) {
-    throw new Error("Invalid GitHub sponsor records");
-  }
+  if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
   const typedBookings = bookings as Bookings;
   const mode = sponsorPaymentMode();
-  if (mode) {
-    lastGoodBookingsByMode.set(mode, typedBookings);
-  }
+  if (mode) lastGoodBookingsByMode.set(mode, typedBookings);
   return { bookings: typedBookings, sha: file.sha };
 }
 
@@ -254,9 +223,7 @@ export async function updateSponsorBooking(
     const { bookings, sha } = await readBookings();
     const current = bookings[key];
     const next = update(current);
-    if (!next || next === current) {
-      return { previous: current, booking: current, updated: false };
-    }
+    if (!next || next === current) return { previous: current, booking: current, updated: false };
 
     const updatedBookings: Bookings = { ...bookings, [key]: next };
     const content = Buffer.from(JSON.stringify(updatedBookings, null, 2) + "\n").toString("base64");
@@ -266,9 +233,7 @@ export async function updateSponsorBooking(
     });
     if (response.ok) {
       const mode = sponsorPaymentMode();
-      if (mode) {
-        lastGoodBookingsByMode.set(mode, updatedBookings);
-      }
+      if (mode) lastGoodBookingsByMode.set(mode, updatedBookings);
       return { previous: current, booking: next, updated: true };
     }
     if (response.status !== 409) {
@@ -327,9 +292,7 @@ export async function recordUnmatchedSponsorPayment(record: UnmatchedSponsorPaym
       });
       return;
     }
-    if (response.status === 409 || response.status === 422) {
-      return;
-    }
+    if (response.status === 409 || response.status === 422) return;
     throw new Error(`GitHub reconciliation record could not be written (${response.status})`);
   }
 }
@@ -343,7 +306,6 @@ export async function saveSponsorLogo(path: string, content: string): Promise<bo
   if (response.status !== 409 && response.status !== 422) {
     throw new Error(`GitHub sponsor logo could not be written (${response.status})`);
   }
-
   const existing = await githubContents(path, { method: "HEAD" });
   if (existing.ok) return true;
   throw new Error(`GitHub sponsor logo could not be checked (${existing.status})`);
@@ -361,13 +323,8 @@ export async function readSponsorLogoFile(file: string): Promise<SponsorLogoResu
       return { status: "unavailable" };
     }
     const ext = file.split(".").pop()?.toLowerCase();
-    const contentType =
-      ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
-    return {
-      status: "ok",
-      bytes: Buffer.from(payload.content, "base64"),
-      contentType,
-    };
+    const contentType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    return { status: "ok", bytes: Buffer.from(payload.content, "base64"), contentType };
   } catch (error) {
     console.error("Could not read sponsor logo from GitHub", error);
     return { status: "unavailable" };
@@ -380,78 +337,71 @@ export function revalidateSponsorPages(placementId?: SponsorPlacementId) {
   revalidatePath("/docs");
   revalidatePath("/library");
   revalidatePath("/sponsor");
-  if (placementId) {
-    revalidatePath(`/sponsor/checkout/${placementId}`);
-  } else {
-    revalidatePath("/sponsor/checkout/[placement]", "page");
-  }
+  if (placementId) revalidatePath(`/sponsor/checkout/${placementId}`);
+  else revalidatePath("/sponsor/checkout/[placement]", "page");
 }
 
-function resolveSponsorsFromBookings(
-  bookings: Bookings,
-  manualTitle: TitleSponsor | null,
-  manualPacks: Partial<Record<AvatarPack, Sponsor>>,
-  now: number
-) {
-  let resolvedTitle = manualTitle;
-  const resolvedPacks: Partial<Record<AvatarPack, Sponsor>> = { ...manualPacks };
-
-  if (!resolvedTitle) {
-    try {
-      const booking = bookings[bookingKey("title")];
-      if (isBookingActive(booking, now)) {
-        resolvedTitle = bookingToSponsor(booking) ?? null;
-      }
-    } catch {
-      // Ignore a malformed title booking so other placements still render.
-    }
-  }
-
-  for (const pack of PACKS) {
-    if (resolvedPacks[pack.id]) continue;
-    try {
-      const booking = bookings[bookingKey(pack.id)];
-      if (isBookingActive(booking, now)) {
-        const mapped = bookingToSponsor(booking);
-        if (mapped) resolvedPacks[pack.id] = mapped;
-      }
-    } catch {
-      // Validate each pack record independently.
-    }
-  }
-
-  return { titleSponsor: resolvedTitle, packSponsors: resolvedPacks };
-}
-
-export async function getLiveSponsors(): Promise<{
-  titleSponsor: TitleSponsor | null;
-  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
-}> {
-  const now = Date.now();
-  const manualTitle = isSponsorActive(manualTitleSponsor, now) ? manualTitleSponsor : null;
-  const manualPacks: Partial<Record<AvatarPack, Sponsor>> = {};
+function getManualSponsors(now: number): LiveSponsors {
+  const titleSponsor = isSponsorActive(manualTitleSponsor, now) ? manualTitleSponsor : null;
+  const packSponsors: Partial<Record<AvatarPack, Sponsor>> = {};
   for (const pack of PACKS) {
     const manual = manualPackSponsors[pack.id];
-    if (isSponsorActive(manual, now)) {
-      manualPacks[pack.id] = manual;
+    if (isSponsorActive(manual, now)) packSponsors[pack.id] = manual;
+  }
+  return { titleSponsor, packSponsors };
+}
+
+function resolveSponsorsFromBookings(bookings: Bookings, manual: LiveSponsors, now: number): LiveSponsors {
+  let titleSponsor = manual.titleSponsor;
+  const packSponsors: Partial<Record<AvatarPack, Sponsor>> = { ...manual.packSponsors };
+
+  if (!titleSponsor) {
+    const booking = bookings[bookingKey("title")];
+    if (isBookingActive(booking, now)) titleSponsor = bookingToSponsor(booking) ?? null;
+  }
+  for (const pack of PACKS) {
+    if (packSponsors[pack.id]) continue;
+    const booking = bookings[bookingKey(pack.id)];
+    if (isBookingActive(booking, now)) {
+      const mapped = bookingToSponsor(booking);
+      if (mapped) packSponsors[pack.id] = mapped;
     }
   }
+  return { titleSponsor, packSponsors };
+}
 
-  const mode = sponsorPaymentMode();
-  if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) {
-    return { titleSponsor: manualTitle, packSponsors: manualPacks };
+function evaluateAvailability(
+  placements: readonly SponsorPlacementId[],
+  bookings: Bookings | null,
+  now: number
+): SponsorAvailabilityResult {
+  const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
+  for (const id of placements) {
+    if (isManuallyBooked(id)) {
+      states[id] = { status: "booked" };
+    } else if (!bookings) {
+      states[id] = { status: "unknown" };
+    } else {
+      const booking = bookings[bookingKey(id)];
+      states[id] = isBookingActive(booking, now) ? { status: "booked" } : { status: "open" };
+    }
   }
+  return { ok: bookings !== null, states };
+}
+
+export async function getLiveSponsors(): Promise<LiveSponsors> {
+  const now = Date.now();
+  const manual = getManualSponsors(now);
+  const mode = sponsorPaymentMode();
+  if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) return manual;
 
   try {
     const { bookings } = await readBookings({ revalidateSeconds: 300 });
-    return resolveSponsorsFromBookings(bookings, manualTitle, manualPacks, now);
+    return resolveSponsorsFromBookings(bookings, manual, now);
   } catch (error) {
     console.error("Could not load live sponsors from GitHub", error);
     const cached = lastGoodBookingsByMode.get(mode);
-    if (cached) {
-      return resolveSponsorsFromBookings(cached, manualTitle, manualPacks, now);
-    }
-    return { titleSponsor: manualTitle, packSponsors: manualPacks };
+    return cached ? resolveSponsorsFromBookings(cached, manual, now) : manual;
   }
 }
 
@@ -460,36 +410,31 @@ export async function getSponsorAvailability(
   options?: {
     fresh?: boolean;
   }
-): Promise<SponsorAvailabilityResult> {
-  const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
-  for (const id of placements) {
-    states[id] = isManuallyBooked(id) ? { status: "booked" } : { status: "open" };
-  }
-
+): Promise<SponsorAvailabilityResult & { liveSponsors: LiveSponsors }> {
+  const now = Date.now();
+  const manual = getManualSponsors(now);
   const mode = sponsorPaymentMode();
   if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) {
-    return { ok: true, states };
+    const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
+    for (const id of placements) {
+      states[id] = isManuallyBooked(id) ? { status: "booked" } : { status: "open" };
+    }
+    return { ok: true, states, liveSponsors: manual };
   }
 
   try {
-    const { bookings } = await readBookings(
-      options?.fresh ? undefined : { revalidateSeconds: 300 }
-    );
-    const now = Date.now();
-    for (const id of placements) {
-      if (states[id].status === "booked") continue;
-      const booking = bookings[bookingKey(id)];
-      states[id] = isBookingActive(booking, now) ? { status: "booked" } : { status: "open" };
-    }
-    return { ok: true, states };
+    const { bookings } = await readBookings(options?.fresh ? undefined : { revalidateSeconds: 300 });
+    return {
+      ...evaluateAvailability(placements, bookings, now),
+      liveSponsors: resolveSponsorsFromBookings(bookings, manual, now),
+    };
   } catch (error) {
     console.error("Could not load sponsor placement availability", error);
-    for (const id of placements) {
-      if (states[id].status !== "booked") {
-        states[id] = { status: "unknown" };
-      }
-    }
-    return { ok: false, states };
+    const cached = lastGoodBookingsByMode.get(mode);
+    return {
+      ...evaluateAvailability(placements, null, now),
+      liveSponsors: cached ? resolveSponsorsFromBookings(cached, manual, now) : manual,
+    };
   }
 }
 

@@ -14,7 +14,6 @@ import type {
   AvatarMotion,
   AvatarShape,
   AvatarVariant,
-  CompiledAvatar,
 } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
 import { createAvatarComponent } from "./avatar-renderer.js";
@@ -50,6 +49,8 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   ringColor?: string;
   /** Ring width in pixels. Defaults to 2. */
   ringWidth?: number;
+  /** Set to false when the page supplies avatar animation CSS in a stylesheet. */
+  embedStyles?: boolean;
 }
 
 function shapeRadius(shape: AvatarShape, size: number): string {
@@ -150,7 +151,6 @@ function OverflowDisclosure({ names, count, badgeStyle }: {
 }
 
 export function createAvatarGroupComponent(
-  pool: readonly CompiledAvatar[],
   AvatarComp: ReturnType<typeof createAvatarComponent>
 ) {
   function AvatarGroup({
@@ -165,6 +165,7 @@ export function createAvatarGroupComponent(
     interactive = false,
     ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2,
+    embedStyles = true,
     className,
     style,
     ...rest
@@ -214,8 +215,6 @@ export function createAvatarGroupComponent(
       fontFamily: "inherit",
     };
 
-    void pool;
-
     return (
       <div
         role="group"
@@ -244,6 +243,7 @@ export function createAvatarGroupComponent(
                 shape={shape}
                 motion={motion}
                 interactive={interactive}
+                embedStyles={embedStyles}
                 title={item.title ?? item.name}
                 style={frameStyle}
                 {...(interactive && {

@@ -1,20 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import type { SponsorPlacementId } from "@/lib/sponsor-placements";
+import {
+  normalizeWebsiteUrl,
+  SPONSOR_EMAIL_RE,
+  type SponsorPlacementId,
+} from "@/lib/sponsor-placements";
 
 type TextFieldName = "company" | "website" | "tagline" | "name" | "email";
 type FieldName = TextFieldName | "logo";
 type DraftFields = Record<TextFieldName, string>;
 
 const DRAFT_STORAGE_KEY = "winkfold-sponsor-draft";
-const EMPTY_DRAFT: DraftFields = {
-  company: "",
-  website: "",
-  tagline: "",
-  name: "",
-  email: "",
-};
+const EMPTY_DRAFT: DraftFields = { company: "", website: "", tagline: "", name: "", email: "" };
+const VALID_FIELDS = new Set<FieldName>(["company", "website", "tagline", "logo", "name", "email"]);
 
 const draftListeners = new Set<() => void>();
 let cachedRaw: string | null = null;
@@ -24,13 +23,13 @@ let storageWriteFailed = false;
 
 function normalizeDraft(value: unknown): DraftFields {
   if (!value || typeof value !== "object") return EMPTY_DRAFT;
-  const record = value as Record<string, unknown>;
+  const r = value as Record<string, unknown>;
   return {
-    company: typeof record.company === "string" ? record.company : "",
-    website: typeof record.website === "string" ? record.website : "",
-    tagline: typeof record.tagline === "string" ? record.tagline : "",
-    name: typeof record.name === "string" ? record.name : "",
-    email: typeof record.email === "string" ? record.email : "",
+    company: typeof r.company === "string" ? r.company : "",
+    website: typeof r.website === "string" ? r.website : "",
+    tagline: typeof r.tagline === "string" ? r.tagline : "",
+    name: typeof r.name === "string" ? r.name : "",
+    email: typeof r.email === "string" ? r.email : "",
   };
 }
 
@@ -38,15 +37,11 @@ function getDraftSnapshot(): DraftFields {
   if (storageWriteFailed) return cachedDraft;
   try {
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (!draftInitialized) {
+    if (!draftInitialized || raw !== cachedRaw) {
       draftInitialized = true;
       cachedRaw = raw;
       cachedDraft = raw ? normalizeDraft(JSON.parse(raw)) : EMPTY_DRAFT;
-      return cachedDraft;
     }
-    if (raw === cachedRaw) return cachedDraft;
-    cachedRaw = raw;
-    cachedDraft = raw ? normalizeDraft(JSON.parse(raw)) : EMPTY_DRAFT;
     return cachedDraft;
   } catch {
     draftInitialized = true;
@@ -55,18 +50,13 @@ function getDraftSnapshot(): DraftFields {
   }
 }
 
-function getServerDraftSnapshot(): DraftFields {
-  return EMPTY_DRAFT;
-}
+const getServerDraftSnapshot = (): DraftFields => EMPTY_DRAFT;
 
 function subscribeDraft(listener: () => void) {
   draftListeners.add(listener);
-  function onStorage(event: StorageEvent) {
-    if (storageWriteFailed) return;
-    if (event.key === null || event.key === DRAFT_STORAGE_KEY) {
-      listener();
-    }
-  }
+  const onStorage = (event: StorageEvent) => {
+    if (!storageWriteFailed && (event.key === null || event.key === DRAFT_STORAGE_KEY)) listener();
+  };
   window.addEventListener("storage", onStorage);
   return () => {
     draftListeners.delete(listener);
@@ -84,28 +74,10 @@ function updateDraftField(field: TextFieldName, value: string) {
     try {
       window.localStorage.setItem(DRAFT_STORAGE_KEY, serialized);
     } catch {
-      // Keep the in-memory draft authoritative once browser storage rejects writes.
       storageWriteFailed = true;
     }
   }
   for (const listener of draftListeners) listener();
-}
-
-function isValidWebsite(raw: string) {
-  const input = raw.trim();
-  if (!input || /\s/.test(input)) return false;
-  try {
-    const url = new URL(input.includes("://") ? input : `https://${input}`);
-    return (
-      ["https:", "http:"].includes(url.protocol) &&
-      url.hostname.includes(".") &&
-      !url.username &&
-      !url.password &&
-      url.href.length <= 500
-    );
-  } catch {
-    return false;
-  }
 }
 
 export default function SponsorForm({
@@ -114,11 +86,7 @@ export default function SponsorForm({
   placement: SponsorPlacementId;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const draft = useSyncExternalStore(
-    subscribeDraft,
-    getDraftSnapshot,
-    getServerDraftSnapshot
-  );
+  const draft = useSyncExternalStore(subscribeDraft, getDraftSnapshot, getServerDraftSnapshot);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<FieldName | null>(null);
@@ -127,9 +95,7 @@ export default function SponsorForm({
   useEffect(() => {
     if (busy || !errorField) return;
     const input = formRef.current?.elements.namedItem(errorField);
-    if (input instanceof HTMLElement) {
-      input.focus();
-    }
+    if (input instanceof HTMLElement) input.focus();
   }, [busy, errorField, errorSeq]);
 
   function showError(message: string, field: FieldName | null = null) {
@@ -155,19 +121,13 @@ export default function SponsorForm({
     if (busy) return;
 
     const form = new FormData(event.currentTarget);
-    const company = draft.company.trim();
-    const website = draft.website.trim();
-    const tagline = draft.tagline.trim();
-    const name = draft.name.trim();
-    const email = draft.email.trim();
-
-    if (!company) return showError("Enter your company or product name.", "company");
-    if (!isValidWebsite(website)) {
+    if (!draft.company.trim()) return showError("Enter your company or product name.", "company");
+    if (!normalizeWebsiteUrl(draft.website)) {
       return showError("Enter a valid website URL (for example, yourcompany.com).", "website");
     }
-    if (!tagline) return showError("Enter a short tagline describing your product.", "tagline");
-    if (!name) return showError("Enter your full name.", "name");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!draft.tagline.trim()) return showError("Enter a short tagline describing your product.", "tagline");
+    if (!draft.name.trim()) return showError("Enter your full name.", "name");
+    if (!SPONSOR_EMAIL_RE.test(draft.email.trim())) {
       return showError("Enter a valid email address.", "email");
     }
 
@@ -188,13 +148,8 @@ export default function SponsorForm({
         return;
       }
       const field =
-        body.field === "company" ||
-        body.field === "website" ||
-        body.field === "tagline" ||
-        body.field === "logo" ||
-        body.field === "name" ||
-        body.field === "email"
-          ? body.field
+        typeof body.field === "string" && VALID_FIELDS.has(body.field as FieldName)
+          ? (body.field as FieldName)
           : null;
       showError(
         typeof body.error === "string" ? body.error : "Checkout could not start. Please try again.",
@@ -206,6 +161,13 @@ export default function SponsorForm({
       setBusy(false);
     }
   }
+
+  const fieldError = (field: FieldName) =>
+    errorField === field ? (
+      <span className="wf-checkout-field-error" role="alert">
+        {error}
+      </span>
+    ) : null;
 
   return (
     <form
@@ -231,7 +193,7 @@ export default function SponsorForm({
             aria-invalid={errorField === "company" ? "true" : undefined}
             onChange={(event) => handleTextChange("company", event.target.value)}
           />
-          {errorField === "company" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
+          {fieldError("company")}
         </label>
         <label>
           Website
@@ -246,7 +208,7 @@ export default function SponsorForm({
             aria-invalid={errorField === "website" ? "true" : undefined}
             onChange={(event) => handleTextChange("website", event.target.value)}
           />
-          {errorField === "website" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
+          {fieldError("website")}
         </label>
         <label>
           Tagline
@@ -259,7 +221,7 @@ export default function SponsorForm({
             aria-invalid={errorField === "tagline" ? "true" : undefined}
             onChange={(event) => handleTextChange("tagline", event.target.value)}
           />
-          {errorField === "tagline" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
+          {fieldError("tagline")}
         </label>
         <label>
           Mark / logo <span className="wf-checkout-optional">(optional)</span>
@@ -269,13 +231,13 @@ export default function SponsorForm({
             accept="image/png,image/jpeg,image/webp"
             aria-describedby="sponsor-logo-note"
             aria-invalid={errorField === "logo" ? "true" : undefined}
-            onChange={() => {
-              clearFieldError("logo");
-            }}
+            onChange={() => clearFieldError("logo")}
           />
-          {errorField === "logo" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
+          {fieldError("logo")}
         </label>
-        <p id="sponsor-logo-note">Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
+        <p id="sponsor-logo-note">
+          Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).
+        </p>
       </fieldset>
       <fieldset disabled={busy}>
         <legend>Contact details</legend>
@@ -291,7 +253,7 @@ export default function SponsorForm({
             aria-invalid={errorField === "name" ? "true" : undefined}
             onChange={(event) => handleTextChange("name", event.target.value)}
           />
-          {errorField === "name" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
+          {fieldError("name")}
         </label>
         <label>
           Email
@@ -307,7 +269,7 @@ export default function SponsorForm({
             onChange={(event) => handleTextChange("email", event.target.value)}
             required
           />
-          {errorField === "email" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
+          {fieldError("email")}
         </label>
         <p id="sponsor-contact-note">Used for Dodo receipts and sponsorship support if needed.</p>
       </fieldset>

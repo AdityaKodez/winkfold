@@ -4,6 +4,7 @@ import {
   BLOOM_AVATARS,
   DOODLES_AVATARS,
   PROFILES_AVATARS,
+  PROFILES_BASE_RULES,
   PROFILES_REACTION_CSS,
 } from "./generated/index.js";
 import {
@@ -13,6 +14,7 @@ import {
   renderSvgFromPool,
   resolveFromPool,
   resolveShape,
+  serializeBuiltSvg,
   toSvgDataUri,
   type AvatarBaseOptions,
   type BuiltAvatarSvg,
@@ -51,6 +53,7 @@ export {
   DOODLES_AVATARS,
   PALETTES,
   PROFILES_AVATARS,
+  PROFILES_BASE_RULES,
   PROFILES_REACTION_CSS,
   buildAvatarCss,
   buildAvatarSvg,
@@ -62,6 +65,7 @@ export {
   resolveFromPool,
   resolvePalette,
   resolveShape,
+  serializeBuiltSvg,
   tintColor,
   toSvgDataUri,
 };

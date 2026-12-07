@@ -6,7 +6,7 @@ import { BLOOM_AVATARS } from "./bloom.js";
 import type { CompiledAvatar } from "./types.js";
 
 export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS, BLOOM_AVATARS };
-export { PROFILES_REACTION_CSS } from "./profile-reactions.js";
+export { PROFILES_BASE_RULES, PROFILES_REACTION_CSS } from "./profile-reactions.js";
 export type * from "./types.js";
 
 export const ALL_AVATARS: readonly CompiledAvatar[] = [

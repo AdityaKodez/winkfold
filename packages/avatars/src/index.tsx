@@ -37,7 +37,7 @@ export const Avatar = createAvatarComponent(
   PROFILES_REACTION_CSS
 );
 
-export const AvatarGroup = createAvatarGroupComponent(ALL_AVATARS, Avatar);
+export const AvatarGroup = createAvatarGroupComponent(Avatar);
 
 export default Avatar;
 

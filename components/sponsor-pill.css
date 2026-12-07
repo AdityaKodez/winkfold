@@ -1,7 +1,6 @@
 /* Bare-canvas editorial sponsor placements — zero box borders, pure typography */
 
 .wf-sponsor-badge {
-  --sp-hairline: rgb(37 35 36 / 0.1);
   --sp-blank-border: rgb(37 35 36 / 0.3);
   --sp-blank-bg: rgb(37 35 36 / 0.025);
   --sp-underline: rgb(37 35 36 / 0.25);
@@ -22,7 +21,6 @@
 }
 
 html.dark .wf-sponsor-badge {
-  --sp-hairline: rgb(244 241 234 / 0.11);
   --sp-blank-border: rgb(244 241 234 / 0.28);
   --sp-blank-bg: rgb(244 241 234 / 0.035);
   --sp-underline: rgb(244 241 234 / 0.28);
@@ -164,16 +162,7 @@ html.dark .wf-sponsor-badge {
   }
 }
 
-/* ── Inline, Compact & Bare Variants (Library & Docs Subpaths) ────────── */
-
-.wf-sponsor-badge-inline {
-  gap: 5px;
-  padding: 2px 0;
-  font-size: 0.75rem;
-  font-weight: 560;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
+/* ── Compact & Bare Variants (Library & Docs Subpaths) ────────────────── */
 
 .wf-sponsor-badge-compact {
   gap: 4px;
@@ -193,21 +182,18 @@ html.dark .wf-sponsor-badge {
   letter-spacing: -0.01em;
 }
 
-.wf-sponsor-badge-open.wf-sponsor-badge-inline,
 .wf-sponsor-badge-open.wf-sponsor-badge-compact,
 .wf-sponsor-badge-open.wf-sponsor-badge-bare {
   opacity: 0.76;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .wf-sponsor-badge-inline:hover,
   .wf-sponsor-badge-compact:hover,
   .wf-sponsor-badge-bare:hover {
     color: var(--ink);
     opacity: 1;
   }
 
-  .wf-sponsor-badge-inline:hover .wf-sponsor-badge-name,
   .wf-sponsor-badge-compact:hover .wf-sponsor-badge-name,
   .wf-sponsor-badge-bare:hover .wf-sponsor-badge-name {
     text-decoration-line: underline;
@@ -240,16 +226,6 @@ html.dark .wf-sponsor-badge {
   gap: 4px;
 }
 
-.wf-sponsor-inline-tagline {
-  color: var(--muted-ink);
-  font-family: var(--font-sans);
-  font-weight: 420;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 220px;
-}
-
 .wf-sponsor-badge-mark {
   display: block;
   flex: none;
@@ -257,12 +233,6 @@ html.dark .wf-sponsor-badge {
   height: 17px;
   border-radius: 4px;
   object-fit: contain;
-}
-
-.wf-sponsor-badge-inline .wf-sponsor-badge-mark {
-  width: 14px;
-  height: 14px;
-  border-radius: 3.5px;
 }
 
 .wf-sponsor-badge-bare .wf-sponsor-badge-mark,
@@ -282,12 +252,6 @@ html.dark .wf-sponsor-badge {
   border-radius: 4px;
   background: var(--sp-blank-bg);
   transition: border-color 160ms var(--ease-out);
-}
-
-.wf-sponsor-badge-inline .wf-sponsor-badge-blank {
-  width: 13px;
-  height: 13px;
-  border-radius: 3.5px;
 }
 
 .wf-sponsor-badge-bare .wf-sponsor-badge-blank {
@@ -346,7 +310,6 @@ html.dark .wf-sponsor-badge {
   transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
 }
 
-.wf-sponsor-badge-inline .wf-sponsor-badge-arrow,
 .wf-sponsor-badge-bare .wf-sponsor-badge-arrow {
   width: 10px;
   height: 10px;

@@ -97,26 +97,10 @@ html.dark .wf-code-lang-ts { color: #60a5fa; }
 
 .wf-code-lang-bash { color: var(--muted-ink); }
 
-.wf-code-lang-json { color: #c26d18; }
-html.dark .wf-code-lang-json { color: #f59e0b; }
-
 .wf-code-lang-html { color: #d9532f; }
 html.dark .wf-code-lang-html { color: #fb923c; }
 
 .wf-code-lang-name {
-  white-space: nowrap;
-}
-
-.wf-code-lang-dot {
-  color: var(--muted-ink);
-  opacity: 0.5;
-}
-
-.wf-code-filename {
-  color: var(--muted-ink);
-  font-weight: 450;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
