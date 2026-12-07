@@ -6,8 +6,11 @@ import LibraryShowcase, {
   type LibraryAvatarItem,
 } from "@/components/library-showcase";
 import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
+import { getLiveSponsors } from "@/lib/sponsor-store";
 import "../docs/docs.css";
 import "./library.css";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Library · Winkfold",
@@ -68,13 +71,17 @@ const crops = [
   { id: "little-carrot", x: 558, y: 122, rootX: 545 },
 ];
 
-export default function LibraryPage() {
+export default async function LibraryPage() {
+  const { titleSponsor, packSponsors } = await getLiveSponsors();
+
   return (
     <main className="wf-docs wf-lib-page">
       <LibraryShowcase
         itemsByPack={ITEMS_BY_PACK}
         totalCount={catalog.length}
         toc={<DocsToc items={TOC_ITEMS} />}
+        titleSponsor={titleSponsor}
+        packSponsors={packSponsors}
       />
       <GardenIllustration
         source="/library-kitchen-garden.svg"

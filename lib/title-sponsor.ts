@@ -2,8 +2,8 @@ import type { AvatarPack } from "@winkfold/avatars/core";
 
 export type Sponsor = {
   name: string;
-  href: `https://${string}`;
-  /** Square icon or compact mark from public/, rendered alongside `name`. */
+  href: `https://${string}` | `http://${string}`;
+  /** Square icon or compact mark from public/ or /api/sponsor-logo/, rendered alongside `name`. */
   logo?: `/${string}`;
   /** One-line description shown on Docs/Library sponsor banners and tooltips. */
   tagline?: string;
@@ -20,8 +20,9 @@ export function isSponsorActive(sponsor: Sponsor | null | undefined, now = Date.
   return Number.isNaN(end) || end > now;
 }
 
-// Set this to the active Title Sponsor (3-month pass) and place any mark in public/.
+// Optional manual overrides (take priority over auto-published Dodo bookings, e.g. to swap in an SVG logo).
 export const titleSponsor: TitleSponsor | null = null;
-
-// Add active monthly pack sponsors here once approved.
 export const packSponsors: Partial<Record<AvatarPack, Sponsor>> = {};
+
+// Add a booking ID from `sponsor-bookings:bookings.json` here to hide an auto-published sponsor immediately.
+export const hiddenBookingIds: readonly string[] = [];

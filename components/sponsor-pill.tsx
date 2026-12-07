@@ -59,6 +59,7 @@ export default function SponsorPill({
               alt=""
               width={17}
               height={17}
+              unoptimized={sponsor.logo.startsWith("/api/")}
               className="wf-sponsor-badge-mark"
             />
           )}
@@ -86,6 +87,7 @@ export default function SponsorPill({
               alt=""
               width={16}
               height={16}
+              unoptimized={sponsor.logo.startsWith("/api/")}
               className="wf-sponsor-banner-mark"
             />
           )}
@@ -120,6 +122,7 @@ export default function SponsorPill({
             alt=""
             width={iconSize}
             height={iconSize}
+            unoptimized={sponsor.logo.startsWith("/api/")}
             className="wf-sponsor-badge-mark"
           />
         )}

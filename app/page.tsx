@@ -1,7 +1,9 @@
 import catalog from "@winkfold/avatars/catalog";
 import Hero from "@/components/hero";
 import { packageName } from "@/lib/avatar-package";
-import { titleSponsor } from "@/lib/title-sponsor";
+import { getLiveSponsors } from "@/lib/sponsor-store";
+
+export const revalidate = 300;
 
 const byId = new Map(catalog.map((face) => [face.id, face]));
 function face(id: string) {
@@ -35,6 +37,7 @@ const mixed = Array.from({ length: Math.max(...packs.map((pack) => pack.length))
 ).flat();
 
 const lineup = [...openingFaces, ...mixed.filter((asset) => !openingFaces.includes(asset))];
-export default function Home() {
+export default async function Home() {
+  const { titleSponsor } = await getLiveSponsors();
   return <Hero faces={lineup} pieces={pieces} packageName={packageName} titleSponsor={titleSponsor} />;
 }

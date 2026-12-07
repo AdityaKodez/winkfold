@@ -14,8 +14,10 @@ import {
   type DocsTocItem,
 } from "@/components/docs-demos";
 import { packageDownload, packageName } from "@/lib/avatar-package";
-import { packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Docs · Winkfold",
@@ -66,7 +68,8 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "server-api", label: "URL API" },
 ];
 
-export default function DocsPage() {
+export default async function DocsPage() {
+  const { titleSponsor, packSponsors } = await getLiveSponsors();
   return (
     <main className="wf-docs">
       <header className="wf-docs-intro">

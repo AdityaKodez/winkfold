@@ -254,6 +254,7 @@ export default function PackSponsorCard({
                   alt=""
                   width={20}
                   height={20}
+                  unoptimized={sponsor.logo.startsWith("/api/")}
                   className="wf-pack-card-mark"
                 />
               )}

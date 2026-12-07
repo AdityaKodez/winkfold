@@ -50,10 +50,11 @@ pack section, and in the `/docs` subpaths list.
    Subscribe to `payment.succeeded`, `subscription.active`, `subscription.cancelled`, and
    `subscription.expired`.
 
-The sponsor page marks a spot booked after Dodo confirms the payment or subscription.
-If the buyer uploads a logo, its `logoPath` in the booking points to the file on the
-private `sponsor-bookings` branch. Otherwise, use the Dodo payment or subscription ID
-to find the contact and request a logo. Copy the approved logo to `public/` and
-update the corresponding placement in `lib/title-sponsor.ts`. Remove that entry when
-the placement ends. Review one-time refunds in Dodo before reopening the Title
+Once Dodo confirms the payment or subscription, the webhook updates `bookings.json` on the
+`sponsor-bookings` branch and revalidates `/`, `/docs`, `/library`, and `/sponsor` so the
+sponsor’s name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`)
+appear live automatically. Title Sponsor passes expire automatically after 90 days; pack
+subscriptions end automatically on `subscription.cancelled` or `subscription.expired`.
+To override an entry (for example, to swap in a custom SVG logo) or hide a booking ID,
+update `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title
 Sponsor spot.

@@ -14,7 +14,7 @@ import { TryNameLabel } from "./docs-demos";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 import { PACKS } from "@/lib/avatar-packs";
-import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 
 export interface LibraryAvatarItem {
   readonly id: string;
@@ -123,10 +123,14 @@ export default function LibraryShowcase({
   itemsByPack,
   totalCount,
   toc,
+  titleSponsor,
+  packSponsors,
 }: {
   itemsByPack: Record<AvatarPack, readonly LibraryAvatarItem[]>;
   totalCount: number;
   toc: React.ReactNode;
+  titleSponsor: TitleSponsor | null;
+  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const reducedMotion = useReducedMotion();
   const [rawName, setRawName] = useState(FALLBACK_NAME);

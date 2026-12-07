@@ -5,8 +5,8 @@ import catalog from "@winkfold/avatars/catalog";
 import GardenIllustration from "@/components/garden-illustration";
 import SponsorPill from "@/components/sponsor-pill";
 import { packPlacements, packPrice, titlePlacement } from "@/lib/sponsor-placements";
-import { bookedSponsorPlacements } from "@/lib/sponsor-store";
-import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
+import { bookedSponsorPlacements, getLiveSponsors } from "@/lib/sponsor-store";
+import { isSponsorActive } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
 
@@ -42,12 +42,16 @@ const productAccessHref = emailHref("Product access for Aditya", [
 ]);
 
 export default async function SponsorPage({ searchParams }: PageProps<"/sponsor">) {
-  const [bookedPlacements, params] = await Promise.all([
+  const [bookedPlacements, liveSponsors, params] = await Promise.all([
     bookedSponsorPlacements([titlePlacement.id, ...packPlacements.map((pack) => pack.id)]),
+    getLiveSponsors(),
     searchParams,
   ]);
   const booked = new Set(bookedPlacements);
-  const activeTitleSponsor = isSponsorActive(titleSponsor) ? titleSponsor : null;
+  const activeTitleSponsor = isSponsorActive(liveSponsors.titleSponsor)
+    ? liveSponsors.titleSponsor
+    : null;
+  const packSponsors = liveSponsors.packSponsors;
   const packSamples = packPlacements.map((pack) => {
     const sample = catalog.find((item) => item.id === pack.sampleId);
     if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
@@ -67,7 +71,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         <p className="wf-sponsor-notice" role="status">
           {params.status === "failed"
             ? "Payment didn’t go through. Open the sponsor spot to try again."
-            : "If your payment went through, your spot is reserved—we’ll review your details and publish your brand shortly."}
+            : "Thanks for sponsoring Winkfold! Your brand goes live across the site automatically once payment confirms."}
         </p>
       )}
       <div className="wf-docs-sections">
@@ -149,6 +153,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                             alt=""
                             width={22}
                             height={22}
+                            unoptimized={activePackSponsor.logo.startsWith("/api/")}
                             className="wf-sponsor-slot-brand-mark"
                           />
                         )}

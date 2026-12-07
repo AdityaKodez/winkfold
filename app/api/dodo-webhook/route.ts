@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { Webhook } from "standardwebhooks";
 import { dodoRequest, sponsorPaymentMode, sponsorProductId, sponsorSource } from "@/lib/sponsor-payments";
 import { findSponsorPlacement } from "@/lib/sponsor-placements";
@@ -86,6 +87,10 @@ export async function POST(request: Request) {
         ...(endsAt ? { endsAt } : {}),
       };
     });
+    revalidatePath("/");
+    revalidatePath("/docs");
+    revalidatePath("/library");
+    revalidatePath("/sponsor");
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("Sponsor webhook could not update GitHub", error);

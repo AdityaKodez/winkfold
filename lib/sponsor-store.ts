@@ -1,5 +1,15 @@
+import type { AvatarPack } from "@winkfold/avatars/core";
+import { PACKS } from "@/lib/avatar-packs";
 import { sponsorPaymentMode } from "@/lib/sponsor-payments";
 import type { SponsorPlacementId } from "@/lib/sponsor-placements";
+import {
+  hiddenBookingIds,
+  isSponsorActive,
+  packSponsors as manualPackSponsors,
+  titleSponsor as manualTitleSponsor,
+  type Sponsor,
+  type TitleSponsor,
+} from "@/lib/title-sponsor";
 
 export type PendingBooking = {
   id: string;
@@ -33,6 +43,7 @@ export function isBookingActive(booking: Booking | undefined, now = Date.now()):
 }
 
 const branch = "sponsor-bookings";
+const logoFilePattern = /^[a-f0-9-]{36}\.(png|jpg|webp)$/i;
 
 function bookingKey(id: SponsorPlacementId) {
   const mode = sponsorPaymentMode();
@@ -40,13 +51,45 @@ function bookingKey(id: SponsorPlacementId) {
   return `${mode}/${id}`;
 }
 
-async function githubContents(path: string, init?: RequestInit) {
+function safeSponsorHref(value: string): Sponsor["href"] | undefined {
+  try {
+    const url = new URL(value);
+    if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
+      return url.href as Sponsor["href"];
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+function logoPathToUrl(logoPath: string | undefined): `/${string}` | undefined {
+  if (!logoPath || !logoPath.startsWith("logos/")) return undefined;
+  const file = logoPath.slice("logos/".length);
+  if (!logoFilePattern.test(file)) return undefined;
+  return `/api/sponsor-logo/${file}`;
+}
+
+function bookingToSponsor(booking: PaidBooking): Sponsor | undefined {
+  if (hiddenBookingIds.includes(booking.id)) return undefined;
+  const href = safeSponsorHref(booking.website);
+  const name = booking.company.trim();
+  if (!href || !name) return undefined;
+  const tagline = booking.tagline.trim() || undefined;
+  const logo = logoPathToUrl(booking.logoPath);
+  const endsAt = booking.endsAt ? new Date(booking.endsAt).toISOString().slice(0, 10) : undefined;
+  return { name, href, logo, tagline, endsAt };
+}
+
+async function githubContents(path: string, init?: RequestInit & { revalidateSeconds?: number }) {
   const token = process.env.SPONSOR_GITHUB_TOKEN;
   if (!token) throw new Error("GitHub sponsor bookings are missing a token");
-  const ref = init?.method === "PUT" ? "" : `?ref=${branch}`;
+  const { revalidateSeconds, ...fetchInit } = init ?? {};
+  const ref = fetchInit.method === "PUT" ? "" : `?ref=${branch}`;
   return fetch(`https://api.github.com/repos/AdityaKodez/winkfold/contents/${path}${ref}`, {
-    ...init,
-    cache: "no-store",
+    ...fetchInit,
+    ...(revalidateSeconds
+      ? { next: { revalidate: revalidateSeconds } }
+      : { cache: "no-store" as const }),
     signal: AbortSignal.timeout(6000),
     headers: {
       Accept: "application/vnd.github+json",
@@ -57,8 +100,8 @@ async function githubContents(path: string, init?: RequestInit) {
   });
 }
 
-async function readBookings() {
-  const response = await githubContents("bookings.json");
+async function readBookings(options?: { revalidateSeconds?: number }) {
+  const response = await githubContents("bookings.json", options);
   if (!response.ok) throw new Error(`GitHub sponsor records could not be read (${response.status})`);
   const file: { sha: string; content: string } = await response.json();
   const bookings: Bookings = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
@@ -114,10 +157,70 @@ export async function saveSponsorLogo(path: string, content?: string) {
   throw new Error(`GitHub sponsor logo could not be checked (${existing.status})`);
 }
 
+export async function readSponsorLogoFile(file: string): Promise<{ bytes: Buffer; contentType: string } | null> {
+  if (!logoFilePattern.test(file) || !process.env.SPONSOR_GITHUB_TOKEN) return null;
+  const response = await githubContents(`logos/${file}`);
+  if (!response.ok) return null;
+  const payload: { content?: string; encoding?: string } = await response.json();
+  if (!payload.content || payload.encoding !== "base64") return null;
+  const ext = file.split(".").pop()?.toLowerCase();
+  const contentType =
+    ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  return {
+    bytes: Buffer.from(payload.content, "base64"),
+    contentType,
+  };
+}
+
+export async function getLiveSponsors(): Promise<{
+  titleSponsor: TitleSponsor | null;
+  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
+}> {
+  const manualTitle = isSponsorActive(manualTitleSponsor) ? manualTitleSponsor : null;
+  const resolvedPacks: Partial<Record<AvatarPack, Sponsor>> = {};
+  for (const pack of PACKS) {
+    const manual = manualPackSponsors[pack.id];
+    if (isSponsorActive(manual)) {
+      resolvedPacks[pack.id] = manual;
+    }
+  }
+
+  if (!process.env.SPONSOR_GITHUB_TOKEN || !sponsorPaymentMode()) {
+    return { titleSponsor: manualTitle, packSponsors: resolvedPacks };
+  }
+
+  try {
+    const { bookings } = await readBookings({ revalidateSeconds: 300 });
+    const now = Date.now();
+
+    let resolvedTitle = manualTitle;
+    if (!resolvedTitle) {
+      const booking = bookings[bookingKey("title")];
+      if (isBookingActive(booking, now)) {
+        resolvedTitle = bookingToSponsor(booking) ?? null;
+      }
+    }
+
+    for (const pack of PACKS) {
+      if (resolvedPacks[pack.id]) continue;
+      const booking = bookings[bookingKey(pack.id)];
+      if (isBookingActive(booking, now)) {
+        const mapped = bookingToSponsor(booking);
+        if (mapped) resolvedPacks[pack.id] = mapped;
+      }
+    }
+
+    return { titleSponsor: resolvedTitle, packSponsors: resolvedPacks };
+  } catch (error) {
+    console.error("Could not load live sponsors from GitHub", error);
+    return { titleSponsor: manualTitle, packSponsors: resolvedPacks };
+  }
+}
+
 export async function bookedSponsorPlacements(placements: readonly SponsorPlacementId[]) {
   if (!process.env.SPONSOR_GITHUB_TOKEN || !sponsorPaymentMode()) return [];
   try {
-    const { bookings } = await readBookings();
+    const { bookings } = await readBookings({ revalidateSeconds: 300 });
     const now = Date.now();
     return placements.filter((id) => isBookingActive(bookings[bookingKey(id)], now));
   } catch (error) {
