@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
@@ -12,11 +11,7 @@ import {
   titlePlacement,
   type SponsorPlacementId,
 } from "@/lib/sponsor-placements";
-import {
-  attemptCookieName,
-  getLiveSponsors,
-  getSponsorAvailability,
-} from "@/lib/sponsor-store";
+import { getLiveSponsors, getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
 import "../docs/docs.css";
 import "./sponsor.css";
@@ -62,15 +57,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
     ...packPlacements.map((pack) => pack.id),
   ];
 
-  const [cookieStore, params] = await Promise.all([cookies(), searchParams]);
-  const holderAttempts: Partial<Record<SponsorPlacementId, string>> = {};
-  for (const id of allPlacementIds) {
-    const attempt = cookieStore.get(attemptCookieName(id))?.value;
-    if (attempt) holderAttempts[id] = attempt;
-  }
-
-  const [availability, liveSponsors] = await Promise.all([
-    getSponsorAvailability(allPlacementIds, { holderAttempts }),
+  const [params, availability, liveSponsors] = await Promise.all([
+    searchParams,
+    getSponsorAvailability(allPlacementIds),
     getLiveSponsors(),
   ]);
 
@@ -100,7 +89,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
   if (checkoutParam === "cancelled" || (checkoutParam === "returned" && statusParam === "cancelled")) {
     checkoutNotice = {
       message:
-        "Checkout was cancelled before payment completed. If you still hold this spot, return to your booking to resume checkout or update your details.",
+        "Checkout was cancelled before payment completed. You can return to the checkout form anytime while this spot is open.",
       ...(returnedPlacement && !isReturnedConfirmed
         ? {
             actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
@@ -112,7 +101,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
     if (statusParam === "failed") {
       checkoutNotice = {
         message:
-          "Payment didn’t go through. Return to your booking to try again with a different payment method.",
+          "Payment didn’t go through. Return to the checkout form to try again with a different payment method.",
         ...(returnedPlacement && !isReturnedConfirmed
           ? {
               actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
@@ -129,23 +118,11 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
       checkoutNotice = {
         message:
           "Payment submitted. We’re waiting for final confirmation from Dodo — your placement will go live automatically once confirmed.",
-        ...(returnedPlacement
-          ? {
-              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
-              actionLabel: `Check ${returnedPlacement.label} booking`,
-            }
-          : {}),
       };
     } else {
       checkoutNotice = {
         message:
-          "Your payment is still pending confirmation. Your spot remains held while Dodo finishes processing — nothing goes live until payment confirms.",
-        ...(returnedPlacement
-          ? {
-              actionHref: `/sponsor/checkout/${returnedPlacement.id}`,
-              actionLabel: `Return to ${returnedPlacement.label} checkout`,
-            }
-          : {}),
+          "Your payment is still pending confirmation. Your placement will go live automatically once Dodo confirms it — if another buyer completed checkout first, your payment will be refunded automatically.",
       };
     }
   }
@@ -211,15 +188,6 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <p className="wf-docs-lead">
               Title Sponsor availability couldn’t be verified right now. Refresh in a moment to check.
             </p>
-          ) : titleState.status === "held" && titleState.isCurrentHolder ? (
-            <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
-              <span>Resume your Title Sponsor checkout{"\u00a0"}<span aria-hidden="true">↗</span></span>
-            </Link>
-          ) : titleState.status === "held" ? (
-            <span className="wf-sponsor-slot wf-sponsor-slot-booked">
-              <span>Title Sponsor</span>
-              <small>Checkout in progress</small>
-            </span>
           ) : (
             <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
               <span>Become the Title Sponsor{"\u00a0"}<span aria-hidden="true">↗</span></span>
@@ -306,22 +274,6 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                     <span className="wf-sponsor-slot wf-sponsor-slot-booked">
                       {illustration}
                       <small>Availability unavailable</small>
-                    </span>
-                  ) : packState.status === "held" && packState.isCurrentHolder ? (
-                    <Link
-                      className="wf-sponsor-slot"
-                      href={`/sponsor/checkout/${pack.id}`}
-                      aria-label={`Resume ${pack.label} checkout`}
-                    >
-                      {illustration}
-                      <span className="wf-sponsor-slot-placeholder" aria-hidden="true">
-                        Resume {pack.label} checkout ↗
-                      </span>
-                    </Link>
-                  ) : packState.status === "held" ? (
-                    <span className="wf-sponsor-slot wf-sponsor-slot-booked">
-                      {illustration}
-                      <small>Checkout in progress</small>
                     </span>
                   ) : (
                     <Link

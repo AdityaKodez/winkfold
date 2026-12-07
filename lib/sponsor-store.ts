@@ -1,12 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import { PACKS } from "@/lib/avatar-packs";
-import {
-  dodoRequest,
-  isCheckoutUrl,
-  isManuallyBooked,
-  sponsorPaymentMode,
-} from "@/lib/sponsor-payments";
+import { isManuallyBooked, sponsorPaymentMode } from "@/lib/sponsor-payments";
 import type { SponsorPlacementId } from "@/lib/sponsor-placements";
 import {
   hiddenBookingIds,
@@ -19,17 +14,11 @@ import {
 
 export type SubscriptionStatus = "active" | "on_hold" | "past_due";
 
-export type PendingBooking = {
+// Legacy pending records may still exist in bookings.json from before holds were removed.
+export type LegacyPendingBooking = {
   id: string;
   state: "pending";
-  attempt: string;
-  checkoutUrl: string;
-  sessionId: string;
-  createdAt?: number;
-  expiresAt: number;
   logoPath?: string;
-  logoSha256?: string;
-  submissionHash?: string;
 };
 
 export type PaidBooking = {
@@ -49,7 +38,7 @@ export type PaidBooking = {
   lastEventAt?: number;
 };
 
-export type Booking = PendingBooking | PaidBooking;
+export type Booking = PaidBooking | LegacyPendingBooking;
 type Bookings = Record<string, Booking | undefined>;
 
 export type UnmatchedSponsorPayment = {
@@ -66,6 +55,12 @@ export type UnmatchedSponsorPayment = {
   tagline: string;
   currentBookingId?: string;
   currentBookingState?: string;
+  autoCancelStatus?: "cancelled" | "already_ended" | "failed" | "skipped";
+  autoCancelError?: string;
+  autoRefundStatus?: "refunded" | "already_refunded" | "not_found" | "failed" | "skipped";
+  autoRefundIds?: string[];
+  autoRefundPaymentIds?: string[];
+  autoRefundError?: string;
   receivedAt: string;
 };
 
@@ -74,14 +69,10 @@ export type SponsorLogoResult =
   | { status: "not_found" }
   | { status: "unavailable" };
 
-export type PlacementAvailability = "open" | "held" | "booked" | "unknown";
+export type PlacementAvailability = "open" | "booked" | "unknown";
 
 export type PlacementAvailabilityState = {
   status: PlacementAvailability;
-  heldUntil?: number;
-  isCurrentHolder?: boolean;
-  resumeUrl?: string;
-  existingLogoUrl?: `/${string}`;
 };
 
 export type SponsorAvailabilityResult = {
@@ -90,8 +81,6 @@ export type SponsorAvailabilityResult = {
 };
 
 export const TITLE_SPONSOR_MONTHS = 3;
-export const DODO_CHECKOUT_LIFETIME_MS = 24 * 60 * 60 * 1000;
-export const CHECKOUT_EXPIRY_BUFFER_MS = 5 * 60 * 1000;
 export const SUBSCRIPTION_GRACE_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 export const SPONSOR_BOOKINGS_TAG = "sponsor-bookings";
 
@@ -99,8 +88,9 @@ const branch = "sponsor-bookings";
 const logoFilePattern = /^[a-f0-9-]{36}\.(png|jpg|webp)$/i;
 const lastGoodBookingsByMode = new Map<string, Bookings>();
 
-export function attemptCookieName(placement: SponsorPlacementId): string {
-  return `wf_sponsor_attempt_${placement}`;
+export function logoFileToPath(file: unknown): string | undefined {
+  if (typeof file !== "string" || !logoFilePattern.test(file)) return undefined;
+  return `logos/${file}`;
 }
 
 export function addCalendarMonths(timestampMs: number, months: number): number {
@@ -156,65 +146,6 @@ export function isBookingActive(booking: unknown, now = Date.now()): booking is 
     );
   }
   return false;
-}
-
-export function isBookingHeld(booking: unknown, now = Date.now()): booking is PendingBooking {
-  return (
-    isRecord(booking) &&
-    booking.state === "pending" &&
-    typeof booking.expiresAt === "number" &&
-    Number.isFinite(booking.expiresAt) &&
-    booking.expiresAt > now
-  );
-}
-
-export type DodoCheckoutState =
-  | "open_unpaid"
-  | "terminated"
-  | "expired_unpaid"
-  | "in_progress_or_paid"
-  | "unknown";
-
-// Intent statuses where no money has been captured yet. The buyer can still finish
-// or retry these, so they behave like an open checkout until the hold expires.
-const RETRYABLE_INTENT_STATUSES = new Set([
-  "requires_customer_action",
-  "requires_merchant_action",
-  "requires_payment_method",
-  "requires_confirmation",
-]);
-
-export async function inspectDodoCheckoutSession(
-  sessionId: string,
-  holdExpiresAt: number,
-  now: number
-): Promise<DodoCheckoutState> {
-  const status = await dodoRequest(`/checkouts/${encodeURIComponent(sessionId)}`, {
-    allowNotFound: true,
-  });
-  if (!status) return "terminated";
-  if (status.id !== sessionId) return "unknown";
-
-  const paymentStatus = typeof status.payment_status === "string" ? status.payment_status : null;
-  const paymentId = typeof status.payment_id === "string" ? status.payment_id : null;
-
-  if (paymentStatus === "failed" || paymentStatus === "cancelled") return "terminated";
-
-  if (paymentStatus == null && paymentId == null) {
-    const dodoCreatedAt =
-      typeof status.created_at === "string" ? Date.parse(status.created_at) : Number.NaN;
-    const providerExpiresAt = Number.isFinite(dodoCreatedAt)
-      ? dodoCreatedAt + DODO_CHECKOUT_LIFETIME_MS + CHECKOUT_EXPIRY_BUFFER_MS
-      : 0;
-    const effectiveExpiresAt = Math.max(holdExpiresAt, providerExpiresAt);
-    return now >= effectiveExpiresAt ? "expired_unpaid" : "open_unpaid";
-  }
-
-  if (paymentStatus !== null && RETRYABLE_INTENT_STATUSES.has(paymentStatus)) {
-    return now >= holdExpiresAt ? "expired_unpaid" : "open_unpaid";
-  }
-
-  return "in_progress_or_paid";
 }
 
 function bookingKey(id: SponsorPlacementId) {
@@ -353,24 +284,54 @@ export async function recordUnmatchedSponsorPayment(record: UnmatchedSponsorPaym
     .slice(0, 120);
   const path = `reconciliation/${record.mode}/${safeId}.json`;
   const content = Buffer.from(JSON.stringify(record, null, 2) + "\n").toString("base64");
-  const response = await githubContents(path, {
-    method: "PUT",
-    body: JSON.stringify({
-      message: `Record unmatched sponsor payment for ${record.placement} (${record.dodoId})`,
-      content,
-      branch,
-    }),
-  });
-  if (response.ok || response.status === 409 || response.status === 422) {
-    console.error("Recorded unmatched sponsor payment for reconciliation", {
-      reason: record.reason,
-      placement: record.placement,
-      bookingId: record.bookingId,
-      dodoId: record.dodoId,
+  const message = `Record unmatched sponsor payment for ${record.placement} (${record.dodoId})`;
+
+  let sha: string | undefined;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const response = await githubContents(path, {
+      method: "PUT",
+      body: JSON.stringify({
+        message,
+        content,
+        branch,
+        ...(sha ? { sha } : {}),
+      }),
     });
-    return;
+    if (response.ok) {
+      console.error("Recorded unmatched sponsor payment for reconciliation", {
+        reason: record.reason,
+        placement: record.placement,
+        bookingId: record.bookingId,
+        dodoId: record.dodoId,
+        autoCancelStatus: record.autoCancelStatus,
+        autoRefundStatus: record.autoRefundStatus,
+      });
+      return;
+    }
+    if ((response.status === 409 || response.status === 422) && attempt === 0) {
+      const existing = await githubContents(path);
+      if (existing.ok) {
+        const file: { sha?: unknown } = await existing.json().catch(() => ({}));
+        if (typeof file.sha === "string" && file.sha) {
+          sha = file.sha;
+          continue;
+        }
+      }
+      console.error("Recorded unmatched sponsor payment for reconciliation (existing record kept)", {
+        reason: record.reason,
+        placement: record.placement,
+        bookingId: record.bookingId,
+        dodoId: record.dodoId,
+        autoCancelStatus: record.autoCancelStatus,
+        autoRefundStatus: record.autoRefundStatus,
+      });
+      return;
+    }
+    if (response.status === 409 || response.status === 422) {
+      return;
+    }
+    throw new Error(`GitHub reconciliation record could not be written (${response.status})`);
   }
-  throw new Error(`GitHub reconciliation record could not be written (${response.status})`);
 }
 
 export async function saveSponsorLogo(path: string, content: string): Promise<boolean> {
@@ -497,7 +458,6 @@ export async function getLiveSponsors(): Promise<{
 export async function getSponsorAvailability(
   placements: readonly SponsorPlacementId[],
   options?: {
-    holderAttempts?: Partial<Record<SponsorPlacementId, string>>;
     fresh?: boolean;
   }
 ): Promise<SponsorAvailabilityResult> {
@@ -519,25 +479,7 @@ export async function getSponsorAvailability(
     for (const id of placements) {
       if (states[id].status === "booked") continue;
       const booking = bookings[bookingKey(id)];
-      if (isBookingActive(booking, now)) {
-        states[id] = { status: "booked" };
-      } else if (isBookingHeld(booking, now)) {
-        const holderAttempt = options?.holderAttempts?.[id];
-        const isCurrentHolder =
-          typeof holderAttempt === "string" && holderAttempt.length > 0 && booking.attempt === holderAttempt;
-        const existingLogoUrl = isCurrentHolder ? logoPathToUrl(booking.logoPath) : undefined;
-        states[id] = {
-          status: "held",
-          heldUntil: booking.expiresAt,
-          isCurrentHolder,
-          ...(isCurrentHolder && isCheckoutUrl(booking.checkoutUrl)
-            ? { resumeUrl: booking.checkoutUrl }
-            : {}),
-          ...(existingLogoUrl ? { existingLogoUrl } : {}),
-        };
-      } else {
-        states[id] = { status: "open" };
-      }
+      states[id] = isBookingActive(booking, now) ? { status: "booked" } : { status: "open" };
     }
     return { ok: true, states };
   } catch (error) {

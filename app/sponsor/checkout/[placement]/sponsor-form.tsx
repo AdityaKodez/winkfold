@@ -110,15 +110,10 @@ function isValidWebsite(raw: string) {
 
 export default function SponsorForm({
   placement,
-  submitLabel = "Continue to checkout",
-  existingLogoUrl,
 }: {
   placement: SponsorPlacementId;
-  submitLabel?: string;
-  existingLogoUrl?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const attemptRef = useRef<string>(null);
   const draft = useSyncExternalStore(
     subscribeDraft,
     getDraftSnapshot,
@@ -128,8 +123,6 @@ export default function SponsorForm({
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<FieldName | null>(null);
   const [errorSeq, setErrorSeq] = useState(0);
-  const [removeExistingLogo, setRemoveExistingLogo] = useState(false);
-  const [hasNewLogo, setHasNewLogo] = useState(false);
 
   useEffect(() => {
     if (busy || !errorField) return;
@@ -178,20 +171,7 @@ export default function SponsorForm({
       return showError("Enter a valid email address.", "email");
     }
 
-    const storageKey = `winkfold-sponsor-${placement}`;
-    let attempt = attemptRef.current ?? crypto.randomUUID();
-    try {
-      attempt = sessionStorage.getItem(storageKey) ?? attempt;
-      sessionStorage.setItem(storageKey, attempt);
-    } catch {
-      // The in-memory value and server-side cookie also support retrying on this page.
-    }
-    attemptRef.current = attempt;
     form.set("placement", placement);
-    form.set("attempt", attempt);
-    if (existingLogoUrl && removeExistingLogo && !hasNewLogo) {
-      form.set("removeLogo", "1");
-    }
 
     setError("");
     setErrorField(null);
@@ -289,44 +269,12 @@ export default function SponsorForm({
             accept="image/png,image/jpeg,image/webp"
             aria-describedby="sponsor-logo-note"
             aria-invalid={errorField === "logo" ? "true" : undefined}
-            onChange={(event) => {
-              const selected = Boolean(event.currentTarget.files && event.currentTarget.files.length > 0);
-              setHasNewLogo(selected);
-              if (selected) setRemoveExistingLogo(false);
+            onChange={() => {
               clearFieldError("logo");
             }}
           />
           {errorField === "logo" && <span className="wf-checkout-field-error" role="alert">{error}</span>}
         </label>
-        {existingLogoUrl && !hasNewLogo && (
-          <div className="wf-checkout-saved-logo">
-            {removeExistingLogo ? (
-              <>
-                <span>Previously uploaded logo will be removed.</span>
-                <button
-                  type="button"
-                  className="wf-checkout-logo-toggle"
-                  onClick={() => setRemoveExistingLogo(false)}
-                >
-                  Keep logo
-                </button>
-              </>
-            ) : (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={existingLogoUrl} alt="" width={20} height={20} />
-                <span>Saved logo will be kept unless you choose a new file.</span>
-                <button
-                  type="button"
-                  className="wf-checkout-logo-toggle"
-                  onClick={() => setRemoveExistingLogo(true)}
-                >
-                  Remove
-                </button>
-              </>
-            )}
-          </div>
-        )}
         <p id="sponsor-logo-note">Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
       </fieldset>
       <fieldset disabled={busy}>
@@ -365,7 +313,7 @@ export default function SponsorForm({
       </fieldset>
       {error && !errorField && <p className="wf-checkout-error" role="alert">{error}</p>}
       <button type="submit" className="wf-checkout-submit" disabled={busy}>
-        {busy ? "Opening checkout…" : submitLabel} <span aria-hidden="true">↗</span>
+        {busy ? "Opening checkout…" : "Continue to checkout"} <span aria-hidden="true">↗</span>
       </button>
     </form>
   );

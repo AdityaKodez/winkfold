@@ -36,6 +36,18 @@ export function sponsorSiteOrigin() {
   }
 }
 
+export class DodoApiError extends Error {
+  readonly status: number;
+  readonly body: string;
+
+  constructor(status: number, body = "") {
+    super(`Dodo sponsor request failed (${status})`);
+    this.name = "DodoApiError";
+    this.status = status;
+    this.body = body;
+  }
+}
+
 export async function dodoRequest(
   path: string,
   init?: RequestInit & { allowNotFound?: boolean }
@@ -55,7 +67,11 @@ export async function dodoRequest(
     },
   });
   if (response.status === 404 && allowNotFound) return null;
-  if (!response.ok) throw new Error(`Dodo sponsor request failed (${response.status})`);
+  if (response.status === 204) return null;
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    throw new DodoApiError(response.status, body.slice(0, 500));
+  }
   return response.json();
 }
 
