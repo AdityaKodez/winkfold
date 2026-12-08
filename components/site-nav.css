@@ -3,6 +3,12 @@
   --nav-tab-active-bg: #efefed;
   --nav-tab-active-ring: rgb(37 35 36 / 0.045);
   --nav-hover-bg: rgb(37 35 36 / 0.05);
+  --nav-github-bg: rgb(37 35 36 / 0.025);
+  --nav-github-ring: rgb(37 35 36 / 0.085);
+  --nav-github-ring-hover: rgb(37 35 36 / 0.14);
+  --nav-github-sep: rgb(37 35 36 / 0.12);
+  --nav-star-fill: #f5b82e;
+  --nav-star-stroke: #c98207;
   position: sticky; top: 0; z-index: 40; width: 100%; background: var(--paper); border-bottom: 1px solid transparent;
   font-family: var(--font-sans); transition: background-color 180ms var(--ease-out);
 }
@@ -10,6 +16,12 @@ html.dark .wf-nav {
   --nav-tab-active-bg: #242426;
   --nav-tab-active-ring: rgb(255 255 255 / 0.05);
   --nav-hover-bg: rgb(244 241 234 / 0.065);
+  --nav-github-bg: rgb(244 241 234 / 0.045);
+  --nav-github-ring: rgb(244 241 234 / 0.11);
+  --nav-github-ring-hover: rgb(244 241 234 / 0.18);
+  --nav-github-sep: rgb(244 241 234 / 0.14);
+  --nav-star-fill: #ffd46b;
+  --nav-star-stroke: #ffd46b;
 }
 .wf-nav[data-home="true"] {
   position: fixed; top: 0; inset-inline: 0; background: transparent; pointer-events: none;
@@ -30,9 +42,7 @@ html.dark .wf-nav {
 }
 .wf-nav-brand:active { transform: scale(0.97); transition-duration: 100ms; }
 .wf-nav-brand:focus-visible { outline-offset: 2px; }
-.wf-nav-logo {
-  display: block; width: 23px; height: 23px; flex: none; overflow: visible;
-}
+.wf-nav-logo { display: block; width: 23px; height: 23px; flex: none; overflow: visible; }
 .wf-nav-wordmark {
   font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1;
   color: currentColor; transform: translateY(-0.5px);
@@ -59,18 +69,39 @@ html.dark .wf-nav {
 .wf-nav-tab:active { transform: scale(0.97); transition-duration: 100ms; }
 .wf-nav-tab:focus-visible { outline-offset: 2px; }
 .wf-nav-tab[data-active="true"] { color: var(--ink); }
-.wf-nav-tab::after {
-  content: attr(data-label); grid-area: 1 / 1; visibility: hidden; font-weight: 540; white-space: nowrap;
-}
+.wf-nav-tab::after { content: attr(data-label); grid-area: 1 / 1; visibility: hidden; font-weight: 540; white-space: nowrap; }
 .wf-nav-tab-label { position: relative; z-index: 1; grid-area: 1 / 1; white-space: nowrap; }
 .wf-nav-tab[data-active="true"] .wf-nav-tab-label { font-weight: 540; }
 .wf-nav-tab-active {
   position: absolute; inset: 0; z-index: 0; border-radius: 10px; background: var(--nav-tab-active-bg);
   box-shadow: inset 0 0 0 1px var(--nav-tab-active-ring); transform-origin: left center;
 }
-.wf-nav-actions {
-  justify-self: end; display: inline-flex; align-items: center; gap: 6px; pointer-events: auto;
+.wf-nav-actions { justify-self: end; display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
+.wf-nav-github {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; height: 34px; padding: 0 10px;
+  border-radius: 10px; background: var(--nav-github-bg); box-shadow: inset 0 0 0 1px var(--nav-github-ring);
+  color: var(--muted-ink); font-size: 0.8125rem; font-weight: 530; letter-spacing: -0.012em; line-height: 1;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
+@media (hover: hover) and (pointer: fine) {
+  .wf-nav-github:hover { background: var(--nav-tab-active-bg); box-shadow: inset 0 0 0 1px var(--nav-github-ring-hover); color: var(--ink); }
+}
+.wf-nav-github:active { transform: scale(0.96); transition-duration: 100ms; }
+.wf-nav-github:focus-visible { outline-offset: 2px; }
+.wf-nav-github-mark { display: block; flex: none; width: 15px; height: 15px; }
+.wf-nav-github-sep { flex: none; width: 1px; height: 12px; background: var(--nav-github-sep); }
+.wf-nav-github-meta { display: inline-flex; align-items: center; gap: 4px; }
+.wf-nav-github-star {
+  display: block; flex: none; width: 12.5px; height: 12.5px; fill: transparent;
+  transition: fill 160ms var(--ease-out), stroke 160ms var(--ease-out), transform 220ms cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wf-nav-github:hover .wf-nav-github-star { fill: var(--nav-star-fill); stroke: var(--nav-star-stroke); transform: scale(1.14) rotate(-10deg); }
+}
+.wf-nav-github:focus-visible .wf-nav-github-star { fill: var(--nav-star-fill); stroke: var(--nav-star-stroke); transform: scale(1.14) rotate(-10deg); }
+.wf-nav-github-value { font-variant-numeric: tabular-nums; }
 .wf-nav-theme {
   display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0;
   border-radius: 10px; background: transparent; color: var(--muted-ink); cursor: pointer;
@@ -89,9 +120,7 @@ html.dark .wf-nav {
 .wf-nav-theme[data-theme-mode="light"] .wf-nav-theme-moon { opacity: 0; transform: translateY(4px) scale(0.84); }
 .wf-nav-theme[data-theme-mode="dark"] .wf-nav-theme-sun { opacity: 0; transform: translateY(-4px) scale(0.84); }
 .wf-nav-theme[data-theme-mode="dark"] .wf-nav-theme-moon { opacity: 1; transform: translateY(0) scale(1); }
-.wf-nav-theme-dot {
-  width: 7px; height: 7px; border-radius: 9999px; background: currentColor; opacity: 0.4;
-}
+.wf-nav-theme-dot { width: 7px; height: 7px; border-radius: 9999px; background: currentColor; opacity: 0.4; }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun { transform: translateY(0) scale(1) rotate(20deg); }
   .wf-nav-theme[data-theme-mode="dark"]:hover .wf-nav-theme-moon { transform: translateY(0) scale(1) rotate(-12deg); }
@@ -107,21 +136,36 @@ html.dark .wf-nav {
   .wf-nav-links { gap: 2px; }
   .wf-nav-tab { height: 32px; padding: 0 10px; border-radius: 9px; font-size: 0.8125rem; }
   .wf-nav-tab-active { border-radius: 9px; }
+  .wf-nav-actions { gap: 4px; }
+  .wf-nav-github { height: 32px; padding: 0 9px; gap: 5px; border-radius: 9px; font-size: 0.78125rem; }
+  .wf-nav-github-mark { width: 14px; height: 14px; }
+  .wf-nav-github-star { width: 12px; height: 12px; }
   .wf-nav-theme { width: 32px; height: 32px; border-radius: 9px; }
 }
-@media (max-width: 410px) {
-  .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner { padding-inline: 14px; gap: 4px; }
-  .wf-nav-logo { width: 24px; height: 24px; }
+@media (max-width: 500px) {
+  .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner { padding-inline: 14px; gap: 6px; }
+  .wf-nav-logo { width: 23px; height: 23px; }
   .wf-nav-wordmark { display: none; }
   .wf-nav-tab { padding: 0 9px; }
+  .wf-nav-github { padding: 0 8px; }
 }
-@media (max-width: 340px) {
+@media (max-width: 380px) {
+  .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner { padding-inline: 12px; gap: 4px; }
+  .wf-nav-tab { padding: 0 8px; font-size: 0.78125rem; }
+  .wf-nav-github-sep, .wf-nav-github-star, .wf-nav-github:not([data-has-count="true"]) .wf-nav-github-meta { display: none; }
+  .wf-nav-github:not([data-has-count="true"]) { width: 32px; padding: 0; }
+  .wf-nav-github[data-has-count="true"] { gap: 4px; padding: 0 7px; }
+}
+@media (max-width: 330px) {
   .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner { padding-inline: 10px; }
-  .wf-nav-tab { padding: 0 7px; font-size: 0.78125rem; }
+  .wf-nav-tab { padding: 0 7px; }
+  .wf-nav-github-meta { display: none; }
+  .wf-nav-github, .wf-nav-github[data-has-count="true"], .wf-nav-github:not([data-has-count="true"]) { width: 30px; height: 30px; padding: 0; }
+  .wf-nav-theme { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wf-nav, .wf-nav-brand, .wf-nav-mark, .wf-nav-mark-wink, .wf-nav-tab, .wf-nav-theme, .wf-nav-theme-icons svg { transition: none; }
-  .wf-nav-brand:active, .wf-nav-brand:hover .wf-nav-mark, .wf-nav-brand:hover .wf-nav-mark-wink, .wf-nav-brand:focus-visible .wf-nav-mark, .wf-nav-brand:focus-visible .wf-nav-mark-wink, .wf-nav-tab:active, .wf-nav-theme:active, .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun, .wf-nav-theme[data-theme-mode="dark"]:hover .wf-nav-theme-moon {
+  .wf-nav, .wf-nav-brand, .wf-nav-mark, .wf-nav-mark-wink, .wf-nav-tab, .wf-nav-github, .wf-nav-github-star, .wf-nav-theme, .wf-nav-theme-icons svg { transition: none; }
+  .wf-nav-brand:active, .wf-nav-brand:hover .wf-nav-mark, .wf-nav-brand:hover .wf-nav-mark-wink, .wf-nav-brand:focus-visible .wf-nav-mark, .wf-nav-brand:focus-visible .wf-nav-mark-wink, .wf-nav-tab:active, .wf-nav-github:active, .wf-nav-github:hover .wf-nav-github-star, .wf-nav-github:focus-visible .wf-nav-github-star, .wf-nav-theme:active, .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun, .wf-nav-theme[data-theme-mode="dark"]:hover .wf-nav-theme-moon {
     transform: none;
   }
 }

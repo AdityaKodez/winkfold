@@ -5,7 +5,7 @@ import type { CompiledAvatar } from "../generated/types.js";
 import type { createAvatarComponent } from "./avatar-renderer.js";
 import { buildGroupLayout } from "./shared.js";
 import type { StaticAvatarGroupItem, StaticAvatarGroupProps } from "./static-avatar.js";
-import { useDeduplicatedAvatarStyle } from "./style-registry.js";
+import { useDeduplicatedAvatarStyle, useIsHydrated } from "./style-registry.js";
 
 export type AvatarGroupItem = StaticAvatarGroupItem;
 
@@ -118,6 +118,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
     onMemberClick, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
     className, style, ...rest
   }: P) {
+    const hydrated = useIsHydrated();
     useDeduplicatedAvatarStyle(interactive, "wf-group-member", MEMBER_STYLES);
     const visible = names.slice(0, Math.max(1, max));
     const overflow = Math.max(0, names.length - visible.length);
@@ -127,6 +128,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
 
     return (
       <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
+        {interactive && !hydrated && <style>{MEMBER_STYLES}</style>}
         {visible.map((entry, index) => {
           const item: AvatarGroupItem = typeof entry === "string" ? { name: entry } : entry;
           return (

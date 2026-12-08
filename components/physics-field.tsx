@@ -212,7 +212,8 @@ const PhysicsField = memo(function PhysicsField({
           const sleeping = prop.body.isSleeping;
           if (!sleeping) anyAwake = true;
           const shouldMove = !sleeping || drag?.prop === prop;
-          if (shouldMove !== prop.moving) {
+          const transitioned = shouldMove !== prop.moving;
+          if (transitioned) {
             prop.moving = shouldMove;
             if (shouldMove) prop.element.dataset.moving = "";
             else {
@@ -220,7 +221,7 @@ const PhysicsField = memo(function PhysicsField({
               if (!isMobile && !prop.animated && !prop.exiting) enqueueAnimate(prop);
             }
           }
-          if (sleeping && !shouldMove && !force) continue;
+          if (sleeping && !shouldMove && !force && !transitioned) continue;
           syncTransform(prop, force);
         }
         if (!anyAwake && isMobile && !mobileBatchScheduled && !motion.matches) scheduleMobileAnimations();
@@ -702,6 +703,7 @@ const PhysicsField = memo(function PhysicsField({
         if (upgradeQueue.length && upgradeTimer === undefined && !motion.matches) upgradeTimer = window.setTimeout(flushUpgradeQueue, 75);
       };
       const visibility = () => { if (document.hidden) { stopBrush(); releasePointer(); pauseLoop(); } else resumeLoop(); };
+      const refreshStageRect = () => { if (drag || brush) stageRect = stage.getBoundingClientRect(); };
 
       const intersection = typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver((entries) => {
@@ -746,6 +748,7 @@ const PhysicsField = memo(function PhysicsField({
       stage.addEventListener("keydown", keyboard);
       stage.addEventListener("click", activate);
       document.addEventListener("visibilitychange", visibility);
+      window.addEventListener("scroll", refreshStageRect, { capture: true, passive: true });
 
       teardown = () => {
         generation++;
@@ -760,6 +763,7 @@ const PhysicsField = memo(function PhysicsField({
         stage.removeEventListener("pointerup", end); stage.removeEventListener("pointercancel", end);
         stage.removeEventListener("lostpointercapture", end); stage.removeEventListener("keydown", keyboard);
         stage.removeEventListener("click", activate); document.removeEventListener("visibilitychange", visibility);
+        window.removeEventListener("scroll", refreshStageRect, { capture: true });
         stopBrush(); releasePointer(); clearDynamicProps(); bodyToProp.clear();
         cancelAnimationFrame(frame); Composite.clear(engine.world, false); Engine.clear(engine);
         delete stage.dataset.ready;

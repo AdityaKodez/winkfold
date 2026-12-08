@@ -87,11 +87,8 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
     setError(""); setErrorField(null); setBusy(true);
     try {
       const response = await fetch("/api/sponsor-checkout", { method: "POST", body: form, signal: AbortSignal.timeout(25000) });
-      if (response.ok) {
-        const body: Record<string, unknown> = await response.json().catch(() => ({}));
-        if (typeof body.checkoutUrl === "string") { window.location.assign(body.checkoutUrl); return; }
-      }
       const body: Record<string, unknown> = await response.json().catch(() => ({}));
+      if (response.ok && typeof body.checkoutUrl === "string") { window.location.assign(body.checkoutUrl); return; }
       const field = typeof body.field === "string" && VALID_FIELDS.has(body.field as FieldName) ? (body.field as FieldName) : null;
       showError(typeof body.error === "string" ? body.error : "Checkout could not start. Please try again.", field);
     } catch { showError("Checkout could not start. Please try again."); }

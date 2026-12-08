@@ -51,7 +51,7 @@ function parseSizeAttr(value: string | null): number | string {
 function parseColorsAttr(value: string | null): readonly string[] | PaletteName | undefined {
   const t = value?.trim();
   if (!t) return undefined;
-  if (t in PALETTES) return t as PaletteName;
+  if (Object.prototype.hasOwnProperty.call(PALETTES, t)) return t as PaletteName;
   const list = t.split(",").map((p) => p.trim()).filter(Boolean);
   return list.length ? list : undefined;
 }
@@ -69,7 +69,6 @@ function attachAvatarInteractions(
   let popTimer: number | undefined;
   let cycleIndex = 0;
   let localReaction: ProfileReaction | null = null;
-  let cachedRect: DOMRect | null = null;
 
   const triggerReaction = (next: ProfileReaction) => {
     window.clearTimeout(reactionTimer);
@@ -95,16 +94,14 @@ function attachAvatarInteractions(
   };
 
   const onPointerEnter = (e: PointerEvent) => {
-    if (tracks) cachedRect = svg.getBoundingClientRect();
     if (pack === "profiles" && !isControlledReaction && e.pointerType === "mouse" && !localReaction) {
       triggerReaction("delight");
     }
   };
   const onPointerMove = (e: PointerEvent) => {
-    if (tracks) applyPointerTracking(svg, pack, e.clientX, e.clientY, cachedRect ?? undefined);
+    if (tracks) applyPointerTracking(svg, pack, e.clientX, e.clientY);
   };
   const onPointerLeave = () => {
-    cachedRect = null;
     if (tracks) resetPointerTracking(svg, pack);
   };
   const onClick = () => {

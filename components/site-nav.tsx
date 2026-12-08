@@ -2,26 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
+import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, parseGitHubStarCount } from "@/lib/github";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
 import "./site-nav.css";
 
 const subscribe = () => () => {};
+const STAR_CACHE_KEY = "winkfold:github-stars";
+const STAR_CACHE_TTL_MS = 10 * 60 * 1000;
 const NAV_ITEMS = [
   { href: "/library", label: "Library" },
   { href: "/docs", label: "Docs" },
   { href: "/sponsor", label: "Sponsor" },
 ] as const;
 
-export default function SiteNav() {
+function readCachedStars(): number | null {
+  try {
+    const raw = window.sessionStorage.getItem(STAR_CACHE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const count = Reflect.get(parsed, "count");
+    const ts = Reflect.get(parsed, "ts");
+    if (typeof count !== "number" || !Number.isFinite(count) || count < 0 || typeof ts !== "number" || Date.now() - ts > STAR_CACHE_TTL_MS) return null;
+    return Math.floor(count);
+  } catch {
+    return null;
+  }
+}
+
+export default function SiteNav({ initialStars = null }: { initialStars?: number | null }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const reducedMotion = useReducedMotion();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const cachedStars = useSyncExternalStore(subscribe, readCachedStars, () => null);
+  const [fetchedStars, setFetchedStars] = useState<number | null>(null);
+  const stars = initialStars ?? cachedStars ?? fetchedStars;
 
-  const activeHref = NAV_ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.href;
+  const activeHref = NAV_ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`) )?.href;
   const activePillRef = useFlipIndicator(activeHref, reducedMotion);
 
   const isDark = mounted && resolvedTheme === "dark";
@@ -39,6 +60,26 @@ export default function SiteNav() {
     window.addEventListener("keydown", handleThemeShortcut);
     return () => window.removeEventListener("keydown", handleThemeShortcut);
   }, []);
+
+  useEffect(() => {
+    if (initialStars !== null || cachedStars !== null) return;
+    const controller = new AbortController();
+    fetch(GITHUB_API_URL, { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: unknown) => {
+        const count = parseGitHubStarCount(payload);
+        if (count === null) return;
+        try { window.sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ count, ts: Date.now() })); } catch {}
+        setFetchedStars(count);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [initialStars, cachedStars]);
+
+  const formattedStars = stars !== null ? formatStarCount(stars) : null;
+  const githubLabel = stars !== null
+    ? `Star Winkfold on GitHub (${stars.toLocaleString("en-US")} ${stars === 1 ? "star" : "stars"})`
+    : "Star Winkfold on GitHub";
 
   return (
     <header className="wf-nav" data-home={isHome ? "true" : undefined}>
@@ -71,6 +112,29 @@ export default function SiteNav() {
         </nav>
 
         <div className="wf-nav-actions">
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="wf-nav-github"
+            data-has-count={formattedStars !== null ? "true" : undefined}
+            aria-label={githubLabel}
+            title={githubLabel}
+          >
+            <svg className="wf-nav-github-mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+            <span className="wf-nav-github-sep" aria-hidden="true" />
+            <span className="wf-nav-github-meta" aria-hidden="true">
+              <svg className="wf-nav-github-star" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round">
+                <path d="M8 1.95 9.86 5.72l4.16.6-3.01 2.93.71 4.14L8 11.43l-3.72 1.96.71-4.14-3.01-2.93 4.16-.6L8 1.95Z" />
+              </svg>
+              <span className="wf-nav-github-value" data-placeholder={formattedStars === null ? "true" : undefined}>
+                {formattedStars ?? "Star"}
+              </span>
+            </span>
+          </a>
+
           <button
             type="button"
             className="wf-nav-theme"

@@ -35,6 +35,7 @@ export function useFlipIndicator(dep: unknown, reducedMotion: boolean) {
     const dx = prev.left - rect.left;
     const sx = prev.width / rect.width;
     if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+    pill.style.transformOrigin = "left center";
     pill.animate(
       [{ transform: `translateX(${dx}px) scaleX(${sx})` }, { transform: "translateX(0) scaleX(1)" }],
       { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }

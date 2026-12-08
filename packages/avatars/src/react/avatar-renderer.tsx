@@ -68,7 +68,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const reactId = useId();
     const isHydrated = useIsHydrated();
     const svgRef = useRef<SVGSVGElement | null>(null);
-    const cachedRectRef = useRef<DOMRect | null>(null);
+
     const reactionTimerRef = useRef<number | undefined>(undefined);
     const popTimerRef = useRef<number | undefined>(undefined);
     const cycleIndexRef = useRef(0);
@@ -142,22 +142,18 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     }, [forwardedRef]);
 
     const handlePointerEnter = useCallback((event: PointerEvent<SVGSVGElement>) => {
-      if (tracksPointer && svgRef.current) cachedRectRef.current = svgRef.current.getBoundingClientRect();
       if (interactive && pack === "profiles" && !isControlledReaction && event.pointerType === "mouse" && !localReaction) {
         triggerProfileReaction("delight");
       }
       onPointerEnter?.(event);
-    }, [tracksPointer, interactive, pack, isControlledReaction, localReaction, triggerProfileReaction, onPointerEnter]);
+    }, [interactive, pack, isControlledReaction, localReaction, triggerProfileReaction, onPointerEnter]);
 
     const handlePointerMove = useCallback((event: PointerEvent<SVGSVGElement>) => {
-      if (tracksPointer && svgRef.current) {
-        applyPointerTracking(svgRef.current, pack, event.clientX, event.clientY, cachedRectRef.current ?? undefined);
-      }
+      if (tracksPointer && svgRef.current) applyPointerTracking(svgRef.current, pack, event.clientX, event.clientY);
       onPointerMove?.(event);
     }, [tracksPointer, pack, onPointerMove]);
 
     const handlePointerLeave = useCallback((event: PointerEvent<SVGSVGElement>) => {
-      cachedRectRef.current = null;
       if (tracksPointer && svgRef.current) resetPointerTracking(svgRef.current, pack);
       onPointerLeave?.(event);
     }, [tracksPointer, pack, onPointerLeave]);

@@ -6,7 +6,7 @@ export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
 
 export const toJsxAttr = (value: string) =>
-  /["\\{}]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
+  /["\\{}&\n\r]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
 
 export function parseBoolParam(value: string | null): boolean | undefined {
   if (value === null) return undefined;
@@ -24,7 +24,7 @@ export function parseColorsParam(colorsParam: string | null, paletteParam: strin
   presetName?: PaletteName;
 } {
   const key = (paletteParam ?? colorsParam)?.trim().toLowerCase();
-  if (key && key in PALETTES) return { colors: key as PaletteName, presetName: key as PaletteName };
+  if (key && Object.prototype.hasOwnProperty.call(PALETTES, key)) return { colors: key as PaletteName, presetName: key as PaletteName };
   if (!colorsParam) return {};
   const list = colorsParam.split(",").map((p) => p.trim()).filter(Boolean).slice(0, 12);
   return list.length ? { colors: list } : {};

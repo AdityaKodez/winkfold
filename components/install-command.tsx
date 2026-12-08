@@ -14,7 +14,8 @@ export default function InstallCommand({ packageName, onHoverChange }: { package
 
   async function copy() {
     const id = ++attempt.current;
-    const result: "copied" | "error" = await navigator.clipboard.writeText(command).then(() => "copied", () => "error");
+    let result: "copied" | "error" = "error";
+    try { await navigator.clipboard.writeText(command); result = "copied"; } catch {}
     if (id !== attempt.current) return;
     if (result === "error" && code.current) window.getSelection()?.selectAllChildren(code.current);
     setStatus(result);

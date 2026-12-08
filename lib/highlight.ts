@@ -57,7 +57,9 @@ function tokenizeCode(code: string): SyntaxToken[] {
     const ws = matchAt(RE_WS, code, i);
     if (ws) { push("plain", ws[0], false); i += ws[0].length; continue; }
     if (ch === "/" && (code[i + 1] === "/" || code[i + 1] === "*")) {
-      const end = code[i + 1] === "/" ? (code.indexOf("\n", i + 2) + 1 || code.length + 1) - 1 : ((code.indexOf("*/", i + 2) + 2) || code.length);
+      const marker = code[i + 1] === "/" ? "\n" : "*/";
+      const idx = code.indexOf(marker, i + 2);
+      const end = idx < 0 ? code.length : idx + (marker === "*/" ? 2 : 0);
       push("comment", code.slice(i, end)); i = end; continue;
     }
     if (ch === '"' || ch === "'" || ch === "`") {

@@ -113,15 +113,22 @@ async function remediateCollidingPayment(input: {
 
     if (allAlreadyRefunded) autoRefundStatus = "already_refunded";
     else if (targetIds.length) {
-      const outcomes = await Promise.all(
+      const settled = await Promise.allSettled(
         targetIds.map((pid) => refundDodoPayment(pid, { placement: input.placement, bookingId: input.bookingId, reason: input.reason }).then((o) => ({ pid, ...o })))
       );
       let refundedAny = false;
-      for (const o of outcomes) {
-        refundPaymentIds.push(o.pid);
-        if (o.status === "refunded") { refundedAny = true; if (o.refundId) refundIds.push(o.refundId); }
+      const errors: string[] = [];
+      for (const r of settled) {
+        if (r.status === "fulfilled") {
+          refundPaymentIds.push(r.value.pid);
+          if (r.value.status === "refunded") { refundedAny = true; if (r.value.refundId) refundIds.push(r.value.refundId); }
+        } else {
+          errors.push(errSummary(r.reason));
+          if (isTransient(r.reason)) shouldRetry = true;
+        }
       }
-      autoRefundStatus = refundedAny ? "refunded" : "already_refunded";
+      if (errors.length) { autoRefundStatus = "failed"; autoRefundError = errors.join("; "); }
+      else autoRefundStatus = refundedAny ? "refunded" : "already_refunded";
     }
   } catch (e) {
     autoRefundStatus = "failed"; autoRefundError = errSummary(e); if (isTransient(e)) shouldRetry = true;

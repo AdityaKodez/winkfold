@@ -80,8 +80,8 @@ export function resolveAltText(alt: string | undefined, title: boolean | string 
   return alt ?? (typeof title === "string" ? title : title === true ? fallback : "");
 }
 
-export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: number, clientY: number, rect?: DOMRect): void {
-  const box = rect ?? el.getBoundingClientRect();
+export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: number, clientY: number): void {
+  const box = el.getBoundingClientRect();
   if (box.width <= 0 || box.height <= 0) return;
   const nx = Math.max(-1, Math.min(1, ((clientX - box.left) / box.width - 0.5) * 2));
   const ny = Math.max(-1, Math.min(1, ((clientY - box.top) / box.height - 0.5) * 2));
