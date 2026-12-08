@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
+import { getGitHubStars } from "@/lib/github";
 import "./globals.css";
 
 const inter = Inter({
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const githubStars = await getGitHubStars();
+
   return (
     <html lang="en" className={`${inter.variable} ${quicksand.variable}`} suppressHydrationWarning>
       <body>
@@ -39,7 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           enableSystem
           disableTransitionOnChange
         >
-          <SiteNav />
+          <SiteNav initialStars={githubStars} />
           {children}
         </ThemeProvider>
       </body>
