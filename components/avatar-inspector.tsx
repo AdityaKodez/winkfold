@@ -343,7 +343,7 @@ function AvatarInspectorDialog({
     }
 
     const origin =
-      typeof window !== "undefined" ? window.location.origin : "https://winkfold.dev";
+      typeof window !== "undefined" ? window.location.origin : "https://winkfold.akoder.xyz";
     const svgUrl = origin + buildApiQuery(target, effectiveShape, palette, "svg", 128);
     const pngUrl = origin + buildApiQuery(target, effectiveShape, palette, "png", 128);
     return `<!-- SVG -->\n<img src="${svgUrl}" width="${selectedSize}" height="${selectedSize}" alt="${target.name}" />\n\n<!-- PNG -->\n<img src="${pngUrl}" width="${selectedSize}" height="${selectedSize}" alt="${target.name}" />`;

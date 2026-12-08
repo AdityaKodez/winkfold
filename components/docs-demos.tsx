@@ -247,7 +247,7 @@ export function InteractivePreview() {
 export function UrlApiExample() {
   const origin = useSyncExternalStore(subscribe, getOrigin, getServerOrigin);
   const queryPath = "/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=64";
-  const fullUrl = origin ? `${origin}${queryPath}` : `https://winkfold.dev${queryPath}`;
+  const fullUrl = origin ? `${origin}${queryPath}` : `https://winkfold.akoder.xyz${queryPath}`;
 
   return (
     <>

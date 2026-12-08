@@ -20,7 +20,7 @@ const quicksand = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://winkfold.vercel.app"),
+  metadataBase: new URL("https://winkfold.akoder.xyz"),
   title: "Winkfold — Animated avatars",
   description: "Meet 80 expressive SVG avatars across Doodles, Blocks, Profiles, and Bloom. Pick one up and play.",
   openGraph: {

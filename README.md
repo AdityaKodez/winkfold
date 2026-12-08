@@ -2,7 +2,7 @@
 
 Animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web — built as a modern, zero-dependency replacement for [`boring-avatars`](https://github.com/boringdesigners/boring-avatars).
 
-[Live Demo](https://winkfold.vercel.app) · [Documentation](https://winkfold.vercel.app/docs) · [Avatar Library](https://winkfold.vercel.app/library) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
+[Live Demo](https://winkfold.akoder.xyz) · [Documentation](https://winkfold.akoder.xyz/docs) · [Avatar Library](https://winkfold.akoder.xyz/library) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
 
 ---
 
@@ -262,7 +262,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 ```html
 <!-- Animated SVG -->
 <img
-  src="https://winkfold.vercel.app/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96"
+  src="https://winkfold.akoder.xyz/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96"
   alt="Maria Mitchell"
   width="96"
   height="96"
@@ -270,7 +270,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 
 <!-- Rasterized PNG -->
 <img
-  src="https://winkfold.vercel.app/api/avatar?name=Maria+Mitchell&variant=profiles&shape=circle&size=128&format=png"
+  src="https://winkfold.akoder.xyz/api/avatar?name=Maria+Mitchell&variant=profiles&shape=circle&size=128&format=png"
   alt="Maria Mitchell"
   width="128"
   height="128"
@@ -279,7 +279,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 
 **Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
 
-The full avatar catalog is also exposed as JSON at `GET https://winkfold.vercel.app/api/avatars`.
+The full avatar catalog is also exposed as JSON at `GET https://winkfold.akoder.xyz/api/avatars`.
 
 ---
 
@@ -325,7 +325,7 @@ The checkout form at `/sponsor/checkout/[placement]` sends buyers to Dodo's host
 Setup steps:
 1. Configure server environment variables from `.env.example`. The listed product IDs are for Dodo Live mode. For test deployments, set `DODO_PAYMENTS_MODE=test` with test product IDs, a test API key, and a test webhook signing key, and set `SPONSOR_SITE_URL` to the site origin.
 2. Provide a fine-grained GitHub token scoped to `AdityaKodez/winkfold` with **Contents: Read and write**. The webhook writes `bookings.json` (and any unmatched payment records under `reconciliation/`) to the `sponsor-bookings` branch.
-3. Enable the **Winkfold sponsor bookings** webhook endpoint at `https://winkfold.vercel.app/api/dodo-webhook` with its signing key, subscribed to `payment.succeeded`, `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`, `subscription.expired`, and `subscription.failed`.
+3. Enable the **Winkfold sponsor bookings** webhook endpoint at `https://winkfold.akoder.xyz/api/dodo-webhook` with its signing key, subscribed to `payment.succeeded`, `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`, `subscription.expired`, and `subscription.failed`.
 
 Open placements are never locked during checkout — the first confirmed payment wins. On confirmation, the webhook updates `bookings.json` on `sponsor-bookings` and revalidates `/`, `/docs`, `/library`, `/sponsor`, and `/sponsor/checkout/[placement]` so the sponsor's name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`) go live automatically. Simultaneous checkouts for the same placement keep the winning booking, cancel/refund the colliding order via Dodo's API, and log the result under `reconciliation/`. Title passes expire after 3 calendar months; pack subscriptions track `paidThroughAt`, allow a 7-day grace window on `subscription.on_hold` / `subscription.past_due`, recover on `subscription.active` / `subscription.renewed`, and end immediately on `subscription.cancelled` / `subscription.expired`. Manual overrides and hidden booking IDs live in `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title Sponsor spot.
 
