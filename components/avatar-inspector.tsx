@@ -159,9 +159,10 @@ function AvatarInspectorDialog({
       window.removeEventListener("pointerup", onEnd);
       window.removeEventListener("pointercancel", onEnd);
       const dy = lastY - startY;
+      const releaseVy = performance.now() - lastT <= 100 ? vy : 0;
       panel.style.transition = "";
       panel.style.transform = "";
-      if (dy > 85 || vy > 0.42) onClose();
+      if (dy > 85 || releaseVy > 0.42) onClose();
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onEnd);
