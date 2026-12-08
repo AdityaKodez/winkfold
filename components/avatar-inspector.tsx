@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import Avatar from "@winkfold/avatars";
 import { PALETTES, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
 import { buildAvatarHref } from "@/lib/avatar-api";
+import { copyText } from "@/lib/clipboard";
 import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
@@ -129,7 +130,7 @@ function AvatarInspectorDialog({
 
   const copyValue = useCallback(async (slot: CopySlot, value: string) => {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyText(value);
       setCopiedSlot(slot);
       window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedSlot(null), 1700);

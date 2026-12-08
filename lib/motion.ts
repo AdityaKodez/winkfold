@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { copyText } from "./clipboard";
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -52,7 +53,7 @@ export function useCopied(durationMs = 1600) {
 
   const copy = useCallback(async (text: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       setCopied(true);
       window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), durationMs);

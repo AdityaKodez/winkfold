@@ -7,6 +7,7 @@ import Avatar from "@winkfold/avatars";
 import { PALETTES, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
+import { copyText } from "@/lib/clipboard";
 import { useCopied, useReducedMotion } from "@/lib/motion";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget } from "./avatar-inspector";
@@ -483,7 +484,7 @@ export default function LibraryShowcase({
 
   const handleCopySnippet = useCallback(async (id: string, snippet: string) => {
     try {
-      await navigator.clipboard.writeText(snippet);
+      await copyText(snippet);
       setCopiedId(id);
       window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedId(null), 1600);

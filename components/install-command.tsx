@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/lib/clipboard";
 import { triggerGitHubStarNudge } from "@/lib/github";
 import { CopyIcon } from "./icons";
 
@@ -16,7 +17,7 @@ export default function InstallCommand({ packageName, onHoverChange }: { package
   async function copy() {
     const id = ++attempt.current;
     let result: "copied" | "error" = "error";
-    try { await navigator.clipboard.writeText(command); result = "copied"; } catch {}
+    try { await copyText(command); result = "copied"; } catch {}
     if (id !== attempt.current) return;
     if (result === "error" && code.current) window.getSelection()?.selectAllChildren(code.current);
     if (result === "copied") triggerGitHubStarNudge();
