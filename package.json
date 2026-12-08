@@ -22,7 +22,6 @@
     "@fontsource-variable/quicksand": "5.3.0",
     "@resvg/resvg-js": "^2.6.2",
     "@winkfold/avatars": "2.0.0",
-    "framer-motion": "^15.0.1",
     "matter-js": "0.20.0",
     "next": "16.5.0",
     "next-themes": "^0.4.6",

@@ -3,87 +3,31 @@ import type { AvatarPack } from "@winkfold/avatars/core";
 import { PACKS } from "@/lib/avatar-packs";
 import { isManuallyBooked, sponsorPaymentMode } from "@/lib/sponsor-payments";
 import { normalizeWebsiteUrl, type SponsorPlacementId } from "@/lib/sponsor-placements";
-import {
-  hiddenBookingIds,
-  isSponsorActive,
-  packSponsors as manualPackSponsors,
-  titleSponsor as manualTitleSponsor,
-  type Sponsor,
-  type TitleSponsor,
-} from "@/lib/title-sponsor";
+import { hiddenBookingIds, isSponsorActive, packSponsors as manualPackSponsors, titleSponsor as manualTitleSponsor, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 
 export type SubscriptionStatus = "active" | "on_hold" | "past_due";
-
-// Legacy pending records may still exist in bookings.json from before holds were removed.
-export type LegacyPendingBooking = {
-  id: string;
-  state: "pending";
-  logoPath?: string;
-};
-
+export type LegacyPendingBooking = { id: string; state: "pending"; logoPath?: string };
 export type PaidBooking = {
-  id: string;
-  state: "paid" | "ended";
-  dodoId: string;
-  company: string;
-  website: string;
-  tagline: string;
-  logoPath?: string;
-  paidAt?: number;
-  endsAt?: number;
-  paidThroughAt?: number;
-  subscriptionStatus?: SubscriptionStatus;
-  holdStartedAt?: number;
-  graceEndsAt?: number;
-  lastEventAt?: number;
+  id: string; state: "paid" | "ended"; dodoId: string; company: string; website: string; tagline: string;
+  logoPath?: string; paidAt?: number; endsAt?: number; paidThroughAt?: number;
+  subscriptionStatus?: SubscriptionStatus; holdStartedAt?: number; graceEndsAt?: number; lastEventAt?: number;
 };
-
 export type Booking = PaidBooking | LegacyPendingBooking;
 type Bookings = Record<string, Booking | undefined>;
-
-export type LiveSponsors = {
-  titleSponsor: TitleSponsor | null;
-  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
-};
-
+export type LiveSponsors = { titleSponsor: TitleSponsor | null; packSponsors: Partial<Record<AvatarPack, Sponsor>> };
 export type UnmatchedSponsorPayment = {
-  reason: string;
-  mode: "live" | "test";
-  placement: SponsorPlacementId;
-  bookingId: string;
-  dodoId: string;
-  checkoutSessionId?: string;
-  eventType: string;
-  eventStatus?: string;
-  company: string;
-  website: string;
-  tagline: string;
-  currentBookingId?: string;
-  currentBookingState?: string;
-  autoCancelStatus?: "cancelled" | "already_ended" | "failed" | "skipped";
-  autoCancelError?: string;
-  autoRefundStatus?: "refunded" | "already_refunded" | "not_found" | "failed" | "skipped";
-  autoRefundIds?: string[];
-  autoRefundPaymentIds?: string[];
-  autoRefundError?: string;
-  receivedAt: string;
+  reason: string; mode: "live" | "test"; placement: SponsorPlacementId; bookingId: string; dodoId: string;
+  checkoutSessionId?: string; eventType: string; eventStatus?: string; company: string; website: string; tagline: string;
+  currentBookingId?: string; currentBookingState?: string;
+  autoCancelStatus?: "cancelled" | "already_ended" | "skipped" | "failed"; autoCancelError?: string;
+  autoRefundStatus?: "refunded" | "already_refunded" | "not_found" | "skipped" | "failed";
+  autoRefundIds?: string[]; autoRefundPaymentIds?: string[]; autoRefundError?: string; receivedAt: string;
 };
-
-export type SponsorLogoResult =
-  | { status: "ok"; bytes: Buffer; contentType: string }
-  | { status: "not_found" }
-  | { status: "unavailable" };
-
+export type SponsorLogoResult = { status: "ok"; bytes: Buffer; contentType: string } | { status: "not_found" } | { status: "unavailable" };
 export type PlacementAvailability = "open" | "booked" | "unknown";
-
-export type PlacementAvailabilityState = {
-  status: PlacementAvailability;
-};
-
-export type SponsorAvailabilityResult = {
-  ok: boolean;
-  states: Record<SponsorPlacementId, PlacementAvailabilityState>;
-};
+export type PlacementAvailabilityState = { status: PlacementAvailability };
+export type SponsorAvailabilityResult = { ok: boolean; states: Record<SponsorPlacementId, PlacementAvailabilityState> };
+export type UpdateSponsorBookingResult = { previous: Booking | undefined; booking: Booking | undefined; updated: boolean };
 
 export const TITLE_SPONSOR_MONTHS = 3;
 export const SUBSCRIPTION_GRACE_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
@@ -92,49 +36,30 @@ export const SPONSOR_BOOKINGS_TAG = "sponsor-bookings";
 const branch = "sponsor-bookings";
 const logoFilePattern = /^[a-f0-9-]{36}\.(png|jpg|webp)$/i;
 const lastGoodBookingsByMode = new Map<string, Bookings>();
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isFiniteNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-export function logoFileToPath(file: unknown): string | undefined {
-  if (typeof file !== "string" || !logoFilePattern.test(file)) return undefined;
-  return `logos/${file}`;
-}
+export const logoFileToPath = (file: unknown): string | undefined =>
+  typeof file === "string" && logoFilePattern.test(file) ? `logos/${file}` : undefined;
 
 export function addCalendarMonths(timestampMs: number, months: number): number {
-  const start = new Date(timestampMs);
-  const targetMonthIndex = start.getUTCMonth() + months;
-  const year = start.getUTCFullYear() + Math.floor(targetMonthIndex / 12);
-  const month = ((targetMonthIndex % 12) + 12) % 12;
-  const daysInTargetMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const day = Math.min(start.getUTCDate(), daysInTargetMonth);
-  return Date.UTC(
-    year,
-    month,
-    day,
-    start.getUTCHours(),
-    start.getUTCMinutes(),
-    start.getUTCSeconds(),
-    start.getUTCMilliseconds()
-  );
+  const s = new Date(timestampMs);
+  const idx = s.getUTCMonth() + months;
+  const year = s.getUTCFullYear() + Math.floor(idx / 12);
+  const month = ((idx % 12) + 12) % 12;
+  const day = Math.min(s.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  return Date.UTC(year, month, day, s.getUTCHours(), s.getUTCMinutes(), s.getUTCSeconds(), s.getUTCMilliseconds());
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-const isFiniteNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 export function isBookingActive(booking: unknown, now = Date.now()): booking is PaidBooking {
   if (!isRecord(booking) || booking.state !== "paid") return false;
   if (booking.endsAt !== undefined) return isFiniteNum(booking.endsAt) && booking.endsAt > now;
   if (booking.subscriptionStatus === "on_hold" || booking.subscriptionStatus === "past_due") {
-    return (
-      (isFiniteNum(booking.graceEndsAt) && booking.graceEndsAt > now) ||
-      (isFiniteNum(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now)
-    );
+    return (isFiniteNum(booking.graceEndsAt) && booking.graceEndsAt > now) ||
+      (isFiniteNum(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now);
   }
-  if (booking.paidThroughAt !== undefined) {
-    return isFiniteNum(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
-  }
-  if (booking.paidAt !== undefined) {
-    return isFiniteNum(booking.paidAt) && addCalendarMonths(booking.paidAt, 1) + SUBSCRIPTION_GRACE_PERIOD_MS > now;
-  }
+  if (booking.paidThroughAt !== undefined) return isFiniteNum(booking.paidThroughAt) && booking.paidThroughAt + SUBSCRIPTION_GRACE_PERIOD_MS > now;
+  if (booking.paidAt !== undefined) return isFiniteNum(booking.paidAt) && addCalendarMonths(booking.paidAt, 1) + SUBSCRIPTION_GRACE_PERIOD_MS > now;
   return false;
 }
 
@@ -142,12 +67,6 @@ function bookingKey(id: SponsorPlacementId) {
   const mode = sponsorPaymentMode();
   if (!mode) throw new Error("Sponsor bookings require a payment mode");
   return `${mode}/${id}`;
-}
-
-function logoPathToUrl(logoPath: unknown): `/${string}` | undefined {
-  if (typeof logoPath !== "string" || !logoPath.startsWith("logos/")) return undefined;
-  const file = logoPath.slice("logos/".length);
-  return logoFilePattern.test(file) ? `/api/sponsor-logo/${file}` : undefined;
 }
 
 function bookingToSponsor(booking: unknown): Sponsor | undefined {
@@ -159,24 +78,20 @@ function bookingToSponsor(booking: unknown): Sponsor | undefined {
     const name = typeof booking.company === "string" ? booking.company.trim() : "";
     if (!href || !name) return undefined;
     const tagline = typeof booking.tagline === "string" ? booking.tagline.trim() || undefined : undefined;
-    const logo = logoPathToUrl(booking.logoPath);
+    const lp = typeof booking.logoPath === "string" && booking.logoPath.startsWith("logos/") ? booking.logoPath.slice(6) : "";
+    const logo: `/${string}` | undefined = logoFilePattern.test(lp) ? `/api/sponsor-logo/${lp}` : undefined;
     const endsAt = isFiniteNum(booking.endsAt) ? new Date(booking.endsAt).toISOString().slice(0, 10) : undefined;
     return { name, href, logo, tagline, endsAt };
-  } catch {
-    return undefined;
-  }
+  } catch { return undefined; }
 }
 
 async function githubContents(path: string, init?: RequestInit & { revalidateSeconds?: number }) {
   const token = process.env.SPONSOR_GITHUB_TOKEN;
   if (!token) throw new Error("GitHub sponsor bookings are missing a token");
   const { revalidateSeconds, ...fetchInit } = init ?? {};
-  const ref = fetchInit.method === "PUT" ? "" : `?ref=${branch}`;
-  return fetch(`https://api.github.com/repos/AdityaKodez/winkfold/contents/${path}${ref}`, {
+  return fetch(`https://api.github.com/repos/AdityaKodez/winkfold/contents/${path}${fetchInit.method === "PUT" ? "" : `?ref=${branch}`}`, {
     ...fetchInit,
-    ...(revalidateSeconds
-      ? { next: { revalidate: revalidateSeconds, tags: [SPONSOR_BOOKINGS_TAG] } }
-      : { cache: "no-store" as const }),
+    ...(revalidateSeconds ? { next: { revalidate: revalidateSeconds, tags: [SPONSOR_BOOKINGS_TAG] } } : { cache: "no-store" as const }),
     signal: AbortSignal.timeout(6000),
     headers: {
       Accept: "application/vnd.github+json",
@@ -188,124 +103,71 @@ async function githubContents(path: string, init?: RequestInit & { revalidateSec
 }
 
 async function readBookings(options?: { revalidateSeconds?: number }) {
-  const response = await githubContents("bookings.json", options);
-  if (!response.ok) throw new Error(`GitHub sponsor records could not be read (${response.status})`);
-  const file: { sha?: unknown; content?: unknown } = await response.json();
-  if (typeof file.sha !== "string" || !file.sha || typeof file.content !== "string") {
-    throw new Error("Invalid GitHub sponsor records");
-  }
+  const res = await githubContents("bookings.json", options);
+  if (!res.ok) throw new Error(`GitHub sponsor records could not be read (${res.status})`);
+  const file: { sha?: unknown; content?: unknown } = await res.json();
+  if (typeof file.sha !== "string" || !file.sha || typeof file.content !== "string") throw new Error("Invalid GitHub sponsor records");
   const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
   if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
-  const typedBookings = bookings as Bookings;
   const mode = sponsorPaymentMode();
-  if (mode) lastGoodBookingsByMode.set(mode, typedBookings);
-  return { bookings: typedBookings, sha: file.sha };
+  if (mode) lastGoodBookingsByMode.set(mode, bookings as Bookings);
+  return { bookings: bookings as Bookings, sha: file.sha };
 }
 
-export async function readSponsorBooking(id: SponsorPlacementId) {
-  const { bookings } = await readBookings();
-  return bookings[bookingKey(id)];
-}
+export const readSponsorBooking = async (id: SponsorPlacementId) => (await readBookings()).bookings[bookingKey(id)];
 
-export type UpdateSponsorBookingResult = {
-  previous: Booking | undefined;
-  booking: Booking | undefined;
-  updated: boolean;
-};
-
-// Retry against the latest document so updates to separate placements are preserved.
 export async function updateSponsorBooking(
   id: SponsorPlacementId,
   update: (current: Booking | undefined) => Booking | undefined
 ): Promise<UpdateSponsorBookingResult> {
   const key = bookingKey(id);
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const { bookings, sha } = await readBookings();
     const current = bookings[key];
     const next = update(current);
     if (!next || next === current) return { previous: current, booking: current, updated: false };
-
     const updatedBookings: Bookings = { ...bookings, [key]: next };
-    const content = Buffer.from(JSON.stringify(updatedBookings, null, 2) + "\n").toString("base64");
-    const response = await githubContents("bookings.json", {
+    const res = await githubContents("bookings.json", {
       method: "PUT",
-      body: JSON.stringify({ message: `Update sponsor booking for ${id}`, content, sha, branch }),
+      body: JSON.stringify({ message: `Update sponsor booking for ${id}`, content: Buffer.from(JSON.stringify(updatedBookings, null, 2) + "\n").toString("base64"), sha, branch }),
     });
-    if (response.ok) {
+    if (res.ok) {
       const mode = sponsorPaymentMode();
       if (mode) lastGoodBookingsByMode.set(mode, updatedBookings);
       return { previous: current, booking: next, updated: true };
     }
-    if (response.status !== 409) {
-      throw new Error(`GitHub sponsor record could not be written (${response.status})`);
-    }
+    if (res.status !== 409) throw new Error(`GitHub sponsor record could not be written (${res.status})`);
   }
   throw new Error("GitHub sponsor record changed during each write attempt");
 }
 
 export async function recordUnmatchedSponsorPayment(record: UnmatchedSponsorPayment): Promise<void> {
-  const safeId = `${record.placement}-${record.dodoId}-${record.bookingId}`
-    .replace(/[^a-zA-Z0-9_-]/g, "_")
-    .slice(0, 120);
+  const safeId = `${record.placement}-${record.dodoId}-${record.bookingId}`.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 120);
   const path = `reconciliation/${record.mode}/${safeId}.json`;
   const content = Buffer.from(JSON.stringify(record, null, 2) + "\n").toString("base64");
   const message = `Record unmatched sponsor payment for ${record.placement} (${record.dodoId})`;
+  const log = { reason: record.reason, placement: record.placement, bookingId: record.bookingId, dodoId: record.dodoId, autoCancelStatus: record.autoCancelStatus, autoRefundStatus: record.autoRefundStatus };
 
   let sha: string | undefined;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const response = await githubContents(path, {
-      method: "PUT",
-      body: JSON.stringify({
-        message,
-        content,
-        branch,
-        ...(sha ? { sha } : {}),
-      }),
-    });
-    if (response.ok) {
-      console.error("Recorded unmatched sponsor payment for reconciliation", {
-        reason: record.reason,
-        placement: record.placement,
-        bookingId: record.bookingId,
-        dodoId: record.dodoId,
-        autoCancelStatus: record.autoCancelStatus,
-        autoRefundStatus: record.autoRefundStatus,
-      });
-      return;
-    }
-    if ((response.status === 409 || response.status === 422) && attempt === 0) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await githubContents(path, { method: "PUT", body: JSON.stringify({ message, content, branch, ...(sha ? { sha } : {}) }) });
+    if (res.ok) { console.error("Recorded unmatched sponsor payment for reconciliation", log); return; }
+    if ((res.status === 409 || res.status === 422) && attempt === 0) {
       const existing = await githubContents(path);
-      if (existing.ok) {
-        const file: { sha?: unknown } = await existing.json().catch(() => ({}));
-        if (typeof file.sha === "string" && file.sha) {
-          sha = file.sha;
-          continue;
-        }
-      }
-      console.error("Recorded unmatched sponsor payment for reconciliation (existing record kept)", {
-        reason: record.reason,
-        placement: record.placement,
-        bookingId: record.bookingId,
-        dodoId: record.dodoId,
-        autoCancelStatus: record.autoCancelStatus,
-        autoRefundStatus: record.autoRefundStatus,
-      });
+      const file: { sha?: unknown } = existing.ok ? await existing.json().catch(() => ({})) : {};
+      if (typeof file.sha === "string" && file.sha) { sha = file.sha; continue; }
+      console.error("Recorded unmatched sponsor payment for reconciliation (existing record kept)", log);
       return;
     }
-    if (response.status === 409 || response.status === 422) return;
-    throw new Error(`GitHub reconciliation record could not be written (${response.status})`);
+    if (res.status === 409 || res.status === 422) return;
+    throw new Error(`GitHub reconciliation record could not be written (${res.status})`);
   }
 }
 
 export async function saveSponsorLogo(path: string, content: string): Promise<boolean> {
-  const response = await githubContents(path, {
-    method: "PUT",
-    body: JSON.stringify({ message: "Store sponsor logo for review", content, branch }),
-  });
-  if (response.ok) return true;
-  if (response.status !== 409 && response.status !== 422) {
-    throw new Error(`GitHub sponsor logo could not be written (${response.status})`);
-  }
+  const res = await githubContents(path, { method: "PUT", body: JSON.stringify({ message: "Store sponsor logo for review", content, branch }) });
+  if (res.ok) return true;
+  if (res.status !== 409 && res.status !== 422) throw new Error(`GitHub sponsor logo could not be written (${res.status})`);
   const existing = await githubContents(path, { method: "HEAD" });
   if (existing.ok) return true;
   throw new Error(`GitHub sponsor logo could not be checked (${existing.status})`);
@@ -315,16 +177,13 @@ export async function readSponsorLogoFile(file: string): Promise<SponsorLogoResu
   if (!logoFilePattern.test(file)) return { status: "not_found" };
   if (!process.env.SPONSOR_GITHUB_TOKEN) return { status: "unavailable" };
   try {
-    const response = await githubContents(`logos/${file}`);
-    if (response.status === 404) return { status: "not_found" };
-    if (!response.ok) return { status: "unavailable" };
-    const payload: { content?: unknown; encoding?: unknown } = await response.json();
-    if (typeof payload.content !== "string" || payload.encoding !== "base64") {
-      return { status: "unavailable" };
-    }
+    const res = await githubContents(`logos/${file}`);
+    if (res.status === 404) return { status: "not_found" };
+    if (!res.ok) return { status: "unavailable" };
+    const payload: { content?: unknown; encoding?: unknown } = await res.json();
+    if (typeof payload.content !== "string" || payload.encoding !== "base64") return { status: "unavailable" };
     const ext = file.split(".").pop()?.toLowerCase();
-    const contentType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
-    return { status: "ok", bytes: Buffer.from(payload.content, "base64"), contentType };
+    return { status: "ok", bytes: Buffer.from(payload.content, "base64"), contentType: ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg" };
   } catch (error) {
     console.error("Could not read sponsor logo from GitHub", error);
     return { status: "unavailable" };
@@ -333,111 +192,72 @@ export async function readSponsorLogoFile(file: string): Promise<SponsorLogoResu
 
 export function revalidateSponsorPages(placementId?: SponsorPlacementId) {
   revalidateTag(SPONSOR_BOOKINGS_TAG, { expire: 0 });
-  revalidatePath("/");
-  revalidatePath("/docs");
-  revalidatePath("/library");
-  revalidatePath("/sponsor");
+  for (const p of ["/", "/docs", "/library", "/sponsor"]) revalidatePath(p);
   if (placementId) revalidatePath(`/sponsor/checkout/${placementId}`);
   else revalidatePath("/sponsor/checkout/[placement]", "page");
 }
 
 function getManualSponsors(now: number): LiveSponsors {
-  const titleSponsor = isSponsorActive(manualTitleSponsor, now) ? manualTitleSponsor : null;
   const packSponsors: Partial<Record<AvatarPack, Sponsor>> = {};
   for (const pack of PACKS) {
-    const manual = manualPackSponsors[pack.id];
-    if (isSponsorActive(manual, now)) packSponsors[pack.id] = manual;
+    const m = manualPackSponsors[pack.id];
+    if (isSponsorActive(m, now)) packSponsors[pack.id] = m;
   }
-  return { titleSponsor, packSponsors };
+  return { titleSponsor: isSponsorActive(manualTitleSponsor, now) ? manualTitleSponsor : null, packSponsors };
 }
 
-function resolveSponsorsFromBookings(bookings: Bookings, manual: LiveSponsors, now: number): LiveSponsors {
+function resolveSponsors(bookings: Bookings, manual: LiveSponsors, now: number): LiveSponsors {
   let titleSponsor = manual.titleSponsor;
   const packSponsors: Partial<Record<AvatarPack, Sponsor>> = { ...manual.packSponsors };
-
   if (!titleSponsor) {
-    const booking = bookings[bookingKey("title")];
-    if (isBookingActive(booking, now)) titleSponsor = bookingToSponsor(booking) ?? null;
+    const b = bookings[bookingKey("title")];
+    if (isBookingActive(b, now)) titleSponsor = bookingToSponsor(b) ?? null;
   }
   for (const pack of PACKS) {
     if (packSponsors[pack.id]) continue;
-    const booking = bookings[bookingKey(pack.id)];
-    if (isBookingActive(booking, now)) {
-      const mapped = bookingToSponsor(booking);
-      if (mapped) packSponsors[pack.id] = mapped;
-    }
+    const b = bookings[bookingKey(pack.id)];
+    const mapped = isBookingActive(b, now) ? bookingToSponsor(b) : undefined;
+    if (mapped) packSponsors[pack.id] = mapped;
   }
   return { titleSponsor, packSponsors };
 }
 
-function evaluateAvailability(
-  placements: readonly SponsorPlacementId[],
-  bookings: Bookings | null,
-  now: number
-): SponsorAvailabilityResult {
+function evaluateAvailability(placements: readonly SponsorPlacementId[], bookings: Bookings | null, now: number): SponsorAvailabilityResult {
   const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
   for (const id of placements) {
-    if (isManuallyBooked(id)) {
-      states[id] = { status: "booked" };
-    } else if (!bookings) {
-      states[id] = { status: "unknown" };
-    } else {
-      const booking = bookings[bookingKey(id)];
-      states[id] = isBookingActive(booking, now) ? { status: "booked" } : { status: "open" };
-    }
+    states[id] = isManuallyBooked(id) ? { status: "booked" }
+      : !bookings ? { status: "unknown" }
+      : isBookingActive(bookings[bookingKey(id)], now) ? { status: "booked" } : { status: "open" };
   }
   return { ok: bookings !== null, states };
 }
 
 export async function getLiveSponsors(): Promise<LiveSponsors> {
-  const now = Date.now();
-  const manual = getManualSponsors(now);
-  const mode = sponsorPaymentMode();
+  const now = Date.now(), manual = getManualSponsors(now), mode = sponsorPaymentMode();
   if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) return manual;
-
-  try {
-    const { bookings } = await readBookings({ revalidateSeconds: 300 });
-    return resolveSponsorsFromBookings(bookings, manual, now);
-  } catch (error) {
+  try { return resolveSponsors((await readBookings({ revalidateSeconds: 300 })).bookings, manual, now); }
+  catch (error) {
     console.error("Could not load live sponsors from GitHub", error);
     const cached = lastGoodBookingsByMode.get(mode);
-    return cached ? resolveSponsorsFromBookings(cached, manual, now) : manual;
+    return cached ? resolveSponsors(cached, manual, now) : manual;
   }
 }
 
-export async function getSponsorAvailability(
-  placements: readonly SponsorPlacementId[],
-  options?: {
-    fresh?: boolean;
-  }
-): Promise<SponsorAvailabilityResult & { liveSponsors: LiveSponsors }> {
-  const now = Date.now();
-  const manual = getManualSponsors(now);
-  const mode = sponsorPaymentMode();
+export async function getSponsorAvailability(placements: readonly SponsorPlacementId[], options?: { fresh?: boolean }): Promise<SponsorAvailabilityResult & { liveSponsors: LiveSponsors }> {
+  const now = Date.now(), manual = getManualSponsors(now), mode = sponsorPaymentMode();
   if (!process.env.SPONSOR_GITHUB_TOKEN || !mode) {
     const states = {} as Record<SponsorPlacementId, PlacementAvailabilityState>;
-    for (const id of placements) {
-      states[id] = isManuallyBooked(id) ? { status: "booked" } : { status: "open" };
-    }
+    for (const id of placements) states[id] = { status: isManuallyBooked(id) ? "booked" : "open" };
     return { ok: true, states, liveSponsors: manual };
   }
-
   try {
     const { bookings } = await readBookings(options?.fresh ? undefined : { revalidateSeconds: 300 });
-    return {
-      ...evaluateAvailability(placements, bookings, now),
-      liveSponsors: resolveSponsorsFromBookings(bookings, manual, now),
-    };
+    return { ...evaluateAvailability(placements, bookings, now), liveSponsors: resolveSponsors(bookings, manual, now) };
   } catch (error) {
     console.error("Could not load sponsor placement availability", error);
     const cached = lastGoodBookingsByMode.get(mode);
-    return {
-      ...evaluateAvailability(placements, null, now),
-      liveSponsors: cached ? resolveSponsorsFromBookings(cached, manual, now) : manual,
-    };
+    return { ...evaluateAvailability(placements, null, now), liveSponsors: cached ? resolveSponsors(cached, manual, now) : manual };
   }
 }
 
-export function resetSponsorStoreCache() {
-  lastGoodBookingsByMode.clear();
-}
+export const resetSponsorStoreCache = () => { lastGoodBookingsByMode.clear(); };
