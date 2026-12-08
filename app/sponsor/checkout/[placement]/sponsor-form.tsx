@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import LinkArrow from "@/components/link-arrow";
 import {
   normalizeWebsiteUrl,
   SPONSOR_EMAIL_RE,
@@ -275,7 +276,7 @@ export default function SponsorForm({
       </fieldset>
       {error && !errorField && <p className="wf-checkout-error" role="alert">{error}</p>}
       <button type="submit" className="wf-checkout-submit" disabled={busy}>
-        {busy ? "Opening checkout…" : "Continue to checkout"} <span aria-hidden="true">↗</span>
+        {busy ? "Opening checkout…" : "Continue to checkout"} <LinkArrow />
       </button>
     </form>
   );

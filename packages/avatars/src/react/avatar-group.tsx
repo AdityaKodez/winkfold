@@ -7,13 +7,13 @@ import {
   useState,
   type CSSProperties,
   type HTMLAttributes,
-  type KeyboardEvent,
 } from "react";
 import type {
   AvatarId,
   AvatarMotion,
   AvatarShape,
   AvatarVariant,
+  CompiledAvatar,
 } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
 import { createAvatarComponent } from "./avatar-renderer.js";
@@ -24,6 +24,8 @@ export interface AvatarGroupItem {
   avatar?: AvatarId | (string & {});
   colors?: readonly string[] | PaletteName;
   title?: boolean | string;
+  src?: string | null;
+  alt?: string;
 }
 
 export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
@@ -43,14 +45,18 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   shape?: AvatarShape;
   /** Shared motion mode. Defaults to "hover" so avatar stacks stay calm until inspected. */
   motion?: AvatarMotion;
+  /** Optional shared backdrop color behind each avatar. */
+  background?: string;
+  /** Controls CSS embedding passed through to each Avatar. */
+  embedStyles?: boolean | "inline";
   /** Enable avatar reactions and let users inspect the overflow members. */
   interactive?: boolean;
+  /** Fired when an avatar in the group is clicked. */
+  onMemberClick?: (item: AvatarGroupItem, index: number) => void;
   /** Ring color separating overlapping avatars. Defaults to the canvas color. */
   ringColor?: string;
   /** Ring width in pixels. Defaults to 2. */
   ringWidth?: number;
-  /** Set to false when the page supplies avatar animation CSS in a stylesheet. */
-  embedStyles?: boolean;
 }
 
 function shapeRadius(shape: AvatarShape, size: number): string {
@@ -66,21 +72,18 @@ const memberStyles = `
     [data-wf-member]:hover { z-index: 1 }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    [data-wf-member][data-lift] > svg { transition: translate 140ms ease-out }
-    [data-wf-member][data-lift]:hover > svg { translate: 0 -2px }
+    [data-wf-member][data-lift] > svg,
+    [data-wf-member][data-lift] > img { transition: translate 140ms ease-out }
+    [data-wf-member][data-lift]:hover > svg,
+    [data-wf-member][data-lift]:hover > img { translate: 0 -2px }
   }
 `;
 
-function activateAvatar(event: KeyboardEvent<SVGSVGElement>) {
-  if (event.key !== "Enter" && event.key !== " ") return;
-  event.preventDefault();
-  const activationEvent = event.key === "Enter" ? "keydown" : "keyup";
-  if (!event.repeat && event.type === activationEvent) {
-    event.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-  }
-}
-
-function OverflowDisclosure({ names, count, badgeStyle }: {
+function OverflowDisclosure({
+  names,
+  count,
+  badgeStyle,
+}: {
   names: AvatarGroupProps["names"];
   count: number;
   badgeStyle: CSSProperties;
@@ -93,7 +96,12 @@ function OverflowDisclosure({ names, count, badgeStyle }: {
   useEffect(() => {
     if (!open) return;
     function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !wrapper.current?.contains(event.target)) setOpen(false);
+      if (
+        event.target instanceof Node &&
+        !wrapper.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
     }
     document.addEventListener("pointerdown", dismiss);
     return () => document.removeEventListener("pointerdown", dismiss);
@@ -132,26 +140,48 @@ function OverflowDisclosure({ names, count, badgeStyle }: {
         aria-label="More members"
         tabIndex={open ? 0 : undefined}
         style={{
-          position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 2,
-          width: "max-content", maxWidth: "min(100%, 16rem)", maxHeight: "10rem",
-          overflowY: "auto", boxSizing: "border-box", padding: "6px 10px",
-          borderRadius: 10, border: "1px solid color-mix(in srgb, currentColor 16%, transparent)",
-          background: "Canvas", color: "CanvasText", boxShadow: "0 4px 16px #0002",
-          fontSize: 13, lineHeight: 1.5, textAlign: "start", overflowWrap: "anywhere",
+          position: "absolute",
+          insetInlineEnd: 0,
+          top: "calc(100% + 8px)",
+          zIndex: 2,
+          width: "max-content",
+          maxWidth: "min(100%, 16rem)",
+          maxHeight: "10rem",
+          overflowY: "auto",
+          boxSizing: "border-box",
+          padding: "6px 10px",
+          borderRadius: 10,
+          border: "1px solid color-mix(in srgb, currentColor 16%, transparent)",
+          background: "Canvas",
+          color: "CanvasText",
+          boxShadow: "0 4px 16px #0002",
+          fontSize: 13,
+          lineHeight: 1.5,
+          textAlign: "start",
+          overflowWrap: "anywhere",
         }}
       >
-        {open && names.slice(-count).map((entry, index) => (
-          <span key={index} role="listitem" style={{ display: "block", paddingBlock: 2 }}>
-            {typeof entry === "string" ? entry : entry.name}
-          </span>
-        ))}
+        {open &&
+          names.slice(-count).map((entry, index) => (
+            <span
+              key={index}
+              role="listitem"
+              style={{ display: "block", paddingBlock: 2 }}
+            >
+              {typeof entry === "string" ? entry : entry.name}
+            </span>
+          ))}
       </span>
     </span>
   );
 }
 
-export function createAvatarGroupComponent(
-  AvatarComp: ReturnType<typeof createAvatarComponent>
+export function createAvatarGroupComponent<
+  P extends AvatarGroupProps = AvatarGroupProps,
+>(
+  pool: readonly CompiledAvatar[],
+  AvatarComp: ReturnType<typeof createAvatarComponent>,
+  displayName = "AvatarGroup"
 ) {
   function AvatarGroup({
     names,
@@ -162,14 +192,16 @@ export function createAvatarGroupComponent(
     colors,
     shape = "circle",
     motion = "hover",
+    background,
+    embedStyles = true,
     interactive = false,
+    onMemberClick,
     ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2,
-    embedStyles = true,
     className,
     style,
     ...rest
-  }: AvatarGroupProps) {
+  }: P) {
     const visibleCount = Math.max(1, max);
     const visible = names.slice(0, visibleCount);
     const overflow = Math.max(0, names.length - visible.length);
@@ -204,7 +236,8 @@ export function createAvatarGroupComponent(
       padding: "0 0.48em",
       border: "1px solid color-mix(in srgb, currentColor 12%, transparent)",
       borderRadius: 999,
-      background: "var(--wf-overflow-bg, color-mix(in srgb, CanvasText 7%, Canvas))",
+      background:
+        "var(--wf-overflow-bg, color-mix(in srgb, CanvasText 7%, Canvas))",
       color: "var(--wf-overflow-ink, CanvasText)",
       fontSize: Math.max(11, Math.round(size * 0.27)),
       fontWeight: 600,
@@ -214,6 +247,8 @@ export function createAvatarGroupComponent(
       userSelect: "none",
       fontFamily: "inherit",
     };
+
+    void pool;
 
     return (
       <div
@@ -226,13 +261,18 @@ export function createAvatarGroupComponent(
       >
         {interactive && <style>{memberStyles}</style>}
         {visible.map((entry, index) => {
-          const item = typeof entry === "string" ? { name: entry } : entry;
+          const item: AvatarGroupItem =
+            typeof entry === "string" ? { name: entry } : entry;
           return (
             <span
               key={`${item.name}-${index}`}
               data-wf-member={interactive ? "" : undefined}
               data-lift={interactive && motion !== "off" ? "" : undefined}
-              style={{ position: "relative", flex: "none", marginInlineStart: index ? -overlapPx : 0 }}
+              style={{
+                position: "relative",
+                flex: "none",
+                marginInlineStart: index ? -overlapPx : 0,
+              }}
             >
               <AvatarComp
                 name={item.name}
@@ -242,34 +282,42 @@ export function createAvatarGroupComponent(
                 size={size}
                 shape={shape}
                 motion={motion}
-                interactive={interactive}
+                background={background}
                 embedStyles={embedStyles}
+                src={item.src}
+                alt={item.alt}
+                interactive={interactive}
                 title={item.title ?? item.name}
                 style={frameStyle}
-                {...(interactive && {
-                  role: "button",
-                  tabIndex: 0,
-                  "aria-hidden": false,
-                  "aria-label": typeof item.title === "string" ? item.title : item.name,
-                  onKeyDown: activateAvatar,
-                  onKeyUp: activateAvatar,
-                })}
+                onClick={
+                  onMemberClick ? () => onMemberClick(item, index) : undefined
+                }
               />
             </span>
           );
         })}
 
-        {overflow > 0 && (interactive ? (
-          <OverflowDisclosure names={names} count={overflow} badgeStyle={badgeStyle} />
-        ) : (
-          <span style={badgeStyle} role="img" aria-label={`${overflow} more members`} data-wf-overflow="true">
-            +{overflow}
-          </span>
-        ))}
+        {overflow > 0 &&
+          (interactive ? (
+            <OverflowDisclosure
+              names={names}
+              count={overflow}
+              badgeStyle={badgeStyle}
+            />
+          ) : (
+            <span
+              style={badgeStyle}
+              role="img"
+              aria-label={`${overflow} more members`}
+              data-wf-overflow="true"
+            >
+              +{overflow}
+            </span>
+          ))}
       </div>
     );
   }
 
-  AvatarGroup.displayName = "AvatarGroup";
+  AvatarGroup.displayName = displayName;
   return AvatarGroup;
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import LinkArrow from "@/components/link-arrow";
+import SponsorGardenFooter from "@/components/sponsor-garden-footer";
 import { findSponsorPlacement } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import SponsorForm from "./sponsor-form";
@@ -26,7 +28,7 @@ export default async function SponsorCheckoutPage({
   return (
     <main className="wf-docs wf-checkout">
       <Link href="/sponsor" className="wf-checkout-back">
-        <span aria-hidden="true">←</span> Sponsor
+        <LinkArrow direction="left" /> Sponsor
       </Link>
       <header className="wf-checkout-header">
         <div className="wf-checkout-heading">
@@ -56,6 +58,7 @@ export default async function SponsorCheckoutPage({
       ) : (
         <SponsorForm placement={placement.id} />
       )}
+      <SponsorGardenFooter />
     </main>
   );
 }

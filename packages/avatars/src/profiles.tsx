@@ -10,6 +10,11 @@ import {
   type ResolvedAvatar,
 } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
+import {
+  createAvatarGroupComponent,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+} from "./react/avatar-group.js";
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type {
   AvatarMotion,
@@ -23,10 +28,18 @@ export type ProfilesAvatarProps = Omit<AvatarProps, "variant"> & {
   avatar?: ProfileAvatarId | (string & {});
 };
 
+export type ProfilesAvatarGroupProps = Omit<AvatarGroupProps, "variant">;
+
 export const ProfilesAvatar = createAvatarComponent<ProfilesAvatarProps>(
   PROFILES_AVATARS,
   "ProfilesAvatar",
   PROFILES_REACTION_CSS
+);
+
+export const ProfilesAvatarGroup = createAvatarGroupComponent<ProfilesAvatarGroupProps>(
+  PROFILES_AVATARS,
+  ProfilesAvatar as ReturnType<typeof createAvatarComponent>,
+  "ProfilesAvatarGroup"
 );
 
 export default ProfilesAvatar;
@@ -58,6 +71,7 @@ export function renderProfilesDataUri(
 
 export { PALETTES, PROFILES_AVATARS };
 export type {
+  AvatarGroupItem,
   AvatarMotion,
   AvatarShape,
   CompiledAvatar,

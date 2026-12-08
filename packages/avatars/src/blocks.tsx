@@ -9,6 +9,11 @@ import {
   type ResolvedAvatar,
 } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
+import {
+  createAvatarGroupComponent,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+} from "./react/avatar-group.js";
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type {
   AvatarMotion,
@@ -21,9 +26,17 @@ export type BlocksAvatarProps = Omit<AvatarProps, "variant" | "reaction" | "onRe
   avatar?: BlockAvatarId | (string & {});
 };
 
+export type BlocksAvatarGroupProps = Omit<AvatarGroupProps, "variant">;
+
 export const BlocksAvatar = createAvatarComponent<BlocksAvatarProps>(
   BLOCKS_AVATARS,
   "BlocksAvatar"
+);
+
+export const BlocksAvatarGroup = createAvatarGroupComponent<BlocksAvatarGroupProps>(
+  BLOCKS_AVATARS,
+  BlocksAvatar as ReturnType<typeof createAvatarComponent>,
+  "BlocksAvatarGroup"
 );
 
 export default BlocksAvatar;
@@ -51,6 +64,7 @@ export function renderBlocksDataUri(
 
 export { BLOCKS_AVATARS, PALETTES };
 export type {
+  AvatarGroupItem,
   AvatarMotion,
   AvatarShape,
   BlockAvatarId,

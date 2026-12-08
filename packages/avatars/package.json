@@ -1,14 +1,17 @@
 {
   "name": "@winkfold/avatars",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
-  "description": "Drop-in animated, interactive, deterministic SVG avatars for React and the web. A modern replacement for boring-avatars.",
+  "description": "Drop-in animated, interactive, deterministic SVG avatars for React, RSC, Web Components, and the web. A modern replacement for boring-avatars.",
   "keywords": [
     "avatar",
     "avatars",
     "react",
+    "rsc",
+    "web-component",
     "svg",
     "animated",
     "boring-avatars",
@@ -17,8 +20,24 @@
     "ui"
   ],
   "license": "MIT",
+  "homepage": "https://winkfold.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adityakodez/winkfold.git",
+    "directory": "packages/avatars"
+  },
+  "bugs": {
+    "url": "https://github.com/adityakodez/winkfold/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/web/register.js",
+    "./dist/styles.css",
+    "./dist/styles/*.css"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -27,9 +46,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
     "./core": {
       "types": "./dist/core.d.ts",
       "import": "./dist/core.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    },
+    "./web/register": {
+      "types": "./dist/web/register.d.ts",
+      "import": "./dist/web/register.js"
     },
     "./doodles": {
       "types": "./dist/doodles.d.ts",
@@ -47,8 +78,10 @@
       "types": "./dist/bloom.d.ts",
       "import": "./dist/bloom.js"
     },
+    "./styles.css": "./dist/styles.css",
+    "./styles/*": "./dist/styles/*",
     "./catalog": "./catalog.json",
-    "./assets/*": "./assets/*"
+    "./package.json": "./package.json"
   },
   "peerDependencies": {
     "react": ">=18.0.0"
@@ -60,12 +93,13 @@
   },
   "scripts": {
     "compile:art": "node scripts/compile-art.mjs",
-    "build": "node scripts/compile-art.mjs && tsc -p tsconfig.json",
+    "build:styles": "node scripts/build-styles.mjs",
+    "build": "node scripts/compile-art.mjs && tsc -p tsconfig.json && node scripts/build-styles.mjs",
+    "prepublishOnly": "npm run build && npm test",
     "test": "node scripts/verify.mjs"
   },
   "files": [
     "dist",
-    "assets",
     "catalog.json",
     "README.md"
   ]

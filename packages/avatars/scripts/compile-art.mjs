@@ -16,7 +16,14 @@ const minifyCss = (css) =>
     .trim();
 
 const minifySvgBody = (markup) =>
-  markup.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim();
+  markup
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/>\s+</g, "><")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s*\/>/g, "/>")
+    .replace(/\b(\d+)\.0+(?=[\s,"')\/])/g, "$1")
+    .replace(/\b(\d+\.\d*?[1-9])0+(?=[\s,"')\/])/g, "$1")
+    .trim();
 
 function findBalancedEnd(str, openBrace) {
   let depth = 0;
@@ -271,11 +278,18 @@ function compileBloom(slug, name, id, svg) {
 
   const prefix = `wf-bloom-${slug}-`;
   const baseFill = rawBody.match(/<rect width="128" height="128" fill="(#[\da-fA-F]{6})"\/>/);
-  const clipMatch = rawBody.match(new RegExp(`<clipPath id="${prefix}edge">([\\s\\S]*?)<\\/clipPath>`));
-  if (!baseFill || !clipMatch) throw new Error(`Unexpected Bloom SVG body/clipPath: ${id}`);
+  const faceInk = rawBody.match(/<g fill="(#[\da-fA-F]{6})" color="\1"/);
+  const clipMatch = rawBody.match(
+    new RegExp(`<clipPath id="${prefix}edge">([\\s\\S]*?)<\\/clipPath>`)
+  );
+  if (!baseFill || !faceInk || !clipMatch) {
+    throw new Error(`Unexpected Bloom SVG body colors or clipPath: ${id}`);
+  }
 
   const body = rawBody
     .replace(/<title\b[^>]*>[\s\S]*?<\/title>/, "")
+    .replace(baseFill[0], '<rect width="128" height="128" fill="__BG__"/>')
+    .replace(faceInk[0], '<g fill="__INK__" color="__INK__"')
     .replace(clipMatch[0], '<clipPath id="__ART_ID__-edge">__CLIP_SHAPE__</clipPath>')
     .replaceAll(`id="${prefix}`, 'id="__ART_ID__-')
     .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-");
@@ -286,6 +300,7 @@ function compileBloom(slug, name, id, svg) {
   return {
     id, slug, pack: "bloom", name, viewBox: vb,
     defaultBg: baseFill[1],
+    defaultInk: faceInk[1],
     defaultClip: minifySvgBody(clipMatch[1]),
     animRules, keyframes, body: minifySvgBody(body),
   };
@@ -384,6 +399,23 @@ export const ALL_AVATARS: readonly CompiledAvatar[] = [
   ...BLOOM_AVATARS,
 ];
 `;
+
+  const compiledById = new Map(
+    [...doodles, ...blocks, ...profiles, ...bloom].map((entry) => [entry.id, entry])
+  );
+  const enrichedCatalog = catalog.map((entry) => {
+    const compiled = compiledById.get(entry.id);
+    return {
+      ...entry,
+      slug: compiled?.slug ?? entry.id.split("/")[1] ?? entry.id,
+      defaultBg: compiled?.defaultBg ?? "#F2B562",
+    };
+  });
+  const nextCatalogJson = JSON.stringify(enrichedCatalog, null, 2) + "\n";
+  const prevCatalogJson = await readFile(catalogPath, "utf8");
+  if (prevCatalogJson.replace(/\r\n/g, "\n") !== nextCatalogJson) {
+    await writeFile(catalogPath, nextCatalogJson, "utf8");
+  }
 
   const outputs = [
     ["types.ts", typesTs],

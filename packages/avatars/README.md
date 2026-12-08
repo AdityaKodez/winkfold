@@ -1,12 +1,12 @@
 # @winkfold/avatars
 
-Drop-in animated, interactive, deterministic SVG avatars for React and the web — built as a modern replacement for `boring-avatars`.
+Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web — built as a modern replacement for `boring-avatars`.
 
-- **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, and Node/Edge.
-- **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, and `reaction`.
-- **80 handcrafted characters** — Doodles, Blocks, and Profiles support custom palettes. Bloom uses fixed, hand-painted gradients.
-- **Interactive micro-delight** — cursor eye-tracking on `blocks`, click/hover reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles` and `bloom`.
-- **Tree-shakeable subpaths** — import only `@winkfold/avatars/blocks`, `/doodles`, `/profiles`, `/bloom`, or zero-React `/core`.
+- **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
+- **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
+- **80 handcrafted characters** — all four packs support custom palettes. Bloom uses hand-painted gradients by default and shades them around the selected color.
+- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles` and `bloom`.
+- **Tree-shakeable subpaths & CSP-safe CSS** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
 
@@ -19,10 +19,11 @@ npm install @winkfold/avatars
 ```tsx
 import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
 
-export function UserBadge() {
+export function UserBadge({ photoUrl }: { photoUrl?: string }) {
   return (
     <>
       <Avatar
+        src={photoUrl}
         name="Maria Mitchell"
         variant="blocks"
         size={48}
@@ -42,14 +43,40 @@ export function UserBadge() {
 }
 ```
 
-Choose `variant="bloom"` or a specific ID such as `avatar="bloom/chuckle"` for Bloom. The default name-based selection continues to use Doodles, Blocks, and Profiles.
+## React Server Components (0 KB client JS) & Strict CSP
+
+```tsx
+import "@winkfold/avatars/styles.css";
+import { Avatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
+
+export function StaticTeam() {
+  return (
+    <>
+      <Avatar name="Maria Mitchell" variant="blocks" shape="circle" embedStyles={false} />
+      <BlocksAvatarGroup names={["Ada", "Grace", "Alan"]} embedStyles={false} />
+    </>
+  );
+}
+```
+
+## Web Component (Vue, Svelte, Astro, plain HTML)
+
+```html
+<script type="module">
+  import "@winkfold/avatars/web/register";
+</script>
+
+<winkfold-avatar name="Maria Mitchell" variant="blocks" shape="circle" size="48" interactive></winkfold-avatar>
+```
 
 ## Tree-shakeable imports
 
 ```tsx
-import { BlocksAvatar } from "@winkfold/avatars/blocks";
-import { DoodlesAvatar } from "@winkfold/avatars/doodles";
-import { ProfilesAvatar } from "@winkfold/avatars/profiles";
-import { BloomAvatar } from "@winkfold/avatars/bloom";
-import { renderAvatarSvg, resolveAvatar } from "@winkfold/avatars/core";
+import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
+import { DoodlesAvatar, DoodlesAvatarGroup } from "@winkfold/avatars/doodles";
+import { ProfilesAvatar, ProfilesAvatarGroup } from "@winkfold/avatars/profiles";
+import { BloomAvatar, BloomAvatarGroup } from "@winkfold/avatars/bloom";
+import { Avatar } from "@winkfold/avatars/server";
+import { defineWinkfoldAvatar, mountAvatar } from "@winkfold/avatars/web";
+import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";
 ```

@@ -62,7 +62,7 @@ const SUBPATH_PACKS = [
   { id: "blocks", label: "Blocks", comp: "BlocksAvatar", desc: "20 blocks", meta: "~14 KB gz", avatar: "blocks/cheeky-bleb" },
   { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: "32 portraits", meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
   { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: "20 faces", meta: "~34 KB gz", avatar: "doodles/starry-grin" },
-  { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: "8 gradient faces", meta: "fixed palettes", avatar: "bloom/chuckle" },
+  { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: "8 gradient faces", meta: "custom palettes", avatar: "bloom/chuckle" },
 ] as const satisfies readonly {
   id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string;
 }[];
@@ -114,7 +114,7 @@ export default async function DocsPage() {
             npm
           </a>
           , download the{" "}
-          <a href={packageDownload} download className="wf-docs-link">tarball</a>, or hit{" "}
+          <a href={packageDownload} className="wf-docs-link">tarball</a>, or hit{" "}
           <a href="/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96" className="wf-docs-link">
             /api/avatar
           </a>{" "}
@@ -349,7 +349,58 @@ export default async function DocsPage() {
             ))}
 
             <CopyImportRow
-              copy={`import { renderAvatarSvg, renderAvatarDataUri } from "@winkfold/avatars/core";`}
+              copy={`import Avatar, { BlocksAvatar } from "@winkfold/avatars/server";`}
+              meta="0 KB client"
+            >
+              <span className="wf-docs-row-main">
+                <Avatar avatar="blocks/zen-bliss" size={28} shape="squircle" motion="off" />
+                <span className="wf-docs-row-text">
+                  <span className="wf-docs-row-name">
+                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>server
+                  </span>
+                  <span className="wf-docs-row-desc">
+                    React Server Components · zero client JS
+                  </span>
+                </span>
+              </span>
+            </CopyImportRow>
+
+            <CopyImportRow
+              copy={`import "@winkfold/avatars/web/register";`}
+              meta="web component"
+            >
+              <span className="wf-docs-row-main">
+                <Avatar avatar="profiles/round-frames" size={28} shape="circle" motion="hover" />
+                <span className="wf-docs-row-text">
+                  <span className="wf-docs-row-name">
+                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>web
+                  </span>
+                  <span className="wf-docs-row-desc">
+                    <code>&lt;winkfold-avatar&gt;</code> &amp; <code>mountAvatar</code>
+                  </span>
+                </span>
+              </span>
+            </CopyImportRow>
+
+            <CopyImportRow
+              copy={`import "@winkfold/avatars/styles.css";`}
+              meta="strict CSP"
+            >
+              <span className="wf-docs-row-main">
+                <Avatar avatar="doodles/sparkling" size={28} shape="circle" motion="hover" />
+                <span className="wf-docs-row-text">
+                  <span className="wf-docs-row-name">
+                    <span className="wf-docs-row-prefix">@winkfold/avatars/</span>styles.css
+                  </span>
+                  <span className="wf-docs-row-desc">
+                    Shared animation CSS · pair with <code>embedStyles={"{false}"}</code>
+                  </span>
+                </span>
+              </span>
+            </CopyImportRow>
+
+            <CopyImportRow
+              copy={`import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";`}
               meta="no react"
             >
               <span className="wf-docs-row-main">
@@ -359,7 +410,7 @@ export default async function DocsPage() {
                     <span className="wf-docs-row-prefix">@winkfold/avatars/</span>core
                   </span>
                   <span className="wf-docs-row-desc">
-                    <code>renderAvatarSvg</code> &amp; <code>renderAvatarDataUri</code>
+                    <code>renderAvatarSvg</code>, <code>renderAvatarDataUri</code> &amp; <code>buildAvatarStylesheet</code>
                   </span>
                 </span>
               </span>
@@ -371,7 +422,7 @@ export default async function DocsPage() {
           <div className="wf-docs-section-header">
             <h2 id="server-api" className="wf-docs-section-title">URL API &amp; Core</h2>
             <p className="wf-docs-lead">
-              Embed via <code>/api/avatar</code> or generate SVG strings outside React.
+              Embed via <code>/api/avatar</code> (add <code>&amp;format=png</code> for emails and OG cards) or generate SVG strings outside React.
             </p>
           </div>
           <UrlApiExample />

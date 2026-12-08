@@ -1,11 +1,24 @@
+body:has(.wf-checkout) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .wf-checkout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: min(100%, 536px);
   padding-top: clamp(26px, 5vh, 48px);
-  padding-bottom: 64px;
+}
+
+.wf-checkout > footer {
+  margin-top: auto;
 }
 
 .wf-checkout-back {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 6px;
   color: var(--muted-ink);

@@ -9,6 +9,11 @@ import {
   type ResolvedAvatar,
 } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
+import {
+  createAvatarGroupComponent,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+} from "./react/avatar-group.js";
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type {
   AvatarMotion,
@@ -21,9 +26,17 @@ export type DoodlesAvatarProps = Omit<AvatarProps, "variant" | "reaction" | "onR
   avatar?: DoodleAvatarId | (string & {});
 };
 
+export type DoodlesAvatarGroupProps = Omit<AvatarGroupProps, "variant">;
+
 export const DoodlesAvatar = createAvatarComponent<DoodlesAvatarProps>(
   DOODLES_AVATARS,
   "DoodlesAvatar"
+);
+
+export const DoodlesAvatarGroup = createAvatarGroupComponent<DoodlesAvatarGroupProps>(
+  DOODLES_AVATARS,
+  DoodlesAvatar as ReturnType<typeof createAvatarComponent>,
+  "DoodlesAvatarGroup"
 );
 
 export default DoodlesAvatar;
@@ -51,6 +64,7 @@ export function renderDoodlesDataUri(
 
 export { DOODLES_AVATARS, PALETTES };
 export type {
+  AvatarGroupItem,
   AvatarMotion,
   AvatarShape,
   CompiledAvatar,

@@ -26,7 +26,7 @@ export interface AvatarBaseOptions {
   avatar?: AvatarId | (string & {});
   /** Pixel size or CSS length (defaults to 40). */
   size?: number | string;
-  /** Custom or built-in palette. Bloom retains its painted colors. */
+  /** Custom or built-in palette. Bloom shades its gradients around the selected color. */
   colors?: readonly string[] | PaletteName;
   /** Container framing shape across all packs. */
   shape?: AvatarShape;
@@ -230,6 +230,9 @@ export function resolveFromPool(
     color = paletteColor ?? item.defaultBg;
   } else if (item.pack === "profiles") {
     color = paletteColor ? resolveProfileSkinColor(paletteColor) : item.defaultBg;
+  } else if (item.pack === "bloom") {
+    color = paletteColor ?? item.defaultBg;
+    inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk) : undefined;
   }
 
   const viewBox =
@@ -309,6 +312,12 @@ export function buildAvatarCss(
     const sel = `${rootSel}[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])`;
     parts.push(
       `@media (prefers-reduced-motion:no-preference){${item.animRules.replaceAll("{S}", sel)}${item.keyframes}}`
+    );
+  }
+
+  if (interactive) {
+    parts.push(
+      `${rootSel}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`
     );
   }
 
@@ -424,6 +433,116 @@ function renderTemplate(tpl: CompiledTemplate, values: readonly string[]): strin
   return out;
 }
 
+export interface AvatarStylesheetOptions {
+  /** Which motion modes to include. Defaults to ["auto", "hover", "always"]. */
+  motions?: readonly AvatarMotion[];
+  /** Include interactive pointer tracking, pop, focus-visible, and profile reaction rules. Defaults to true. */
+  interactive?: boolean;
+  /** Optional shared profile reaction CSS block. */
+  profileReactionCss?: string;
+}
+
+/** Build a single deduplicated stylesheet for a pool of avatars (for external CSS / CSP / SSR lists). */
+export function buildAvatarStylesheet(
+  pool: readonly CompiledAvatar[],
+  options: AvatarStylesheetOptions = {}
+): string {
+  const motions = new Set<AvatarMotion>(options.motions ?? ["auto", "hover", "always"]);
+  const interactive = options.interactive ?? true;
+  const parts: string[] = [];
+  const reducedMotionRules: string[] = [];
+  const alwaysRules: string[] = [];
+  const keyframes: string[] = [];
+  const packs = new Set<AvatarPack>();
+
+  for (const item of pool) {
+    if (!packs.has(item.pack)) {
+      const packSelector = '[data-wf-pack="' + item.pack + '"]';
+      const packRules = PACK_BASE_RULES[item.pack].replaceAll("{R}", packSelector);
+      if (packRules) parts.push(packRules);
+      packs.add(item.pack);
+    }
+    const rootSel = `[data-wf-id="${item.id}"]`;
+
+    if (item.baseRules) {
+      parts.push(item.baseRules.replaceAll("{R}", rootSel));
+    }
+
+    const wantsAnyAnim =
+      motions.has("always") || motions.has("auto") || motions.has("hover");
+
+    if (wantsAnyAnim && item.keyframes) {
+      keyframes.push(item.keyframes);
+    }
+    if (motions.has("always") && item.animRules) {
+      alwaysRules.push(item.animRules.replaceAll("{S}", `${rootSel}[data-wf-motion="always"]`));
+    }
+    if (item.animRules && (motions.has("auto") || motions.has("hover"))) {
+      const reducedSel =
+        motions.has("auto") && motions.has("hover")
+          ? `${rootSel}:is([data-wf-motion="auto"],[data-wf-motion="hover"]:hover,[data-wf-motion="hover"]:focus-visible,[data-wf-motion="hover"][data-wf-active="true"])`
+          : motions.has("auto")
+            ? `${rootSel}[data-wf-motion="auto"]`
+            : `${rootSel}[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])`;
+      reducedMotionRules.push(item.animRules.replaceAll("{S}", reducedSel));
+    }
+  }
+
+  if (keyframes.length > 0) {
+    parts.push(keyframes.join(""));
+  }
+  if (alwaysRules.length > 0) {
+    parts.push(alwaysRules.join(""));
+  }
+  if (reducedMotionRules.length > 0) {
+    parts.push(`@media (prefers-reduced-motion:no-preference){${reducedMotionRules.join("")}}`);
+  }
+
+  if (interactive) {
+    parts.push(`[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
+
+    if (packs.has("blocks")) {
+      parts.push(
+        `[data-wf-pack="blocks"][data-wf-interactive="true"] .pupil-track{transform:translate(var(--wf-eye-x,0px),var(--wf-eye-y,0px));transition:transform 160ms cubic-bezier(.23,1,.32,1)}` +
+          `[data-wf-pack="blocks"][data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track{transition:transform 45ms linear}` +
+          `[data-wf-pack="blocks"][data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track>*{animation-play-state:paused!important}` +
+          `[data-wf-pack="blocks"][data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 320ms cubic-bezier(.22,1,.36,1)}`
+      );
+    }
+    if (packs.has("doodles") || packs.has("bloom")) {
+      const facePackSel =
+        packs.has("doodles") && packs.has("bloom")
+          ? `:is([data-wf-pack="doodles"],[data-wf-pack="bloom"])`
+          : packs.has("doodles")
+            ? `[data-wf-pack="doodles"]`
+            : `[data-wf-pack="bloom"]`;
+      parts.push(
+        `${facePackSel}[data-wf-interactive="true"] [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg));transition:transform 180ms cubic-bezier(.23,1,.32,1)}` +
+          `${facePackSel}[data-wf-interactive="true"][data-wf-tracking="true"] [data-part="face"]{transition:transform 55ms linear}` +
+          `${facePackSel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 340ms cubic-bezier(.22,1,.36,1)}`
+      );
+    }
+    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom")) {
+      parts.push(
+        `@keyframes wf-avatar-pop{0%{transform:scale(1)}35%{transform:scale(1.06,.94)}70%{transform:scale(.98,1.03)}100%{transform:scale(1)}}`
+      );
+    }
+    if (packs.has("profiles") && options.profileReactionCss) {
+      if (motions.has("always")) {
+        parts.push(
+          options.profileReactionCss.replaceAll(
+            '[data-wf-pack="profiles"][data-wf-id][data-wf-motion]',
+            '[data-wf-pack="profiles"][data-wf-id][data-wf-motion="always"]'
+          )
+        );
+      }
+      parts.push(`@media (prefers-reduced-motion:no-preference){${options.profileReactionCss}}`);
+    }
+  }
+
+  return parts.join("");
+}
+
 export function buildAvatarSvg(
   pool: readonly CompiledAvatar[],
   options: AvatarBaseOptions = {},
@@ -477,7 +596,7 @@ export function buildAvatarSvg(
       ? (isBoxFramed ? variants.framedBox ?? variants.base : variants.framedCircle ?? variants.base)
       : variants.base;
 
-  const body = renderTemplate(tpl, [
+  let body = renderTemplate(tpl, [
     blobMarkup,
     color,
     color,
@@ -488,6 +607,21 @@ export function buildAvatarSvg(
     uniqueToken,
     isBoxFramed && item.framedFill ? item.framedFill : "",
   ]);
+
+  if (item.pack === "bloom" && inkColor) {
+    // Use translucent light and shadow washes so any SVG fill can serve as the base color.
+    body = body.replace(
+      /stop-color="(#[\da-f]{6})"(?: stop-opacity="([\d.]+)")?/gi,
+      (_, original: string, opacity?: string) => {
+        const lightness = relativeLuminance(original) ?? 0.42;
+        const wash = lightness >= 0.42 ? "#FFFFFF" : "#000000";
+        const strength = 0.12 + 0.35 * Math.abs(lightness - 0.42);
+        const stopOpacity = Number(opacity ?? 1) * strength;
+        return `stop-color="${wash}" stop-opacity="${+stopOpacity.toFixed(3)}"`;
+      }
+    );
+  }
+
 
   let innerMarkup = body;
 

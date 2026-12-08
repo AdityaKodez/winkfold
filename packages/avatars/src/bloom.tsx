@@ -9,6 +9,11 @@ import {
   type ResolvedAvatar,
 } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
+import {
+  createAvatarGroupComponent,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+} from "./react/avatar-group.js";
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type {
   AvatarMotion,
@@ -21,9 +26,17 @@ export type BloomAvatarProps = Omit<AvatarProps, "variant" | "reaction" | "onRea
   avatar?: BloomAvatarId | (string & {});
 };
 
+export type BloomAvatarGroupProps = Omit<AvatarGroupProps, "variant">;
+
 export const BloomAvatar = createAvatarComponent<BloomAvatarProps>(
   BLOOM_AVATARS,
   "BloomAvatar"
+);
+
+export const BloomAvatarGroup = createAvatarGroupComponent<BloomAvatarGroupProps>(
+  BLOOM_AVATARS,
+  BloomAvatar as ReturnType<typeof createAvatarComponent>,
+  "BloomAvatarGroup"
 );
 
 export default BloomAvatar;
@@ -51,6 +64,7 @@ export function renderBloomDataUri(
 
 export { BLOOM_AVATARS, PALETTES };
 export type {
+  AvatarGroupItem,
   AvatarMotion,
   AvatarShape,
   CompiledAvatar,

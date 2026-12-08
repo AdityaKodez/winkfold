@@ -2,9 +2,6 @@
 
 .wf-nav {
   --nav-height: 58px;
-  --nav-bg: var(--paper);
-  --nav-bg-scrolled: rgb(255 255 255 / 0.84);
-  --nav-border-scrolled: rgb(37 35 36 / 0.085);
   --nav-tab-active-bg: #efefed;
   --nav-tab-active-ring: rgb(37 35 36 / 0.045);
   --nav-hover-bg: rgb(37 35 36 / 0.05);
@@ -13,28 +10,16 @@
   top: 0;
   z-index: 40;
   width: 100%;
-  background: var(--nav-bg);
+  background: var(--paper);
   border-bottom: 1px solid transparent;
   font-family: var(--font-sans);
-  transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out);
+  transition: background-color 180ms var(--ease-out);
 }
 
 html.dark .wf-nav {
-  --nav-bg: var(--paper);
-  --nav-bg-scrolled: rgb(0 0 0 / 0.78);
-  --nav-border-scrolled: rgb(244 241 234 / 0.09);
   --nav-tab-active-bg: #242426;
   --nav-tab-active-ring: rgb(255 255 255 / 0.05);
   --nav-hover-bg: rgb(244 241 234 / 0.065);
-}
-
-.wf-nav[data-scrolled="true"] {
-  background: var(--nav-bg-scrolled);
-  border-bottom-color: var(--nav-border-scrolled);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
 }
 
 .wf-nav[data-home="true"] {
@@ -42,7 +27,6 @@ html.dark .wf-nav {
   top: 0;
   inset-inline: 0;
   background: transparent;
-  border-bottom-color: transparent;
   pointer-events: none;
 }
 

@@ -12,11 +12,13 @@ import {
   type PaletteName,
 } from "./palettes.js";
 import {
+  buildAvatarStylesheet,
   hashSeed,
   renderAvatarDataUri,
   renderAvatarSvg,
   resolveAvatar,
   type AvatarBaseOptions,
+  type AvatarStylesheetOptions,
   type AvatarId,
   type AvatarMotion,
   type AvatarPack,
@@ -37,13 +39,14 @@ export const Avatar = createAvatarComponent(
   PROFILES_REACTION_CSS
 );
 
-export const AvatarGroup = createAvatarGroupComponent(Avatar);
+export const AvatarGroup = createAvatarGroupComponent(ALL_AVATARS, Avatar);
 
 export default Avatar;
 
 export {
   ALL_AVATARS,
   PALETTES,
+  buildAvatarStylesheet,
   hashSeed,
   renderAvatarDataUri,
   renderAvatarSvg,
@@ -59,6 +62,7 @@ export type {
   AvatarPack,
   AvatarProps,
   AvatarShape,
+  AvatarStylesheetOptions,
   AvatarVariant,
   BlockAvatarId,
   BloomAvatarId,

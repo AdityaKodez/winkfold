@@ -15,7 +15,7 @@ const LANGUAGE_LABELS: Record<CodeLanguage, string> = {
   html: "HTML",
 };
 
-function LanguageLogo({ language }: { language: CodeLanguage }) {
+export function LanguageLogo({ language }: { language: CodeLanguage }) {
   if (language === "tsx" || language === "jsx") {
     return (
       <svg className="wf-code-lang-icon wf-code-lang-react" viewBox="0 0 24 24" fill="none" aria-hidden="true">

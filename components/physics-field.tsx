@@ -83,14 +83,14 @@ function preloadAndDecode(url: string): Promise<void> {
 
 // Edges-in rhythmic cascade with 3-tier vertical staggering so 20 stickers rain down cleanly.
 const ENTRANCES = [
-  { offset: 12, drift: 0.08, spin: 0.007 }, { offset: 138, drift: 0.05, spin: -0.008 },
+  { offset: 12, drift: 0.08, spin: 0.007, blockTiltScale: 0.5 }, { offset: 138, drift: 0.05, spin: -0.008 },
   { offset: 264, drift: 0.03, spin: 0.006 }, { offset: 48, drift: 0.06, spin: -0.006 },
   { offset: 176, drift: 0.02, spin: 0.007 }, { offset: 302, drift: -0.03, spin: -0.005 },
   { offset: 86, drift: 0.04, spin: 0.006 }, { offset: 214, drift: -0.02, spin: -0.007 },
   { offset: 340, drift: -0.05, spin: 0.005 }, { offset: 118, drift: -0.04, spin: -0.006 },
   { offset: 112, drift: 0.04, spin: 0.006 }, { offset: 334, drift: 0.05, spin: -0.005 },
   { offset: 208, drift: 0.02, spin: 0.007 }, { offset: 80, drift: -0.04, spin: -0.006 },
-  { offset: 296, drift: 0.03, spin: 0.005 }, { offset: 170, drift: -0.02, spin: -0.007 },
+  { offset: 296, drift: 0.03, spin: 0.005 }, { offset: 170, drift: -0.02, spin: -0.007, blockTiltScale: 0.75 },
   { offset: 42, drift: -0.06, spin: 0.006 }, { offset: 258, drift: -0.03, spin: -0.006 },
   { offset: 132, drift: -0.05, spin: 0.008 }, { offset: 16, drift: -0.08, spin: -0.007 },
 ];
@@ -835,7 +835,7 @@ const PhysicsField = memo(function PhysicsField({
           const y = drop ? -size * 0.74 - (entrance.offset + (isMobile && i === 10 ? 76 : 0)) : metric.top;
           const isBlock = element.dataset.shape === "block";
 
-          const body = createStickerBody(isBlock, x, y, size, drop && isBlock ? tilt * 0.12 : tilt, stickerSpec);
+          const body = createStickerBody(isBlock, x, y, size, drop && isBlock ? tilt * (entrance.blockTiltScale ?? 0.12) : tilt, stickerSpec);
           if (drop) {
             Body.setVelocity(body, { x: entrance.drift * Math.min(1, width / 720), y: 1.75 });
             Body.setAngularVelocity(body, entrance.spin * (isBlock ? 0.12 : 0.63));

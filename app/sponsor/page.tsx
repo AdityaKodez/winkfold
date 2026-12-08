@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import catalog from "@winkfold/avatars/catalog";
-import GardenIllustration from "@/components/garden-illustration";
-import { ExternalArrow } from "@/components/icons";
+import LinkArrow from "@/components/link-arrow";
+import SponsorGardenFooter from "@/components/sponsor-garden-footer";
 import SponsorPill from "@/components/sponsor-pill";
 import {
   findSponsorPlacement,
@@ -24,15 +24,6 @@ export const metadata: Metadata = {
   title: "Sponsor · Winkfold",
   description: `Become Winkfold’s Title Sponsor for ${titleSponsorPrice} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`,
 };
-
-const COTTAGE_GARDEN_PLANTS = [
-  { id: "nasturtiums", x: 65, y: 102, rootX: 88 },
-  { id: "garden-sage", x: 131, y: 50, rootX: 148 },
-  { id: "chamomile", x: 211, y: 97, rootX: 196 },
-  { id: "pink-cosmos", x: 406, y: 43, rootX: 424 },
-  { id: "rose-cosmos", x: 472, y: 62, rootX: 454 },
-  { id: "trailing-nasturtiums", x: 540, y: 103, rootX: 521 },
-];
 
 const ALL_PLACEMENT_IDS: readonly SponsorPlacementId[] = [
   titlePlacement.id,
@@ -140,8 +131,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         <div className="wf-sponsor-notice" role="status">
           <p>{checkoutNotice.message}</p>
           {checkoutNotice.actionHref && checkoutNotice.actionLabel && (
-            <Link href={checkoutNotice.actionHref} className="wf-docs-link">
-              {checkoutNotice.actionLabel} <span aria-hidden="true">→</span>
+            <Link href={checkoutNotice.actionHref} className="wf-docs-link wf-sponsor-action-label">
+              {checkoutNotice.actionLabel} <LinkArrow direction="right" />
             </Link>
           )}
         </div>
@@ -188,7 +179,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             </p>
           ) : (
             <Link className="wf-sponsor-slot" href="/sponsor/checkout/title">
-              <span>Become the Title Sponsor{"\u00a0"}<span aria-hidden="true">↗</span></span>
+              <span className="wf-sponsor-action-label">Become the Title Sponsor <LinkArrow /></span>
             </Link>
           )}
         </section>
@@ -247,7 +238,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                           />
                         )}
                         <span>{activePackSponsor.name}</span>
-                        <ExternalArrow className="wf-sponsor-slot-arrow" />
+                        <LinkArrow className="wf-sponsor-slot-arrow" />
                       </span>
                     </a>
                   ) : packState.status === "booked" || packState.status === "unknown" ? (
@@ -278,6 +269,10 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <a href={`mailto:${contactEmail}`} className="wf-docs-link">
               {contactEmail}
             </a>
+            . For sponsorship questions, you can also reach me on X at{" "}
+            <a href="https://x.com/AdiKodez" className="wf-docs-link">
+              @AdiKodez
+            </a>
             . We display your square mark alongside your brand name so it stays crisp in both light
             and dark mode.
           </p>
@@ -294,7 +289,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           <ul className="wf-sponsor-slots">
             <li>
               <a href={productAccessHref} className="wf-sponsor-slot">
-                <span>Offer product access{"\u00a0"}<span aria-hidden="true">↗</span></span>
+                <span className="wf-sponsor-action-label">Offer product access <LinkArrow /></span>
               </a>
             </li>
             <li>
@@ -307,15 +302,16 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             </li>
           </ul>
         </section>
+
+        <section className="wf-docs-section" aria-labelledby="buy-me-a-coffee">
+          <h2 id="buy-me-a-coffee" className="wf-docs-section-title">Buy me a coffee</h2>
+          <p className="wf-docs-lead">If you enjoy using Winkfold, a tip helps me keep making avatars.</p>
+          <a href="https://buymeacoffee.com/adikodez" className="wf-sponsor-slot">
+            <span className="wf-sponsor-action-label">Leave a tip <LinkArrow /></span>
+          </a>
+        </section>
       </div>
-      <footer aria-label="Cottage garden">
-        <GardenIllustration
-          source="/sponsor-cottage-garden.svg"
-          viewBox="0 0 600 156"
-          plants={COTTAGE_GARDEN_PLANTS}
-          foreground="watering-can"
-        />
-      </footer>
+      <SponsorGardenFooter />
     </main>
   );
 }

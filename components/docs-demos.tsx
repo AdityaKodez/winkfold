@@ -36,6 +36,7 @@ export function NamePlayground() {
   const [rawName, setRawName] = useState(PLAYGROUND_FALLBACK_NAME);
   const [variant, setVariant] = useState<(typeof PLAYGROUND_VARIANTS)[number]>("blocks");
   const name = rawName.trim() || PLAYGROUND_FALLBACK_NAME;
+  const code = `import Avatar from "@winkfold/avatars";\n\n<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`;
 
   return (
     <div className="wf-docs-try">
@@ -72,7 +73,7 @@ export function NamePlayground() {
         ))}
       </div>
 
-      <CodeBlock language="tsx" code={`<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`} compact />
+      <CodeBlock language="tsx" code={code} compact />
     </div>
   );
 }

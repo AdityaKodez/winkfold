@@ -9,6 +9,7 @@ import {
 } from "./generated/index.js";
 import {
   buildAvatarCss,
+  buildAvatarStylesheet as buildStylesheetFromPool,
   buildAvatarSvg,
   hashSeed,
   renderSvgFromPool,
@@ -17,6 +18,7 @@ import {
   serializeBuiltSvg,
   toSvgDataUri,
   type AvatarBaseOptions,
+  type AvatarStylesheetOptions,
   type BuiltAvatarSvg,
   type ResolvedAvatar,
 } from "./engine.js";
@@ -44,7 +46,13 @@ export type {
   ProfileReaction,
 } from "./generated/types.js";
 
-export type { AvatarBaseOptions, BuiltAvatarSvg, PaletteName, ResolvedAvatar };
+export type {
+  AvatarBaseOptions,
+  AvatarStylesheetOptions,
+  BuiltAvatarSvg,
+  PaletteName,
+  ResolvedAvatar,
+};
 
 export {
   ALL_AVATARS,
@@ -88,4 +96,15 @@ export function renderAvatarSvg(options: AvatarBaseOptions = {}): string {
 /** Render a ready-to-use `data:image/svg+xml` URI string. */
 export function renderAvatarDataUri(options: AvatarBaseOptions = {}): string {
   return toSvgDataUri(renderAvatarSvg(options));
+}
+
+/** Build a deduplicated CSS stylesheet for all or a subset of Winkfold avatars. */
+export function buildAvatarStylesheet(
+  pool: readonly import("./generated/types.js").CompiledAvatar[] = ALL_AVATARS,
+  options: AvatarStylesheetOptions = {}
+): string {
+  return buildStylesheetFromPool(pool, {
+    profileReactionCss: PROFILES_REACTION_CSS,
+    ...options,
+  });
 }

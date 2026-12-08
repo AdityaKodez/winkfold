@@ -84,6 +84,16 @@
   transition: opacity 160ms ease-out;
 }
 
+.wf-sponsor-action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+}
+
+.wf-sponsor-action-label svg {
+  flex: none;
+}
+
 .wf-sponsor-slot > span:has(> img) {
   display: inline-flex;
   align-items: center;

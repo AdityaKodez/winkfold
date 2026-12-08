@@ -7,7 +7,6 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import { useTheme } from "next-themes";
@@ -28,7 +27,6 @@ export default function SiteNav() {
   const reducedMotion = useReducedMotion();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  const [scrolled, setScrolled] = useState(false);
 
   const activePillRef = useRef<HTMLSpanElement>(null);
   const prevPillRectRef = useRef<{ left: number; width: number } | null>(null);
@@ -77,15 +75,6 @@ export default function SiteNav() {
     return () => window.removeEventListener("keydown", handleThemeShortcut);
   }, []);
 
-  useEffect(() => {
-    function onScroll() {
-      setScrolled(window.scrollY > 8);
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   // FLIP-animate the active tab indicator between route tabs without framer-motion.
   useLayoutEffect(() => {
     const pill = activePillRef.current;
@@ -115,7 +104,6 @@ export default function SiteNav() {
     <header
       className="wf-nav"
       data-home={isHome ? "true" : undefined}
-      data-scrolled={scrolled && !isHome ? "true" : undefined}
     >
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">

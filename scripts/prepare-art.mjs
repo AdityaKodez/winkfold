@@ -24,34 +24,48 @@ execFileSync(
   { cwd: packageDirectory, stdio: "inherit" }
 );
 
-// 3. Mirror raw assets into public/art for static playground demos
+// 3. Emit static deduplicated CSS stylesheets into packages/avatars/dist
+execFileSync(
+  process.execPath,
+  [path.join(packageDirectory, "scripts", "build-styles.mjs")],
+  { cwd: packageDirectory, stdio: "inherit" }
+);
+
+// 4. Mirror raw assets into public/art for static playground demos
 await mkdir(output, { recursive: true });
 await cp(assets, output, { recursive: true });
 
-// 4. Pack the full library (dist + types + assets + catalog) into public/downloads
+// 5. Pack the full library (dist + types + styles + catalog) into public/downloads
 await mkdir(downloads, { recursive: true });
-const npmPath = process.env.npm_execpath;
-if (!npmPath) {
-  throw new Error("Run npm run predev or npm run prebuild to prepare the avatar library.");
-}
-
-const result = execFileSync(
-  process.execPath,
-  [npmPath, "pack", "--ignore-scripts", "--json", "--pack-destination", downloads],
-  { cwd: packageDirectory, encoding: "utf8" }
-);
+const npmExecPath = process.env.npm_execpath;
+const packArgs = ["pack", "--ignore-scripts", "--json", "--pack-destination", downloads];
+const result = npmExecPath
+  ? execFileSync(process.execPath, [npmExecPath, ...packArgs], {
+      cwd: packageDirectory,
+      encoding: "utf8",
+    })
+  : execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", packArgs, {
+      cwd: packageDirectory,
+      encoding: "utf8",
+      shell: process.platform === "win32",
+    });
 
 const packed = JSON.parse(result);
 const { filename, files } = Array.isArray(packed) ? packed[0] : Object.values(packed)[0];
 const requiredPaths = [
   "dist/index.js",
   "dist/index.d.ts",
+  "dist/server.js",
+  "dist/server.d.ts",
   "dist/core.js",
+  "dist/web.js",
+  "dist/web/register.js",
   "dist/blocks.js",
   "dist/doodles.js",
   "dist/profiles.js",
   "dist/bloom.js",
   "dist/bloom.d.ts",
+  "dist/styles.css",
   "catalog.json",
 ];
 for (const required of requiredPaths) {

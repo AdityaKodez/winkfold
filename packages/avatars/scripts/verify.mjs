@@ -3,17 +3,30 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import Avatar, { AvatarGroup, PALETTES, resolveAvatar } from "../dist/index.js";
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import {
   ALL_AVATARS,
+  buildAvatarStylesheet,
   hashSeed,
   pickContrastInk,
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
-import { BloomAvatar, BLOOM_AVATARS, renderBloomSvg } from "../dist/bloom.js";
-import { BlocksAvatar, BLOCKS_AVATARS, renderBlocksSvg } from "../dist/blocks.js";
-import { DoodlesAvatar, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
-import { ProfilesAvatar, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
+import ServerAvatar, {
+  AvatarGroup as ServerAvatarGroup,
+  BlocksAvatar as ServerBlocksAvatar,
+  BlocksAvatarGroup as ServerBlocksAvatarGroup,
+} from "../dist/server.js";
+import {
+  WinkfoldAvatarElement,
+  defineWinkfoldAvatar,
+  mountAvatar,
+} from "../dist/web.js";
+import { BloomAvatar, BloomAvatarGroup, BLOOM_AVATARS, renderBloomSvg } from "../dist/bloom.js";
+import { BlocksAvatar, BlocksAvatarGroup, BLOCKS_AVATARS, renderBlocksSvg } from "../dist/blocks.js";
+import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
+import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 
 // 1. Catalog counts
 assert.equal(ALL_AVATARS.length, 80);
@@ -81,7 +94,7 @@ assert.equal(r1.id, r2.id);
 assert.equal(r1.color, r2.color);
 assert.equal(hashSeed("Maria Mitchell"), hashSeed("Maria Mitchell"));
 
-// Bloom retains the painted gradients and keeps the original seed pool stable.
+// Bloom keeps the original seed pool stable and recolors its painted gradients on request.
 const legacyPool = ALL_AVATARS.filter((avatar) => avatar.pack !== "bloom");
 for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
   const originalId = legacyPool[hashSeed(name) % legacyPool.length].id;
@@ -91,8 +104,11 @@ for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
 }
 const bloomOptions = { avatar: "bloom/chuckle", motion: "off" };
 const bloomSvg = renderAvatarSvg(bloomOptions);
-assert.equal(renderAvatarSvg({ ...bloomOptions, colors: PALETTES.mono }), bloomSvg);
 assert.match(bloomSvg, /<radialGradient /);
+assert.equal(renderAvatarSvg({ ...bloomOptions, colors: ['"invalid"'] }), bloomSvg);
+const customBloom = renderBloomSvg({ ...bloomOptions, colors: ["rebeccapurple"] });
+assert.match(customBloom, /<rect width="128" height="128" fill="rebeccapurple"\/>/);
+assert.match(customBloom, /stop-color="#(?:000000|FFFFFF)" stop-opacity="0\.\d+"/);
 assert.match(renderBloomSvg({ ...bloomOptions, shape: "circle", background: "#ffffff" }), /fill="#FFFFFF"/);
 assert.match(renderBloomSvg({ ...bloomOptions, shape: "auto", background: "#ffffff" }), /<circle cx="64" cy="64" r="64" fill="#FFFFFF"\/>/);
 
@@ -111,6 +127,15 @@ assert.match(bloomPoutSquare, /viewBox="10 10 108 108"/);
 assert.match(bloomPoutSquare, /<clipPath id="[^"]+-edge"><rect x="10" y="10" width="108" height="108"\/><\/clipPath>/);
 
 for (const item of BLOOM_AVATARS) {
+  const options = { avatar: item.id, name: item.name, motion: "off", colors: "vivid" };
+  const { color } = resolveAvatar(options);
+  assert.ok(PALETTES.vivid.includes(color));
+  const themed = renderBloomSvg(options);
+  assert.ok(themed.includes(`<rect width="128" height="128" fill="${color}"/>`));
+  assert.match(themed, /<radialGradient /);
+  assert.match(themed, /stop-color="#(?:000000|FFFFFF)" stop-opacity="0\.\d+"/);
+  assert.doesNotMatch(themed, /stop-color="#(?!(?:000000|FFFFFF)")/);
+  assert.equal(themed, renderAvatarSvg({ ...options, colors: PALETTES.vivid }));
   for (const motion of ["auto", "hover", "always"]) {
     const animated = renderBloomSvg({ avatar: item.id, motion });
     assert.ok(animated.includes("<style>"), `Expected <style> for ${item.id} (${motion})`);
@@ -206,5 +231,94 @@ const profilesHtml = renderToStaticMarkup(
 assert.ok(blocksHtml.includes('data-wf-pack="blocks"'));
 assert.ok(doodlesHtml.includes("#FAF9F5"));
 assert.ok(profilesHtml.includes('data-pa-reaction="curious"'));
+
+// 10. Standalone interactive keyboard accessibility & src image-with-fallback
+assert.ok(avatarHtml.includes('role="button"'), "Interactive standalone Avatar must have role=button");
+assert.ok(avatarHtml.includes('tabindex="0"'), "Interactive standalone Avatar must be keyboard focusable");
+
+const srcAvatarHtml = renderToStaticMarkup(
+  React.createElement(Avatar, {
+    name: "Maria Mitchell",
+    src: "https://example.com/maria.jpg",
+    alt: "Maria photo",
+    size: 48,
+    shape: "squircle",
+  })
+);
+assert.ok(srcAvatarHtml.includes('<img '), "Expected <img> when src is provided");
+assert.ok(srcAvatarHtml.includes('data-wf-image="true"'));
+assert.ok(srcAvatarHtml.includes('alt="Maria photo"'));
+
+// 11. Tree-shakeable subpath AvatarGroup components
+for (const [label, Comp] of [
+  ["blocks", BlocksAvatarGroup],
+  ["doodles", DoodlesAvatarGroup],
+  ["profiles", ProfilesAvatarGroup],
+  ["bloom", BloomAvatarGroup],
+]) {
+  const html = renderToStaticMarkup(
+    React.createElement(Comp, { names: ["Ada", "Grace", "Alan"], max: 2, size: 32 })
+  );
+  assert.ok(html.includes('data-wf-group="true"'), `Missing group root for ${label}`);
+  assert.ok(html.includes(`data-wf-pack="${label}"`), `Wrong pack for ${label} group`);
+  assert.ok(html.includes("+1"), `Missing overflow badge for ${label} group`);
+}
+
+// 12. True RSC / Server Component entrypoint (no "use client" directive)
+const serverSource = readFileSync(new URL("../dist/server.js", import.meta.url), "utf8");
+assert.ok(!serverSource.includes('"use client"'), "server.js must not contain 'use client'");
+const staticAvatarSource = readFileSync(new URL("../dist/react/static-avatar.js", import.meta.url), "utf8");
+assert.ok(!staticAvatarSource.includes('"use client"'), "static-avatar.js must not contain 'use client'");
+
+const serverHtml = renderToStaticMarkup(
+  React.createElement(ServerAvatar, {
+    name: "Maria Mitchell",
+    variant: "blocks",
+    shape: "circle",
+    embedStyles: false,
+  })
+);
+assert.ok(serverHtml.includes("<svg"));
+assert.ok(!serverHtml.includes("<style>"), "ServerAvatar embedStyles=false must emit zero inline <style>");
+
+const serverGroupHtml = renderToStaticMarkup(
+  React.createElement(ServerAvatarGroup, {
+    names: ["Ada", "Grace", "Alan", "Linus"],
+    max: 3,
+    embedStyles: false,
+  })
+);
+assert.ok(serverGroupHtml.includes('data-wf-group="true"'));
+assert.ok(serverGroupHtml.includes("+1"));
+assert.ok(renderToStaticMarkup(React.createElement(ServerBlocksAvatar, { name: "Ada" })).includes('data-wf-pack="blocks"'));
+assert.ok(renderToStaticMarkup(React.createElement(ServerBlocksAvatarGroup, { names: ["Ada", "Grace"] })).includes('data-wf-pack="blocks"'));
+
+// 13. Exported CSS stylesheets & buildAvatarStylesheet()
+const distStyles = readFileSync(new URL("../dist/styles.css", import.meta.url), "utf8");
+assert.ok(distStyles.includes('[data-wf-id="blocks/bright-eyed"]'));
+assert.ok(distStyles.includes('[data-wf-id="profiles/blue-boater"]'));
+assert.ok(distStyles.includes('[data-wf-id="bloom/chuckle"]'));
+assert.ok(distStyles.includes('@keyframes wf-avatar-pop'));
+assert.ok(distStyles.includes(':focus-visible'));
+assert.ok(buildAvatarStylesheet(BLOCKS_AVATARS).includes('[data-wf-pack="blocks"]'));
+
+// 14. Web Component SSR-safe exports
+assert.equal(typeof WinkfoldAvatarElement, "function");
+assert.equal(typeof defineWinkfoldAvatar, "function");
+assert.equal(typeof mountAvatar, "function");
+defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
+
+// 15. Gzipped bundle-size budgets
+const budgets = [
+  ["../dist/generated/blocks.js", 8 * 1024],
+  ["../dist/generated/bloom.js", 7 * 1024],
+  ["../dist/generated/doodles.js", 30 * 1024],
+  ["../dist/generated/profiles.js", 25 * 1024],
+  ["../dist/styles.css", 25 * 1024],
+];
+for (const [rel, maxGz] of budgets) {
+  const gz = gzipSync(readFileSync(new URL(rel, import.meta.url))).byteLength;
+  assert.ok(gz <= maxGz, `Bundle budget exceeded for ${rel}: ${gz}B > ${maxGz}B gz`);
+}
 
 console.log("All @winkfold/avatars verification assertions passed!");
