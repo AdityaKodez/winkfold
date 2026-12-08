@@ -333,6 +333,12 @@ Open placements are never locked during checkout — the first confirmed payment
 
 ---
 
+## Credits
+
+Built with [Capy.ai](https://capy.ai).
+
+---
+
 ## License
 
 MIT
