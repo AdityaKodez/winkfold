@@ -1,68 +1,338 @@
 # Winkfold
 
-Drop-in animated, interactive, deterministic SVG avatars for React and the web — built as a modern replacement for `boring-avatars`.
+Animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web — built as a modern, zero-dependency replacement for [`boring-avatars`](https://github.com/boringdesigners/boring-avatars).
 
-```sh
-npm install
-npm run dev
+[Live Demo](https://winkfold.vercel.app) · [Documentation](https://winkfold.vercel.app/docs) · [Avatar Library](https://winkfold.vercel.app/library) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
+
+---
+
+## Why Winkfold
+
+- **80 handcrafted characters** across four packs (**Doodles**, **Blocks**, **Profiles**, and **Bloom**), all rendered as crisp inline SVG.
+- **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
+- **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
+- **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
+- **Zero runtime dependencies** — works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge runtimes.
+- **Tree-shakeable & CSP-safe** — import only the pack you use, render with 0 KB of client JS via `/server`, or load static CSS from `@winkfold/avatars/styles.css`.
+
+---
+
+## Installation
+
+```bash
+npm install @winkfold/avatars
 ```
 
-## Library (`@winkfold/avatars`)
+> Requires Node.js 18+. `react >= 18` is an optional peer dependency and is only needed for React entry points.
 
-The npm workspace `@winkfold/avatars` ships 80 handcrafted SVGs across four styles (**Doodles**, **Blocks**, **Profiles**, **Bloom**) as a zero-dependency React & core JS library:
+---
+
+## Quick Start
 
 ```tsx
 import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
 
-<Avatar name="Maria Mitchell" variant="blocks" size={48} shape="circle" interactive />
+export function UserBadge({ photoUrl }: { photoUrl?: string }) {
+  return (
+    <>
+      <Avatar
+        src={photoUrl}
+        name="Maria Mitchell"
+        variant="blocks"
+        size={48}
+        shape="circle"
+        colors={PALETTES.vivid}
+        interactive
+      />
+
+      <AvatarGroup
+        names={[
+          "Ada Lovelace",
+          "Grace Hopper",
+          "Alan Turing",
+          "Linus Torvalds",
+          "Margaret Hamilton",
+        ]}
+        max={4}
+        size={36}
+        motion="hover"
+        interactive
+      />
+    </>
+  );
+}
 ```
 
-- **Drop-in `boring-avatars` API:** `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, and `reaction`.
-- **Tree-shakeable subpaths:** `@winkfold/avatars/blocks`, `@winkfold/avatars/doodles`, `@winkfold/avatars/profiles`, `@winkfold/avatars/bloom`, and zero-React `@winkfold/avatars/core`.
-- **Live SVG endpoint:** `GET /api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle` returns `image/svg+xml`.
-- Read the interactive docs at `/docs`, or inspect the catalog at `/api/avatars`.
+When `src` is provided, `<Avatar />` renders the user's photo and falls back automatically to the deterministic Winkfold SVG if `src` is empty or fails to load.
 
-Before development and production builds, `scripts/prepare-art.mjs` compiles the SVGs, builds ESM + TypeScript declarations into `packages/avatars/dist`, copies raw art to `public/art`, and packs the full library into `public/downloads`.
+---
 
-```sh
-npm run lint
-npm run build
-npm start
+## Avatar Packs
+
+| Pack | Characters | Style | Interactive behavior (`interactive`) | Subpath |
+| --- | ---: | --- | --- | --- |
+| **Doodles** | 20 | Playful hand-drawn expressions | Subtle face tilt & click pop | `@winkfold/avatars/doodles` |
+| **Blocks** | 20 | Bold geometric characters | Cursor eye-tracking & click pop | `@winkfold/avatars/blocks` |
+| **Profiles** | 32 | Illustrated portraits | Hover, click & keyboard reactions (`delight`, `curious`, `sleepy`) | `@winkfold/avatars/profiles` |
+| **Bloom** | 8 | Hand-painted gradient characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/bloom` |
+
+> `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
+
+---
+
+## Usage Across Environments
+
+### React Server Components (0 KB client JS) & Strict CSP
+
+Use `@winkfold/avatars/server` with the prebuilt stylesheet to render static or animated avatars with zero client JavaScript and no inline `<style>` tags:
+
+```tsx
+import "@winkfold/avatars/styles.css";
+import { Avatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
+
+export function TeamStrip() {
+  return (
+    <>
+      <Avatar
+        name="Maria Mitchell"
+        variant="blocks"
+        shape="circle"
+        embedStyles={false}
+      />
+      <BlocksAvatarGroup
+        names={["Ada Lovelace", "Grace Hopper", "Alan Turing"]}
+        embedStyles={false}
+      />
+    </>
+  );
+}
 ```
 
-## Sponsor checkout
+Pack-specific stylesheets are also available at `@winkfold/avatars/styles/blocks.css`, `doodles.css`, `profiles.css`, and `bloom.css`.
 
-The form at `/sponsor/checkout/[placement]` sends buyers to Dodo’s hosted checkout.
-The Title Sponsor product is a $49 USD one-time pass for 3 calendar months (no auto-renew), shown
-in the home hero, `/docs` & `/library` headers (with tagline), and `/sponsor`. Doodles, Blocks,
-Profiles, and Bloom each have a separate $9 USD monthly product shown in the 4-pack preview grid
-near the top of `/library`, on a featured card (with tagline) and beside the heading in their pack
-section, and in the `/docs` subpaths list.
+### Web Components & Framework-Agnostic DOM
 
-1. Set the server environment variables from `.env.example`. The listed product IDs are
-   for Dodo Live mode. For a test deployment, set `DODO_PAYMENTS_MODE=test` and use test
-   product IDs, a test API key, and a test endpoint signing key. Set `SPONSOR_SITE_URL`
-   to the origin hosting the form.
-2. Use a fine-grained GitHub token scoped to the private `AdityaKodez/winkfold` repository
-   with **Contents** set to **Read and write**. The webhook writes `bookings.json` (and any
-   unmatched payment records under `reconciliation/`) on the `sponsor-bookings` branch.
-3. Enable the **Winkfold sponsor bookings** endpoint in Dodo once
-   `https://winkfold.vercel.app/api/dodo-webhook` is deployed with its signing key.
-   Subscribe to `payment.succeeded`, `subscription.active`, `subscription.renewed`,
-   `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`,
-   `subscription.expired`, and `subscription.failed`.
+Use the `<winkfold-avatar>` custom element in plain HTML, Vue, Svelte, or Astro:
 
-Open placements are never locked while someone is on Dodo’s hosted checkout — the first confirmed
-payment wins. Once Dodo confirms the payment or subscription, the webhook updates `bookings.json` on
-the `sponsor-bookings` branch and revalidates `/`, `/docs`, `/library`, `/sponsor`, and
-`/sponsor/checkout/[placement]` so the sponsor’s name, tagline, link, and uploaded logo (served via
-`/api/sponsor-logo/[file]`) appear live automatically. If two buyers complete checkout for the same
-placement simultaneously, the webhook keeps the winning booking, automatically cancels any colliding
-subscription and refunds the colliding payment via Dodo’s API, and records the outcome under
-`reconciliation/`. Title Sponsor passes expire automatically after 3 calendar months; pack
-subscriptions track `paidThroughAt` and transition through a 7-day grace period on
-`subscription.on_hold` / `subscription.past_due`, recovering automatically on
-`subscription.active` / `subscription.renewed` or expiring once the grace window passes, and end
-immediately on verified `subscription.cancelled` / `subscription.expired`. To override an entry
-(for example, to swap in a custom SVG logo) or hide a booking ID, update `lib/title-sponsor.ts`.
-Review one-time refunds in Dodo before reopening a Title Sponsor spot.
+```html
+<script type="module">
+  import "@winkfold/avatars/web/register";
+</script>
+
+<winkfold-avatar
+  name="Maria Mitchell"
+  variant="blocks"
+  shape="circle"
+  size="48"
+  interactive
+></winkfold-avatar>
+```
+
+Or mount imperatively into any DOM node:
+
+```ts
+import { mountAvatar } from "@winkfold/avatars/web";
+
+const handle = mountAvatar(document.getElementById("avatar")!, {
+  name: "Maria Mitchell",
+  variant: "profiles",
+  size: 56,
+  interactive: true,
+});
+
+handle.update({ variant: "bloom" });
+handle.destroy();
+```
+
+### Core / Node & Edge (Zero React)
+
+Generate standalone SVG strings, data URIs, or deduplicated stylesheets for emails, OG images, PDFs, or API routes:
+
+```ts
+import {
+  renderAvatarSvg,
+  renderAvatarDataUri,
+  resolveAvatar,
+  PALETTES,
+} from "@winkfold/avatars/core";
+
+const svg = renderAvatarSvg({
+  name: "Maria Mitchell",
+  variant: "doodles",
+  shape: "circle",
+  colors: PALETTES.vivid,
+  size: 96,
+});
+
+const dataUri = renderAvatarDataUri({ name: "Maria Mitchell", variant: "blocks" });
+const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
+```
+
+### Tree-Shakeable Subpath Exports
+
+| Import path | Contents |
+| --- | --- |
+| `@winkfold/avatars` | React `Avatar`, `AvatarGroup`, `PALETTES`, core helpers |
+| `@winkfold/avatars/server` | RSC `Avatar`, `AvatarGroup`, and pack-specific server components (0 KB client JS) |
+| `@winkfold/avatars/doodles` | `DoodlesAvatar`, `DoodlesAvatarGroup`, `renderDoodlesSvg`, `renderDoodlesDataUri`, `resolveDoodlesAvatar` |
+| `@winkfold/avatars/blocks` | `BlocksAvatar`, `BlocksAvatarGroup`, `renderBlocksSvg`, `renderBlocksDataUri`, `resolveBlocksAvatar` |
+| `@winkfold/avatars/profiles` | `ProfilesAvatar`, `ProfilesAvatarGroup`, `renderProfilesSvg`, `renderProfilesDataUri`, `resolveProfilesAvatar` |
+| `@winkfold/avatars/bloom` | `BloomAvatar`, `BloomAvatarGroup`, `renderBloomSvg`, `renderBloomDataUri`, `resolveBloomAvatar` |
+| `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
+| `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
+| `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
+| `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
+| `@winkfold/avatars/catalog` | JSON metadata for all 80 avatars |
+
+---
+
+## API Reference
+
+### `<Avatar />` Props
+
+All standard `<svg>` props are forwarded to the root SVG element.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
+| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | `"all"` | Selects a character pack. |
+| `avatar` | `AvatarId \| string` | — | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
+| `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
+| `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
+| `shape` | `"auto" \| "circle" \| "squircle" \| "square"` | `"auto"` | Framing shape applied consistently across packs. |
+| `square` | `boolean` | — | `boring-avatars` compatibility alias (`true` → `"square"`, `false` → `"circle"`). |
+| `motion` | `"auto" \| "hover" \| "always" \| "off"` | `"auto"` | Animation mode. `"auto"` respects `prefers-reduced-motion`. |
+| `interactive` | `boolean` | `false` | Enables eye-tracking, face tilt, click/keyboard reactions, and focus styles. |
+| `reaction` | `"delight" \| "curious" \| "sleepy" \| null` | — | Controlled reaction state for `profiles` avatars. |
+| `onReaction` | `(reaction: ProfileReaction) => void` | — | Fired when an interactive `profiles` avatar triggers a reaction. |
+| `background` | `string` | — | Explicit backdrop color behind the avatar. |
+| `title` | `boolean \| string` | `false` | Adds an accessible `<title>`. Pass `true` to use `name`, or a custom string. |
+| `src` | `string \| null` | — | Optional photo URL; falls back to the SVG if missing or on load error. |
+| `alt` | `string` | — | Alt text for the `<img>` when `src` is active. |
+| `imgProps` | `ImgHTMLAttributes<HTMLImageElement>` | — | Extra props forwarded to the `<img>` element when `src` is active. |
+| `onImageError` | `(event) => void` | — | Called when `src` fails to load before falling back to SVG. |
+| `embedStyles` | `boolean \| "inline"` | `true` | `true` deduplicates CSS in `<head>`, `"inline"` embeds `<style>` per SVG, `false` omits CSS (use with `/styles.css`). |
+
+### `<AvatarGroup />` Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `title`, `src`, `alt`). |
+| `max` | `number` | `5` | Maximum visible avatars before collapsing the rest into a `+N` badge. |
+| `size` | `number` | `36` | Diameter of each avatar in pixels. |
+| `overlap` | `number` | `20%` of `size` | Negative overlap spacing in pixels. |
+| `shape` | `AvatarShape` | `"circle"` | Shared framing shape for the stack. |
+| `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
+| `interactive` | `boolean` | `false` | Enables avatar interactions and turns the `+N` badge into an accessible overflow popover. |
+| `onMemberClick` | `(item, index) => void` | — | Fired when a member avatar is clicked. |
+| `ringColor` | `string` | `"var(--wf-ring, Canvas)"` | Separator ring color between overlapping avatars. |
+| `ringWidth` | `number` | `2` | Separator ring thickness in pixels. |
+
+### Built-in Palettes
+
+Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
+
+`sunny` · `vivid` · `pastel` · `editorial` · `ocean` · `candy` · `earth` · `mono` · `boring`
+
+---
+
+## Migrating from `boring-avatars`
+
+Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, or `all`):
+
+```diff
+- import Avatar from "boring-avatars";
++ import Avatar from "@winkfold/avatars";
+
+  <Avatar
+    size={40}
+    name="Maria Mitchell"
+-   variant="beam"
++   variant="blocks"
+    colors={["#92A1C6", "#146A7C", "#F0AB3D", "#C271B4", "#C20D90"]}
+  />
+```
+
+---
+
+## Hosted Image API
+
+Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Graph cards without installing anything:
+
+```html
+<!-- Animated SVG -->
+<img
+  src="https://winkfold.vercel.app/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96"
+  alt="Maria Mitchell"
+  width="96"
+  height="96"
+/>
+
+<!-- Rasterized PNG -->
+<img
+  src="https://winkfold.vercel.app/api/avatar?name=Maria+Mitchell&variant=profiles&shape=circle&size=128&format=png"
+  alt="Maria Mitchell"
+  width="128"
+  height="128"
+/>
+```
+
+**Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
+
+The full avatar catalog is also exposed as JSON at `GET https://winkfold.vercel.app/api/avatars`.
+
+---
+
+## Repository & Local Development
+
+This repository is an npm workspace containing both the published `@winkfold/avatars` package and the Next.js docs/showcase site:
+
+```text
+├── packages/avatars/   # @winkfold/avatars library (source, art compiler, styles, tests)
+├── app/                # Next.js showcase, /docs, /library, and /api/avatar endpoints
+├── components/         # Site UI and interactive docs demos
+├── lib/                # Site helpers and sponsor store
+└── scripts/            # Art compilation, packaging, and end-to-end verification
+```
+
+### Running Locally
+
+```bash
+npm install
+npm run dev
+```
+
+Before `dev` and `build`, `scripts/prepare-art.mjs` compiles the SVG sources, builds ESM + TypeScript declarations and CSS into `packages/avatars/dist`, copies raw art to `public/art`, and packs downloadable archives into `public/downloads`.
+
+### Useful Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Prepare assets and start the Next.js dev server |
+| `npm run build` | Compile the library and build the Next.js site |
+| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run test:package` | Run `@winkfold/avatars` package verification tests |
+| `npm test` | Run package and end-to-end verification suites |
+
+<details>
+<summary>Sponsor checkout &amp; webhook setup (self-hosting / maintainer notes)</summary>
+
+The checkout form at `/sponsor/checkout/[placement]` sends buyers to Dodo's hosted checkout:
+- **Title Sponsor:** $49 USD one-time pass for 3 calendar months (no auto-renew), displayed in the home hero, `/docs` & `/library` headers (with tagline), and `/sponsor`.
+- **Pack Sponsors (Doodles, Blocks, Profiles, Bloom):** $9 USD monthly subscription per pack, displayed in the 4-pack preview grid on `/library`, on a featured card (with tagline) and beside the pack heading, and in the `/docs` subpaths list.
+
+Setup steps:
+1. Configure server environment variables from `.env.example`. The listed product IDs are for Dodo Live mode. For test deployments, set `DODO_PAYMENTS_MODE=test` with test product IDs, a test API key, and a test webhook signing key, and set `SPONSOR_SITE_URL` to the site origin.
+2. Provide a fine-grained GitHub token scoped to `AdityaKodez/winkfold` with **Contents: Read and write**. The webhook writes `bookings.json` (and any unmatched payment records under `reconciliation/`) to the `sponsor-bookings` branch.
+3. Enable the **Winkfold sponsor bookings** webhook endpoint at `https://winkfold.vercel.app/api/dodo-webhook` with its signing key, subscribed to `payment.succeeded`, `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`, `subscription.expired`, and `subscription.failed`.
+
+Open placements are never locked during checkout — the first confirmed payment wins. On confirmation, the webhook updates `bookings.json` on `sponsor-bookings` and revalidates `/`, `/docs`, `/library`, `/sponsor`, and `/sponsor/checkout/[placement]` so the sponsor's name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`) go live automatically. Simultaneous checkouts for the same placement keep the winning booking, cancel/refund the colliding order via Dodo's API, and log the result under `reconciliation/`. Title passes expire after 3 calendar months; pack subscriptions track `paidThroughAt`, allow a 7-day grace window on `subscription.on_hold` / `subscription.past_due`, recover on `subscription.active` / `subscription.renewed`, and end immediately on `subscription.cancelled` / `subscription.expired`. Manual overrides and hidden booking IDs live in `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title Sponsor spot.
+
+</details>
+
+---
+
+## License
+
+MIT
