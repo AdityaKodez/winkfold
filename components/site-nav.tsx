@@ -131,7 +131,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
                   </svg>
                 </span>
                 <span className="wf-nav-github-face wf-nav-github-face-back">
-                  <Sticker def={starfishDef} size={20} rotate={-6} className="wf-nav-github-sticker" />
+                  <Sticker def={starfishDef} size={21} rotate={-6} className="wf-nav-github-sticker" />
                 </span>
               </span>
             </span>

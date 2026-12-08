@@ -3,9 +3,25 @@
   --nav-tab-active-bg: #efefed;
   --nav-tab-active-ring: rgb(37 35 36 / 0.045);
   --nav-hover-bg: rgb(37 35 36 / 0.05);
-  --nav-github-bg: rgb(37 35 36 / 0.035);
-  --nav-github-ring: rgb(37 35 36 / 0.085);
-  --nav-github-ring-hover: rgb(37 35 36 / 0.14);
+  --nav-github-bg: linear-gradient(180deg, #ffffff 0%, #fcfbf9 56%, #f0ede7 100%);
+  --nav-github-bg-hover: linear-gradient(180deg, #ffffff 0%, #ffffff 50%, #f4f2ec 100%);
+  --nav-github-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.98),
+    inset 0 -2px 0 rgb(37 35 36 / 0.065),
+    0 0 0 1px rgb(37 35 36 / 0.095),
+    0 1.5px 2.5px -0.5px rgb(37 35 36 / 0.08),
+    0 6px 14px -6px rgb(37 35 36 / 0.14);
+  --nav-github-shadow-hover:
+    inset 0 1px 0.5px rgb(255 255 255 / 1),
+    inset 0 -2px 0 rgb(37 35 36 / 0.075),
+    0 0 0 1px rgb(37 35 36 / 0.125),
+    0 3px 5px -1px rgb(37 35 36 / 0.1),
+    0 10px 20px -8px rgb(37 35 36 / 0.18);
+  --nav-github-shadow-active:
+    inset 0 1.5px 2.5px rgb(37 35 36 / 0.1),
+    inset 0 -0.5px 0 rgb(37 35 36 / 0.04),
+    0 0 0 1px rgb(37 35 36 / 0.115),
+    0 1px 2px rgb(37 35 36 / 0.09);
   position: sticky; top: 0; z-index: 40; width: 100%; background: var(--paper); border-bottom: 1px solid transparent;
   font-family: var(--font-sans); transition: background-color 180ms var(--ease-out);
 }
@@ -13,9 +29,27 @@ html.dark .wf-nav {
   --nav-tab-active-bg: #242426;
   --nav-tab-active-ring: rgb(255 255 255 / 0.05);
   --nav-hover-bg: rgb(244 241 234 / 0.065);
-  --nav-github-bg: rgb(244 241 234 / 0.06);
-  --nav-github-ring: rgb(244 241 234 / 0.12);
-  --nav-github-ring-hover: rgb(244 241 234 / 0.2);
+  --nav-github-bg: linear-gradient(180deg, #323034 0%, #232125 56%, #18171a 100%);
+  --nav-github-bg-hover: linear-gradient(180deg, #3b383d 0%, #2a282c 56%, #1e1c20 100%);
+  --nav-github-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.2),
+    inset 0 2px 5px rgb(255 255 255 / 0.035),
+    inset 0 -2px 0 rgb(0 0 0 / 0.58),
+    0 0 0 1px rgb(244 241 234 / 0.11),
+    0 2px 4px rgb(0 0 0 / 0.34),
+    0 8px 18px -6px rgb(0 0 0 / 0.48);
+  --nav-github-shadow-hover:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.27),
+    inset 0 2px 6px rgb(255 255 255 / 0.055),
+    inset 0 -2px 0 rgb(0 0 0 / 0.62),
+    0 0 0 1px rgb(244 241 234 / 0.17),
+    0 4px 7px rgb(0 0 0 / 0.38),
+    0 12px 24px -8px rgb(0 0 0 / 0.56);
+  --nav-github-shadow-active:
+    inset 0 1.5px 3px rgb(0 0 0 / 0.55),
+    inset 0 -0.5px 0 rgb(0 0 0 / 0.45),
+    0 0 0 1px rgb(244 241 234 / 0.13),
+    0 1px 2px rgb(0 0 0 / 0.34);
 }
 .wf-nav[data-home="true"] {
   position: fixed; top: 0; inset-inline: 0; background: transparent; pointer-events: none;
@@ -70,20 +104,30 @@ html.dark .wf-nav {
   position: absolute; inset: 0; z-index: 0; border-radius: 10px; background: var(--nav-tab-active-bg);
   box-shadow: inset 0 0 0 1px var(--nav-tab-active-ring); transform-origin: left center;
 }
-.wf-nav-actions { justify-self: end; display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
+.wf-nav-actions { justify-self: end; display: inline-flex; align-items: center; gap: 8px; pointer-events: auto; }
 .wf-nav-github {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; height: 34px; padding: 0 12px 0 10px;
-  border-radius: 9999px; background: var(--nav-github-bg); box-shadow: inset 0 0 0 1px var(--nav-github-ring);
-  color: var(--ink); font-size: 0.8125rem; font-weight: 530; letter-spacing: -0.012em; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+  height: 34px; min-width: 58px; padding: 0 12px 1.5px 10px;
+  border-radius: 9999px; background: var(--nav-github-bg); box-shadow: var(--nav-github-shadow);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--ink); font-size: 0.8125rem; font-weight: 540; letter-spacing: -0.012em; line-height: 1;
   text-decoration: none; white-space: nowrap;
-  transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: box-shadow 180ms var(--ease-out), color 150ms var(--ease-out), transform 180ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
-  .wf-nav-github:hover { background: var(--nav-tab-active-bg); box-shadow: inset 0 0 0 1px var(--nav-github-ring-hover); }
+  .wf-nav-github:hover {
+    background: var(--nav-github-bg-hover);
+    box-shadow: var(--nav-github-shadow-hover);
+    transform: translateY(-1px);
+  }
 }
-.wf-nav-github:active { transform: scale(0.96); transition-duration: 100ms; }
-.wf-nav-github:focus-visible { outline-offset: 2px; }
+.wf-nav-github:active {
+  box-shadow: var(--nav-github-shadow-active);
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+.wf-nav-github:focus-visible { outline-offset: 3px; }
 .wf-nav-github-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; perspective: 260px; }
 .wf-nav-github-flipper {
   position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
@@ -98,14 +142,19 @@ html.dark .wf-nav {
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .wf-nav-github-face-back { transform: rotateY(180deg); }
-.wf-nav-github-mark { display: block; flex: none; width: 16px; height: 16px; }
-.wf-nav-github-sticker { display: block; flex: none; width: 20px; height: 20px; }
+.wf-nav-github-mark { display: block; flex: none; width: 16px; height: 16px; opacity: 0.9; transition: opacity 150ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .wf-nav-github:hover .wf-nav-github-mark { opacity: 1; }
+}
+.wf-nav-github-sticker { display: block; flex: none; width: 21px; height: 21px; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.16)); }
 .wf-nav-github-value {
+  display: inline-flex; align-items: center;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.78125rem; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  font-size: 0.8125rem; font-weight: 580; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.015em;
+  transform: translateY(0.5px);
 }
 .wf-nav-github-value[data-placeholder="true"] {
-  font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 520; color: var(--muted-ink);
+  font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 530; color: var(--muted-ink); transform: none;
   transition: color 150ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -146,11 +195,11 @@ html.dark .wf-nav {
   .wf-nav-links { gap: 2px; }
   .wf-nav-tab { height: 32px; padding: 0 10px; border-radius: 9px; font-size: 0.8125rem; }
   .wf-nav-tab-active { border-radius: 9px; }
-  .wf-nav-actions { gap: 4px; }
-  .wf-nav-github { height: 32px; padding: 0 10px 0 8px; gap: 5px; }
+  .wf-nav-actions { gap: 6px; }
+  .wf-nav-github { height: 32px; min-width: 52px; padding: 0 10px 1.5px 8px; gap: 5px; }
   .wf-nav-github-icon, .wf-nav-github-sticker { width: 18px; height: 18px; }
   .wf-nav-github-mark { width: 15px; height: 15px; }
-  .wf-nav-github-value { font-size: 0.75rem; }
+  .wf-nav-github-value { font-size: 0.78125rem; }
   .wf-nav-github-value[data-placeholder="true"] { font-size: 0.78125rem; }
   .wf-nav-theme { width: 32px; height: 32px; border-radius: 9px; }
 }
@@ -159,22 +208,23 @@ html.dark .wf-nav {
   .wf-nav-logo { width: 23px; height: 23px; }
   .wf-nav-wordmark { display: none; }
   .wf-nav-tab { padding: 0 9px; }
-  .wf-nav-github { padding: 0 9px 0 8px; }
+  .wf-nav-github { padding: 0 10px 1.5px 8px; }
 }
 @media (max-width: 380px) {
   .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner { padding-inline: 12px; gap: 4px; }
+  .wf-nav-actions { gap: 4px; }
   .wf-nav-tab { padding: 0 8px; font-size: 0.78125rem; }
-  .wf-nav-github { gap: 4px; padding: 0 8px 0 7px; }
+  .wf-nav-github { min-width: 48px; gap: 4.5px; padding: 0 9px 1px 7px; }
 }
 @media (max-width: 330px) {
   .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner { padding-inline: 10px; }
   .wf-nav-tab { padding: 0 6.5px; font-size: 0.75rem; }
-  .wf-nav-github { height: 30px; padding: 0 8px 0 6.5px; }
+  .wf-nav-github { height: 30px; min-width: 44px; gap: 4px; padding: 0 8px 1px 6.5px; }
   .wf-nav-theme { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wf-nav, .wf-nav-brand, .wf-nav-mark, .wf-nav-mark-wink, .wf-nav-tab, .wf-nav-github, .wf-nav-github-flipper, .wf-nav-github-value[data-placeholder="true"], .wf-nav-theme, .wf-nav-theme-icons svg { transition: none; }
-  .wf-nav-brand:active, .wf-nav-brand:hover .wf-nav-mark, .wf-nav-brand:hover .wf-nav-mark-wink, .wf-nav-brand:focus-visible .wf-nav-mark, .wf-nav-brand:focus-visible .wf-nav-mark-wink, .wf-nav-tab:active, .wf-nav-github:active, .wf-nav-github:hover .wf-nav-github-flipper, .wf-nav-github:focus-visible .wf-nav-github-flipper, .wf-nav-theme:active, .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun, .wf-nav-theme[data-theme-mode="dark"]:hover .wf-nav-theme-moon {
+  .wf-nav, .wf-nav-brand, .wf-nav-mark, .wf-nav-mark-wink, .wf-nav-tab, .wf-nav-github, .wf-nav-github-mark, .wf-nav-github-flipper, .wf-nav-github-value[data-placeholder="true"], .wf-nav-theme, .wf-nav-theme-icons svg { transition: none; }
+  .wf-nav-brand:active, .wf-nav-brand:hover .wf-nav-mark, .wf-nav-brand:hover .wf-nav-mark-wink, .wf-nav-brand:focus-visible .wf-nav-mark, .wf-nav-brand:focus-visible .wf-nav-mark-wink, .wf-nav-tab:active, .wf-nav-github:hover, .wf-nav-github:active, .wf-nav-github:hover .wf-nav-github-flipper, .wf-nav-github:focus-visible .wf-nav-github-flipper, .wf-nav-theme:active, .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun, .wf-nav-theme[data-theme-mode="dark"]:hover .wf-nav-theme-moon {
     transform: none;
   }
   .wf-nav-github-face-back { transform: none; opacity: 0; }
