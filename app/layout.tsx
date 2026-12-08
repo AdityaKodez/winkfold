@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Inter } from "next/font/google";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
 import { getGitHubStars } from "@/lib/github";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteNav initialStars={githubStars} />
           {children}
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
