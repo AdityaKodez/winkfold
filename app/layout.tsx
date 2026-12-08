@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Caveat, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
@@ -11,6 +11,13 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui",
   display: "optional",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-hand",
+  display: "swap",
 });
 
 const quicksand = localFont({
@@ -34,7 +41,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const githubStars = await getGitHubStars();
 
   return (
-    <html lang="en" className={`${inter.variable} ${quicksand.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${quicksand.variable} ${caveat.variable}`} suppressHydrationWarning>
       <body>
         <ThemeProvider
           attribute="class"

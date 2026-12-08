@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { triggerGitHubStarNudge } from "@/lib/github";
 import { CopyIcon } from "./icons";
 
 export default function InstallCommand({ packageName, onHoverChange }: { packageName: string; onHoverChange?: (hovering: boolean) => void }) {
@@ -18,6 +19,7 @@ export default function InstallCommand({ packageName, onHoverChange }: { package
     try { await navigator.clipboard.writeText(command); result = "copied"; } catch {}
     if (id !== attempt.current) return;
     if (result === "error" && code.current) window.getSelection()?.selectAllChildren(code.current);
+    if (result === "copied") triggerGitHubStarNudge();
     setStatus(result);
     window.clearTimeout(reset.current);
     reset.current = window.setTimeout(() => setStatus("idle"), result === "copied" ? 1600 : 4000);
