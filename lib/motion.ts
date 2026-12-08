@@ -1,42 +1,65 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-function subscribeReducedMotion(callback: () => void) {
-  const media = window.matchMedia(REDUCED_MOTION_QUERY);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-
-export function useReducedMotion(): boolean {
+export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    useCallback(
+      (cb: () => void) => {
+        const media = window.matchMedia(query);
+        media.addEventListener("change", cb);
+        return () => media.removeEventListener("change", cb);
+      },
+      [query]
+    ),
+    () => window.matchMedia(query).matches,
     () => false
   );
+}
+
+export const useReducedMotion = () => useMediaQuery(REDUCED_MOTION_QUERY);
+
+export function useFlipIndicator(dep: unknown, reducedMotion: boolean) {
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const prevRef = useRef<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const pill = pillRef.current;
+    if (!pill) { prevRef.current = null; return; }
+    const rect = pill.getBoundingClientRect();
+    const prev = prevRef.current;
+    prevRef.current = { left: rect.left, width: rect.width };
+    if (!prev || reducedMotion || rect.width <= 0) return;
+    const dx = prev.left - rect.left;
+    const sx = prev.width / rect.width;
+    if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+    pill.style.transformOrigin = "left center";
+    pill.animate(
+      [{ transform: `translateX(${dx}px) scaleX(${sx})` }, { transform: "translateX(0) scaleX(1)" }],
+      { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  }, [dep, reducedMotion]);
+
+  return pillRef;
 }
 
 export function useCopied(durationMs = 1600) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
-
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
-  const copy = useCallback(
-    async (text: string) => {
-      try {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        window.clearTimeout(timerRef.current);
-        timerRef.current = window.setTimeout(() => setCopied(false), durationMs);
-      } catch {
-        setCopied(false);
-      }
-    },
-    [durationMs]
-  );
+  const copy = useCallback(async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), durationMs);
+    } catch {
+      setCopied(false);
+    }
+  }, [durationMs]);
 
   return { copied, copy };
 }
@@ -49,10 +72,6 @@ export interface SpringSpec {
   precision?: number;
 }
 
-/**
- * Lightweight physics spring runner driving arbitrary channels on a single
- * self-sleeping requestAnimationFrame loop (zero React re-renders).
- */
 export function createSpringSystem<K extends string>(
   specs: Record<K, SpringSpec>,
   onFrame: (values: Record<K, number>) => void
@@ -62,9 +81,8 @@ export function createSpringSystem<K extends string>(
   const targets = {} as Record<K, number>;
   const velocities = {} as Record<K, number>;
   for (const k of keys) {
-    const v = specs[k].initial ?? 0;
-    values[k] = v;
-    targets[k] = v;
+    const init = specs[k].initial ?? 0;
+    values[k] = targets[k] = init;
     velocities[k] = 0;
   }
 
@@ -75,30 +93,21 @@ export function createSpringSystem<K extends string>(
     frame = 0;
     const totalDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
-    // Substep at <= 4ms for unconditional numerical stability on stiff springs.
     const steps = Math.max(1, Math.ceil(totalDt / 0.004));
     const dt = totalDt / steps;
-
     let moving = false;
+
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       const { stiffness, damping, mass, precision = 0.005 } = specs[k];
-      let x = values[k];
-      let v = velocities[k];
+      let x = values[k], v = velocities[k];
       const target = targets[k];
-
       for (let s = 0; s < steps; s++) {
-        const accel = (-stiffness * (x - target) - damping * v) / mass;
-        v += accel * dt;
+        v += ((-stiffness * (x - target) - damping * v) / mass) * dt;
         x += v * dt;
       }
-
-      if (Math.abs(x - target) < precision && Math.abs(v) < precision) {
-        x = target;
-        v = 0;
-      } else {
-        moving = true;
-      }
+      if (Math.abs(x - target) < precision && Math.abs(v) < precision) { x = target; v = 0; }
+      else moving = true;
       values[k] = x;
       velocities[k] = v;
     }
@@ -108,10 +117,7 @@ export function createSpringSystem<K extends string>(
   }
 
   function start() {
-    if (!frame) {
-      lastTime = performance.now();
-      frame = window.requestAnimationFrame(tick);
-    }
+    if (!frame) { lastTime = performance.now(); frame = window.requestAnimationFrame(tick); }
   }
 
   return {
@@ -123,18 +129,12 @@ export function createSpringSystem<K extends string>(
     jump(next: Partial<Record<K, number>>) {
       for (const k in next) {
         const v = next[k];
-        if (v === undefined) continue;
-        values[k] = v;
-        targets[k] = v;
-        velocities[k] = 0;
+        if (v !== undefined) { values[k] = targets[k] = v; velocities[k] = 0; }
       }
       onFrame(values);
     },
     stop() {
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-        frame = 0;
-      }
+      if (frame) { window.cancelAnimationFrame(frame); frame = 0; }
     },
   };
 }

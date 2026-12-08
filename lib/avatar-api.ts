@@ -1,0 +1,76 @@
+import { PALETTES, type AvatarMotion, type AvatarPack, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
+
+export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom"]);
+export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
+export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
+export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
+
+export const toJsxAttr = (value: string) =>
+  /["\\{}&\n\r]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
+
+export function parseBoolParam(value: string | null): boolean | undefined {
+  if (value === null) return undefined;
+  const n = value.trim().toLowerCase();
+  return n === "true" || n === "1" || n === "" ? true : n === "false" || n === "0" ? false : undefined;
+}
+
+export function parseSizeParam(value: string | null, fallback: number, min: number, max = 512): number {
+  const n = value ? Number(value) : NaN;
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;
+}
+
+export function parseColorsParam(colorsParam: string | null, paletteParam: string | null): {
+  colors?: readonly string[] | PaletteName;
+  presetName?: PaletteName;
+} {
+  const key = (paletteParam ?? colorsParam)?.trim().toLowerCase();
+  if (key && Object.prototype.hasOwnProperty.call(PALETTES, key)) return { colors: key as PaletteName, presetName: key as PaletteName };
+  if (!colorsParam) return {};
+  const list = colorsParam.split(",").map((p) => p.trim()).filter(Boolean).slice(0, 12);
+  return list.length ? { colors: list } : {};
+}
+
+export function buildAvatarHref({
+  avatar,
+  shape = "auto",
+  palette = "default",
+  format = "svg",
+  size,
+  download = false,
+  color,
+  name,
+}: {
+  avatar: string;
+  shape?: AvatarShape;
+  palette?: PaletteName | "default";
+  format?: "svg" | "png";
+  size?: number;
+  download?: boolean;
+  color?: string;
+  name?: string;
+}): string {
+  const params = new URLSearchParams({
+    avatar,
+    size: String(size ?? (format === "png" ? 256 : 128)),
+    ...(format === "png" ? { format: "png" } : { motion: "auto" }),
+    ...(download ? { download: "1" } : {}),
+  });
+  if (shape !== "auto") params.set("shape", shape);
+  if (palette !== "default") {
+    if (color) params.set("colors", color);
+    else {
+      params.set("palette", palette);
+      if (name) params.set("name", name);
+    }
+  } else if (name && !download) {
+    params.set("name", name);
+  }
+  return `/api/avatar?${params}`;
+}
+
+export function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape, palette: PaletteName | "default"): string {
+  const params = new URLSearchParams({ pack });
+  if (shape !== "auto") params.set("shape", shape);
+  if (palette !== "default") params.set("palette", palette);
+  return `/api/avatars/zip?${params}`;
+}

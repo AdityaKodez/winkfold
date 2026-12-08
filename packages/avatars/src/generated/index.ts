@@ -9,9 +9,4 @@ export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS, BLOOM_AVATARS };
 export { PROFILES_BASE_RULES, PROFILES_REACTION_CSS } from "./profile-reactions.js";
 export type * from "./types.js";
 
-export const ALL_AVATARS: readonly CompiledAvatar[] = [
-  ...DOODLES_AVATARS,
-  ...BLOCKS_AVATARS,
-  ...PROFILES_AVATARS,
-  ...BLOOM_AVATARS,
-];
+export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BLOCKS_AVATARS, ...PROFILES_AVATARS, ...BLOOM_AVATARS];

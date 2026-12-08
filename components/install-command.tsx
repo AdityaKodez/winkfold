@@ -3,37 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { CopyIcon } from "./icons";
 
-export default function InstallCommand({
-  packageName,
-  onHoverChange,
-}: {
-  packageName: string;
-  onHoverChange?: (hovering: boolean) => void;
-}) {
+export default function InstallCommand({ packageName, onHoverChange }: { packageName: string; onHoverChange?: (hovering: boolean) => void }) {
   const command = `npm i ${packageName}`;
   const code = useRef<HTMLElement>(null);
   const reset = useRef<number | undefined>(undefined);
   const attempt = useRef(0);
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
-  useEffect(() => () => {
-    attempt.current++;
-    window.clearTimeout(reset.current);
-  }, []);
+  useEffect(() => () => { attempt.current++; window.clearTimeout(reset.current); }, []);
 
   async function copy() {
-    const currentAttempt = ++attempt.current;
-    let result: "copied" | "error";
-    try {
-      await navigator.clipboard.writeText(command);
-      result = "copied";
-    } catch {
-      result = "error";
-    }
-    if (currentAttempt !== attempt.current) return;
-    if (result === "error" && code.current) {
-      window.getSelection()?.selectAllChildren(code.current);
-    }
+    const id = ++attempt.current;
+    let result: "copied" | "error" = "error";
+    try { await navigator.clipboard.writeText(command); result = "copied"; } catch {}
+    if (id !== attempt.current) return;
+    if (result === "error" && code.current) window.getSelection()?.selectAllChildren(code.current);
     setStatus(result);
     window.clearTimeout(reset.current);
     reset.current = window.setTimeout(() => setStatus("idle"), result === "copied" ? 1600 : 4000);
@@ -53,7 +37,7 @@ export default function InstallCommand({
       >
         <span className="wf-pill-content wf-command-inner">
           <code ref={code} className="wf-command-code">
-            <span className="wf-command-prefix">npm i{" "}</span>
+            <span className="wf-command-prefix">npm i </span>
             <span className="wf-command-package">{packageName}</span>
           </code>
           <span className="wf-copy-badge" aria-hidden="true">

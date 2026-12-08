@@ -2,16 +2,14 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
+import { toJsxAttr } from "@/lib/avatar-api";
 import { useCopied } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
-import { CopyIcon, toJsxAttr } from "./icons";
+import { CopyIcon } from "./icons";
 import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
-const getOrigin = () => window.location.origin;
-const getServerOrigin = () => "";
-
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom"] as const;
 const PLAYGROUND_FALLBACK_NAME = "Maria Mitchell";
@@ -36,7 +34,6 @@ export function NamePlayground() {
   const [rawName, setRawName] = useState(PLAYGROUND_FALLBACK_NAME);
   const [variant, setVariant] = useState<(typeof PLAYGROUND_VARIANTS)[number]>("blocks");
   const name = rawName.trim() || PLAYGROUND_FALLBACK_NAME;
-  const code = `import Avatar from "@winkfold/avatars";\n\n<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`;
 
   return (
     <div className="wf-docs-try">
@@ -47,7 +44,7 @@ export function NamePlayground() {
           type="text"
           className="wf-docs-try-input"
           value={rawName}
-          onChange={(event) => setRawName(event.target.value)}
+          onChange={(e) => setRawName(e.target.value)}
           placeholder="Type a name…"
           autoComplete="off"
           autoCorrect="off"
@@ -73,7 +70,7 @@ export function NamePlayground() {
         ))}
       </div>
 
-      <CodeBlock language="tsx" code={code} compact />
+      <CodeBlock language="tsx" code={`import Avatar from "@winkfold/avatars";\n\n<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`} compact />
     </div>
   );
 }
@@ -94,21 +91,10 @@ export function CopyImportRow({
   children: ReactNode;
 }) {
   const { copied, copy } = useCopied();
-
   return (
     <li className="wf-docs-list-item">
-      <div
-        className="wf-docs-row"
-        data-copied={copied ? "true" : undefined}
-        data-has-sponsor={sponsor || sponsorHref ? "true" : undefined}
-      >
-        <button
-          type="button"
-          className="wf-docs-row-hit"
-          onClick={() => copy(textToCopy)}
-          title={copied ? "Copied" : "Copy import"}
-          aria-label={`Copy import: ${textToCopy}`}
-        />
+      <div className="wf-docs-row" data-copied={copied ? "true" : undefined} data-has-sponsor={sponsor || sponsorHref ? "true" : undefined}>
+        <button type="button" className="wf-docs-row-hit" onClick={() => copy(textToCopy)} title={copied ? "Copied" : "Copy import"} aria-label={`Copy import: ${textToCopy}`} />
         {children}
         <div className="wf-docs-row-aside">
           <span className="wf-docs-row-end">
@@ -130,43 +116,40 @@ export function CopyImportRow({
           )}
         </div>
       </div>
-      <span className="wf-docs-sr" aria-live="polite">
-        {copied ? "Import copied to clipboard" : ""}
-      </span>
+      <span className="wf-docs-sr" aria-live="polite">{copied ? "Import copied to clipboard" : ""}</span>
     </li>
   );
 }
 
 export interface DocsTocItem {
-  id: string;
-  label: string;
+  readonly id: string;
+  readonly label: string;
 }
 
-const TOC_ACTIVATION_OFFSET = 120;
-
 export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
+    const headings = items.map((item) => document.getElementById(item.id)).filter((el): el is HTMLElement => el !== null);
+    if (!headings.length) return;
     let frame = 0;
 
-    function update() {
+    const update = () => {
       frame = 0;
-      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      let current: string | null = null;
-      for (const item of items) {
-        const el = document.getElementById(item.id);
-        if (el && el.getBoundingClientRect().top <= TOC_ACTIVATION_OFFSET) current = item.id;
+      let current = headings[0].id;
+      const offset = 148;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top <= offset) current = h.id;
+        else break;
       }
-      if (atBottom && items.length > 0) current = items[items.length - 1].id;
-      setActiveId(current);
-    }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        current = headings[headings.length - 1].id;
+      }
+      setActiveId((prev) => (prev === current ? prev : current));
+    };
 
-    function schedule() {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    }
-
-    schedule();
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
@@ -183,11 +166,7 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
         <ul className="wf-docs-toc-list">
           {items.map((item) => (
             <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                className="wf-docs-toc-link"
-                aria-current={activeId === item.id ? "location" : undefined}
-              >
+              <a href={`#${item.id}`} className="wf-docs-toc-link" aria-current={activeId === item.id ? "location" : undefined}>
                 {item.label}
               </a>
             </li>
@@ -209,33 +188,18 @@ export function InteractivePreview() {
         <Avatar avatar="blocks/bright-eyed" size={56} interactive embedStyles={false} title="Eye-tracking block" />
         <span className="wf-docs-caption">eye tracking</span>
       </div>
-
       <div className="wf-docs-preview-item">
         <button
           type="button"
           className="wf-docs-bare-btn"
-          onClick={() => {
-            setReactionIndex((i) => (i + 1) % REACTIONS.length);
-            setTick((n) => n + 1);
-          }}
+          onClick={() => { setReactionIndex((i) => (i + 1) % REACTIONS.length); setTick((n) => n + 1); }}
           aria-label="Trigger profile avatar reaction"
           title="Click to trigger reaction"
         >
-          <Avatar
-            key={tick}
-            avatar="profiles/blue-boater"
-            size={56}
-            shape="circle"
-            interactive
-            embedStyles={false}
-            reaction={activeReaction}
-          />
+          <Avatar key={tick} avatar="profiles/blue-boater" size={56} shape="circle" interactive embedStyles={false} reaction={activeReaction} />
         </button>
-        <span className="wf-docs-caption">
-          {activeReaction ? `click · ${activeReaction}` : "click to react"}
-        </span>
+        <span className="wf-docs-caption">{activeReaction ? `click · ${activeReaction}` : "click to react"}</span>
       </div>
-
       <div className="wf-docs-preview-item">
         <Avatar avatar="doodles/starry-grin" size={56} interactive embedStyles={false} title="Tilt and pop doodle" />
         <span className="wf-docs-caption">tilt &amp; pop</span>
@@ -245,25 +209,16 @@ export function InteractivePreview() {
 }
 
 export function UrlApiExample() {
-  const origin = useSyncExternalStore(subscribe, getOrigin, getServerOrigin);
+  const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const queryPath = "/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=64";
-  const fullUrl = origin ? `${origin}${queryPath}` : `https://winkfold.akoder.xyz${queryPath}`;
+  const fullUrl = `${origin || "https://winkfold.akoder.xyz"}${queryPath}`;
 
   return (
     <>
-      <CodeBlock
-        language="html"
-        code={`<img src="${fullUrl}" width="64" height="64" alt="Maria Mitchell" />`}
-      />
+      <CodeBlock language="html" code={`<img src="${fullUrl}" width="64" height="64" alt="Maria Mitchell" />`} />
       <div className="wf-docs-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={queryPath}
-          alt="Maria Mitchell"
-          width={56}
-          height={56}
-          className="wf-docs-live-img"
-        />
+        <img src={queryPath} alt="Maria Mitchell" width={56} height={56} className="wf-docs-live-img" />
       </div>
     </>
   );
