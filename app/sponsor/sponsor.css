@@ -81,7 +81,10 @@
 
 .wf-sponsor-slot > span {
   grid-area: 1 / 1;
-  transition: opacity 160ms ease-out;
+  transition:
+    opacity 240ms var(--ease-out),
+    filter 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
 }
 
 .wf-sponsor-action-label {
@@ -100,8 +103,16 @@
   gap: 7px;
 }
 
+.wf-sponsor-pack {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0) scale(1);
+}
+
 .wf-sponsor-slot-placeholder {
   opacity: 0;
+  filter: blur(4px);
+  transform: translateY(2px) scale(0.97);
 }
 
 a.wf-sponsor-slot:is(:focus-visible, :hover) {
@@ -177,8 +188,17 @@ a.wf-sponsor-slot:is(:focus-visible, :hover) {
   margin: 0;
 }
 
-.wf-sponsor-slot:not(.wf-sponsor-slot-active):focus-visible .wf-sponsor-pack { opacity: 0; }
-.wf-sponsor-slot:not(.wf-sponsor-slot-active):focus-visible .wf-sponsor-slot-placeholder { opacity: 1; }
+.wf-sponsor-slot:not(.wf-sponsor-slot-active):focus-visible .wf-sponsor-pack {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(-2px) scale(0.97);
+}
+
+.wf-sponsor-slot:not(.wf-sponsor-slot-active):focus-visible .wf-sponsor-slot-placeholder {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0) scale(1);
+}
 
 @media (max-width: 560px) {
   .wf-sponsor {
@@ -187,11 +207,28 @@ a.wf-sponsor-slot:is(:focus-visible, :hover) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  a.wf-sponsor-slot:not(.wf-sponsor-slot-active):hover .wf-sponsor-pack { opacity: 0; }
-  .wf-sponsor-slot:not(.wf-sponsor-slot-active):hover .wf-sponsor-slot-placeholder { opacity: 1; }
+  a.wf-sponsor-slot:not(.wf-sponsor-slot-active):hover .wf-sponsor-pack {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-2px) scale(0.97);
+  }
+
+  a.wf-sponsor-slot:not(.wf-sponsor-slot-active):hover .wf-sponsor-slot-placeholder {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wf-sponsor-slot,
-  .wf-sponsor-slot > span { transition: none; }
+  .wf-sponsor-slot > span {
+    transition: none;
+  }
+
+  .wf-sponsor-pack,
+  .wf-sponsor-slot-placeholder {
+    filter: none;
+    transform: none;
+  }
 }
