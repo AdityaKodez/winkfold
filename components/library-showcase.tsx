@@ -2,12 +2,24 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Avatar from "@winkfold/avatars";
 import { PALETTES, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
 import { copyText } from "@/lib/clipboard";
+import {
+  DEFAULT_SESSION,
+  FALLBACK_NAME,
+  MAX_NAME_LENGTH,
+  isPack,
+  isPalette,
+  isShape,
+  updateLibrarySession,
+  useLibraryDisplaySession,
+  useLibraryPlaygroundSession,
+  type PaletteSelection,
+} from "@/lib/library-session";
 import { useCopied, useReducedMotion } from "@/lib/motion";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget } from "./avatar-inspector";
@@ -26,8 +38,6 @@ export interface LibraryAvatarItem {
   readonly name: string;
 }
 
-type PaletteSelection = "default" | PaletteName;
-
 const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; readonly title: string; readonly tooltip: string }[] = [
   { id: "auto", label: "auto", title: "Auto", tooltip: "Auto (native silhouettes)" },
   { id: "circle", label: "circle", title: "Circle", tooltip: "Circle" },
@@ -44,85 +54,6 @@ const SAMPLE_NAMES = [
   "Maria Mitchell", "Ada Lovelace", "Alan Turing", "Katherine Johnson",
   "Grace Hopper", "Hedy Lamarr", "Mary Edwards", "Alice Paul",
 ] as const;
-
-const FALLBACK_NAME = "Maria Mitchell";
-const MAX_NAME_LENGTH = 64;
-const LIBRARY_SESSION_KEY = "winkfold:library:v1";
-
-interface LibrarySessionState {
-  readonly rawName: string;
-  readonly pack: AvatarPack;
-  readonly shape: AvatarShape;
-  readonly palette: PaletteSelection;
-}
-
-const DEFAULT_SESSION: LibrarySessionState = { rawName: FALLBACK_NAME, pack: "blocks", shape: "auto", palette: "default" };
-const sessionListeners = new Set<() => void>();
-let cachedRaw: string | null = null;
-let cachedState: LibrarySessionState = DEFAULT_SESSION;
-let memoryFallback: LibrarySessionState | null = null;
-
-const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom";
-const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
-const isPalette = (v: unknown): v is PaletteSelection => v === "default" || (typeof v === "string" && v in PALETTES);
-
-function sanitizeSession(raw: unknown): LibrarySessionState {
-  if (typeof raw !== "object" || raw === null) return DEFAULT_SESSION;
-  const r = raw as Record<string, unknown>;
-  const rawName = typeof r.rawName === "string" ? r.rawName.slice(0, MAX_NAME_LENGTH) : DEFAULT_SESSION.rawName;
-  const pack = isPack(r.pack) ? r.pack : DEFAULT_SESSION.pack;
-  const shape = isShape(r.shape) ? r.shape : DEFAULT_SESSION.shape;
-  const palette = isPalette(r.palette) ? r.palette : DEFAULT_SESSION.palette;
-  if (rawName === DEFAULT_SESSION.rawName && pack === DEFAULT_SESSION.pack && shape === DEFAULT_SESSION.shape && palette === DEFAULT_SESSION.palette) {
-    return DEFAULT_SESSION;
-  }
-  return { rawName, pack, shape, palette };
-}
-
-function getSession(): LibrarySessionState {
-  if (typeof window === "undefined") return DEFAULT_SESSION;
-  try {
-    const raw = window.sessionStorage.getItem(LIBRARY_SESSION_KEY);
-    if (raw === null) {
-      cachedRaw = null;
-      cachedState = DEFAULT_SESSION;
-      return memoryFallback ?? DEFAULT_SESSION;
-    }
-    if (raw === cachedRaw) return cachedState;
-    cachedRaw = raw;
-    cachedState = sanitizeSession(JSON.parse(raw));
-    memoryFallback = null;
-    return cachedState;
-  } catch {
-    return memoryFallback ?? DEFAULT_SESSION;
-  }
-}
-
-function updateSession(patch: Partial<LibrarySessionState>) {
-  const next = sanitizeSession({ ...getSession(), ...patch });
-  try {
-    if (next === DEFAULT_SESSION) {
-      window.sessionStorage.removeItem(LIBRARY_SESSION_KEY);
-      cachedRaw = null;
-      cachedState = DEFAULT_SESSION;
-    } else {
-      const serialized = JSON.stringify(next);
-      window.sessionStorage.setItem(LIBRARY_SESSION_KEY, serialized);
-      cachedRaw = serialized;
-      cachedState = next;
-    }
-    memoryFallback = null;
-  } catch {
-    memoryFallback = next;
-  }
-  for (const listener of sessionListeners) listener();
-}
-
-const subscribeSession = (listener: () => void) => {
-  sessionListeners.add(listener);
-  return () => { sessionListeners.delete(listener); };
-};
-const getServerSession = () => DEFAULT_SESSION;
 
 function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, palette: PaletteSelection): string {
   const parts = [`avatar="${avatarId}"`];
@@ -207,6 +138,66 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
   );
 });
 
+const LibraryPackSection = memo(function LibraryPackSection({
+  pack, items, sponsor, shape, palette, copiedId, locatedId, onInspect, onCopy,
+}: {
+  pack: (typeof PACKS)[number];
+  items: readonly LibraryAvatarItem[];
+  sponsor?: Sponsor;
+  shape: AvatarShape;
+  palette: PaletteSelection;
+  copiedId: string | null;
+  locatedId: string | null;
+  onInspect: (target: InspectorTarget) => void;
+  onCopy: (id: string, snippet: string) => void;
+}) {
+  const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
+  return (
+    <section className="wf-docs-section" aria-labelledby={pack.id}>
+      <div className="wf-lib-pack-head">
+        <div className="wf-lib-pack-title-row">
+          <h2 id={pack.id} className="wf-docs-section-title">{pack.label}</h2>
+          <span className="wf-docs-prop-default">{items.length} {pack.unit}</span>
+          <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
+          <SponsorSlot
+            sponsor={sponsor}
+            href={`/sponsor/checkout/${pack.id}`}
+            label={activeSponsor ? "by" : ""}
+            placeholder="Your brand"
+            hint={`Sponsor ${pack.label} · $9 / month`}
+            variant="bare"
+          />
+        </div>
+        <a
+          href={buildZipHref(pack.id, shape, palette)}
+          download
+          className="wf-lib-zip-btn"
+          title={`Download ${pack.label} pack (${items.length} SVGs · ${shape})`}
+          aria-label={`Download ${pack.label} pack as ZIP (${items.length} SVGs, ${shape} shape)`}
+        >
+          <DownloadIcon />
+          <span className="wf-lib-zip-label"><span className="wf-lib-zip-label-prefix">Download </span>ZIP</span>
+        </a>
+      </div>
+      <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
+        {activeSponsor && <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />}
+        {items.map((item) => (
+          <LibraryAvatarCard
+            key={item.id}
+            item={item}
+            shape={shape}
+            palette={palette}
+            isCopied={copiedId === item.id}
+            isLocated={locatedId === item.id}
+            onInspect={onInspect}
+            onCopy={onCopy}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+});
+
 const ShapeMatrixSection = memo(function ShapeMatrixSection({
   itemsByPack, colors, onInspect,
 }: {
@@ -264,19 +255,16 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
   );
 });
 
-function LibraryNamePlayground({
-  rawName, selectedPack, shape, palette, onNameChange, onPackChange, onInspect, packSponsors, scrollToAvatar,
+const LibraryNamePlayground = memo(function LibraryNamePlayground({
+  shape, palette, onInspect, packSponsors, scrollToAvatar,
 }: {
-  rawName: string;
-  selectedPack: AvatarPack;
   shape: AvatarShape;
   palette: PaletteSelection;
-  onNameChange: (name: string) => void;
-  onPackChange: (pack: AvatarPack) => void;
   onInspect: (target: InspectorTarget) => void;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
   scrollToAvatar: (avatarId: string) => void;
 }) {
+  const { rawName, pack: selectedPack } = useLibraryPlaygroundSession();
   const sampleIndexRef = useRef(0);
   const { copied: shared, copy: copyShare } = useCopied();
   const activeName = rawName.trim() || FALLBACK_NAME;
@@ -294,7 +282,7 @@ function LibraryNamePlayground({
     const idx = SAMPLE_NAMES.indexOf(activeName as (typeof SAMPLE_NAMES)[number]);
     const next = ((idx >= 0 ? idx : sampleIndexRef.current) + 1) % SAMPLE_NAMES.length;
     sampleIndexRef.current = next;
-    onNameChange(SAMPLE_NAMES[next]);
+    updateLibrarySession({ rawName: SAMPLE_NAMES[next] });
   }
 
   function handleCopyShareLink() {
@@ -326,7 +314,7 @@ function LibraryNamePlayground({
               type="text"
               className="wf-docs-try-input wf-lib-name-input"
               value={rawName}
-              onChange={(e) => onNameChange(e.target.value)}
+              onChange={(e) => updateLibrarySession({ rawName: e.target.value })}
               placeholder="Type any name, email, or user ID…"
               aria-label="Avatar name"
               autoComplete="off"
@@ -356,13 +344,13 @@ function LibraryNamePlayground({
                   aria-label={`Open ${resolved.name} (${pack.label}) details`}
                   title={`View ${resolved.name}`}
                   onClick={() => {
-                    onPackChange(pack.id);
+                    updateLibrarySession({ pack: pack.id });
                     onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName });
                   }}
                 >
-                  <Avatar name={activeName} variant={pack.id} shape={shape} colors={activeColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
+                  <Avatar name={activeName} variant={pack.id} embedStyles={false} shape={shape} colors={activeColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
                 </button>
-                <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => onPackChange(pack.id)}>
+                <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => updateLibrarySession({ pack: pack.id })}>
                   <span className="wf-lib-name-meta">
                     <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
                     <span className="wf-lib-name-char">{resolved.name}</span>
@@ -426,7 +414,7 @@ function LibraryNamePlayground({
       </div>
     </section>
   );
-}
+});
 
 export default function LibraryShowcase({
   itemsByPack, totalCount, toc, titleSponsor, packSponsors,
@@ -438,7 +426,7 @@ export default function LibraryShowcase({
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const reducedMotion = useReducedMotion();
-  const { rawName, pack: selectedPack, shape, palette } = useSyncExternalStore(subscribeSession, getSession, getServerSession);
+  const { shape, palette } = useLibraryDisplaySession();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [locatedId, setLocatedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
@@ -458,7 +446,7 @@ export default function LibraryShowcase({
     if (isShape(qShape)) patch.shape = qShape;
     if (isPalette(qPalette)) patch.palette = qPalette;
     if (Object.keys(patch).length) {
-      updateSession(patch);
+      updateLibrarySession(patch);
       window.history.replaceState(null, "", window.location.pathname + window.location.hash);
     }
   }, []);
@@ -553,67 +541,29 @@ export default function LibraryShowcase({
       <div className="wf-docs-sections">
         {toc}
         <LibraryNamePlayground
-          rawName={rawName}
-          selectedPack={selectedPack}
           shape={shape}
           palette={palette}
-          onNameChange={(name) => updateSession({ rawName: name })}
-          onPackChange={(pack) => updateSession({ pack })}
           onInspect={openInspector}
           packSponsors={packSponsors}
           scrollToAvatar={scrollToAvatar}
         />
         <ShapeMatrixSection itemsByPack={itemsByPack} colors={activeColors} onInspect={openInspector} />
 
-        {/* eslint-disable-next-line @next/next/no-css-tags */}
-        <link rel="stylesheet" href="/library/avatar-styles.css" />
         {PACKS.map((pack) => {
-          const items = itemsByPack[pack.id];
-          const sponsor = packSponsors[pack.id];
-          const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
+          const prefix = `${pack.id}/`;
           return (
-            <section key={pack.id} className="wf-docs-section" aria-labelledby={pack.id}>
-              <div className="wf-lib-pack-head">
-                <div className="wf-lib-pack-title-row">
-                  <h2 id={pack.id} className="wf-docs-section-title">{pack.label}</h2>
-                  <span className="wf-docs-prop-default">{items.length} {pack.unit}</span>
-                  <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
-                  <SponsorSlot
-                    sponsor={sponsor}
-                    href={`/sponsor/checkout/${pack.id}`}
-                    label={activeSponsor ? "by" : ""}
-                    placeholder="Your brand"
-                    hint={`Sponsor ${pack.label} · $9 / month`}
-                    variant="bare"
-                  />
-                </div>
-                <a
-                  href={buildZipHref(pack.id, shape, palette)}
-                  download
-                  className="wf-lib-zip-btn"
-                  title={`Download ${pack.label} pack (${items.length} SVGs · ${shape})`}
-                  aria-label={`Download ${pack.label} pack as ZIP (${items.length} SVGs, ${shape} shape)`}
-                >
-                  <DownloadIcon />
-                  <span className="wf-lib-zip-label"><span className="wf-lib-zip-label-prefix">Download </span>ZIP</span>
-                </a>
-              </div>
-              <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-                {activeSponsor && <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />}
-                {items.map((item) => (
-                  <LibraryAvatarCard
-                    key={item.id}
-                    item={item}
-                    shape={shape}
-                    palette={palette}
-                    isCopied={copiedId === item.id}
-                    isLocated={locatedId === item.id}
-                    onInspect={openInspector}
-                    onCopy={handleCopySnippet}
-                  />
-                ))}
-              </ul>
-            </section>
+            <LibraryPackSection
+              key={pack.id}
+              pack={pack}
+              items={itemsByPack[pack.id]}
+              sponsor={packSponsors[pack.id]}
+              shape={shape}
+              palette={palette}
+              copiedId={copiedId?.startsWith(prefix) ? copiedId : null}
+              locatedId={locatedId?.startsWith(prefix) ? locatedId : null}
+              onInspect={openInspector}
+              onCopy={handleCopySnippet}
+            />
           );
         })}
       </div>
@@ -634,7 +584,7 @@ export default function LibraryShowcase({
                         aria-checked={active}
                         className="wf-lib-palette-option"
                         data-active={active ? "true" : undefined}
-                        onClick={() => updateSession({ palette: option.id })}
+                        onClick={() => updateLibrarySession({ palette: option.id })}
                       >
                         <span className="wf-lib-palette-swatches" aria-hidden="true">
                           {option.swatches.map((hex) => <span key={hex} style={{ background: hex }} />)}
@@ -666,7 +616,7 @@ export default function LibraryShowcase({
                     title={option.tooltip}
                     className="wf-lib-shape-pill"
                     data-active={active ? "true" : undefined}
-                    onClick={() => updateSession({ shape: option.id })}
+                    onClick={() => updateLibrarySession({ shape: option.id })}
                   >
                     <span className="wf-lib-shape-pill-content"><ShapeGlyph shape={option.id} /></span>
                   </button>

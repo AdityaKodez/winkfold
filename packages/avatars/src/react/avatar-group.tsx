@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CompiledAvatar } from "../generated/types.js";
 import type { createAvatarComponent } from "./avatar-renderer.js";
-import { buildGroupLayout } from "./shared.js";
+import { buildGroupLayout, buildStableKeys } from "./shared.js";
 import type { StaticAvatarGroupItem, StaticAvatarGroupProps } from "./static-avatar.js";
 import { useDeduplicatedAvatarStyle, useIsHydrated } from "./style-registry.js";
 
@@ -68,6 +68,13 @@ function OverflowDisclosure({
     return () => document.removeEventListener("pointerdown", dismiss);
   }, [open]);
 
+  const overflowLabels = useMemo(
+    () => (open ? names.slice(-count).map((entry) => (typeof entry === "string" ? entry : entry.name)) : []),
+    [open, names, count]
+  );
+  const overflowKeys = useMemo(() => buildStableKeys(overflowLabels, (label) => label), [overflowLabels]);
+  const triggerStyle = useMemo<CSSProperties>(() => ({ ...badgeStyle, cursor: "pointer" }), [badgeStyle]);
+
   return (
     <span
       ref={wrapper}
@@ -83,7 +90,7 @@ function OverflowDisclosure({
       <button
         ref={trigger}
         type="button"
-        style={{ ...badgeStyle, cursor: "pointer" }}
+        style={triggerStyle}
         data-wf-overflow="true"
         aria-label={`${count} more members`}
         aria-expanded={open}
@@ -93,15 +100,11 @@ function OverflowDisclosure({
         +{count}
       </button>
       <ul id={panelId} hidden={!open} aria-label="More members" tabIndex={open ? 0 : undefined} style={PANEL_STYLE}>
-        {open &&
-          names.slice(-count).map((entry, idx) => {
-            const label = typeof entry === "string" ? entry : entry.name;
-            return (
-              <li key={`${label}:${idx}`} style={{ paddingBlock: 2 }}>
-                {label}
-              </li>
-            );
-          })}
+        {overflowLabels.map((label, idx) => (
+          <li key={overflowKeys[idx]} style={{ paddingBlock: 2 }}>
+            {label}
+          </li>
+        ))}
       </ul>
     </span>
   );
@@ -120,44 +123,51 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
   }: P) {
     const hydrated = useIsHydrated();
     useDeduplicatedAvatarStyle(interactive, "wf-group-member", MEMBER_STYLES);
-    const visible = names.slice(0, Math.max(1, max));
+    const visible = useMemo(
+      () => names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry)),
+      [names, max]
+    );
+    const visibleKeys = useMemo(
+      () => buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`),
+      [visible]
+    );
     const overflow = Math.max(0, names.length - visible.length);
     const overlapPx = overlap ?? Math.round(size * 0.2);
-    const { containerStyle, frameStyle, badgeStyle } = buildGroupLayout(shape, size, ringWidth, ringColor, style);
+    const { containerStyle, frameStyle, badgeStyle } = useMemo(
+      () => buildGroupLayout(shape, size, ringWidth, ringColor, style),
+      [shape, size, ringWidth, ringColor, style]
+    );
     void pool;
 
     return (
       <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
         {interactive && !hydrated && <style>{MEMBER_STYLES}</style>}
-        {visible.map((entry, index) => {
-          const item: AvatarGroupItem = typeof entry === "string" ? { name: entry } : entry;
-          return (
-            <span
-              key={`${item.name}:${item.avatar ?? ""}:${index}`}
-              data-wf-member={interactive ? "" : undefined}
-              data-lift={interactive && motion !== "off" ? "" : undefined}
-              style={{ position: "relative", flex: "none", marginInlineStart: index ? -overlapPx : 0 }}
-            >
-              <AvatarComp
-                name={item.name}
-                variant={item.variant ?? variant}
-                avatar={item.avatar}
-                colors={item.colors ?? colors}
-                size={size}
-                shape={shape}
-                motion={motion}
-                background={background}
-                embedStyles={embedStyles}
-                src={item.src}
-                alt={item.alt}
-                interactive={interactive}
-                title={item.title ?? item.name}
-                style={frameStyle}
-                onClick={onMemberClick ? () => onMemberClick(item, index) : undefined}
-              />
-            </span>
-          );
-        })}
+        {visible.map((item, index) => (
+          <span
+            key={visibleKeys[index]}
+            data-wf-member={interactive ? "" : undefined}
+            data-lift={interactive && motion !== "off" ? "" : undefined}
+            style={{ position: "relative", flex: "none", marginInlineStart: index ? -overlapPx : 0 }}
+          >
+            <AvatarComp
+              name={item.name}
+              variant={item.variant ?? variant}
+              avatar={item.avatar}
+              colors={item.colors ?? colors}
+              size={size}
+              shape={shape}
+              motion={motion}
+              background={background}
+              embedStyles={embedStyles}
+              src={item.src}
+              alt={item.alt}
+              interactive={interactive}
+              title={item.title ?? item.name}
+              style={frameStyle}
+              onClick={onMemberClick ? () => onMemberClick(item, index) : undefined}
+            />
+          </span>
+        ))}
         {overflow > 0 &&
           (interactive ? (
             <OverflowDisclosure names={names} count={overflow} badgeStyle={badgeStyle} />

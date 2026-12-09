@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import { PACKS } from "@/lib/avatar-packs";
+import { LruCache } from "@/lib/lru-cache";
 import { isManuallyBooked, sponsorPaymentMode } from "@/lib/sponsor-payments";
 import { normalizeWebsiteUrl, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { hiddenBookingIds, isSponsorActive, packSponsors as manualPackSponsors, titleSponsor as manualTitleSponsor, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
@@ -23,7 +24,7 @@ export type UnmatchedSponsorPayment = {
   autoRefundStatus?: "refunded" | "already_refunded" | "not_found" | "skipped" | "failed";
   autoRefundIds?: string[]; autoRefundPaymentIds?: string[]; autoRefundError?: string; receivedAt: string;
 };
-export type SponsorLogoResult = { status: "ok"; bytes: Buffer; contentType: string } | { status: "not_found" } | { status: "unavailable" };
+export type SponsorLogoResult = { status: "ok"; bytes: Uint8Array<ArrayBuffer>; contentType: string } | { status: "not_found" } | { status: "unavailable" };
 export type PlacementAvailability = "open" | "booked" | "unknown";
 export type PlacementAvailabilityState = { status: PlacementAvailability };
 export type SponsorAvailabilityResult = { ok: boolean; states: Record<SponsorPlacementId, PlacementAvailabilityState> };
@@ -35,7 +36,10 @@ export const SPONSOR_BOOKINGS_TAG = "sponsor-bookings";
 
 const branch = "sponsor-bookings";
 const logoFilePattern = /^[a-f0-9-]{36}\.(png|jpg|webp)$/i;
+const hiddenBookingIdSet = new Set(hiddenBookingIds);
 const lastGoodBookingsByMode = new Map<string, Bookings>();
+const inflightBookingsReads = new Map<string, Promise<{ bookings: Bookings; sha: string }>>();
+const sponsorLogoCache = new LruCache<string, { bytes: Uint8Array<ArrayBuffer>; contentType: string }>(16);
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isFiniteNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -73,7 +77,7 @@ function bookingToSponsor(booking: unknown): Sponsor | undefined {
   try {
     if (!isRecord(booking)) return undefined;
     const id = typeof booking.id === "string" ? booking.id : "";
-    if (!id || hiddenBookingIds.includes(id)) return undefined;
+    if (!id || hiddenBookingIdSet.has(id)) return undefined;
     const href = normalizeWebsiteUrl(booking.website, { requireScheme: true, requireDot: false });
     const name = typeof booking.company === "string" ? booking.company.trim() : "";
     if (!href || !name) return undefined;
@@ -103,15 +107,29 @@ async function githubContents(path: string, init?: RequestInit & { revalidateSec
 }
 
 async function readBookings(options?: { revalidateSeconds?: number }) {
-  const res = await githubContents("bookings.json", options);
-  if (!res.ok) throw new Error(`GitHub sponsor records could not be read (${res.status})`);
-  const file: { sha?: unknown; content?: unknown } = await res.json();
-  if (typeof file.sha !== "string" || !file.sha || typeof file.content !== "string") throw new Error("Invalid GitHub sponsor records");
-  const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
-  if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
-  const mode = sponsorPaymentMode();
-  if (mode) lastGoodBookingsByMode.set(mode, bookings as Bookings);
-  return { bookings: bookings as Bookings, sha: file.sha };
+  const coalesceKey = options?.revalidateSeconds ? `r:${options.revalidateSeconds}` : null;
+  if (coalesceKey) {
+    const existing = inflightBookingsReads.get(coalesceKey);
+    if (existing) return existing;
+  }
+  const pending = (async () => {
+    const res = await githubContents("bookings.json", options);
+    if (!res.ok) throw new Error(`GitHub sponsor records could not be read (${res.status})`);
+    const file: { sha?: unknown; content?: unknown } = await res.json();
+    if (typeof file.sha !== "string" || !file.sha || typeof file.content !== "string") throw new Error("Invalid GitHub sponsor records");
+    const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+    if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
+    const mode = sponsorPaymentMode();
+    if (mode) lastGoodBookingsByMode.set(mode, bookings as Bookings);
+    return { bookings: bookings as Bookings, sha: file.sha };
+  })();
+  if (coalesceKey) {
+    inflightBookingsReads.set(coalesceKey, pending);
+    pending.finally(() => {
+      if (inflightBookingsReads.get(coalesceKey) === pending) inflightBookingsReads.delete(coalesceKey);
+    });
+  }
+  return pending;
 }
 
 export const readSponsorBooking = async (id: SponsorPlacementId) => (await readBookings()).bookings[bookingKey(id)];
@@ -175,6 +193,8 @@ export async function saveSponsorLogo(path: string, content: string): Promise<bo
 
 export async function readSponsorLogoFile(file: string): Promise<SponsorLogoResult> {
   if (!logoFilePattern.test(file)) return { status: "not_found" };
+  const cached = sponsorLogoCache.get(file);
+  if (cached) return { status: "ok", bytes: cached.bytes, contentType: cached.contentType };
   if (!process.env.SPONSOR_GITHUB_TOKEN) return { status: "unavailable" };
   try {
     const res = await githubContents(`logos/${file}`);
@@ -183,7 +203,12 @@ export async function readSponsorLogoFile(file: string): Promise<SponsorLogoResu
     const payload: { content?: unknown; encoding?: unknown } = await res.json();
     if (typeof payload.content !== "string" || payload.encoding !== "base64") return { status: "unavailable" };
     const ext = file.split(".").pop()?.toLowerCase();
-    return { status: "ok", bytes: Buffer.from(payload.content, "base64"), contentType: ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg" };
+    const contentType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    const decoded = Buffer.from(payload.content, "base64");
+    const bytes = new Uint8Array(decoded.byteLength);
+    bytes.set(decoded);
+    sponsorLogoCache.set(file, { bytes, contentType });
+    return { status: "ok", bytes, contentType };
   } catch (error) {
     console.error("Could not read sponsor logo from GitHub", error);
     return { status: "unavailable" };
@@ -260,4 +285,8 @@ export async function getSponsorAvailability(placements: readonly SponsorPlaceme
   }
 }
 
-export const resetSponsorStoreCache = () => { lastGoodBookingsByMode.clear(); };
+export const resetSponsorStoreCache = () => {
+  lastGoodBookingsByMode.clear();
+  inflightBookingsReads.clear();
+  sponsorLogoCache.clear();
+};
