@@ -88,7 +88,7 @@ export function GET(request: NextRequest) {
   const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, colors, shape, square, background });
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
   const baseCacheKey = `${resolved.id}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
-  const svgCacheKey = `${baseCacheKey}|${encodeURIComponent(resolved.seed)}`;
+  const svgCacheKey = `${baseCacheKey}|${resolved.seed.replaceAll("%", "%25").replaceAll("|", "%7C")}`;
   const options = { name, variant, avatar: resolved.id, colors, shape: resolved.shape, background, motion, reaction, title };
 
   const headers: Record<string, string> = {
