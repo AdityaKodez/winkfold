@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
@@ -40,11 +40,18 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const cachedStars = useSyncExternalStore(subscribe, readCachedStars, () => null);
   const [fetchedStars, setFetchedStars] = useState<number | null>(null);
+  const mobileMenuId = useId();
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [starHint, setStarHint] = useState<{ id: number; phase: "open" | "closing"; path: string } | null>(null);
   const [starPeek, setStarPeek] = useState(false);
   const [nudgeHit, setNudgeHit] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const hintNonceRef = useRef(0);
   const hoveringGithubRef = useRef(false);
+  const menuOpen = menuOpenPath === pathname;
+  const closeMenu = () => setMenuOpenPath(null);
+  const toggleMenu = () => setMenuOpenPath((curr) => (curr === pathname ? null : pathname));
   const timersRef = useRef<{
     close?: number;
     remove?: number;
@@ -129,6 +136,33 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
   }, []);
 
   useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpenPath(null);
+      menuToggleRef.current?.focus();
+    };
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (target instanceof Node && !navRef.current?.contains(target)) {
+        setMenuOpenPath(null);
+      }
+    };
+    const desktopMedia = window.matchMedia("(min-width: 561px)");
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpenPath(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    desktopMedia.addEventListener("change", handleMediaChange);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      desktopMedia.removeEventListener("change", handleMediaChange);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     if (initialStars !== null || cachedStars !== null) return;
     const controller = new AbortController();
     fetch(GITHUB_API_URL, { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal })
@@ -149,10 +183,10 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
     : "Star Winkfold on GitHub";
 
   return (
-    <header className="wf-nav" data-home={isHome ? "true" : undefined}>
+    <header ref={navRef} className="wf-nav" data-home={isHome ? "true" : undefined} data-menu-open={menuOpen ? "true" : undefined}>
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">
-          <Link href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined}>
+          <Link href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" className="wf-nav-logo">
               <g className="wf-nav-mark">
                 <path d="M3.8 10.4Q3.9 8.9 5.4 8.3L19.6 2.7Q21.1 2.1 22.7 2.7L36.3 7.8Q37.6 8.3 37.4 10L35.5 31.6Q35.3 33.8 33.2 33L19.4 28.5L5 35.3Q1.7 36.8 2 33.3Z" fill="#ffd46b" />
@@ -292,7 +326,50 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
               <span className="wf-nav-theme-dot" aria-hidden="true" />
             )}
           </button>
+
+          <button
+            ref={menuToggleRef}
+            type="button"
+            className="wf-nav-menu-toggle"
+            data-open={menuOpen ? "true" : undefined}
+            onClick={toggleMenu}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls={mobileMenuId}
+          >
+            <span className="wf-nav-menu-icon" aria-hidden="true">
+              <span className="wf-nav-menu-bar wf-nav-menu-bar-top" />
+              <span className="wf-nav-menu-bar wf-nav-menu-bar-bottom" />
+            </span>
+          </button>
         </div>
+      </div>
+
+      <div
+        id={mobileMenuId}
+        className="wf-nav-mobile-panel"
+        data-open={menuOpen ? "true" : undefined}
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+      >
+        <nav className="wf-nav-mobile-links" aria-label="Mobile navigation">
+          {NAV_ITEMS.map((item) => {
+            const active = activeHref === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="wf-nav-mobile-link"
+                data-active={active ? "true" : undefined}
+                aria-current={active ? "page" : undefined}
+                onClick={closeMenu}
+              >
+                <span>{item.label}</span>
+                {active && <span className="wf-nav-mobile-dot" aria-hidden="true" />}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </header>
   );
