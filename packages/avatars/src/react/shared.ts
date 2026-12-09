@@ -63,11 +63,18 @@ export function resolveSvgA11yProps(
 
 export function buildStableKeys<T>(items: readonly T[], baseKeyOf: (item: T) => string): string[] {
   const seen = new Map<string, number>();
+  const used = new Set<string>();
   return items.map((item) => {
     const base = baseKeyOf(item);
-    const count = (seen.get(base) ?? 0) + 1;
+    let count = seen.get(base) ?? 0;
+    let key: string;
+    do {
+      count += 1;
+      key = count === 1 ? base : `${base}#${count}`;
+    } while (used.has(key));
     seen.set(base, count);
-    return count === 1 ? base : `${base}#${count}`;
+    used.add(key);
+    return key;
   });
 }
 

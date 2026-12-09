@@ -14,7 +14,7 @@ import {
   type CompiledAvatar,
   type PaletteName,
 } from "@winkfold/avatars/core";
-import { VALID_SHAPES, VALID_VARIANTS, parseColorsParam, parseSizeParam } from "@/lib/avatar-api";
+import { VALID_SHAPES, VALID_VARIANTS, matchesIfNoneMatch, parseColorsParam, parseSizeParam } from "@/lib/avatar-api";
 import { LruCache } from "@/lib/lru-cache";
 import { createZip, type ZipEntryInput } from "@/lib/zip";
 
@@ -97,8 +97,7 @@ export function GET(request: NextRequest) {
     ETag: archive.etag,
   };
 
-  const inm = request.headers.get("if-none-match");
-  if (inm && (inm.trim() === archive.etag || inm.trim() === `W/${archive.etag}`)) {
+  if (matchesIfNoneMatch(request.headers.get("if-none-match"), archive.etag)) {
     return new Response(null, { status: 304, headers });
   }
   return new Response(archive.bytes, { headers });

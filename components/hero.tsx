@@ -95,8 +95,9 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
     const next = faces[(faceState.index + 1) % faces.length];
     const url = reducedMotion ? next.still : next.src;
     if (preloadedHeroUrls.has(url)) return;
-    preloadedHeroUrls.add(url);
-    new window.Image().src = url;
+    const image = new window.Image();
+    image.onload = () => preloadedHeroUrls.add(url);
+    image.src = url;
   }, [faces, faceState.index, reducedMotion]);
 
   const handleCommandHover = useCallback(

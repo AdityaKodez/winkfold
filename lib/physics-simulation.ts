@@ -329,10 +329,11 @@ export function createPhysicsSimulation(
   const pickRandomAvatar = (): PhysicsPiece => {
     const len = avatarPool.length;
     const limit = Math.min(6, Math.max(1, len - 1));
-    let chosen = avatarPool[Math.floor(Math.random() * len)] ?? avatarPool[0];
+    const start = Math.floor(Math.random() * len);
+    let chosen = avatarPool[start] ?? avatarPool[0];
     if (len > limit) {
-      for (let attempt = 0; attempt < 8; attempt++) {
-        const candidate = avatarPool[Math.floor(Math.random() * len)];
+      for (let offset = 0; offset < len; offset++) {
+        const candidate = avatarPool[(start + offset) % len];
         if (!recentSet.has(candidate.id)) { chosen = candidate; break; }
       }
     }

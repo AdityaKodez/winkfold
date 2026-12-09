@@ -17,6 +17,7 @@ import {
   VALID_REACTIONS,
   VALID_SHAPES,
   VALID_VARIANTS,
+  matchesIfNoneMatch,
   parseBoolParam,
   parseColorsParam,
   parseSizeParam,
@@ -35,16 +36,6 @@ const parseEnum = <T extends string>(v: string | null, set: Set<T>): T | undefin
 
 const computeEtag = (body: string | Uint8Array) =>
   `"${createHash("sha256").update(body).digest("base64url").slice(0, 20)}"`;
-
-function matchesIfNoneMatch(header: string | null, etag: string): boolean {
-  if (!header) return false;
-  if (header.trim() === "*") return true;
-  for (const part of header.split(",")) {
-    const candidate = part.trim();
-    if (candidate === etag || candidate === `W/${etag}`) return true;
-  }
-  return false;
-}
 
 function getOrBuildSvg(
   cacheKey: string,
@@ -96,7 +87,8 @@ export function GET(request: NextRequest) {
 
   const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, colors, shape, square, background });
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
-  const cacheKey = `${resolved.id}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
+  const baseCacheKey = `${resolved.id}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
+  const svgCacheKey = `${baseCacheKey}|${resolved.seed}`;
   const options = { name, variant, avatar: resolved.id, colors, shape: resolved.shape, background, motion, reaction, title };
 
   const headers: Record<string, string> = {
@@ -113,13 +105,13 @@ export function GET(request: NextRequest) {
   let body: BodyInit;
   let etag: string;
   if (format === "png") {
-    const png = getOrBuildPng(cacheKey, options, size);
+    const png = getOrBuildPng(baseCacheKey, options, size);
     body = png.bytes;
     etag = png.etag;
     headers["Content-Type"] = "image/png";
     headers["Content-Length"] = String(png.bytes.byteLength);
   } else {
-    const svg = getOrBuildSvg(cacheKey, options, size);
+    const svg = getOrBuildSvg(svgCacheKey, options, size);
     body = svg.svg;
     etag = svg.etag;
     headers["Content-Type"] = "image/svg+xml; charset=utf-8";
