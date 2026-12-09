@@ -112,25 +112,22 @@ async function readBookings(options?: { revalidateSeconds?: number }) {
     const existing = inflightBookingsReads.get(coalesceKey);
     if (existing) return existing;
   }
-  let pending!: Promise<{ bookings: Bookings; sha: string }>;
-  pending = (async () => {
-    try {
-      const res = await githubContents("bookings.json", options);
-      if (!res.ok) throw new Error(`GitHub sponsor records could not be read (${res.status})`);
-      const file: { sha?: unknown; content?: unknown } = await res.json();
-      if (typeof file.sha !== "string" || !file.sha || typeof file.content !== "string") throw new Error("Invalid GitHub sponsor records");
-      const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
-      if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
-      const mode = sponsorPaymentMode();
-      if (mode) lastGoodBookingsByMode.set(mode, bookings as Bookings);
-      return { bookings: bookings as Bookings, sha: file.sha };
-    } finally {
-      if (coalesceKey && inflightBookingsReads.get(coalesceKey) === pending) {
-        inflightBookingsReads.delete(coalesceKey);
-      }
-    }
-  })();
-  if (coalesceKey) inflightBookingsReads.set(coalesceKey, pending);
+  const fetchBookings = async () => {
+    const res = await githubContents("bookings.json", options);
+    if (!res.ok) throw new Error(`GitHub sponsor records could not be read (${res.status})`);
+    const file: { sha?: unknown; content?: unknown } = await res.json();
+    if (typeof file.sha !== "string" || !file.sha || typeof file.content !== "string") throw new Error("Invalid GitHub sponsor records");
+    const bookings: unknown = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+    if (!isRecord(bookings)) throw new Error("Invalid GitHub sponsor records");
+    const mode = sponsorPaymentMode();
+    if (mode) lastGoodBookingsByMode.set(mode, bookings as Bookings);
+    return { bookings: bookings as Bookings, sha: file.sha };
+  };
+  if (!coalesceKey) return fetchBookings();
+  const pending = fetchBookings().finally(() => {
+    if (inflightBookingsReads.get(coalesceKey) === pending) inflightBookingsReads.delete(coalesceKey);
+  });
+  inflightBookingsReads.set(coalesceKey, pending);
   return pending;
 }
 
