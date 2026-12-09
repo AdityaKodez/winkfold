@@ -25,6 +25,8 @@ type CopySlot = "svg" | "snippet" | "id" | "color";
 
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 const PREVIEW_SIZES = [16, 24, 32, 48] as const;
+type PreviewSize = (typeof PREVIEW_SIZES)[number];
+
 const PACK_LABELS: Record<AvatarPack, string> = { doodles: "Doodles", blocks: "Blocks", profiles: "Profiles", bloom: "Bloom" };
 const SUBPATH_EXPORT: Record<AvatarPack, string> = { doodles: "DoodlesAvatar", blocks: "BlocksAvatar", profiles: "ProfilesAvatar", bloom: "BloomAvatar" };
 const EXPORT_TABS: readonly { readonly id: ExportTab; readonly label: string; readonly language: CodeLanguage; readonly codeLabel: string; readonly filename: string }[] = [
@@ -75,6 +77,271 @@ function buildSnippet(
   return `<!-- SVG -->\n<img src="${svgUrl}" width="${size}" height="${size}" alt="${target.name}" />\n\n<!-- PNG -->\n<img src="${pngUrl}" width="${size}" height="${size}" alt="${target.name}" />`;
 }
 
+function InspectorStage({
+  target, seed, effectiveShape, palette, colors, accentHex, surface, reaction, reactionTick,
+  isMobile, selectedSize, onSelectedSizeChange, onPointerDown,
+}: {
+  target: InspectorTarget;
+  seed: string;
+  effectiveShape: AvatarShape;
+  palette: PaletteName | "default";
+  colors?: PaletteName;
+  accentHex: string;
+  surface: SurfaceMode;
+  reaction: ProfileReaction | null;
+  reactionTick: number;
+  isMobile: boolean;
+  selectedSize: PreviewSize;
+  onSelectedSizeChange: (size: PreviewSize) => void;
+  onPointerDown: (e: ReactPointerEvent) => void;
+}) {
+  return (
+    <div
+      className="wf-inspector-stage"
+      data-surface={surface}
+      style={{ "--wf-inspector-accent": accentHex } as CSSProperties}
+      onPointerDown={(e) => {
+        if (e.target instanceof Element && e.target.closest("button, a, svg")) return;
+        onPointerDown(e);
+      }}
+    >
+      <div className="wf-inspector-hero-wrap">
+        <span className="wf-inspector-hero-glow" aria-hidden="true" />
+        <div key={`${target.id}-${effectiveShape}-${palette}`} className="wf-inspector-hero">
+          <Avatar
+            key={`${target.id}-${reactionTick}`}
+            name={seed}
+            avatar={target.id}
+            embedStyles={false}
+            shape={effectiveShape}
+            colors={colors}
+            size={isMobile ? 88 : 112}
+            motion="auto"
+            interactive
+            reaction={target.pack === "profiles" ? reaction : undefined}
+            title={target.name}
+          />
+        </div>
+      </div>
+
+      <div className="wf-inspector-sizes" role="group" aria-label="Preview sizes">
+        {PREVIEW_SIZES.map((px) => {
+          const isSelected = selectedSize === px;
+          return (
+            <button
+              key={px}
+              type="button"
+              className="wf-inspector-size-item"
+              data-active={isSelected ? "true" : undefined}
+              aria-pressed={isSelected}
+              aria-label={`Use ${px}px in snippet`}
+              title={`Set snippet size to ${px}px`}
+              onClick={() => onSelectedSizeChange(px)}
+            >
+              <span className="wf-inspector-size-avatar">
+                <Avatar name={seed} avatar={target.id} embedStyles={false} shape={effectiveShape} colors={colors} size={px} motion="hover" role="presentation" tabIndex={-1} />
+              </span>
+              <span className="wf-inspector-size-label">{px}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function InspectorHeader({
+  target, accentHex, usesPaintedPalette, copiedSlot, onCopy,
+}: {
+  target: InspectorTarget;
+  accentHex: string;
+  usesPaintedPalette: boolean;
+  copiedSlot: CopySlot | null;
+  onCopy: (slot: CopySlot, value: string) => void;
+}) {
+  return (
+    <div className="wf-inspector-head">
+      <div className="wf-inspector-breadcrumb">
+        <span>{PACK_LABELS[target.pack]}</span>
+        <ChevronIcon />
+        <span className="wf-inspector-slug">{target.slug}</span>
+      </div>
+
+      <div className="wf-inspector-title-row">
+        <div className="wf-inspector-title-group">
+          <h3 id="wf-inspector-title" className="wf-inspector-title">{target.name}</h3>
+          <button
+            type="button"
+            className="wf-inspector-id-copy"
+            data-copied={copiedSlot === "id" ? "true" : undefined}
+            onClick={() => onCopy("id", target.id)}
+            title={copiedSlot === "id" ? "Copied ID" : `Copy "${target.id}"`}
+            aria-label={`Copy avatar ID ${target.id}`}
+          >
+            {copiedSlot === "id" ? <CheckIcon size={14} /> : <SimpleCopyIcon size={14} />}
+          </button>
+        </div>
+
+        {usesPaintedPalette ? (
+          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title="Bloom painted gradient palette">
+            <span className="wf-inspector-color-dot wf-inspector-color-dot-bloom" aria-hidden="true" />
+            <span>Painted</span>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="wf-inspector-color-swatch"
+            data-copied={copiedSlot === "color" ? "true" : undefined}
+            onClick={() => onCopy("color", accentHex)}
+            title={copiedSlot === "color" ? `Copied ${accentHex}` : `Copy ${accentHex}`}
+            aria-label={`Copy color ${accentHex}`}
+          >
+            <span className="wf-inspector-color-dot" style={{ background: accentHex }} aria-hidden="true" />
+            <span>{copiedSlot === "color" ? "Copied" : accentHex}</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function InspectorExport({
+  tab, onTabChange, selectedSize, snippet, copiedSlot, reducedMotion, onClearSnippetCopy, onCopySnippet,
+}: {
+  tab: ExportTab;
+  onTabChange: (tab: ExportTab) => void;
+  selectedSize: PreviewSize;
+  snippet: string;
+  copiedSlot: CopySlot | null;
+  reducedMotion: boolean;
+  onClearSnippetCopy: () => void;
+  onCopySnippet: () => void;
+}) {
+  const activeTabRef = useFlipIndicator(tab, reducedMotion);
+  const activeTabMeta = EXPORT_TABS.find((i) => i.id === tab) ?? EXPORT_TABS[0];
+
+  return (
+    <div className="wf-inspector-export">
+      <div className="wf-inspector-tabs" role="tablist" aria-label="Export format">
+        {EXPORT_TABS.map((item) => {
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className="wf-inspector-tab"
+              data-active={active ? "true" : undefined}
+              onClick={() => { onTabChange(item.id); onClearSnippetCopy(); }}
+            >
+              {active && <span ref={activeTabRef} className="wf-inspector-tab-bg" aria-hidden="true" />}
+              <span className="wf-inspector-tab-label">{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="wf-code-tray wf-inspector-code-tray" data-copied={copiedSlot === "snippet" ? "true" : undefined}>
+        <div className="wf-code-header">
+          <div className="wf-code-lang">
+            <LanguageLogo language={activeTabMeta.language} />
+            <span className="wf-code-lang-name">{activeTabMeta.codeLabel}</span>
+            <span className="wf-code-lang-dot" aria-hidden="true">·</span>
+            <span className="wf-code-filename">{activeTabMeta.filename}</span>
+          </div>
+          <button
+            type="button"
+            className="wf-code-copy"
+            onClick={onCopySnippet}
+            aria-label={copiedSlot === "snippet" ? "Copied to clipboard" : `Copy ${activeTabMeta.label} snippet`}
+            title={copiedSlot === "snippet" ? "Copied" : "Copy code"}
+          >
+            <span className="wf-code-copy-icon" aria-hidden="true">
+              <CopyIcon sheetsClass="wf-code-copy-sheets" checkClass="wf-code-copy-check" />
+            </span>
+          </button>
+        </div>
+        <div className="wf-code-card">
+          <pre key={`${tab}-${selectedSize}`} className="wf-code-pre wf-inspector-code" tabIndex={0} role="group" aria-label={`${activeTabMeta.label} code`}>
+            <HighlightedCode code={snippet} language={activeTabMeta.language} />
+          </pre>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InspectorDetails({
+  pack, effectiveShape, palette, usesPaintedPalette, surface, onSurfaceChange, reaction, onSelectReaction,
+}: {
+  pack: AvatarPack;
+  effectiveShape: AvatarShape;
+  palette: PaletteName | "default";
+  usesPaintedPalette: boolean;
+  surface: SurfaceMode;
+  onSurfaceChange: (surface: SurfaceMode) => void;
+  reaction: ProfileReaction | null;
+  onSelectReaction: (reaction: ProfileReaction) => void;
+}) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  return (
+    <div className="wf-inspector-details">
+      <button type="button" className="wf-inspector-details-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((o) => !o)}>
+        <span>{pack === "profiles" ? "Details & reactions" : "Details"}</span>
+        <ChevronIcon rotated={detailsOpen} />
+      </button>
+
+      {detailsOpen && (
+        <div className="wf-inspector-details-body">
+          <div className="wf-inspector-details-inner">
+            <div className="wf-inspector-details-row">
+              <span className="wf-inspector-details-label">Stage</span>
+              <div className="wf-inspector-inline-options" role="group" aria-label="Preview surface">
+                {(["auto", "light", "dark"] as const).map((mode, i) => (
+                  <span key={mode} className="wf-inspector-inline-item">
+                    {i > 0 && <span aria-hidden="true" className="wf-inspector-sep">·</span>}
+                    <button type="button" className="wf-inspector-inline-opt" data-active={surface === mode ? "true" : undefined} onClick={() => onSurfaceChange(mode)}>
+                      {mode}
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {pack === "profiles" && (
+              <div className="wf-inspector-details-row">
+                <span className="wf-inspector-details-label">Reaction</span>
+                <div className="wf-inspector-inline-options" role="group" aria-label="Test profile reactions">
+                  {REACTIONS.map((item, i) => (
+                    <span key={item} className="wf-inspector-inline-item">
+                      {i > 0 && <span aria-hidden="true" className="wf-inspector-sep">·</span>}
+                      <button type="button" className="wf-inspector-inline-opt" data-active={reaction === item ? "true" : undefined} onClick={() => onSelectReaction(item)}>
+                        {item}
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="wf-inspector-meta-line">
+              <span>{pack}</span>
+              <span aria-hidden="true" className="wf-inspector-sep">·</span>
+              <span>{effectiveShape}</span>
+              <span aria-hidden="true" className="wf-inspector-sep">·</span>
+              <span>{palette !== "default" ? `${palette} (${PALETTES[palette].length})` : usesPaintedPalette ? "painted" : "default palette"}</span>
+              <span aria-hidden="true" className="wf-inspector-sep">·</span>
+              <span>animated svg</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AvatarInspectorDialog({
   target, shape, palette, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
 }: {
@@ -83,8 +350,8 @@ function AvatarInspectorDialog({
   palette: PaletteName | "default";
   tab: ExportTab;
   onTabChange: (tab: ExportTab) => void;
-  selectedSize: (typeof PREVIEW_SIZES)[number];
-  onSelectedSizeChange: (size: (typeof PREVIEW_SIZES)[number]) => void;
+  selectedSize: PreviewSize;
+  onSelectedSizeChange: (size: PreviewSize) => void;
   surface: SurfaceMode;
   onSurfaceChange: (surface: SurfaceMode) => void;
   isMobile: boolean;
@@ -93,11 +360,10 @@ function AvatarInspectorDialog({
   const reducedMotion = useReducedMotion();
   const [reaction, setReaction] = useState<ProfileReaction | null>(null);
   const [reactionTick, setReactionTick] = useState(0);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [copiedSlot, setCopiedSlot] = useState<CopySlot | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
-  const activeTabRef = useFlipIndicator(tab, reducedMotion);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
 
   const effectiveShape = target.shapeOverride ?? shape;
   const colors = palette === "default" ? undefined : palette;
@@ -107,12 +373,10 @@ function AvatarInspectorDialog({
     () => resolveAvatar({ name: seed, avatar: target.id, shape: effectiveShape, colors }),
     [seed, target.id, effectiveShape, colors]
   );
-  const rawSvg = useMemo(
-    () => renderAvatarSvg({ name: seed, avatar: target.id, shape: effectiveShape, colors, size: 128, motion: "auto", title: target.name }),
-    [seed, target.id, target.name, effectiveShape, colors]
+  const snippet = useMemo(
+    () => buildSnippet(target, tab, effectiveShape, palette, selectedSize),
+    [target, tab, effectiveShape, palette, selectedSize]
   );
-  const snippet = useMemo(() => buildSnippet(target, tab, effectiveShape, palette, selectedSize), [target, tab, effectiveShape, palette, selectedSize]);
-  const activeTabMeta = EXPORT_TABS.find((i) => i.id === tab) ?? EXPORT_TABS[0];
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
@@ -122,6 +386,7 @@ function AvatarInspectorDialog({
     document.addEventListener("keydown", onKey);
     return () => {
       window.cancelAnimationFrame(frame);
+      dragCleanupRef.current?.();
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
       window.clearTimeout(copyTimerRef.current);
@@ -139,8 +404,16 @@ function AvatarInspectorDialog({
     }
   }, []);
 
-  function startDrawerDrag(e: ReactPointerEvent) {
+  const handleCopySvg = useCallback(() => {
+    const rawSvg = renderAvatarSvg({
+      name: seed, avatar: target.id, shape: effectiveShape, colors, size: 128, motion: "auto", title: target.name,
+    });
+    void copyValue("svg", rawSvg);
+  }, [seed, target.id, target.name, effectiveShape, colors, copyValue]);
+
+  const startDrawerDrag = useCallback((e: ReactPointerEvent) => {
     if (!isMobile || reducedMotion || !panelRef.current) return;
+    dragCleanupRef.current?.();
     const panel = panelRef.current;
     const startY = e.clientY;
     let lastY = startY, lastT = performance.now(), vy = 0;
@@ -155,20 +428,25 @@ function AvatarInspectorDialog({
       const dy = ev.clientY - startY;
       panel.style.transform = `translateY(${dy > 0 ? dy : dy * 0.08}px)`;
     };
-    const onEnd = () => {
+    const cleanup = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onEnd);
       window.removeEventListener("pointercancel", onEnd);
-      const dy = lastY - startY;
-      const releaseVy = performance.now() - lastT <= 100 ? vy : 0;
       panel.style.transition = "";
       panel.style.transform = "";
+      dragCleanupRef.current = null;
+    };
+    const onEnd = () => {
+      const dy = lastY - startY;
+      const releaseVy = performance.now() - lastT <= 100 ? vy : 0;
+      cleanup();
       if (dy > 85 || releaseVy > 0.42) onClose();
     };
+    dragCleanupRef.current = cleanup;
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onEnd);
     window.addEventListener("pointercancel", onEnd);
-  }
+  }, [isMobile, reducedMotion, onClose]);
 
   const accentHex = resolved.color.toUpperCase();
   const usesPaintedPalette = target.pack === "bloom" && palette === "default";
@@ -200,56 +478,21 @@ function AvatarInspectorDialog({
         )}
 
         <div className="wf-inspector-layout">
-          <div
-            className="wf-inspector-stage"
-            data-surface={surface}
-            style={{ "--wf-inspector-accent": accentHex } as CSSProperties}
-            onPointerDown={(e) => {
-              if (e.target instanceof Element && e.target.closest("button, a, svg")) return;
-              startDrawerDrag(e);
-            }}
-          >
-            <div className="wf-inspector-hero-wrap">
-              <span className="wf-inspector-hero-glow" aria-hidden="true" />
-              <div key={`${target.id}-${effectiveShape}-${palette}`} className="wf-inspector-hero">
-                <Avatar
-                  key={`${target.id}-${reactionTick}`}
-                  name={seed}
-                  avatar={target.id}
-                  shape={effectiveShape}
-                  colors={colors}
-                  size={isMobile ? 88 : 112}
-                  motion="auto"
-                  interactive
-                  reaction={target.pack === "profiles" ? reaction : undefined}
-                  title={target.name}
-                />
-              </div>
-            </div>
-
-            <div className="wf-inspector-sizes" role="group" aria-label="Preview sizes">
-              {PREVIEW_SIZES.map((px) => {
-                const isSelected = selectedSize === px;
-                return (
-                  <button
-                    key={px}
-                    type="button"
-                    className="wf-inspector-size-item"
-                    data-active={isSelected ? "true" : undefined}
-                    aria-pressed={isSelected}
-                    aria-label={`Use ${px}px in snippet`}
-                    title={`Set snippet size to ${px}px`}
-                    onClick={() => onSelectedSizeChange(px)}
-                  >
-                    <span className="wf-inspector-size-avatar">
-                      <Avatar name={seed} avatar={target.id} shape={effectiveShape} colors={colors} size={px} motion="hover" role="presentation" tabIndex={-1} />
-                    </span>
-                    <span className="wf-inspector-size-label">{px}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <InspectorStage
+            target={target}
+            seed={seed}
+            effectiveShape={effectiveShape}
+            palette={palette}
+            colors={colors}
+            accentHex={accentHex}
+            surface={surface}
+            reaction={reaction}
+            reactionTick={reactionTick}
+            isMobile={isMobile}
+            selectedSize={selectedSize}
+            onSelectedSizeChange={onSelectedSizeChange}
+            onPointerDown={startDrawerDrag}
+          />
 
           <div className="wf-inspector-main">
             {!isMobile && (
@@ -260,51 +503,16 @@ function AvatarInspectorDialog({
               </button>
             )}
 
-            <div className="wf-inspector-head">
-              <div className="wf-inspector-breadcrumb">
-                <span>{PACK_LABELS[target.pack]}</span>
-                <ChevronIcon />
-                <span className="wf-inspector-slug">{target.slug}</span>
-              </div>
-
-              <div className="wf-inspector-title-row">
-                <div className="wf-inspector-title-group">
-                  <h3 id="wf-inspector-title" className="wf-inspector-title">{target.name}</h3>
-                  <button
-                    type="button"
-                    className="wf-inspector-id-copy"
-                    data-copied={copiedSlot === "id" ? "true" : undefined}
-                    onClick={() => copyValue("id", target.id)}
-                    title={copiedSlot === "id" ? "Copied ID" : `Copy "${target.id}"`}
-                    aria-label={`Copy avatar ID ${target.id}`}
-                  >
-                    {copiedSlot === "id" ? <CheckIcon size={14} /> : <SimpleCopyIcon size={14} />}
-                  </button>
-                </div>
-
-                {usesPaintedPalette ? (
-                  <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title="Bloom painted gradient palette">
-                    <span className="wf-inspector-color-dot wf-inspector-color-dot-bloom" aria-hidden="true" />
-                    <span>Painted</span>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="wf-inspector-color-swatch"
-                    data-copied={copiedSlot === "color" ? "true" : undefined}
-                    onClick={() => copyValue("color", accentHex)}
-                    title={copiedSlot === "color" ? `Copied ${accentHex}` : `Copy ${accentHex}`}
-                    aria-label={`Copy color ${accentHex}`}
-                  >
-                    <span className="wf-inspector-color-dot" style={{ background: accentHex }} aria-hidden="true" />
-                    <span>{copiedSlot === "color" ? "Copied" : accentHex}</span>
-                  </button>
-                )}
-              </div>
-            </div>
+            <InspectorHeader
+              target={target}
+              accentHex={accentHex}
+              usesPaintedPalette={usesPaintedPalette}
+              copiedSlot={copiedSlot}
+              onCopy={copyValue}
+            />
 
             <div className="wf-inspector-actions">
-              <button type="button" className="wf-inspector-primary-btn" data-copied={copiedSlot === "svg" ? "true" : undefined} onClick={() => copyValue("svg", rawSvg)}>
+              <button type="button" className="wf-inspector-primary-btn" data-copied={copiedSlot === "svg" ? "true" : undefined} onClick={handleCopySvg}>
                 <span className="wf-inspector-btn-inner">
                   {copiedSlot === "svg" ? <><CheckIcon size={15} /><span>Copied SVG</span></> : <><SimpleCopyIcon size={15} /><span>Copy SVG</span></>}
                 </span>
@@ -320,107 +528,27 @@ function AvatarInspectorDialog({
               </div>
             </div>
 
-            <div className="wf-inspector-export">
-              <div className="wf-inspector-tabs" role="tablist" aria-label="Export format">
-                {EXPORT_TABS.map((item) => {
-                  const active = tab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      className="wf-inspector-tab"
-                      data-active={active ? "true" : undefined}
-                      onClick={() => { onTabChange(item.id); if (copiedSlot === "snippet") setCopiedSlot(null); }}
-                    >
-                      {active && <span ref={activeTabRef} className="wf-inspector-tab-bg" aria-hidden="true" />}
-                      <span className="wf-inspector-tab-label">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            <InspectorExport
+              tab={tab}
+              onTabChange={onTabChange}
+              selectedSize={selectedSize}
+              snippet={snippet}
+              copiedSlot={copiedSlot}
+              reducedMotion={reducedMotion}
+              onClearSnippetCopy={() => { if (copiedSlot === "snippet") setCopiedSlot(null); }}
+              onCopySnippet={() => void copyValue("snippet", snippet)}
+            />
 
-              <div className="wf-code-tray wf-inspector-code-tray" data-copied={copiedSlot === "snippet" ? "true" : undefined}>
-                <div className="wf-code-header">
-                  <div className="wf-code-lang">
-                    <LanguageLogo language={activeTabMeta.language} />
-                    <span className="wf-code-lang-name">{activeTabMeta.codeLabel}</span>
-                    <span className="wf-code-lang-dot" aria-hidden="true">·</span>
-                    <span className="wf-code-filename">{activeTabMeta.filename}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="wf-code-copy"
-                    onClick={() => copyValue("snippet", snippet)}
-                    aria-label={copiedSlot === "snippet" ? "Copied to clipboard" : `Copy ${activeTabMeta.label} snippet`}
-                    title={copiedSlot === "snippet" ? "Copied" : "Copy code"}
-                  >
-                    <span className="wf-code-copy-icon" aria-hidden="true">
-                      <CopyIcon sheetsClass="wf-code-copy-sheets" checkClass="wf-code-copy-check" />
-                    </span>
-                  </button>
-                </div>
-                <div className="wf-code-card">
-                  <pre key={`${tab}-${selectedSize}`} className="wf-code-pre wf-inspector-code" tabIndex={0} role="group" aria-label={`${activeTabMeta.label} code`}>
-                    <HighlightedCode code={snippet} language={activeTabMeta.language} />
-                  </pre>
-                </div>
-              </div>
-            </div>
-
-            <div className="wf-inspector-details">
-              <button type="button" className="wf-inspector-details-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((o) => !o)}>
-                <span>{target.pack === "profiles" ? "Details & reactions" : "Details"}</span>
-                <ChevronIcon rotated={detailsOpen} />
-              </button>
-
-              {detailsOpen && (
-                <div className="wf-inspector-details-body">
-                  <div className="wf-inspector-details-inner">
-                    <div className="wf-inspector-details-row">
-                      <span className="wf-inspector-details-label">Stage</span>
-                      <div className="wf-inspector-inline-options" role="group" aria-label="Preview surface">
-                        {(["auto", "light", "dark"] as const).map((mode, i) => (
-                          <span key={mode} className="wf-inspector-inline-item">
-                            {i > 0 && <span aria-hidden="true" className="wf-inspector-sep">·</span>}
-                            <button type="button" className="wf-inspector-inline-opt" data-active={surface === mode ? "true" : undefined} onClick={() => onSurfaceChange(mode)}>
-                              {mode}
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {target.pack === "profiles" && (
-                      <div className="wf-inspector-details-row">
-                        <span className="wf-inspector-details-label">Reaction</span>
-                        <div className="wf-inspector-inline-options" role="group" aria-label="Test profile reactions">
-                          {REACTIONS.map((item, i) => (
-                            <span key={item} className="wf-inspector-inline-item">
-                              {i > 0 && <span aria-hidden="true" className="wf-inspector-sep">·</span>}
-                              <button type="button" className="wf-inspector-inline-opt" data-active={reaction === item ? "true" : undefined} onClick={() => { setReaction(item); setReactionTick((n) => n + 1); }}>
-                                {item}
-                              </button>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="wf-inspector-meta-line">
-                      <span>{target.pack}</span>
-                      <span aria-hidden="true" className="wf-inspector-sep">·</span>
-                      <span>{effectiveShape}</span>
-                      <span aria-hidden="true" className="wf-inspector-sep">·</span>
-                      <span>{palette !== "default" ? `${palette} (${PALETTES[palette].length})` : usesPaintedPalette ? "painted" : "default palette"}</span>
-                      <span aria-hidden="true" className="wf-inspector-sep">·</span>
-                      <span>animated svg</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            <InspectorDetails
+              pack={target.pack}
+              effectiveShape={effectiveShape}
+              palette={palette}
+              usesPaintedPalette={usesPaintedPalette}
+              surface={surface}
+              onSurfaceChange={onSurfaceChange}
+              reaction={reaction}
+              onSelectReaction={(item) => { setReaction(item); setReactionTick((n) => n + 1); }}
+            />
           </div>
         </div>
       </div>
@@ -438,7 +566,7 @@ export default function AvatarInspector({
 }) {
   const isMobile = useMediaQuery("(max-width: 720px)");
   const [tab, setTab] = useState<ExportTab>("react");
-  const [selectedSize, setSelectedSize] = useState<(typeof PREVIEW_SIZES)[number]>(48);
+  const [selectedSize, setSelectedSize] = useState<PreviewSize>(48);
   const [surface, setSurface] = useState<SurfaceMode>("auto");
 
   if (!target) return null;

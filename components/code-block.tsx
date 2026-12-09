@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { highlightCode, type CodeLanguage } from "@/lib/highlight";
 import { useCopied } from "@/lib/motion";
 import { CopyIcon } from "./icons";
@@ -61,7 +61,7 @@ export function HighlightedCode({ code, language }: { code: string; language: Co
   );
 }
 
-export default function CodeBlock({ code, language, compact = false }: { code: string; language: CodeLanguage; compact?: boolean }) {
+export default memo(function CodeBlock({ code, language, compact = false }: { code: string; language: CodeLanguage; compact?: boolean }) {
   const cleanCode = useMemo(() => code.replace(/^\n+|\n+$/g, ""), [code]);
   const { copied, copy } = useCopied();
   const displayLabel = LANGUAGE_LABELS[language];
@@ -99,4 +99,4 @@ export default function CodeBlock({ code, language, compact = false }: { code: s
       </div>
     </div>
   );
-}
+});

@@ -24,7 +24,7 @@ export async function GET(
     });
   }
 
-  return new Response(new Uint8Array(logo.bytes), {
+  return new Response(logo.bytes, {
     status: 200,
     headers: {
       "Content-Type": logo.contentType,

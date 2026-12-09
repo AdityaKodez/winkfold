@@ -13,6 +13,7 @@ import "./hero.css";
 type Avatar = { id: string; pack?: string; name: string; src: string; still: string };
 const FACE_SPRING = { stiffness: 360, damping: 24, mass: 0.6 };
 const IMPACT_SPRING = { stiffness: 520, damping: 24, mass: 0.5 };
+const preloadedHeroUrls = new Set<string>();
 
 const getPackLabel = (avatar: Avatar) => {
   const key = avatar.pack ?? avatar.id.split("/")[0] ?? "";
@@ -92,8 +93,17 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
   useEffect(() => {
     if (faces.length < 2) return;
     const next = faces[(faceState.index + 1) % faces.length];
-    new window.Image().src = reducedMotion ? next.still : next.src;
+    const url = reducedMotion ? next.still : next.src;
+    if (preloadedHeroUrls.has(url)) return;
+    const image = new window.Image();
+    image.onload = () => preloadedHeroUrls.add(url);
+    image.src = url;
   }, [faces, faceState.index, reducedMotion]);
+
+  const handleCommandHover = useCallback(
+    (hovering: boolean) => setHoveredPill(hovering ? "command" : (c) => (c === "command" ? null : c)),
+    []
+  );
 
   const gooGradH = `wf-goo-h-${uid}`, gooEdgeTopH = `wf-goo-et-${uid}`, gooEdgeBotH = `wf-goo-eb-${uid}`, gooGradV = `wf-goo-v-${uid}`;
 
@@ -224,7 +234,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                   </svg>
                 </span>
 
-                <InstallCommand packageName={packageName} onHoverChange={(h) => setHoveredPill(h ? "command" : (c) => (c === "command" ? null : c))} />
+                <InstallCommand packageName={packageName} onHoverChange={handleCommandHover} />
               </nav>
             </div>
           </BlurReveal>

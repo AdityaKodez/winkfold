@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Avatar, { AvatarGroup } from "@winkfold/avatars";
 import { PALETTES, type AvatarPack } from "@winkfold/avatars/core";
 import catalog from "@winkfold/avatars/catalog";
+import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
 import { CopyImportRow, DocsToc, InteractivePreview, NamePlayground, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
 import GardenIllustration from "@/components/garden-illustration";
@@ -104,8 +105,6 @@ export default async function DocsPage() {
       </header>
 
       <div className="wf-docs-sections">
-        {/* eslint-disable-next-line @next/next/no-css-tags */}
-        <link rel="stylesheet" href="/library/avatar-styles.css" />
         <DocsToc items={TOC_ITEMS} />
 
         <section className="wf-docs-section" aria-label="Try a name"><NamePlayground /></section>

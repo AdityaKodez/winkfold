@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { triggerGitHubStarNudge } from "@/lib/github";
 import { CopyIcon } from "./icons";
 
-export default function InstallCommand({ packageName, onHoverChange }: { packageName: string; onHoverChange?: (hovering: boolean) => void }) {
+export default memo(function InstallCommand({ packageName, onHoverChange }: { packageName: string; onHoverChange?: (hovering: boolean) => void }) {
   const command = `npm i ${packageName}`;
   const code = useRef<HTMLElement>(null);
   const reset = useRef<number | undefined>(undefined);
@@ -55,4 +55,4 @@ export default function InstallCommand({ packageName, onHoverChange }: { package
       </span>
     </div>
   );
-}
+});

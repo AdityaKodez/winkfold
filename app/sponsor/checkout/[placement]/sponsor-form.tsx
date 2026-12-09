@@ -87,10 +87,15 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
     setError(""); setErrorField(null); setBusy(true);
     try {
       const response = await fetch("/api/sponsor-checkout", { method: "POST", body: form, signal: AbortSignal.timeout(25000) });
+      if (!response.ok) {
+        const errorBody: Record<string, unknown> = await response.json().catch(() => ({}));
+        const field = typeof errorBody.field === "string" && VALID_FIELDS.has(errorBody.field as FieldName) ? (errorBody.field as FieldName) : null;
+        showError(typeof errorBody.error === "string" ? errorBody.error : "Checkout could not start. Please try again.", field);
+        return;
+      }
       const body: Record<string, unknown> = await response.json().catch(() => ({}));
-      if (response.ok && typeof body.checkoutUrl === "string") { window.location.assign(body.checkoutUrl); return; }
-      const field = typeof body.field === "string" && VALID_FIELDS.has(body.field as FieldName) ? (body.field as FieldName) : null;
-      showError(typeof body.error === "string" ? body.error : "Checkout could not start. Please try again.", field);
+      if (typeof body.checkoutUrl === "string") { window.location.assign(body.checkoutUrl); return; }
+      showError("Checkout could not start. Please try again.");
     } catch { showError("Checkout could not start. Please try again."); }
     finally { setBusy(false); }
   }

@@ -85,7 +85,7 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
   if (box.width <= 0 || box.height <= 0) return;
   const nx = Math.max(-1, Math.min(1, ((clientX - box.left) / box.width - 0.5) * 2));
   const ny = Math.max(-1, Math.min(1, ((clientY - box.top) / box.height - 0.5) * 2));
-  el.setAttribute("data-wf-tracking", "true");
+  if (!el.hasAttribute("data-wf-tracking")) el.setAttribute("data-wf-tracking", "true");
   if (pack === "blocks") {
     el.style.setProperty("--wf-eye-x", `${(nx * 7.5).toFixed(2)}px`);
     el.style.setProperty("--wf-eye-y", `${(ny * 6.5).toFixed(2)}px`);
@@ -308,9 +308,15 @@ const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL)__/g
 const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8 };
 
 interface CompiledTemplate { parts: string[]; tokens: number[] }
-interface BodyVariants { base: CompiledTemplate; framedCircle?: CompiledTemplate; framedBox?: CompiledTemplate }
+interface BodyVariants {
+  base: CompiledTemplate;
+  framedCircle?: CompiledTemplate;
+  framedBox?: CompiledTemplate;
+  bloomRecolored?: CompiledTemplate;
+}
 
 const bodyTemplateCache = new WeakMap<CompiledAvatar, BodyVariants>();
+const BLOOM_STOP_RE = /stop-color="(#[\da-f]{6})"(?: stop-opacity="([\d.]+)")?/gi;
 
 function compileTemplate(markup: string): CompiledTemplate {
   const parts: string[] = [];
@@ -327,19 +333,30 @@ function compileTemplate(markup: string): CompiledTemplate {
   return { parts, tokens };
 }
 
+function recolorBloomStops(markup: string): string {
+  return markup.replace(BLOOM_STOP_RE, (_, original: string, opacity?: string) => {
+    const lightness = relativeLuminance(original) ?? 0.42;
+    const stopOpacity = Number(opacity ?? 1) * (0.12 + 0.35 * Math.abs(lightness - 0.42));
+    return `stop-color="${lightness >= 0.42 ? "#FFFFFF" : "#000000"}" stop-opacity="${+stopOpacity.toFixed(3)}"`;
+  });
+}
+
 function getBodyVariants(item: CompiledAvatar): BodyVariants {
   let v = bodyTemplateCache.get(item);
   if (v) return v;
   const base = compileTemplate(item.body);
   let framedCircle: CompiledTemplate | undefined;
   let framedBox: CompiledTemplate | undefined;
+  let bloomRecolored: CompiledTemplate | undefined;
   if (item.pack === "profiles" && (item.hideHeadwearOnFramed || item.framedHair)) {
     const circleSrc = item.hideHeadwearOnFramed ? item.body.replace(/<g data-layer="headwear">[\s\S]*?<\/g>/, "") : item.body;
     if (item.hideHeadwearOnFramed) framedCircle = compileTemplate(circleSrc);
     const boxSrc = item.framedHair ? circleSrc.replace(/<g data-layer="hair">[\s\S]*?<\/g>/, `<g data-layer="hair">${item.framedHair}</g>`) : circleSrc;
     framedBox = boxSrc === circleSrc ? framedCircle : compileTemplate(boxSrc);
+  } else if (item.pack === "bloom") {
+    bloomRecolored = compileTemplate(recolorBloomStops(item.body));
   }
-  v = { base, framedCircle, framedBox };
+  v = { base, framedCircle, framedBox, bloomRecolored };
   bodyTemplateCache.set(item, v);
   return v;
 }
@@ -356,10 +373,19 @@ export function buildAvatarStylesheet(
 ): string {
   const motions = new Set<AvatarMotion>(options.motions ?? ["auto", "hover", "always"]);
   const interactive = options.interactive ?? true;
-  const wantsAnim = motions.has("always") || motions.has("auto") || motions.has("hover");
+  const hasAlways = motions.has("always");
+  const hasAuto = motions.has("auto");
+  const hasHover = motions.has("hover");
+  const wantsAnim = hasAlways || hasAuto || hasHover;
+
+  const motionParts: string[] = [];
+  if (hasAuto) motionParts.push('[data-wf-motion="auto"]');
+  if (hasAlways) motionParts.push('[data-wf-motion="always"]');
+  if (hasHover) motionParts.push('[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])');
+  const motionSel = motionParts.length === 1 ? motionParts[0] : `:is(${motionParts.join(",")})`;
+
   const parts: string[] = [];
-  const reduced: string[] = [];
-  const always: string[] = [];
+  const animBlocks: string[] = [];
   const keyframes: string[] = [];
   const packs = new Set<AvatarPack>();
 
@@ -372,20 +398,16 @@ export function buildAvatarStylesheet(
     const rootSel = `[data-wf-id="${item.id}"]`;
     if (item.baseRules) parts.push(item.baseRules.replaceAll("{R}", rootSel));
     if (wantsAnim && item.keyframes) keyframes.push(item.keyframes);
-    if (motions.has("always") && item.animRules) always.push(item.animRules.replaceAll("{S}", `${rootSel}[data-wf-motion="always"]`));
-    if (item.animRules && (motions.has("auto") || motions.has("hover"))) {
-      const sel = motions.has("auto") && motions.has("hover")
-        ? `${rootSel}:is([data-wf-motion="auto"],[data-wf-motion="hover"]:hover,[data-wf-motion="hover"]:focus-visible,[data-wf-motion="hover"][data-wf-active="true"])`
-        : motions.has("auto")
-          ? `${rootSel}[data-wf-motion="auto"]`
-          : `${rootSel}[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])`;
-      reduced.push(item.animRules.replaceAll("{S}", sel));
+    if (wantsAnim && item.animRules) {
+      animBlocks.push(`&${rootSel}{${item.animRules.replaceAll("{S} ", "")}}`);
     }
   }
 
   if (keyframes.length) parts.push(keyframes.join(""));
-  if (always.length) parts.push(always.join(""));
-  if (reduced.length) parts.push(`@media (prefers-reduced-motion:no-preference){${reduced.join("")}}`);
+  if (animBlocks.length) {
+    const nested = `${motionSel}{${animBlocks.join("")}}`;
+    parts.push(hasAlways ? nested : `@media (prefers-reduced-motion:no-preference){${nested}}`);
+  }
 
   if (interactive) {
     parts.push(`[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
@@ -398,11 +420,16 @@ export function buildAvatarStylesheet(
     }
     if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom")) parts.push(POP_KEYFRAME_BLOCKS);
     if (packs.has("profiles") && options.profileReactionCss) {
-      if (motions.has("always")) {
-        parts.push(options.profileReactionCss.replaceAll('[data-wf-pack="profiles"][data-wf-id][data-wf-motion]', '[data-wf-pack="profiles"][data-wf-id][data-wf-motion="always"]'));
-      }
-      parts.push(`@media (prefers-reduced-motion:no-preference){${options.profileReactionCss}}`);
+      parts.push(
+        hasAlways
+          ? options.profileReactionCss
+          : `@media (prefers-reduced-motion:no-preference){${options.profileReactionCss}}`
+      );
     }
+  }
+
+  if (hasAlways && (hasAuto || hasHover || (interactive && packs.has("profiles") && options.profileReactionCss))) {
+    parts.push(`@media (prefers-reduced-motion:reduce){[data-wf-id]:not([data-wf-motion="always"]) *{animation:none!important}}`);
   }
 
   return parts.join("");
@@ -449,9 +476,11 @@ export function buildAvatarSvg(
   const variants = getBodyVariants(item);
   const tpl = item.pack === "profiles" && shape !== "auto"
     ? (isBoxFramed ? variants.framedBox ?? variants.base : variants.framedCircle ?? variants.base)
-    : variants.base;
+    : item.pack === "bloom" && inkColor && variants.bloomRecolored
+      ? variants.bloomRecolored
+      : variants.base;
 
-  let body = renderTemplate(tpl, [
+  const body = renderTemplate(tpl, [
     blobMarkup,
     color,
     color,
@@ -462,17 +491,6 @@ export function buildAvatarSvg(
     uniqueToken,
     isBoxFramed && item.framedFill ? item.framedFill : "",
   ]);
-
-  if (item.pack === "bloom" && inkColor) {
-    body = body.replace(
-      /stop-color="(#[\da-f]{6})"(?: stop-opacity="([\d.]+)")?/gi,
-      (_, original: string, opacity?: string) => {
-        const lightness = relativeLuminance(original) ?? 0.42;
-        const stopOpacity = Number(opacity ?? 1) * (0.12 + 0.35 * Math.abs(lightness - 0.42));
-        return `stop-color="${lightness >= 0.42 ? "#FFFFFF" : "#000000"}" stop-opacity="${+stopOpacity.toFixed(3)}"`;
-      }
-    );
-  }
 
   let innerMarkup = body;
   if (item.pack === "doodles") {

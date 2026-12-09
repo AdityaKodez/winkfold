@@ -1,12 +1,82 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ImgHTMLAttributes } from "react";
 import type { AvatarShape } from "../generated/types.js";
-import { shapeBorderRadius } from "../engine.js";
+import { resolveAltText, shapeBorderRadius } from "../engine.js";
 
 export const BASE_AVATAR_STYLE: CSSProperties = {
   display: "inline-block",
   flexShrink: 0,
   verticalAlign: "middle",
 };
+
+export interface AvatarImagePropInput {
+  src: string;
+  alt?: string;
+  title?: boolean | string;
+  fallbackAlt: string;
+  size: number | string;
+  resolvedShape: AvatarShape;
+  interactive?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  imgProps?: Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height">;
+}
+
+export function buildAvatarImageProps({
+  src, alt, title, fallbackAlt, size, resolvedShape, interactive, className, style, imgProps,
+}: AvatarImagePropInput): ImgHTMLAttributes<HTMLImageElement> & { "data-wf-image": "true"; "data-wf-shape": AvatarShape } {
+  return {
+    ...imgProps,
+    src,
+    alt: resolveAltText(alt, title, fallbackAlt),
+    width: typeof size === "number" ? size : undefined,
+    height: typeof size === "number" ? size : undefined,
+    className: [className, imgProps?.className].filter(Boolean).join(" ") || undefined,
+    style: {
+      ...BASE_AVATAR_STYLE,
+      width: size,
+      height: size,
+      objectFit: "cover",
+      borderRadius: shapeBorderRadius(resolvedShape, size),
+      cursor: interactive ? "pointer" : undefined,
+      ...style,
+      ...imgProps?.style,
+    },
+    "data-wf-image": "true",
+    "data-wf-shape": resolvedShape,
+  };
+}
+
+export function resolveSvgA11yProps(
+  svgProps: { role?: string; tabIndex?: number; "aria-label"?: string; "aria-hidden"?: boolean | "true" | "false" },
+  titleText: string | undefined,
+  fallbackName: string,
+  interactive: boolean
+) {
+  const accessibleLabel = svgProps["aria-label"] ?? (titleText || (interactive ? fallbackName : undefined));
+  return {
+    role: svgProps.role ?? (interactive ? "button" : titleText ? "img" : undefined),
+    tabIndex: svgProps.tabIndex ?? (interactive ? 0 : undefined),
+    "aria-label": accessibleLabel,
+    "aria-hidden": svgProps["aria-hidden"] ?? (interactive || accessibleLabel ? undefined : true),
+  };
+}
+
+export function buildStableKeys<T>(items: readonly T[], baseKeyOf: (item: T) => string): string[] {
+  const seen = new Map<string, number>();
+  const used = new Set<string>();
+  return items.map((item) => {
+    const base = baseKeyOf(item);
+    let count = seen.get(base) ?? 0;
+    let key: string;
+    do {
+      count += 1;
+      key = count === 1 ? base : `${base}#${count}`;
+    } while (used.has(key));
+    seen.set(base, count);
+    used.add(key);
+    return key;
+  });
+}
 
 export function buildGroupLayout(
   shape: AvatarShape,

@@ -1,8 +1,8 @@
 import { useId, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes, type SVGProps } from "react";
 import type { AvatarId, AvatarMotion, AvatarShape, AvatarVariant, CompiledAvatar } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
-import { buildAvatarSvg, escapeXml, resolveAltText, resolveShape, shapeBorderRadius, type AvatarBaseOptions } from "../engine.js";
-import { BASE_AVATAR_STYLE, buildGroupLayout } from "./shared.js";
+import { buildAvatarSvg, escapeXml, resolveShape, type AvatarBaseOptions } from "../engine.js";
+import { BASE_AVATAR_STYLE, buildAvatarImageProps, buildGroupLayout, buildStableKeys } from "./shared.js";
 
 export interface StaticAvatarProps
   extends Omit<SVGProps<SVGSVGElement>, "name" | "color" | "children" | "title" | "width" | "height">,
@@ -51,30 +51,16 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
     } = props as StaticAvatarProps;
 
     const reactId = useId();
-    const resolvedShape = resolveShape(shape, square);
 
     if (src) {
+      const imageProps = buildAvatarImageProps({
+        src, alt, title, fallbackAlt: name?.trim() || "Avatar",
+        size, resolvedShape: resolveShape(shape, square),
+        className, style, imgProps,
+      });
       return (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          {...imgProps}
-          src={src}
-          alt={resolveAltText(alt, title, name?.trim() || "Avatar")}
-          width={typeof size === "number" ? size : undefined}
-          height={typeof size === "number" ? size : undefined}
-          className={[className, imgProps?.className].filter(Boolean).join(" ") || undefined}
-          style={{
-            ...BASE_AVATAR_STYLE,
-            width: size,
-            height: size,
-            objectFit: "cover",
-            borderRadius: shapeBorderRadius(resolvedShape, size),
-            ...style,
-            ...imgProps?.style,
-          }}
-          data-wf-image="true"
-          data-wf-shape={resolvedShape}
-        />
+        <img {...imageProps} alt={imageProps.alt ?? ""} />
       );
     }
 
@@ -122,35 +108,33 @@ export function createStaticAvatarGroupComponent(
     motion = "hover", background, embedStyles = true, ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2, className, style, ...rest
   }: StaticAvatarGroupProps) {
-    const visible = names.slice(0, Math.max(1, max));
+    const visible = names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry));
+    const visibleKeys = buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`);
     const overflow = Math.max(0, names.length - visible.length);
     const overlapPx = overlap ?? Math.round(size * 0.2);
     const { containerStyle, frameStyle, badgeStyle } = buildGroupLayout(shape, size, ringWidth, ringColor, style);
 
     return (
       <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
-        {visible.map((entry, index) => {
-          const item = typeof entry === "string" ? { name: entry } : entry;
-          return (
-            <span key={`${item.name}:${item.avatar ?? ""}:${index}`} style={{ position: "relative", flex: "none", marginInlineStart: index ? -overlapPx : 0 }}>
-              <AvatarComp
-                name={item.name}
-                variant={item.variant ?? variant}
-                avatar={item.avatar}
-                colors={item.colors ?? colors}
-                size={size}
-                shape={shape}
-                motion={motion}
-                background={background}
-                embedStyles={embedStyles}
-                src={item.src}
-                alt={item.alt}
-                title={item.title ?? item.name}
-                style={frameStyle}
-              />
-            </span>
-          );
-        })}
+        {visible.map((item, index) => (
+          <span key={visibleKeys[index]} style={{ position: "relative", flex: "none", marginInlineStart: index ? -overlapPx : 0 }}>
+            <AvatarComp
+              name={item.name}
+              variant={item.variant ?? variant}
+              avatar={item.avatar}
+              colors={item.colors ?? colors}
+              size={size}
+              shape={shape}
+              motion={motion}
+              background={background}
+              embedStyles={embedStyles}
+              src={item.src}
+              alt={item.alt}
+              title={item.title ?? item.name}
+              style={frameStyle}
+            />
+          </span>
+        ))}
         {overflow > 0 && (
           <span style={badgeStyle} role="img" aria-label={`${overflow} more members`} data-wf-overflow="true">+{overflow}</span>
         )}

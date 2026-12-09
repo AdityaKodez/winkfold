@@ -8,7 +8,15 @@ const outDir = path.join(pkgDir, "src", "generated");
 const catalogPath = path.join(pkgDir, "catalog.json");
 
 const minifyCss = (css) =>
-  css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}:;,])\s*/g, "$1").replace(/;}/g, "}").trim();
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .replace(/\b(\d+)\.0+(?=[%a-z,\s)])/gi, "$1")
+    .replace(/\b(\d+\.\d*?[1-9])0+(?=[%a-z,\s)])/gi, "$1")
+    .replace(/(?<![\d.])0\.(\d+)/g, ".$1")
+    .trim();
 
 const minifySvgBody = (markup) =>
   markup
