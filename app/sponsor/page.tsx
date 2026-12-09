@@ -5,6 +5,7 @@ import catalog from "@winkfold/avatars/catalog";
 import LinkArrow from "@/components/link-arrow";
 import SponsorGardenFooter from "@/components/sponsor-garden-footer";
 import SponsorPill from "@/components/sponsor-pill";
+import WallOfFame from "@/components/wall-of-fame";
 import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type SponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
@@ -158,6 +159,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             We display your square mark alongside your brand name so it stays crisp in both light and dark mode.
           </p>
         </section>
+
+        <WallOfFame />
 
         <section className="wf-docs-section" aria-labelledby="product-access">
           <div className="wf-sponsor-heading"><h2 id="product-access" className="wf-docs-section-title">Give me a product to try</h2><span className="wf-sponsor-price">Free</span></div>
