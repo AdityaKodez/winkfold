@@ -118,11 +118,11 @@ const PRESS_CHIPS = ["#6 HotRepo TypeScript", "GitGem", "UIInspoo"] as const;
 
 const firstParam = (v: string | string[] | undefined) => (typeof v === "string" ? v : Array.isArray(v) ? v[0] ?? "" : "");
 
-function formatEndMonth(endsAt: string | undefined): string | null {
+function formatEndDate(endsAt: string | undefined): string | null {
   if (!endsAt) return null;
   const parsed = Date.parse(`${endsAt}T00:00:00Z`);
   if (Number.isNaN(parsed)) return null;
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(parsed);
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(parsed);
 }
 
 function buildCheckoutNotice(checkout: string, status: string, placement: SponsorPlacement | undefined, confirmed: boolean) {
@@ -159,7 +159,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
   const checkoutNotice = buildCheckoutNotice(firstParam(params.checkout).toLowerCase(), firstParam(params.status).toLowerCase(), returnedPlacement, confirmed);
   const titleState = states[titlePlacement.id];
   const openPackCount = PACK_SAMPLES.filter((pack) => !isSponsorActive(packSponsors[pack.id]) && states[pack.id]?.status === "open").length;
-  const titleBookedUntil = formatEndMonth(activeTitle?.endsAt);
+  const titleBookedUntil = formatEndDate(activeTitle?.endsAt);
   const previewTitleSponsor = activeTitle ?? SAMPLE_TITLE_SPONSOR;
   const firstActivePack = PACK_SAMPLES.find((pack) => isSponsorActive(packSponsors[pack.id]));
   const previewPackId: AvatarPack = firstActivePack?.id ?? "blocks";
@@ -280,7 +280,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
             {availability.ok && (
               <span className="wf-sponsor-status-pill">
-                {openPackCount > 0 ? `${openPackCount} of ${PACK_SAMPLES.length} open` : "All 4 booked"}
+                {openPackCount > 0 ? `${openPackCount} of ${PACK_SAMPLES.length} open` : `All ${PACK_SAMPLES.length} booked`}
               </span>
             )}
           </div>
