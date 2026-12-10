@@ -46,7 +46,7 @@ npm install @winkfold/avatars
 | --- | --- | --- |
 | `name` | `name` | Deterministic seed (username, email, user ID). Defaults to `"Winkfold"`. |
 | `size` | `size` | Rendered width/height in px (or any CSS length). Defaults to `40`. |
-| `colors` | `colors` | Accepts any hex/CSS color array **or** a built-in palette name (`"sunny"`, `"vivid"`, `"pastel"`, `"editorial"`, `"ocean"`, `"candy"`, `"earth"`, `"mono"`, `"boring"`). |
+| `colors` | `colors` | Accepts validated hex/CSS colors (3–8 digit hex, `rgb`/`hsl`/`oklch`/`lab`/`lch`/`color-mix`, or named colors) **or** a built-in palette name (`"sunny"`, `"vivid"`, `"pastel"`, `"editorial"`, `"ocean"`, `"candy"`, `"earth"`, `"mono"`, `"boring"`). |
 | `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | Defaults to `"all"` (deterministically hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` → `shape="square"`; `square={false}` → `shape="circle"`; omitted → `shape="auto"` (native silhouette). `shape` also supports `"squircle"`. |
 | `title` | `title` | Adds an accessible `<title>`. Pass `true` to use `name`, or pass a custom string. |
@@ -87,7 +87,7 @@ For interactive client trees, wrap your app once in `<WinkfoldProvider embedStyl
 1. **Removed raw `./assets/*` subpath export**
    - In `1.0.0`, raw source SVGs were published under `packages/avatars/assets/` and exported via `@winkfold/avatars/assets/*`.
    - In `2.0.0`, compiled SVGs are bundled inside `dist/` (significantly shrinking the tarball), and the raw `./assets/*` export was removed.
-   - **If you imported raw SVGs from `@winkfold/avatars/assets/*`:** use `renderAvatarSvg({ avatar: "blocks/bright-eyed", motion: "off" })` from `@winkfold/avatars/core` (or `renderBlocksSvg`, `renderDoodlesSvg`, `renderProfilesSvg`, `renderBloomSvg`) to produce the exact SVG string in Node, Edge, or the browser.
+   - **If you imported raw SVGs from `@winkfold/avatars/assets/*`:** use `renderAvatarSvg({ avatar: "blocks/bright-eyed", motion: "off" })` from `@winkfold/avatars/core` — or the pack-specific helpers from their pack subpaths (`renderBlocksSvg` from `@winkfold/avatars/blocks`, `renderDoodlesSvg` from `/doodles`, `renderProfilesSvg` from `/profiles`, `renderBloomSvg` from `/bloom`) — to produce the exact SVG string in Node, Edge, or the browser.
    - **Catalog metadata** remains available at `@winkfold/avatars/catalog`.
 2. **Updated `sideEffects` manifest**
    - `package.json` changed `sideEffects` from `false` to `["./dist/web/register.js", "./dist/styles.css", "./dist/styles/*.css"]` so bundlers never tree-shake CSS imports or custom-element auto-registration.

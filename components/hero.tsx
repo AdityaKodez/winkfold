@@ -131,7 +131,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
               {activeFace && (
                 <BlurReveal inline delay={0.3} y={10} blur={8}>
                   <span className="wf-inline-wrap">
-                    <span className="wf-sr-only">avatar</span>
+                    <span className="wf-sr-only" aria-hidden="true">avatar</span>
                     {(faceTagMounted || showFaceTag) && (
                       <span className="wf-face-tag" data-open={showFaceTag ? "true" : undefined} data-nosnippet="" aria-hidden="true">
                         <span key={activeFace.id} className="wf-face-tag-meta">
@@ -181,7 +181,11 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                       }}
                       onPointerDown={() => { if (!reducedMotion) springsRef.current?.set("scale", 0.96); }}
                       onPointerUp={() => { if (!reducedMotion) springsRef.current?.set("scale", faceHovered ? 1.05 : 1); }}
-                      onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) { setFaceTagMounted(true); setFaceFocused(true); } }}
+                      onFocus={(e) => {
+                        if (!e.currentTarget.matches(":focus-visible")) return;
+                        if (faceTagMounted) setFaceFocused(true);
+                        else { setFaceTagMounted(true); window.requestAnimationFrame(() => setFaceFocused(true)); }
+                      }}
                       onBlur={() => setFaceFocused(false)}
                       onClick={(e) => {
                         if (faces.length <= 1) return;

@@ -3,6 +3,7 @@ import catalog from "@winkfold/avatars/catalog";
 import Hero from "@/components/hero";
 import JsonLd from "@/components/json-ld";
 import { packageName } from "@/lib/avatar-package";
+import { SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 
 export const revalidate = 300;
@@ -16,7 +17,7 @@ const HOME_JSON_LD = {
     {
       "@type": "WebSite",
       name: "Winkfold",
-      url: "https://winkfold.akoder.xyz",
+      url: SITE_URL,
       description: `${catalog.length} handcrafted, animated, interactive, deterministic SVG avatars for React, RSC, Web Components, and the web.`,
     },
     {
@@ -25,7 +26,7 @@ const HOME_JSON_LD = {
       alternateName: "@winkfold/avatars",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
-      url: "https://winkfold.akoder.xyz",
+      url: SITE_URL,
       license: "https://opensource.org/licenses/MIT",
       codeRepository: "https://github.com/adityakodez/winkfold",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

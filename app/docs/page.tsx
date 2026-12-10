@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "website",
+    siteName: "Winkfold",
     url: "/docs",
     title: `${DOCS_TITLE} · Winkfold`,
     description: DOCS_DESCRIPTION,
@@ -177,7 +178,7 @@ export default async function DocsPage() {
           <div className="wf-docs-section-header">
             <h2 id="migration" className="wf-docs-section-title">Migrating from boring-avatars</h2>
             <p className="wf-docs-lead">
-              Swap the import and keep your existing props. Pass <code>colors=&quot;boring&quot;</code> for the classic palette, or see{" "}
+              Swap the import, keep your existing <code>name</code>/<code>size</code>/<code>colors</code>/<code>square</code> props, and remap <code>boring-avatars</code> <code>variant</code> names (<code>beam</code>, <code>marble</code>, etc.) to <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, or <code>bloom</code>. Pass <code>colors=&quot;boring&quot;</code> for the classic palette, or see{" "}
               <a href="https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md" target="_blank" rel="noreferrer" className="wf-docs-link">MIGRATION.md</a>{" "}
               for <code>v1</code> → <code>v2</code> notes.
             </p>

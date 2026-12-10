@@ -281,13 +281,13 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
 
 ## Strict CSP & Security
 
-- **Zero inline styles:** Import `@winkfold/avatars/styles.css` (or a per-pack sheet like `@winkfold/avatars/styles/blocks.css`) and pass `embedStyles={false}` — or wrap your app once in `<WinkfoldProvider embedStyles={false}>` — so `Avatar`, `AvatarGroup`, pack groups (including interactive `BlocksAvatarGroup`), `/server`, `/core`, and `/web` emit zero `<style>` tags.
-- **CSP nonces:** Prefer automatic style injection under a strict `style-src` policy? Pass `nonce={cspNonce}` (or `<WinkfoldProvider nonce={cspNonce}>`) to attach the nonce to SSR, deduplicated `<head>`, `/core`, and `/web` `<style>` elements.
+- **Zero inline styles:** Import `@winkfold/avatars/styles.css` (or a per-pack sheet like `@winkfold/avatars/styles/blocks.css`) and wrap React client trees once in `<WinkfoldProvider embedStyles={false}>` (or pass `embedStyles={false}` on `Avatar`, `AvatarGroup`, and pack components/groups including interactive `BlocksAvatarGroup`). For `/server`, `/core`, and `/web`, pass `embedStyles={false}` (or `embed-styles="false"` on `<winkfold-avatar>`) directly so zero `<style>` tags are emitted.
+- **CSP nonces:** Prefer automatic style injection under a strict `style-src` policy? Wrap React client trees in `<WinkfoldProvider nonce={cspNonce}>` (or pass `nonce={cspNonce}` per component) for SSR and deduplicated `<head>` `<style>` tags, and pass `nonce` directly to `/server`, `/core`, or `<winkfold-avatar nonce="...">`.
 - **Escaping invariants:** All user-controlled text (`title`, `name`, `nonce`, and data attributes) is XML-escaped via `escapeXml` (`&`, `<`, `>`, `"`, `'`), and all color inputs (`colors`, `background`) are validated against `SAFE_COLOR_RE` (3–8 digit hex, safe CSS color functions without quotes/semicolons/angle brackets, or 3–24 char named CSS colors) before interpolation into SVG markup.
 
 ## Versioning
 
-`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Existing pinned `avatar` IDs and deterministic seed-to-avatar mappings for unchanged pools are preserved across releases (for example, adding the opt-in `bloom` pack kept `variant="all"` unchanged). When an existing pack expands (such as growing `blocks` from 20 → 26), the pool change is documented explicitly in [CHANGELOG.md](./CHANGELOG.md) and [MIGRATION.md](./MIGRATION.md).
+`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Pinned `avatar` IDs (e.g. `avatar="blocks/bright-eyed"`) remain stable across releases, and opt-in packs (like `bloom`) do not alter `variant="all"`. Expanding an existing pool (such as growing `blocks` from 20 → 26) changes modulo-hashed defaults for unpinned `name` seeds under `variant="blocks"` and `variant="all"` — a behavioral breaking change for apps relying on unchanged default character assignments — and is called out explicitly in [CHANGELOG.md](./CHANGELOG.md) and [MIGRATION.md](./MIGRATION.md) (pin `avatar="..."` if an assignment must never move across pool expansions).
 
 ---
 

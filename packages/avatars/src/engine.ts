@@ -396,7 +396,9 @@ export function buildAvatarStylesheet(
   if (hasHover) motionParts.push('[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])');
   const motionSel = motionParts.length === 1 ? motionParts[0] : `:is(${motionParts.join(",")})`;
 
-  const parts: string[] = [];
+  const parts: string[] = [
+    `winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}winkfold-avatar>svg{display:block}`,
+  ];
   const animBlocks: string[] = [];
   const keyframes: string[] = [];
   const packs = new Set<AvatarPack>();
@@ -422,7 +424,7 @@ export function buildAvatarStylesheet(
   }
 
   if (interactive) {
-    parts.push(`[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
+    parts.push(`[data-wf-interactive="true"]{cursor:pointer}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
     if (packs.has("doodles") || packs.has("bloom")) {

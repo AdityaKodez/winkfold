@@ -6,6 +6,7 @@ import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
 import { getGitHubStars } from "@/lib/github";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -29,7 +30,6 @@ const quicksand = localFont({
   display: "optional",
 });
 
-const SITE_URL = "https://winkfold.akoder.xyz";
 const SITE_TITLE = "Winkfold — Animated SVG Avatars for React, RSC & the Web";
 const SITE_DESCRIPTION = `${catalog.length} handcrafted, animated, interactive, deterministic SVG avatars with zero dependencies. Drop-in boring-avatars replacement for React, Next.js Server Components, Web Components & free URL API.`;
 

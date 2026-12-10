@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 const DISALLOW = ["/sponsor/checkout/", "/api/sponsor-checkout", "/api/dodo-webhook"];
 
@@ -12,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "Claude-SearchBot", allow: "/", disallow: DISALLOW },
       { userAgent: "ClaudeBot", allow: "/", disallow: DISALLOW },
     ],
-    sitemap: "https://winkfold.akoder.xyz/sitemap.xml",
-    host: "https://winkfold.akoder.xyz",
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

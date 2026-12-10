@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/library" },
   openGraph: {
     type: "website",
+    siteName: "Winkfold",
     url: "/library",
     title: `${LIBRARY_TITLE} · Winkfold`,
     description: LIBRARY_DESCRIPTION,

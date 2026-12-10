@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/sponsor" },
   openGraph: {
     type: "website",
+    siteName: "Winkfold",
     url: "/sponsor",
     title: `${SPONSOR_TITLE} · Winkfold`,
     description: SPONSOR_DESCRIPTION,

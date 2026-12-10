@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Comprehensive [`MIGRATION.md`](./MIGRATION.md) covering `boring-avatars` drop-in migration, `v1` → `v2` upgrade notes, bundler/ESM guidance, and versioning policy.
 
 ### Changed
-- Expanding the `blocks` pack from 20 → 26 characters increases the pool size used by `variant="blocks"` and `variant="all"` (all existing pinned `avatar` IDs and `doodles` / `profiles` / `bloom` pools remain unchanged).
+- **Breaking (seed pool expansion):** Expanding the `blocks` pack from 20 → 26 characters changes which character unpinned `name` seeds resolve to under the default `variant="all"` and `variant="blocks"` (existing pinned `avatar` IDs and `doodles` / `profiles` / `bloom` pools remain unchanged; ship as a major or minor bump per SemVer preference and pin `avatar="..."` when an assignment must never change).
 
 ### Fixed
 - Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.

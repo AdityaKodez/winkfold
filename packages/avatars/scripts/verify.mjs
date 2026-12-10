@@ -389,6 +389,8 @@ assert.ok(distStyles.includes('[data-wf-id="bloom/chuckle"]'));
 assert.ok(distStyles.includes('@keyframes wf-avatar-pop'));
 assert.ok(distStyles.includes(':focus-visible'));
 assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include interactive group member styles");
+assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
+assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 for (const pack of ["blocks", "doodles", "profiles", "bloom"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
