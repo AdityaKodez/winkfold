@@ -66,8 +66,9 @@ export interface AvatarStylesheetOptions {
 export const GROUP_MEMBER_STYLES =
   `[data-wf-member]:focus-within{z-index:1}` +
   `[data-wf-member]>svg:focus-visible{outline:2px solid currentColor;outline-offset:3px}` +
-  `@media(hover:hover){[data-wf-member]:hover{z-index:1}}` +
-  `@media(hover:hover)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 140ms ease-out}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}`;
+  `@media(hover:hover)and (pointer:fine){[data-wf-member]:hover{z-index:1}}` +
+  `@media(hover:hover)and (pointer:fine)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 160ms cubic-bezier(.23,1,.32,1)}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}` +
+  `@media(prefers-reduced-motion:no-preference){[data-wf-overflow-panel]{transform-origin:top right;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 170ms cubic-bezier(.23,1,.32,1)}@starting-style{[data-wf-overflow-panel]:not([hidden]){opacity:0;transform:translateY(-4px) scale(.96)}}[data-wf-overflow-btn]{transition:transform 160ms cubic-bezier(.23,1,.32,1)}[data-wf-overflow-btn]:active{transform:scale(.97);transition-duration:90ms}}`;
 
 export const REACTION_CYCLE: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 export const REACTION_DURATIONS_MS: Record<ProfileReaction, number> = {
@@ -250,12 +251,12 @@ const blocksInteractiveCss = (sel: string) =>
   `${sel}[data-wf-interactive="true"] .pupil-track{transform:translate(var(--wf-eye-x,0px),var(--wf-eye-y,0px));transition:transform 160ms cubic-bezier(.23,1,.32,1)}` +
   `${sel}[data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track{transition:transform 45ms linear}` +
   `${sel}[data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track>*{animation-play-state:paused!important}` +
-  `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 320ms cubic-bezier(.22,1,.36,1)}`;
+  `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
 
 const faceInteractiveCss = (sel: string) =>
   `${sel}[data-wf-interactive="true"] [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg));transition:transform 180ms cubic-bezier(.23,1,.32,1)}` +
   `${sel}[data-wf-interactive="true"][data-wf-tracking="true"] [data-part="face"]{transition:transform 55ms linear}` +
-  `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 340ms cubic-bezier(.22,1,.36,1)}`;
+  `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
 
 const cssCache = new WeakMap<CompiledAvatar, { slots: (string | undefined)[]; profileCss?: string }>();
 

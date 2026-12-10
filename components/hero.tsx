@@ -29,15 +29,17 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
   const actionsImpactRef = useRef<HTMLDivElement>(null);
   const impactResetRef = useRef<number | undefined>(undefined);
   const faceExitTimerRef = useRef<number | undefined>(undefined);
+  const faceTagDelayRef = useRef<number | undefined>(undefined);
   const springsRef = useRef<ReturnType<typeof createSpringSystem<"rotate" | "x" | "y" | "scale" | "dip">> | null>(null);
 
   const [faceState, setFaceState] = useState<{ index: number; departing: Avatar | null; animated: boolean }>({ index: 0, departing: null, animated: false });
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [faceHovered, setFaceHovered] = useState(false);
+  const [faceTagOpen, setFaceTagOpen] = useState(false);
   const [faceFocused, setFaceFocused] = useState(false);
 
   const activeFace = faces[faceState.index] ?? faces[0];
-  const showFaceTag = faceHovered || faceFocused;
+  const showFaceTag = faceTagOpen || faceFocused;
 
   useEffect(() => {
     const sys = createSpringSystem(
@@ -59,6 +61,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
       springsRef.current = null;
       window.clearTimeout(impactResetRef.current);
       window.clearTimeout(faceExitTimerRef.current);
+      window.clearTimeout(faceTagDelayRef.current);
     };
   }, []);
 
@@ -72,7 +75,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
     if (!runaway) {
       faceExitTimerRef.current = window.setTimeout(
         () => setFaceState((curr) => (curr.departing ? { ...curr, departing: null } : curr)),
-        reducedMotion ? 160 : 260
+        reducedMotion ? 150 : 220
       );
     }
   }, [faces, reducedMotion]);
@@ -145,7 +148,9 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                       onPointerEnter={(e) => {
                         if (e.pointerType !== "mouse") return;
                         setFaceHovered(true);
-                        if (!reducedMotion) { springsRef.current?.set("rotate", 0); springsRef.current?.set("scale", 1.06); }
+                        window.clearTimeout(faceTagDelayRef.current);
+                        faceTagDelayRef.current = window.setTimeout(() => setFaceTagOpen(true), 160);
+                        if (!reducedMotion) { springsRef.current?.set("rotate", 0); springsRef.current?.set("scale", 1.05); }
                       }}
                       onPointerMove={(e) => {
                         if (reducedMotion || e.pointerType !== "mouse") return;
@@ -155,14 +160,22 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                         springsRef.current?.set("rotate", nx * 7.5);
                         springsRef.current?.set("x", nx * 2.5);
                         springsRef.current?.set("y", ny * 2);
-                        springsRef.current?.set("scale", 1.06);
+                        springsRef.current?.set("scale", 1.05);
                       }}
                       onPointerLeave={() => {
                         setFaceHovered(false);
+                        window.clearTimeout(faceTagDelayRef.current);
+                        setFaceTagOpen(false);
                         if (!reducedMotion) { springsRef.current?.set("rotate", -6); springsRef.current?.set("x", 0); springsRef.current?.set("y", 0); springsRef.current?.set("scale", 1); }
                       }}
-                      onPointerDown={() => { if (!reducedMotion) springsRef.current?.set("scale", 0.95); }}
-                      onPointerUp={() => { if (!reducedMotion) springsRef.current?.set("scale", faceHovered ? 1.06 : 1); }}
+                      onPointerCancel={() => {
+                        setFaceHovered(false);
+                        window.clearTimeout(faceTagDelayRef.current);
+                        setFaceTagOpen(false);
+                        if (!reducedMotion) { springsRef.current?.set("rotate", -6); springsRef.current?.set("x", 0); springsRef.current?.set("y", 0); springsRef.current?.set("scale", 1); }
+                      }}
+                      onPointerDown={() => { if (!reducedMotion) springsRef.current?.set("scale", 0.96); }}
+                      onPointerUp={() => { if (!reducedMotion) springsRef.current?.set("scale", faceHovered ? 1.05 : 1); }}
                       onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setFaceFocused(true); }}
                       onBlur={() => setFaceFocused(false)}
                       onClick={(e) => {

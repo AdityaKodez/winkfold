@@ -289,7 +289,7 @@ export function createPhysicsSimulation(
     prop.exiting = true;
     prop.element.dataset.exiting = "";
     prop.element.style.pointerEvents = "none";
-    prop.removeTimer = window.setTimeout(() => removeSpawned(prop), 380);
+    prop.removeTimer = window.setTimeout(() => removeSpawned(prop), 260);
   };
 
   const scheduleExit = (prop: Prop, delay?: number) => {
@@ -459,7 +459,7 @@ export function createPhysicsSimulation(
     activeSquashes++;
     const anim = prop.img.animate(
       [{ transform: def(1, 1) }, { transform: def(1 + sq * 0.55, 1 - sq), offset: 0.14 }, { transform: def(1 - sq * 0.2, 1 + sq * 0.35), offset: 0.5 }, { transform: def(1, 1) }],
-      { duration: 180, easing: "ease-out" }
+      { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
     );
     anim.onfinish = anim.oncancel = () => { activeSquashes = Math.max(0, activeSquashes - 1); };
     prop.impactAnimation = anim;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useTheme } from "next-themes";
 import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
@@ -115,7 +115,7 @@ function useGitHubStarNudge(pathname: string, reducedMotion: boolean) {
       setStarHint(null);
       setStarPeek(false);
       setNudgeHit(false);
-    }, 300);
+    }, 200);
   };
 
   const scheduleCloseHint = (delayMs: number) => {
@@ -130,10 +130,10 @@ function useGitHubStarNudge(pathname: string, reducedMotion: boolean) {
     const id = ++hintNonceRef.current;
     setStarHint({ id, phase: "open", path: pathname });
     if (!reducedMotion) {
-      timersRef.current.hitOn = window.setTimeout(() => setNudgeHit(true), 460);
-      timersRef.current.hitOff = window.setTimeout(() => setNudgeHit(false), 1260);
-      timersRef.current.peekOn = window.setTimeout(() => setStarPeek(true), 480);
-      timersRef.current.peekOff = window.setTimeout(() => setStarPeek(false), 2250);
+      timersRef.current.hitOn = window.setTimeout(() => setNudgeHit(true), 320);
+      timersRef.current.hitOff = window.setTimeout(() => setNudgeHit(false), 960);
+      timersRef.current.peekOn = window.setTimeout(() => setStarPeek(true), 340);
+      timersRef.current.peekOff = window.setTimeout(() => setStarPeek(false), 1950);
     }
     if (!hoveringGithubRef.current) scheduleCloseHint(4800);
   });
@@ -406,13 +406,14 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         inert={!menuOpen}
       >
         <nav className="wf-nav-mobile-links" aria-label="Mobile navigation">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item, idx) => {
             const active = activeHref === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className="wf-nav-mobile-link"
+                style={{ "--i": idx } as CSSProperties}
                 data-active={active ? "true" : undefined}
                 aria-current={active ? "page" : undefined}
                 onClick={closeMenu}

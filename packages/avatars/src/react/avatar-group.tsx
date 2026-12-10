@@ -16,6 +16,7 @@ export interface AvatarGroupProps extends Omit<StaticAvatarGroupProps, "embedSty
   onMemberClick?: (item: AvatarGroupItem, index: number) => void;
 }
 
+
 const PANEL_STYLE: CSSProperties = {
   position: "absolute",
   insetInlineEnd: 0,
@@ -87,6 +88,7 @@ function OverflowDisclosure({
         type="button"
         style={triggerStyle}
         data-wf-overflow="true"
+        data-wf-overflow-btn="true"
         aria-label={`${count} more members`}
         aria-expanded={open}
         aria-controls={panelId}
@@ -94,7 +96,7 @@ function OverflowDisclosure({
       >
         +{count}
       </button>
-      <ul id={panelId} hidden={!open} aria-label="More members" tabIndex={open ? 0 : undefined} style={PANEL_STYLE}>
+      <ul id={panelId} hidden={!open} data-wf-overflow-panel="true" aria-label="More members" tabIndex={open ? 0 : undefined} style={PANEL_STYLE}>
         {overflowLabels.map((label, idx) => (
           <li key={overflowKeys[idx]} style={{ paddingBlock: 2 }}>
             {label}

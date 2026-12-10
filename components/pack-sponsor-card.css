@@ -17,7 +17,7 @@
   --wf-flora-leaf: #478a65;
   display: grid; padding: 4px; border-radius: 20px; background: var(--pc-tray-bg);
   box-shadow: inset 0 1px 2px var(--pc-tray-inset), inset 0 0 0 1px var(--pc-tray-ring); color: var(--ink);
-  text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 140ms var(--ease-out);
+  text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out);
 }
 html.dark .wf-pack-card-tray {
   --pc-tray-bg: #121215;
@@ -36,14 +36,14 @@ html.dark .wf-pack-card-tray {
   --wf-flora-stem: #75ae91;
   --wf-flora-leaf: #4f9e79;
 }
-.wf-pack-card-tray:active { transform: scale(0.99); }
+.wf-pack-card-tray:active { transform: scale(0.985); transition-duration: 90ms; }
 .wf-pack-card-tray:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .wf-pack-card {
   position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 100px;
   padding: 13px 15px; overflow: hidden; border-radius: 16px;
   background: linear-gradient(180deg, var(--pc-card-top) 0%, var(--pc-card-bot) 100%);
   box-shadow: inset 0 1px 0 var(--pc-bevel-top), inset 0 -1px 0 var(--pc-bevel-bot), var(--pc-card-shadow);
-  transition: background 180ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-pack-card-tray:hover .wf-pack-card {
@@ -60,7 +60,7 @@ html.dark .wf-pack-card-tray {
 }
 .wf-pack-card-flora {
   position: absolute; right: -6px; bottom: -10px; z-index: 1; width: 104px; height: 98px; pointer-events: none;
-  filter: var(--pc-flora-shadow); transform-origin: 78% 92%; transition: transform 320ms var(--ease-out);
+  filter: var(--pc-flora-shadow); transform-origin: 78% 92%; transition: transform 260ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) { .wf-pack-card-tray:hover .wf-pack-card-flora { transform: translateY(-2px) rotate(-2.5deg) scale(1.04); } }
 .wf-pack-card-body {
@@ -96,7 +96,8 @@ html.dark .wf-pack-card-tray {
   .wf-pack-card-body { max-width: calc(100% - 72px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wf-pack-card-tray, .wf-pack-card, .wf-pack-card-flora, .wf-pack-card-link, .wf-pack-card-arrow { transition: none; }
+  .wf-pack-card-tray, .wf-pack-card, .wf-pack-card-flora, .wf-pack-card-arrow { transition: none; }
+  .wf-pack-card-link { transition: opacity 140ms var(--ease-out); }
   .wf-pack-card-tray:active, .wf-pack-card-tray:hover .wf-pack-card, .wf-pack-card-tray:hover .wf-pack-card-flora, .wf-pack-card-tray:hover .wf-pack-card-arrow {
     transform: none;
   }

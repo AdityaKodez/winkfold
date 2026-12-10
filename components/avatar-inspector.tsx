@@ -8,7 +8,7 @@ import { copyText } from "@/lib/clipboard";
 import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
-import { CheckIcon, CopyIcon, DownloadIcon, SimpleCopyIcon } from "./icons";
+import { CopyIcon, DownloadIcon } from "./icons";
 
 export interface InspectorTarget {
   readonly id: string;
@@ -178,7 +178,9 @@ function InspectorHeader({
             title={copiedSlot === "id" ? "Copied ID" : `Copy "${target.id}"`}
             aria-label={`Copy avatar ID ${target.id}`}
           >
-            {copiedSlot === "id" ? <CheckIcon size={14} /> : <SimpleCopyIcon size={14} />}
+            <span className="wf-inspector-copy-icon" aria-hidden="true">
+              <CopyIcon sheetsClass="wf-inspector-copy-sheets" checkClass="wf-inspector-copy-check" />
+            </span>
           </button>
         </div>
 
@@ -197,7 +199,9 @@ function InspectorHeader({
             aria-label={`Copy color ${accentHex}`}
           >
             <span className="wf-inspector-color-dot" style={{ background: accentHex }} aria-hidden="true" />
-            <span>{copiedSlot === "color" ? "Copied" : accentHex}</span>
+            <span key={copiedSlot === "color" ? "copied" : accentHex} className="wf-inspector-swap-label">
+              {copiedSlot === "color" ? "Copied" : accentHex}
+            </span>
           </button>
         )}
       </div>
@@ -293,8 +297,8 @@ function InspectorDetails({
         <ChevronIcon rotated={detailsOpen} />
       </button>
 
-      {detailsOpen && (
-        <div className="wf-inspector-details-body">
+      <div className="wf-inspector-details-body" data-open={detailsOpen ? "true" : undefined} aria-hidden={!detailsOpen} inert={!detailsOpen}>
+        <div className="wf-inspector-details-clip">
           <div className="wf-inspector-details-inner">
             <div className="wf-inspector-details-row">
               <span className="wf-inspector-details-label">Stage</span>
@@ -337,7 +341,7 @@ function InspectorDetails({
             </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -361,9 +365,14 @@ function AvatarInspectorDialog({
   const [reaction, setReaction] = useState<ProfileReaction | null>(null);
   const [reactionTick, setReactionTick] = useState(0);
   const [copiedSlot, setCopiedSlot] = useState<CopySlot | null>(null);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
+  const closeTimerRef = useRef<number | undefined>(undefined);
   const dragCleanupRef = useRef<(() => void) | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
 
   const effectiveShape = target.shapeOverride ?? shape;
   const colors = palette === "default" ? undefined : palette;
@@ -378,20 +387,61 @@ function AvatarInspectorDialog({
     [target, tab, effectiveShape, palette, selectedSize]
   );
 
+  const isMobileRef = useRef(isMobile);
+  const reducedMotionRef = useRef(reducedMotion);
+  useEffect(() => {
+    isMobileRef.current = isMobile;
+    reducedMotionRef.current = reducedMotion;
+  }, [isMobile, reducedMotion]);
+
+  const requestClose = useCallback((opts?: { instant?: boolean; fromDrag?: boolean }) => {
+    if (opts?.instant) {
+      closingRef.current = true;
+      window.clearTimeout(closeTimerRef.current);
+      onClose();
+      return;
+    }
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (!opts?.fromDrag) {
+      const panel = panelRef.current;
+      const backdrop = backdropRef.current;
+      if (panel) {
+        panel.style.animation = "";
+        panel.style.transition = "";
+        panel.style.transform = "";
+        panel.style.willChange = "";
+      }
+      if (backdrop) {
+        backdrop.style.animation = "";
+        backdrop.style.transition = "";
+        backdrop.style.opacity = "";
+      }
+    }
+    setClosing(true);
+    const delay = opts?.fromDrag ? 260 : reducedMotionRef.current ? 130 : isMobileRef.current ? 260 : 140;
+    window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(onClose, delay);
+  }, [onClose]);
+
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); requestClose({ instant: true }); } };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
     return () => {
       window.cancelAnimationFrame(frame);
-      dragCleanupRef.current?.();
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
-      window.clearTimeout(copyTimerRef.current);
     };
-  }, [onClose]);
+  }, [requestClose]);
+
+  useEffect(() => () => {
+    dragCleanupRef.current?.();
+    window.clearTimeout(copyTimerRef.current);
+    window.clearTimeout(closeTimerRef.current);
+  }, []);
 
   const copyValue = useCallback(async (slot: CopySlot, value: string) => {
     try {
@@ -412,41 +462,123 @@ function AvatarInspectorDialog({
   }, [seed, target.id, target.name, effectiveShape, colors, copyValue]);
 
   const startDrawerDrag = useCallback((e: ReactPointerEvent) => {
-    if (!isMobile || reducedMotion || !panelRef.current) return;
+    if (!isMobile || reducedMotion || closingRef.current || !panelRef.current) return;
+    if (e.button !== 0 || activePointerIdRef.current !== null) return;
     dragCleanupRef.current?.();
+
     const panel = panelRef.current;
+    const backdrop = backdropRef.current;
+    const captureEl = e.currentTarget as HTMLElement;
+    const pointerId = e.pointerId;
+    activePointerIdRef.current = pointerId;
+    try { captureEl.setPointerCapture(pointerId); } catch {}
+
+    const computedMatrix = window.getComputedStyle(panel).transform;
+    let initialOffset = 0;
+    if (computedMatrix && computedMatrix !== "none") {
+      const parsed = new DOMMatrixReadOnly(computedMatrix);
+      if (Number.isFinite(parsed.m42)) initialOffset = parsed.m42;
+    }
+
+    const panelHeight = Math.max(240, panel.getBoundingClientRect().height);
     const startY = e.clientY;
-    let lastY = startY, lastT = performance.now(), vy = 0;
+    let lastY = startY;
+    let lastT = performance.now();
+    let vy = 0;
+    let currentOffset = initialOffset;
+    panel.style.animation = "none";
     panel.style.transition = "none";
+    panel.style.willChange = "transform";
+    if (backdrop) {
+      backdrop.style.animation = "none";
+      backdrop.style.transition = "none";
+    }
+
+    const releaseListeners = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onCancel);
+      if (activePointerIdRef.current === pointerId) activePointerIdRef.current = null;
+      try { if (captureEl.hasPointerCapture(pointerId)) captureEl.releasePointerCapture(pointerId); } catch {}
+      dragCleanupRef.current = null;
+    };
 
     const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       const now = performance.now();
       const dt = Math.max(1, now - lastT);
       vy = (ev.clientY - lastY) / dt;
       lastY = ev.clientY;
       lastT = now;
-      const dy = ev.clientY - startY;
-      panel.style.transform = `translateY(${dy > 0 ? dy : dy * 0.08}px)`;
+      const rawDy = initialOffset + (ev.clientY - startY);
+      currentOffset = rawDy >= 0 ? rawDy : -Math.pow(-rawDy, 0.72);
+      panel.style.transform = `translateY(${currentOffset.toFixed(1)}px)`;
+      if (backdrop) {
+        const progress = Math.max(0, Math.min(1, currentOffset / panelHeight));
+        backdrop.style.opacity = String(1 - progress * 0.85);
+      }
     };
-    const cleanup = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onEnd);
-      window.removeEventListener("pointercancel", onEnd);
+
+    const snapBack = () => {
+      panel.style.transition = "transform 360ms var(--ease-drawer)";
+      panel.style.transform = "translateY(0px)";
+      if (backdrop) {
+        backdrop.style.transition = "opacity 280ms var(--ease-out)";
+        backdrop.style.opacity = "1";
+      }
+      const onSettled = (ev: TransitionEvent) => {
+        if (ev.target !== panel || ev.propertyName !== "transform") return;
+        panel.removeEventListener("transitionend", onSettled);
+        if (activePointerIdRef.current !== null || closingRef.current) return;
+        panel.style.transition = "";
+        panel.style.transform = "";
+        panel.style.willChange = "";
+        if (backdrop) {
+          backdrop.style.transition = "";
+          backdrop.style.opacity = "";
+        }
+      };
+      panel.addEventListener("transitionend", onSettled);
+    };
+
+    const onEnd = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      releaseListeners();
+      const releaseVy = performance.now() - lastT <= 100 ? vy : 0;
+      const dismissThreshold = Math.min(140, panelHeight * 0.28);
+      if ((currentOffset > 20 && releaseVy > 0.11) || currentOffset > dismissThreshold) {
+        panel.style.transition = "transform 260ms var(--ease-drawer)";
+        panel.style.transform = "translateY(100%)";
+        if (backdrop) {
+          backdrop.style.transition = "opacity 220ms var(--ease-out)";
+          backdrop.style.opacity = "0";
+        }
+        requestClose({ fromDrag: true });
+      } else {
+        snapBack();
+      }
+    };
+
+    const onCancel = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      releaseListeners();
+      snapBack();
+    };
+
+    dragCleanupRef.current = () => {
+      releaseListeners();
       panel.style.transition = "";
       panel.style.transform = "";
-      dragCleanupRef.current = null;
+      panel.style.willChange = "";
+      if (backdrop) {
+        backdrop.style.transition = "";
+        backdrop.style.opacity = "";
+      }
     };
-    const onEnd = () => {
-      const dy = lastY - startY;
-      const releaseVy = performance.now() - lastT <= 100 ? vy : 0;
-      cleanup();
-      if (dy > 85 || releaseVy > 0.42) onClose();
-    };
-    dragCleanupRef.current = cleanup;
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onEnd);
-    window.addEventListener("pointercancel", onEnd);
-  }, [isMobile, reducedMotion, onClose]);
+    window.addEventListener("pointercancel", onCancel);
+  }, [isMobile, reducedMotion, requestClose]);
 
   const accentHex = resolved.color.toUpperCase();
   const usesPaintedPalette = target.pack === "bloom" && palette === "default";
@@ -457,16 +589,19 @@ function AvatarInspectorDialog({
 
   return (
     <div
+      ref={backdropRef}
       className="wf-inspector-backdrop"
       data-drawer={isMobile ? "true" : undefined}
+      data-closing={closing ? "true" : undefined}
       role="presentation"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
     >
       <div
         ref={panelRef}
         tabIndex={-1}
         className="wf-inspector-panel"
         data-drawer={isMobile ? "true" : undefined}
+        data-closing={closing ? "true" : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby="wf-inspector-title"
@@ -496,7 +631,7 @@ function AvatarInspectorDialog({
 
           <div className="wf-inspector-main">
             {!isMobile && (
-              <button type="button" className="wf-inspector-close" onClick={onClose} aria-label="Close dialog">
+              <button type="button" className="wf-inspector-close" onClick={() => requestClose()} aria-label="Close dialog">
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
                 </svg>
@@ -514,7 +649,12 @@ function AvatarInspectorDialog({
             <div className="wf-inspector-actions">
               <button type="button" className="wf-inspector-primary-btn" data-copied={copiedSlot === "svg" ? "true" : undefined} onClick={handleCopySvg}>
                 <span className="wf-inspector-btn-inner">
-                  {copiedSlot === "svg" ? <><CheckIcon size={15} /><span>Copied SVG</span></> : <><SimpleCopyIcon size={15} /><span>Copy SVG</span></>}
+                  <span className="wf-inspector-copy-icon wf-inspector-primary-copy-icon" aria-hidden="true">
+                    <CopyIcon sheetsClass="wf-inspector-copy-sheets" checkClass="wf-inspector-copy-check" />
+                  </span>
+                  <span key={copiedSlot === "svg" ? "copied" : "copy"} className="wf-inspector-swap-label">
+                    {copiedSlot === "svg" ? "Copied SVG" : "Copy SVG"}
+                  </span>
                 </span>
               </button>
               <div className="wf-inspector-secondary-row">

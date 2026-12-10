@@ -87,18 +87,18 @@ html.dark .wf-nav {
 .wf-nav-brand {
   display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 5px 4px; margin-left: -4px;
   border-radius: 9px; color: var(--ink); text-decoration: none;
-  transition: opacity 150ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: opacity 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-.wf-nav-brand:active { transform: scale(0.97); transition-duration: 100ms; }
+.wf-nav-brand:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-nav-brand:focus-visible { outline-offset: 2px; }
 .wf-nav-logo { display: block; width: 23px; height: 23px; flex: none; overflow: visible; }
 .wf-nav-wordmark {
   font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1;
   color: currentColor; transform: translateY(-0.5px);
 }
-.wf-nav-mark { transform-origin: 20px 21px; transition: transform 220ms cubic-bezier(0.22, 1.24, 0.36, 1); }
-.wf-nav-mark-wink { transform-origin: 28px 19px; transition: transform 180ms var(--ease-out); }
+.wf-nav-mark { transform-origin: 20px 21px; transition: transform 200ms var(--ease-spring-soft); }
+.wf-nav-mark-wink { transform-origin: 28px 19px; transition: transform 160ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-brand:hover .wf-nav-mark { transform: translateY(-0.6px) rotate(-5.5deg) scale(1.04); }
   .wf-nav-brand:hover .wf-nav-mark-wink { transform: scaleX(1.06) scaleY(0.84); }
@@ -112,11 +112,11 @@ html.dark .wf-nav {
   position: relative; display: inline-grid; place-items: center; height: 34px; padding: 0 13px; border-radius: 10px;
   color: var(--muted-ink); font-size: 0.875rem; font-weight: 500; letter-spacing: -0.012em; line-height: 1;
   text-decoration: none;
-  transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) { .wf-nav-tab:not([data-active="true"]):hover { color: var(--ink); background: var(--nav-hover-bg); } }
-.wf-nav-tab:active { transform: scale(0.97); transition-duration: 100ms; }
+.wf-nav-tab:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-nav-tab:focus-visible { outline-offset: 2px; }
 .wf-nav-tab[data-active="true"] { color: var(--ink); }
 .wf-nav-tab::after { content: attr(data-label); grid-area: 1 / 1; visibility: hidden; font-weight: 540; white-space: nowrap; }
@@ -135,7 +135,7 @@ html.dark .wf-nav {
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   color: var(--ink); font-size: 0.8125rem; font-weight: 540; letter-spacing: -0.012em; line-height: 1;
   text-decoration: none; white-space: nowrap;
-  transition: box-shadow 180ms var(--ease-out), color 150ms var(--ease-out), transform 180ms var(--ease-out);
+  transition: color 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -147,22 +147,23 @@ html.dark .wf-nav {
 }
 .wf-nav-github:active {
   box-shadow: var(--nav-github-shadow-active);
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px) scale(0.97);
   transition-duration: 90ms;
 }
 .wf-nav-github::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid var(--nav-hint-ring);
+  pointer-events: none; opacity: 0; transform: scale(0.96);
 }
 .wf-nav-github[data-nudge-hit="true"]:not(:hover):not(:active) {
-  animation: wf-nav-github-hop 460ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  animation: wf-nav-github-hop 280ms var(--ease-spring-soft);
 }
 .wf-nav-github[data-nudge-hit="true"]::after {
-  animation: wf-nav-github-ring 720ms var(--ease-out) forwards;
+  animation: wf-nav-github-ring 480ms var(--ease-out) forwards;
 }
 .wf-nav-github:focus-visible { outline-offset: 3px; }
 .wf-nav-github-mark {
   display: block; flex: none; width: 15px; height: 15px; opacity: 0.86;
-  transition: opacity 150ms var(--ease-out), transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out);
 }
 .wf-nav-github-sep {
   flex: none; width: 1px; height: 12px; margin-inline: 8px 7px; border-radius: 1px;
@@ -177,38 +178,38 @@ html.dark .wf-nav {
 }
 .wf-nav-github-star {
   display: block; width: 14px; height: 14px; overflow: visible;
-  transition: transform 320ms cubic-bezier(0.22, 1.45, 0.36, 1);
+  transition: transform 220ms var(--ease-spring-soft);
 }
 .wf-nav-github-star-fill {
   fill: var(--nav-github-star-fill); transform-origin: 8px 8.2px;
-  transform: scale(0.15); opacity: 0;
-  transition: transform 260ms cubic-bezier(0.22, 1.4, 0.36, 1), opacity 180ms var(--ease-out);
+  transform: scale(0.78); opacity: 0;
+  transition: transform 200ms var(--ease-spring-soft), opacity 150ms var(--ease-out);
 }
 .wf-nav-github-star-outline {
   stroke: var(--nav-github-star-stroke); stroke-width: 1.45; stroke-linejoin: round;
-  transition: stroke 180ms var(--ease-out);
+  transition: stroke 160ms var(--ease-out);
 }
 .wf-nav-github-sparks {
   position: absolute; inset: -4px; width: 22px; height: 22px; pointer-events: none; overflow: visible;
   stroke: var(--nav-github-star-active); stroke-width: 1.5; stroke-linecap: round;
-  opacity: 0; transform: scale(0.55);
+  opacity: 0; transform: scale(0.84);
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-github:hover .wf-nav-github-mark { opacity: 1; }
-  .wf-nav-github:hover .wf-nav-github-star { transform: scale(1.14) rotate(-11deg); }
+  .wf-nav-github:hover .wf-nav-github-star { transform: scale(1.12) rotate(-10deg); }
   .wf-nav-github:hover .wf-nav-github-star-fill { transform: scale(1); opacity: 1; }
   .wf-nav-github:hover .wf-nav-github-star-outline { stroke: var(--nav-github-star-active); }
-  .wf-nav-github:hover .wf-nav-github-sparks { animation: wf-nav-github-sparks 460ms var(--ease-out) forwards; }
+  .wf-nav-github:hover .wf-nav-github-sparks { animation: wf-nav-github-sparks 280ms var(--ease-out) forwards; }
 }
 .wf-nav-github:focus-visible .wf-nav-github-mark,
 .wf-nav-github[data-star-peek="true"] .wf-nav-github-mark { opacity: 1; }
 .wf-nav-github:focus-visible .wf-nav-github-star,
-.wf-nav-github[data-star-peek="true"] .wf-nav-github-star { transform: scale(1.14) rotate(-11deg); }
+.wf-nav-github[data-star-peek="true"] .wf-nav-github-star { transform: scale(1.12) rotate(-10deg); }
 .wf-nav-github:focus-visible .wf-nav-github-star-fill,
 .wf-nav-github[data-star-peek="true"] .wf-nav-github-star-fill { transform: scale(1); opacity: 1; }
 .wf-nav-github:focus-visible .wf-nav-github-star-outline,
 .wf-nav-github[data-star-peek="true"] .wf-nav-github-star-outline { stroke: var(--nav-github-star-active); }
-.wf-nav-github[data-star-peek="true"] .wf-nav-github-sparks { animation: wf-nav-github-sparks 520ms var(--ease-out) forwards; }
+.wf-nav-github[data-star-peek="true"] .wf-nav-github-sparks { animation: wf-nav-github-sparks 300ms var(--ease-out) forwards; }
 .wf-nav-github-value {
   display: inline-flex; align-items: center;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -227,10 +228,11 @@ html.dark .wf-nav {
   position: absolute; top: calc(100% + 5px); right: calc(50% - 11.5px); z-index: 4;
   display: inline-flex; align-items: flex-end; gap: 4px;
   pointer-events: none; user-select: none; -webkit-user-select: none;
-  transition: opacity 260ms var(--ease-out), transform 280ms var(--ease-out), filter 260ms var(--ease-out);
+  transform-origin: top right;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms var(--ease-out);
 }
 .wf-nav-star-hint[data-phase="closing"] {
-  opacity: 0; transform: translate3d(4px, -6px, 0) scale(0.96); filter: blur(4px);
+  opacity: 0; transform: translate3d(3px, -5px, 0) scale(0.96); filter: blur(3px);
 }
 .wf-nav-star-hint-text {
   display: inline-block; margin-bottom: 1px; color: var(--nav-hint-ink);
@@ -238,12 +240,12 @@ html.dark .wf-nav {
   font-size: 1.25rem; font-weight: 600; letter-spacing: -0.005em; line-height: 1;
   white-space: nowrap; text-shadow: 0 0 10px var(--paper), 0 0 4px var(--paper);
   transform-origin: right center;
-  animation: wf-star-hint-text-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: wf-star-hint-text-in 240ms var(--ease-out) both;
 }
 .wf-nav-star-hint-arrow {
   display: block; flex: none; width: 50px; height: 40px; overflow: visible;
   color: var(--ink); opacity: var(--nav-hint-arrow-opacity);
-  animation: wf-star-hint-arrow-float 2.2s ease-in-out 760ms infinite;
+  animation: wf-star-hint-arrow-float 2.4s var(--ease-in-out) 540ms infinite;
 }
 .wf-nav-star-hint-shaft,
 .wf-nav-star-hint-head {
@@ -251,16 +253,16 @@ html.dark .wf-nav {
   stroke-dasharray: 1.04; stroke-dashoffset: 1.04; opacity: 0;
 }
 .wf-nav-star-hint-shaft {
-  animation: wf-star-hint-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 110ms forwards;
+  animation: wf-star-hint-draw 280ms var(--ease-out) 80ms forwards;
 }
 .wf-nav-star-hint-head-l {
-  animation: wf-star-hint-draw 210ms cubic-bezier(0.22, 1.15, 0.36, 1) 435ms forwards;
+  animation: wf-star-hint-draw 160ms var(--ease-out) 300ms forwards;
 }
 .wf-nav-star-hint-head-r {
-  animation: wf-star-hint-draw 210ms cubic-bezier(0.22, 1.15, 0.36, 1) 455ms forwards;
+  animation: wf-star-hint-draw 160ms var(--ease-out) 320ms forwards;
 }
 @keyframes wf-star-hint-text-in {
-  from { opacity: 0; transform: translate3d(-6px, 8px, 0) rotate(-6deg) scale(0.95); filter: blur(4px); }
+  from { opacity: 0; transform: translate3d(-5px, 6px, 0) rotate(-5deg) scale(0.95); filter: blur(3px); }
   to { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); filter: blur(0); }
 }
 @keyframes wf-star-hint-draw {
@@ -270,7 +272,7 @@ html.dark .wf-nav {
 }
 @keyframes wf-star-hint-arrow-float {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0.6px, -2.6px, 0); }
+  50% { transform: translate3d(0.5px, -2px, 0); }
 }
 @keyframes wf-star-hint-fade {
   from { opacity: 0; }
@@ -278,37 +280,36 @@ html.dark .wf-nav {
 }
 @keyframes wf-nav-github-hop {
   0% { transform: translateY(0) scale(1); }
-  42% { transform: translateY(-2.5px) scale(1.035); }
+  45% { transform: translateY(-2px) scale(1.03); }
   100% { transform: translateY(0) scale(1); }
 }
 @keyframes wf-nav-github-ring {
-  0% { box-shadow: 0 0 0 0 var(--nav-hint-ring); opacity: 1; }
-  60% { box-shadow: 0 0 0 6px var(--nav-hint-ring); opacity: 0.65; }
-  100% { box-shadow: 0 0 0 10px transparent; opacity: 0; }
+  0% { opacity: 0.9; transform: scale(0.98); }
+  100% { opacity: 0; transform: scale(1.1, 1.28); }
 }
 @keyframes wf-nav-github-sparks {
-  0% { opacity: 0; transform: scale(0.55) rotate(-12deg); }
-  35% { opacity: 0.95; transform: scale(1.06) rotate(0deg); }
-  100% { opacity: 0; transform: scale(1.26) rotate(6deg); }
+  0% { opacity: 0; transform: scale(0.84) rotate(-8deg); }
+  38% { opacity: 0.95; transform: scale(1.04) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.18) rotate(5deg); }
 }
 .wf-nav-theme {
   display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0;
   border-radius: 10px; background: transparent; color: var(--muted-ink); cursor: pointer;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) { .wf-nav-theme:hover { background: var(--nav-hover-bg); color: var(--ink); } }
-.wf-nav-theme:active { transform: scale(0.94); transition-duration: 100ms; }
+.wf-nav-theme:active { transform: scale(0.96); transition-duration: 90ms; }
 .wf-nav-theme:focus-visible { outline-offset: 2px; }
 .wf-nav-theme-icons { display: grid; place-items: center; width: 16px; height: 16px; }
 .wf-nav-theme-icons svg {
   grid-area: 1 / 1; display: block; width: 16px; height: 16px;
-  transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out);
+  transition: opacity 170ms var(--ease-out), transform 190ms var(--ease-out), filter 170ms var(--ease-out);
 }
-.wf-nav-theme[data-theme-mode="light"] .wf-nav-theme-sun { opacity: 1; transform: translateY(0) scale(1); }
-.wf-nav-theme[data-theme-mode="light"] .wf-nav-theme-moon { opacity: 0; transform: translateY(4px) scale(0.84); }
-.wf-nav-theme[data-theme-mode="dark"] .wf-nav-theme-sun { opacity: 0; transform: translateY(-4px) scale(0.84); }
-.wf-nav-theme[data-theme-mode="dark"] .wf-nav-theme-moon { opacity: 1; transform: translateY(0) scale(1); }
+.wf-nav-theme[data-theme-mode="light"] .wf-nav-theme-sun { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+.wf-nav-theme[data-theme-mode="light"] .wf-nav-theme-moon { opacity: 0; transform: scale(0.9) rotate(18deg); filter: blur(2px); }
+.wf-nav-theme[data-theme-mode="dark"] .wf-nav-theme-sun { opacity: 0; transform: scale(0.9) rotate(-18deg); filter: blur(2px); }
+.wf-nav-theme[data-theme-mode="dark"] .wf-nav-theme-moon { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
 .wf-nav-theme-dot { width: 7px; height: 7px; border-radius: 9999px; background: currentColor; opacity: 0.4; }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun { transform: translateY(0) scale(1) rotate(20deg); }
@@ -317,7 +318,7 @@ html.dark .wf-nav {
 .wf-nav-menu-toggle {
   display: none; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0;
   border-radius: 10px; background: transparent; color: var(--muted-ink); cursor: pointer;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -327,7 +328,7 @@ html.dark .wf-nav {
   background: var(--nav-tab-active-bg); color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--nav-tab-active-ring);
 }
-.wf-nav-menu-toggle:active { transform: scale(0.94); transition-duration: 100ms; }
+.wf-nav-menu-toggle:active { transform: scale(0.96); transition-duration: 90ms; }
 .wf-nav-menu-toggle:focus-visible { outline-offset: 2px; }
 .wf-nav-menu-icon {
   position: relative; display: block; width: 16px; height: 16px;
@@ -335,7 +336,7 @@ html.dark .wf-nav {
 .wf-nav-menu-bar {
   position: absolute; left: 1.5px; right: 1.5px; top: calc(50% - 0.825px); height: 1.65px; border-radius: 9999px;
   background: currentColor; transform-origin: center;
-  transition: transform 200ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 .wf-nav-menu-bar-top { transform: translateY(-3px); }
 .wf-nav-menu-bar-bottom { transform: translateY(3px); }
@@ -350,13 +351,13 @@ html.dark .wf-nav {
   box-shadow: inset 0 1px 0 var(--nav-menu-inset), var(--nav-menu-shadow);
   backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
   opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translateY(-6px) scale(0.96); transform-origin: top right;
-  transition: opacity 180ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 180ms;
+  transform: translateY(-4px) scale(0.96); transform-origin: top right;
+  transition: opacity 130ms var(--ease-out), transform 130ms var(--ease-out), visibility 0s linear 130ms;
 }
 .wf-nav-mobile-panel[data-open="true"] {
   opacity: 1; visibility: visible; pointer-events: auto;
   transform: translateY(0) scale(1);
-  transition: opacity 180ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 0s;
+  transition: opacity 170ms var(--ease-out), transform 190ms var(--ease-out), visibility 0s linear 0s;
 }
 .wf-nav-mobile-links {
   display: flex; flex-direction: column; gap: 2px;
@@ -365,13 +366,22 @@ html.dark .wf-nav {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; padding: 0 12px;
   border-radius: 9px; color: var(--muted-ink); font-size: 0.875rem; font-weight: 500;
   letter-spacing: -0.012em; line-height: 1; text-decoration: none;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+  opacity: 0; transform: translateY(-3px);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 160ms var(--ease-out), opacity 110ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+}
+.wf-nav-mobile-panel[data-open="true"] .wf-nav-mobile-link {
+  opacity: 1; transform: translateY(0);
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 180ms var(--ease-out) calc(var(--i, 0) * 25ms),
+    opacity 160ms var(--ease-out) calc(var(--i, 0) * 25ms);
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-mobile-link:not([data-active="true"]):hover { background: var(--nav-hover-bg); color: var(--ink); }
 }
-.wf-nav-mobile-link:active { transform: scale(0.985); transition-duration: 90ms; }
+.wf-nav-mobile-link:active { transform: scale(0.985); transition-duration: 90ms; transition-delay: 0ms; }
 .wf-nav-mobile-link:focus-visible { outline-offset: -2px; }
 .wf-nav-mobile-link[data-active="true"] {
   color: var(--ink); font-weight: 560; background: var(--nav-tab-active-bg);
@@ -453,7 +463,23 @@ html.dark .wf-nav {
   .wf-nav-theme, .wf-nav-menu-toggle { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wf-nav, .wf-nav-brand, .wf-nav-mark, .wf-nav-mark-wink, .wf-nav-tab, .wf-nav-github, .wf-nav-github-mark, .wf-nav-github-star, .wf-nav-github-star-fill, .wf-nav-github-star-outline, .wf-nav-github-value[data-placeholder="true"], .wf-nav-theme, .wf-nav-theme-icons svg, .wf-nav-menu-toggle, .wf-nav-menu-bar, .wf-nav-mobile-panel, .wf-nav-mobile-link { transition: none; }
+  .wf-nav, .wf-nav-brand, .wf-nav-tab, .wf-nav-github, .wf-nav-github-mark, .wf-nav-github-star-outline, .wf-nav-github-value[data-placeholder="true"], .wf-nav-theme, .wf-nav-menu-toggle {
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), opacity 140ms var(--ease-out), stroke 140ms var(--ease-out);
+  }
+  .wf-nav-mark, .wf-nav-mark-wink, .wf-nav-github-star, .wf-nav-menu-bar { transition: none; }
+  .wf-nav-github-star-fill { transition: opacity 140ms var(--ease-out); transform: scale(1); }
+  .wf-nav-theme-icons svg { transition: opacity 140ms var(--ease-out); filter: none !important; transform: none !important; }
+  .wf-nav-mobile-panel {
+    transform: none;
+    transition: opacity 140ms var(--ease-out), visibility 0s linear 140ms;
+  }
+  .wf-nav-mobile-panel[data-open="true"] {
+    transform: none;
+    transition: opacity 140ms var(--ease-out), visibility 0s linear 0s;
+  }
+  .wf-nav-mobile-link, .wf-nav-mobile-panel[data-open="true"] .wf-nav-mobile-link {
+    opacity: 1; transform: none; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
   .wf-nav-brand:active, .wf-nav-brand:hover .wf-nav-mark, .wf-nav-brand:hover .wf-nav-mark-wink, .wf-nav-brand:focus-visible .wf-nav-mark, .wf-nav-brand:focus-visible .wf-nav-mark-wink, .wf-nav-tab:active, .wf-nav-github:hover, .wf-nav-github:active, .wf-nav-github:hover .wf-nav-github-star, .wf-nav-github:focus-visible .wf-nav-github-star, .wf-nav-github[data-star-peek="true"] .wf-nav-github-star, .wf-nav-theme:active, .wf-nav-theme[data-theme-mode="light"]:hover .wf-nav-theme-sun, .wf-nav-theme[data-theme-mode="dark"]:hover .wf-nav-theme-moon, .wf-nav-menu-toggle:active, .wf-nav-mobile-link:active {
     transform: none;
   }
@@ -461,7 +487,7 @@ html.dark .wf-nav {
   .wf-nav-github[data-star-peek="true"] .wf-nav-github-sparks,
   .wf-nav-github[data-nudge-hit="true"],
   .wf-nav-github[data-nudge-hit="true"]::after { animation: none; }
-  .wf-nav-star-hint { transition: opacity 150ms var(--ease-out); animation: wf-star-hint-fade 160ms var(--ease-out) both; }
+  .wf-nav-star-hint { transition: opacity 140ms var(--ease-out); animation: wf-star-hint-fade 150ms var(--ease-out) both; }
   .wf-nav-star-hint[data-phase="closing"] { transform: none; filter: none; }
   .wf-nav-star-hint-text { animation: none; transform: rotate(-3deg); }
   .wf-nav-star-hint-arrow { animation: none; }
