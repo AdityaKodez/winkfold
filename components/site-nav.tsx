@@ -13,6 +13,7 @@ const STAR_CACHE_KEY = "winkfold:github-stars";
 const STAR_CACHE_TTL_MS = 10 * 60 * 1000;
 const NAV_ITEMS = [
   { href: "/library", label: "Library" },
+  { href: "/playground", label: "Playground" },
   { href: "/docs", label: "Docs" },
   { href: "/sponsor", label: "Sponsor" },
 ] as const;
