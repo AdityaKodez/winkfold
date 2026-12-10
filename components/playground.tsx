@@ -20,8 +20,12 @@ export default function Playground({ initialSettings }: { initialSettings: Playg
     return () => window.clearTimeout(timer);
   }, [notice]);
   useEffect(() => {
-    const query = settingsParams(settings).toString();
-    window.history.replaceState(window.history.state, "", query ? `/playground?${query}` : "/playground");
+    const timer = window.setTimeout(() => {
+      const query = settingsParams(settings).toString();
+      if (window.location.search.replace(/^\?/, "") === query) return;
+      window.history.replaceState(window.history.state, "", query ? `/playground?${query}` : "/playground");
+    }, 300);
+    return () => window.clearTimeout(timer);
   }, [settings]);
   const update = <K extends keyof PlaygroundSettings>(key: K, value: PlaygroundSettings[K]) => setSettings((current) => ({ ...current, [key]: value }));
   const updateMany = (values: Partial<PlaygroundSettings>) => setSettings((current) => ({ ...current, ...values }));

@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
-import {
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+
+// lib/playground.ts is TypeScript. Transpile it with the project's own compiler so this
+// check runs on every Node version the repo supports (no native TypeScript loading needed).
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const OUT_DIR = path.join(ROOT, "node_modules", ".cache", "winkfold-verify");
+mkdirSync(OUT_DIR, { recursive: true });
+const source = readFileSync(path.join(ROOT, "lib", "playground.ts"), "utf8");
+const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+const outFile = path.join(OUT_DIR, `playground-${process.pid}.mjs`);
+writeFileSync(outFile, outputText);
+const {
   DEFAULT_SETTINGS,
   avatarApiUrl,
   buildPlaygroundSnippet,
@@ -7,7 +21,7 @@ import {
   settingsFromParams,
   settingsParams,
   supportsPhoto,
-} from "../lib/playground.ts";
+} = await import(pathToFileURL(outFile).href).finally(() => rmSync(outFile, { force: true }));
 
 const parse = (query) => settingsFromParams(new URLSearchParams(query));
 

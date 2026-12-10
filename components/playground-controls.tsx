@@ -67,6 +67,7 @@ export default function PlaygroundControls({ settings, items, isProfile, target,
       <Card title="Use in your project">
         <div className="wf-play-tabs" role="group" aria-label="Code format">{(["react", "rsc", ...(settings.mode === "avatar" ? ["js", "html", ...(photoMode ? [] : ["url"])] : [])] as Target[]).filter((item) => !photoMode || supportsPhoto(item)).map((item) => <button key={item} type="button" aria-pressed={activeTarget === item} data-active={activeTarget === item} onClick={() => setTarget(item)}>{item === "js" ? "JavaScript" : item.toUpperCase()}</button>)}</div>
         <CodeBlock code={activeTarget === "url" && typeof window !== "undefined" ? new URL(snippet, window.location.origin).toString() : snippet} language={activeTarget === "html" ? "html" : activeTarget === "js" ? "js" : activeTarget === "url" ? "bash" : "tsx"} />
+        {activeTarget === "url" && settings.motion === "hover" && <p className="wf-play-note">The hosted URL uses automatic motion because the API does not support hover; use React or the web component for hover-only motion.</p>}
         {photoMode && <p className="wf-play-note">JavaScript and URL output only generate avatars. Use React, server component or HTML code to show your photo.</p>}
         {settings.mode === "group" && <p className="wf-play-note">Groups are exported as React or server component code.</p>}
       </Card>
