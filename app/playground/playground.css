@@ -39,9 +39,11 @@ html.dark .wf-play { --play-surface: #171719; --play-border: #303033; }
 .wf-play-field input[type="range"] { width: 100%; accent-color: var(--play-accent); }
 .wf-play-name-row { display: flex; gap: 8px; }
 .wf-play-name-row input { flex: 1; }
-.wf-play-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 1px solid var(--play-border); border-radius: 10px; background: var(--play-surface); color: var(--ink); font: 700 12px var(--font-display); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.wf-play-button:hover { border-color: var(--muted-ink); }
-.wf-play-primary { border-color: var(--play-accent); background: var(--play-accent); color: var(--play-accent-ink); }
+.wf-play-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--play-surface); color: var(--ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -1px 0 rgb(37 35 36 / .06); font: 560 13px var(--font-sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .wf-play-button:hover { background: color-mix(in srgb, var(--play-surface), var(--ink) 7%); } }
+.wf-play-button:active { transform: scale(.97); transition-duration: 100ms; }
+.wf-play-primary { background: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .wf-play-primary:hover { background: color-mix(in srgb, var(--ink), var(--paper) 12%); } }
 .wf-play-export-actions { display: flex; gap: 8px; }
 .wf-play-export-actions a { flex: 1; }
 .wf-play-options { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--play-surface); }
@@ -56,6 +58,29 @@ html.dark .wf-play { --play-surface: #171719; --play-border: #303033; }
 .wf-play-text-link { color: var(--ink); font-size: 12px; font-weight: 700; text-underline-offset: 3px; }
 .wf-play-status { position: fixed; right: 20px; bottom: 20px; z-index: 50; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: 12px; }
 .wf-play-status:not(:empty) { padding: 10px 14px; }
+.wf-play-preview, .wf-play-controls-head, .wf-play-card { animation: wf-play-reveal .44s var(--ease-out) backwards; }
+.wf-play-controls-head { animation-delay: 60ms; }
+.wf-play-card:nth-child(1) { animation-delay: 90ms; }
+.wf-play-card:nth-child(2) { animation-delay: 120ms; }
+.wf-play-card:nth-child(3) { animation-delay: 150ms; }
+.wf-play-card:nth-child(4) { animation-delay: 180ms; }
+.wf-play-card:nth-child(5) { animation-delay: 210ms; }
+.wf-play-card:nth-child(6) { animation-delay: 240ms; }
+@keyframes wf-play-reveal {
+  from { opacity: 0; transform: translateY(12px); filter: blur(10px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.wf-play-segment button, .wf-play-options button, .wf-play-tabs button, .wf-play-zoom button, .wf-play-controls-head button, .wf-play-reset-section { transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 140ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .wf-play-segment button:not([data-active="true"]):hover, .wf-play-options button:not([data-active="true"]):hover, .wf-play-zoom button:not(:disabled):hover { background: color-mix(in srgb, var(--play-surface), var(--ink) 6%); color: var(--ink); }
+  .wf-play-tabs button:hover { color: var(--ink); }
+}
+.wf-play-segment button:active, .wf-play-options button:active, .wf-play-tabs button:active, .wf-play-zoom button:not(:disabled):active, .wf-play-controls-head button:active, .wf-play-reset-section:active { transform: scale(.97); transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) {
+  .wf-play-preview, .wf-play-controls-head, .wf-play-card { animation: none; }
+  .wf-play-button, .wf-play-segment button, .wf-play-options button, .wf-play-tabs button, .wf-play-zoom button, .wf-play-controls-head button, .wf-play-reset-section { transition: none; }
+  .wf-play-button:active, .wf-play-segment button:active, .wf-play-options button:active, .wf-play-tabs button:active, .wf-play-zoom button:not(:disabled):active, .wf-play-controls-head button:active, .wf-play-reset-section:active { transform: none; }
+}
 @media (min-width: 901px) and (min-height: 600px) {
   html:has(.wf-play), body:has(.wf-play) { height: 100%; overflow: hidden; scrollbar-gutter: auto; }
   .wf-play { height: calc(100dvh - 58px); }
