@@ -52,6 +52,94 @@ html.dark .wf-checkout-form input[aria-invalid="true"] { border-color: #f87171; 
 html.dark .wf-checkout-field-error { color: #f87171; }
 .wf-checkout-error { margin: 0; color: #b91c1c; font: 600 0.82rem/1.5 var(--font-sans); }
 html.dark .wf-checkout-error { color: #f87171; }
+.wf-checkout-preview {
+  display: grid; gap: 10px; width: 100%; padding: 14px; border: 1px solid var(--docs-hairline); border-radius: 16px;
+  background: var(--docs-surface);
+}
+.wf-checkout-preview-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.wf-checkout-preview-title { color: var(--muted-ink); font: 600 0.75rem/1.3 var(--font-display); }
+.wf-checkout-surface-toggle {
+  display: inline-flex; padding: 2px; border: 1px solid var(--docs-hairline); border-radius: 999px;
+  background: var(--paper);
+}
+.wf-checkout-surface-btn {
+  border: 0; padding: 3px 10px; border-radius: 999px; background: transparent; color: var(--muted-ink);
+  cursor: pointer; font: 600 0.72rem/1.3 var(--font-display);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.wf-checkout-surface-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.wf-checkout-preview-stage {
+  padding: 16px; border: 1px solid var(--docs-hairline); border-radius: 12px;
+  background: var(--paper); color: var(--ink);
+}
+.wf-checkout-preview-stage[data-preview-theme="light"] {
+  --paper: #ffffff;
+  --ink: #252324;
+  --muted-ink: #6b6763;
+  --docs-hairline: rgb(37 35 36 / 0.1);
+  --sp-blank-border: rgb(37 35 36 / 0.3);
+  --sp-blank-bg: rgb(37 35 36 / 0.025);
+  --sp-underline: rgb(37 35 36 / 0.25);
+}
+.wf-checkout-preview-stage[data-preview-theme="dark"] {
+  --paper: #0a0a0c;
+  --ink: #f4f1ea;
+  --muted-ink: #a29c94;
+  --docs-hairline: rgb(244 241 234 / 0.12);
+  --sp-blank-border: rgb(244 241 234 / 0.28);
+  --sp-blank-bg: rgb(244 241 234 / 0.035);
+  --sp-underline: rgb(244 241 234 / 0.28);
+}
+.wf-checkout-preview-stage[data-preview-theme="dark"] .wf-sponsor-badge {
+  --sp-blank-border: rgb(244 241 234 / 0.28);
+  --sp-blank-bg: rgb(244 241 234 / 0.035);
+  --sp-underline: rgb(244 241 234 / 0.28);
+}
+.wf-checkout-preview-stage[data-preview-theme="light"] .wf-sponsor-badge {
+  --sp-blank-border: rgb(37 35 36 / 0.3);
+  --sp-blank-bg: rgb(37 35 36 / 0.025);
+  --sp-underline: rgb(37 35 36 / 0.25);
+}
+.wf-checkout-preview-stage[data-preview-theme="dark"] .wf-pack-card-tray {
+  --pc-tray-bg: #121215;
+  --pc-tray-ring: rgb(244 241 234 / 0.075);
+  --pc-tray-inset: rgb(0 0 0 / 0.55);
+  --pc-card-top: #1c1c21;
+  --pc-card-bot: #151519;
+  --pc-card-hover-top: #212127;
+  --pc-card-hover-bot: #18181d;
+  --pc-bevel-top: rgb(255 255 255 / 0.085);
+  --pc-bevel-bot: rgb(0 0 0 / 0.45);
+  --pc-card-shadow: 0 2px 4px rgb(0 0 0 / 0.42), 0 6px 14px -2px rgb(0 0 0 / 0.48), 0 0 0 1px rgb(244 241 234 / 0.08);
+  --pc-dots: rgb(244 241 234 / 0.09);
+}
+.wf-checkout-preview-stage[data-preview-theme="light"] .wf-pack-card-tray {
+  --pc-tray-bg: #f3f2ee;
+  --pc-tray-ring: rgb(37 35 36 / 0.065);
+  --pc-tray-inset: rgb(37 35 36 / 0.045);
+  --pc-card-top: #ffffff;
+  --pc-card-bot: #faf9f6;
+  --pc-card-hover-top: #ffffff;
+  --pc-card-hover-bot: #f7f5f0;
+  --pc-bevel-top: rgb(255 255 255 / 0.95);
+  --pc-bevel-bot: rgb(37 35 36 / 0.045);
+  --pc-card-shadow: 0 1px 2px rgb(37 35 36 / 0.06), 0 4px 12px -2px rgb(37 35 36 / 0.055), 0 0 0 1px rgb(37 35 36 / 0.055);
+  --pc-dots: rgb(37 35 36 / 0.09);
+}
+.wf-checkout-preview-stack { display: grid; gap: 14px; }
+.wf-checkout-preview-row { display: grid; gap: 5px; }
+.wf-checkout-preview-kicker {
+  color: var(--muted-ink); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.7rem;
+}
+.wf-checkout-preview-pack { max-width: 340px; }
+.wf-checkout-preview-pack .wf-pack-card-body { max-width: 100%; }
+.wf-checkout-reassurance {
+  display: grid; gap: 5px; width: 100%; margin: 0; padding: 12px 14px 12px 28px; border: 1px solid var(--docs-hairline);
+  border-radius: 14px; background: var(--docs-surface); color: var(--muted-ink); font: 400 0.78125rem/1.45 var(--font-sans);
+}
+.wf-checkout-reassurance li::marker { color: var(--docs-underline); }
 .wf-checkout-submit {
   display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 15px; border: 0;
   border-radius: 999px; background: var(--ink); color: var(--paper); cursor: pointer;

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import LinkArrow from "@/components/link-arrow";
+import SponsorLivePreview from "@/components/sponsor-live-preview";
 import { normalizeWebsiteUrl, SPONSOR_EMAIL_RE, type SponsorPlacementId } from "@/lib/sponsor-placements";
 
 type TextFieldName = "company" | "website" | "tagline" | "name" | "email";
@@ -62,6 +63,14 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<FieldName | null>(null);
   const [errorSeq, setErrorSeq] = useState(0);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!logoPreviewUrl) return;
+    return () => {
+      URL.revokeObjectURL(logoPreviewUrl);
+    };
+  }, [logoPreviewUrl]);
 
   useEffect(() => {
     if (busy || !errorField) return;
@@ -72,6 +81,15 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
   const showError = (msg: string, field: FieldName | null = null) => { setError(msg); setErrorField(field); setErrorSeq((s) => s + 1); };
   const clearFieldError = (field: FieldName) => { if (errorField === field) { setError(""); setErrorField(null); } };
   const handleTextChange = (field: TextFieldName, value: string) => { updateDraftField(field, value); clearFieldError(field); };
+  const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    clearFieldError("logo");
+    const file = event.target.files?.[0] ?? null;
+    if (file && file.size <= 512 * 1024 && (file.type === "image/png" || file.type === "image/jpeg" || file.type === "image/webp")) {
+      setLogoPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setLogoPreviewUrl(null);
+    }
+  };
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,11 +137,18 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
           {fieldError("tagline")}
         </label>
         <label>Mark / logo <span className="wf-checkout-optional">(optional)</span>
-          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" aria-describedby="sponsor-logo-note" aria-invalid={errorField === "logo" ? "true" : undefined} onChange={() => clearFieldError("logo")} />
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" aria-describedby="sponsor-logo-note" aria-invalid={errorField === "logo" ? "true" : undefined} onChange={handleLogoChange} />
           {fieldError("logo")}
         </label>
         <p id="sponsor-logo-note">Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
       </fieldset>
+      <SponsorLivePreview
+        placement={placement}
+        company={draft.company}
+        website={draft.website}
+        tagline={draft.tagline}
+        logoUrl={logoPreviewUrl}
+      />
       <fieldset disabled={busy}>
         <legend>Contact details</legend>
         <label>Your name
@@ -137,6 +162,11 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
         <p id="sponsor-contact-note">Used for Dodo receipts and sponsorship support if needed.</p>
       </fieldset>
       {error && !errorField && <p className="wf-checkout-error" role="alert">{error}</p>}
+      <ul className="wf-checkout-reassurance" aria-label="Checkout details">
+        <li>Goes live automatically within seconds of payment</li>
+        <li>Invoice &amp; tax receipt issued by Dodo Payments</li>
+        <li>{placement === "title" ? "One-time 3-month pass — no auto-renew" : "Cancel anytime in 1 click from your billing link"}</li>
+      </ul>
       <button type="submit" className="wf-checkout-submit" disabled={busy}>
         {busy ? "Opening checkout…" : "Continue to checkout"} <LinkArrow />
       </button>
