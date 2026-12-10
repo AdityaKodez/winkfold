@@ -424,6 +424,9 @@ html.dark .wf-nav {
   .wf-nav-star-hint-arrow { width: 42px; height: 34px; }
   .wf-nav-theme { width: 32px; height: 32px; border-radius: 9px; }
 }
+@media (min-width: 561px) and (max-width: 600px) {
+  .wf-nav-tab { padding: 0 8px; }
+}
 @media (max-width: 560px) {
   .wf-nav-links { display: none; }
   .wf-nav-menu-toggle { display: inline-grid; }

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { PALETTES, type PaletteName } from "@winkfold/avatars/core";
 import { buildZipHref } from "@/lib/avatar-api";
-import { avatarApiUrl, buildPlaygroundSnippet, DEFAULT_SETTINGS, type PlaygroundSettings } from "@/lib/playground";
+import { avatarApiUrl, buildPlaygroundSnippet, DEFAULT_SETTINGS, supportsPhoto, type PlaygroundSettings } from "@/lib/playground";
 import CodeBlock from "@/components/code-block";
 
 type Target = "react" | "rsc" | "js" | "html" | "url";
@@ -30,7 +30,9 @@ function Card({ title, children, onReset }: { title: string; children: ReactNode
 }
 
 export default function PlaygroundControls({ settings, items, isProfile, target, setTarget, update, updateMany, randomize, reset, share }: Props) {
-  const snippet = buildPlaygroundSnippet(settings, target);
+  const photoMode = settings.mode === "avatar" && Boolean(settings.photo.trim());
+  const activeTarget: Target = photoMode && !supportsPhoto(target) ? "react" : target;
+  const snippet = buildPlaygroundSnippet(settings, activeTarget);
   return <aside className="wf-play-controls" aria-label="Customize avatar">
     <div className="wf-play-controls-head"><span>Controls</span><div><button type="button" onClick={reset}>Reset</button><button type="button" onClick={share}>Share ↗</button></div></div>
     <div className="wf-play-control-list">
@@ -38,7 +40,7 @@ export default function PlaygroundControls({ settings, items, isProfile, target,
         <div className="wf-play-segment" role="group" aria-label="Preview mode"><button type="button" aria-pressed={settings.mode === "avatar"} data-active={settings.mode === "avatar"} onClick={() => { update("mode", "avatar"); setTarget("react"); }}>Single avatar</button><button type="button" aria-pressed={settings.mode === "group"} data-active={settings.mode === "group"} onClick={() => { update("mode", "group"); setTarget("react"); }}>Avatar group</button></div>
         {settings.mode === "avatar" ? <div className="wf-play-field"><label htmlFor="wf-play-name">Name</label><div className="wf-play-name-row"><input id="wf-play-name" value={settings.name} maxLength={120} onChange={(event) => update("name", event.target.value)} placeholder="Give them a name" /><button type="button" className="wf-play-button" onClick={randomize}>Randomize</button></div><small>Same name, same avatar.</small></div> : <Field label="Names" hint="Separate names with commas."><textarea value={settings.names} maxLength={500} rows={3} onChange={(event) => update("names", event.target.value)} /></Field>}
         <Field label="Collection"><select value={settings.variant} onChange={(event) => updateMany({ variant: event.target.value as PlaygroundSettings["variant"], avatar: "", reaction: "none" })}>{["all", "doodles", "blocks", "profiles", "bloom"].map((pack) => <option key={pack} value={pack}>{pack === "all" ? "All collections" : pack[0].toUpperCase() + pack.slice(1)}</option>)}</select></Field>
-        {settings.mode === "avatar" && <Field label="Character"><select value={settings.avatar} onChange={(event) => update("avatar", event.target.value)}><option value="">Based on name</option>{items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>}
+        {settings.mode === "avatar" && <Field label="Character"><select value={settings.avatar} onChange={(event) => updateMany({ avatar: event.target.value, reaction: "none" })}><option value="">Based on name</option>{items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>}
       </Card>
       <Card title="Shape & size" onReset={() => updateMany({ shape: DEFAULT_SETTINGS.shape, size: DEFAULT_SETTINGS.size, photo: DEFAULT_SETTINGS.photo, max: DEFAULT_SETTINGS.max, overlap: DEFAULT_SETTINGS.overlap, ringWidth: DEFAULT_SETTINGS.ringWidth })}>
         <div className="wf-play-field"><span>Shape</span><div className="wf-play-options" role="group" aria-label="Shape">{(["auto", "circle", "squircle", "square"] as const).map((shape) => <button key={shape} type="button" aria-pressed={settings.shape === shape} data-active={settings.shape === shape} onClick={() => update("shape", shape)}>{shape}</button>)}</div></div>
@@ -63,8 +65,9 @@ export default function PlaygroundControls({ settings, items, isProfile, target,
         {settings.mode === "avatar" && settings.reaction !== "none" && <p className="wf-play-note">PNG exports the neutral pose; reactions are available in SVG and code.</p>}
       </Card>
       <Card title="Use in your project">
-        <div className="wf-play-tabs" role="group" aria-label="Code format">{(["react", "rsc", ...(settings.mode === "avatar" ? ["js", "html", "url"] : [])] as Target[]).map((item) => <button key={item} type="button" aria-pressed={target === item} data-active={target === item} onClick={() => setTarget(item)}>{item === "js" ? "JavaScript" : item.toUpperCase()}</button>)}</div>
-        <CodeBlock code={target === "url" && typeof window !== "undefined" ? new URL(snippet, window.location.origin).toString() : snippet} language={target === "html" ? "html" : target === "js" ? "js" : target === "url" ? "bash" : "tsx"} />
+        <div className="wf-play-tabs" role="group" aria-label="Code format">{(["react", "rsc", ...(settings.mode === "avatar" ? ["js", "html", ...(photoMode ? [] : ["url"])] : [])] as Target[]).filter((item) => !photoMode || supportsPhoto(item)).map((item) => <button key={item} type="button" aria-pressed={activeTarget === item} data-active={activeTarget === item} onClick={() => setTarget(item)}>{item === "js" ? "JavaScript" : item.toUpperCase()}</button>)}</div>
+        <CodeBlock code={activeTarget === "url" && typeof window !== "undefined" ? new URL(snippet, window.location.origin).toString() : snippet} language={activeTarget === "html" ? "html" : activeTarget === "js" ? "js" : activeTarget === "url" ? "bash" : "tsx"} />
+        {photoMode && <p className="wf-play-note">JavaScript and URL output only generate avatars. Use React, server component or HTML code to show your photo.</p>}
         {settings.mode === "group" && <p className="wf-play-note">Groups are exported as React or server component code.</p>}
       </Card>
     </div>

@@ -42,13 +42,16 @@ export function settingsFromParams(params: URLSearchParams): PlaygroundSettings 
     palette: allowed(params.get("palette"), ["default", ...Object.keys(PALETTES) as PaletteName[]], "default"),
     colors: (params.get("colors") ?? "").slice(0, 200), background: (params.get("background") ?? "").slice(0, 40),
     motion: allowed(params.get("motion"), ["auto", "hover", "always", "off"] as const, "auto"),
-    interactive: params.get("interactive") !== "false",
+    interactive: !["false", "0"].includes((params.get("interactive") ?? "").trim().toLowerCase()),
     reaction: allowed(params.get("reaction"), ["none", "delight", "curious", "sleepy"] as const, "none"),
     photo: (params.get("photo") ?? "").slice(0, 500),
     size: number(params.get("size"), 256, 16, 512), names: (params.get("names") ?? DEFAULT_SETTINGS.names).slice(0, 500),
     max: number(params.get("max"), 5, 1, 12), overlap: number(params.get("overlap"), 18, 0, 60), ringWidth: number(params.get("ringWidth"), 2, 0, 8),
   };
 }
+
+export const MAX_CUSTOM_COLORS = 12;
+export const parseCustomColors = (value: string) => value.split(",").map((color) => color.trim()).filter(Boolean).slice(0, MAX_CUSTOM_COLORS);
 
 export function settingsParams(settings: PlaygroundSettings): URLSearchParams {
   const params = new URLSearchParams();
@@ -67,13 +70,15 @@ export function avatarApiUrl(settings: PlaygroundSettings, format: "svg" | "png"
   return `/api/avatar?${params}`;
 }
 
+export const supportsPhoto = (target: "react" | "rsc" | "js" | "html" | "url") => target !== "js" && target !== "url";
+
 export function buildPlaygroundSnippet(settings: PlaygroundSettings, target: "react" | "rsc" | "js" | "html" | "url"): string {
-  const colors = settings.colors.trim() ? settings.colors.split(",").map((c) => c.trim()).filter(Boolean) : settings.palette === "default" ? undefined : settings.palette;
+  const colors = settings.colors.trim() ? parseCustomColors(settings.colors) : settings.palette === "default" ? undefined : settings.palette;
   const options = { name: settings.name, variant: settings.variant, ...(settings.avatar && { avatar: settings.avatar }), size: settings.size, shape: settings.shape, ...(colors && { colors }), ...(settings.background && { background: settings.background }), motion: settings.motion, ...(settings.reaction !== "none" && { reaction: settings.reaction }) };
   const entries = Object.entries(options).map(([key, value]) => `${key}={${JSON.stringify(value)}}`).join(" ");
   if (settings.mode === "group") {
     const names = settings.names.split(",").map((name) => name.trim()).filter(Boolean).slice(0, 30);
-    return `import { AvatarGroup } from "@winkfold/avatars${target === "rsc" ? "/server" : ""}";\n\n<AvatarGroup names={${JSON.stringify(names)}} variant={${JSON.stringify(settings.variant)}} shape={${JSON.stringify(settings.shape)}}${colors ? ` colors={${JSON.stringify(colors)}}` : ""}${settings.background ? ` background={${JSON.stringify(settings.background)}}` : ""} size={${Math.min(settings.size, 100)}} max={${settings.max}} overlap={${settings.overlap}} ringWidth={${settings.ringWidth}} motion={${JSON.stringify(settings.motion)}}${settings.interactive && target === "react" ? " interactive" : ""} />`;
+    return `import { AvatarGroup } from "@winkfold/avatars${target === "rsc" ? "/server" : ""}";\n\n<AvatarGroup names={${JSON.stringify(names)}} variant={${JSON.stringify(settings.variant)}} shape={${JSON.stringify(settings.shape)}}${colors ? ` colors={${JSON.stringify(colors)}}` : ""}${settings.background ? ` background={${JSON.stringify(settings.background)}}` : ""} size={${settings.size}} max={${settings.max}} overlap={${settings.overlap}} ringWidth={${settings.ringWidth}} motion={${JSON.stringify(settings.motion)}}${settings.interactive && target === "react" ? " interactive" : ""} />`;
   }
   if (target === "react" || target === "rsc") return `import { Avatar } from "@winkfold/avatars${target === "rsc" ? "/server" : ""}";\n\n<Avatar ${entries}${settings.photo ? ` src={${JSON.stringify(settings.photo)}} alt={${JSON.stringify(settings.name)}}` : ""}${settings.interactive && target === "react" ? " interactive" : ""} />`;
   if (target === "js") return `import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg(${JSON.stringify(options, null, 2)});`;

@@ -9,6 +9,7 @@ html.dark .wf-play { --play-surface: #171719; --play-border: #303033; }
 .wf-play-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--play-accent); }
 .wf-play-stage { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 350px; padding: 14px; border: 1px solid var(--play-border); border-radius: 12px; background-color: var(--play-surface); background-image: radial-gradient(color-mix(in srgb, var(--muted-ink) 23%, transparent) .8px, transparent .8px); background-size: 20px 20px; }
 .wf-play-avatar-stage { display: flex; flex: 1; min-height: 200px; align-items: center; justify-content: center; overflow: hidden; }
+.wf-play-avatar-stage[data-mode="group"] { overflow-x: auto; justify-content: safe center; }
 .wf-play-avatar-stage svg { max-width: 100%; height: auto; filter: var(--piece-shadow); }
 .wf-play-stage-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .wf-play-zoom-value, .wf-play-zoom { border: 1px solid var(--play-border); background: var(--paper); color: var(--ink); }
@@ -83,6 +84,7 @@ html.dark .wf-play { --play-surface: #171719; --play-border: #303033; }
 }
 @media (min-width: 901px) and (min-height: 600px) {
   html:has(.wf-play), body:has(.wf-play) { height: 100%; overflow: hidden; scrollbar-gutter: auto; }
+  /* Keep in sync with --nav-height in components/site-nav.css (58px on desktop). */
   .wf-play { height: calc(100dvh - 58px); }
   .wf-play-layout { height: 100%; }
   .wf-play-preview { min-height: 0; }

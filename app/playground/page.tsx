@@ -13,5 +13,5 @@ export default async function PlaygroundPage({ searchParams }: { searchParams: P
   const query = await searchParams;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) if (typeof value === "string") params.set(key, value);
-  return <Playground initialSettings={settingsFromParams(params)} />;
+  return <Playground key={params.toString()} initialSettings={settingsFromParams(params)} />;
 }
