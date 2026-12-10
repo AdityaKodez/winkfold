@@ -18,8 +18,9 @@ export interface AvatarGroupProps extends Omit<StaticAvatarGroupProps, "embedSty
 const MEMBER_STYLES =
   `[data-wf-member]:focus-within{z-index:1}` +
   `[data-wf-member]>svg:focus-visible{outline:2px solid currentColor;outline-offset:3px}` +
-  `@media(hover:hover){[data-wf-member]:hover{z-index:1}}` +
-  `@media(hover:hover)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 140ms ease-out}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}`;
+  `@media(hover:hover)and (pointer:fine){[data-wf-member]:hover{z-index:1}}` +
+  `@media(hover:hover)and (pointer:fine)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 160ms cubic-bezier(.23,1,.32,1)}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}` +
+  `@media(prefers-reduced-motion:no-preference){[data-wf-overflow-panel]{transform-origin:top right;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 170ms cubic-bezier(.23,1,.32,1)}@starting-style{[data-wf-overflow-panel]:not([hidden]){opacity:0;transform:translateY(-4px) scale(.96)}}[data-wf-overflow-btn]{transition:transform 160ms cubic-bezier(.23,1,.32,1)}[data-wf-overflow-btn]:active{transform:scale(.97);transition-duration:90ms}}`;
 
 const PANEL_STYLE: CSSProperties = {
   position: "absolute",
@@ -92,6 +93,7 @@ function OverflowDisclosure({
         type="button"
         style={triggerStyle}
         data-wf-overflow="true"
+        data-wf-overflow-btn="true"
         aria-label={`${count} more members`}
         aria-expanded={open}
         aria-controls={panelId}
@@ -99,7 +101,7 @@ function OverflowDisclosure({
       >
         +{count}
       </button>
-      <ul id={panelId} hidden={!open} aria-label="More members" tabIndex={open ? 0 : undefined} style={PANEL_STYLE}>
+      <ul id={panelId} hidden={!open} data-wf-overflow-panel="true" aria-label="More members" tabIndex={open ? 0 : undefined} style={PANEL_STYLE}>
         {overflowLabels.map((label, idx) => (
           <li key={overflowKeys[idx]} style={{ paddingBlock: 2 }}>
             {label}

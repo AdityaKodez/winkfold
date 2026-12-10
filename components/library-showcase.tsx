@@ -431,10 +431,27 @@ export default function LibraryShowcase({
   const [locatedId, setLocatedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
   const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [palettePhase, setPalettePhase] = useState<"closed" | "open" | "closing">("closed");
+  const paletteOpen = palettePhase === "open";
   const dockRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
   const locateTimerRef = useRef<number | undefined>(undefined);
+  const paletteCloseTimerRef = useRef<number | undefined>(undefined);
+
+  const openPalette = useCallback(() => {
+    window.clearTimeout(paletteCloseTimerRef.current);
+    setPalettePhase("open");
+  }, []);
+
+  const closePalette = useCallback((instant = false) => {
+    window.clearTimeout(paletteCloseTimerRef.current);
+    if (instant) {
+      setPalettePhase("closed");
+      return;
+    }
+    setPalettePhase((curr) => (curr === "open" ? "closing" : curr));
+    paletteCloseTimerRef.current = window.setTimeout(() => setPalettePhase("closed"), 130);
+  }, []);
 
   useEffect(() => {
     if (!window.location.search) return;
@@ -454,21 +471,22 @@ export default function LibraryShowcase({
   useEffect(() => () => {
     window.clearTimeout(copyTimerRef.current);
     window.clearTimeout(locateTimerRef.current);
+    window.clearTimeout(paletteCloseTimerRef.current);
   }, []);
 
   useEffect(() => {
     if (!paletteOpen) return;
     const onPointer = (e: PointerEvent) => {
-      if (!(e.target instanceof Node && dockRef.current?.contains(e.target))) setPaletteOpen(false);
+      if (!(e.target instanceof Node && dockRef.current?.contains(e.target))) closePalette();
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPaletteOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closePalette(true); };
     document.addEventListener("pointerdown", onPointer, true);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("pointerdown", onPointer, true);
       document.removeEventListener("keydown", onKey);
     };
-  }, [paletteOpen]);
+  }, [paletteOpen, closePalette]);
 
   const handleCopySnippet = useCallback(async (id: string, snippet: string) => {
     try {
@@ -494,10 +512,10 @@ export default function LibraryShowcase({
   }, [reducedMotion]);
 
   const openInspector = useCallback((target: InspectorTarget) => {
-    setPaletteOpen(false);
+    closePalette(true);
     setHasOpenedInspector(true);
     setInspected(target);
-  }, []);
+  }, [closePalette]);
   const closeInspector = useCallback(() => setInspected(null), []);
 
   const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === shape));
@@ -570,8 +588,8 @@ export default function LibraryShowcase({
 
       <div className="wf-lib-shape-dock-wrap">
         <div ref={dockRef} className="wf-lib-dock-anchor">
-          {paletteOpen && (
-            <div className="wf-lib-palette-popover" role="radiogroup" aria-label="Color palette">
+          {palettePhase !== "closed" && (
+            <div className="wf-lib-palette-popover" data-closing={palettePhase === "closing" ? "true" : undefined} role="radiogroup" aria-label="Color palette">
               <div className="wf-lib-palette-popover-card">
                 <div className="wf-lib-palette-grid">
                   {PALETTE_OPTIONS.map((option) => {
@@ -632,7 +650,7 @@ export default function LibraryShowcase({
               aria-label={`Color palette: ${activePaletteMeta.label}`}
               title="Switch color palette"
               data-open={paletteOpen ? "true" : undefined}
-              onClick={() => setPaletteOpen((o) => !o)}
+              onClick={() => (paletteOpen ? closePalette() : openPalette())}
             >
               <span className="wf-lib-palette-dots" aria-hidden="true">
                 {activePaletteMeta.swatches.slice(0, 3).map((hex) => <span key={hex} style={{ background: hex }} />)}

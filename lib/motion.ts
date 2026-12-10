@@ -25,22 +25,37 @@ export const useReducedMotion = () => useMediaQuery(REDUCED_MOTION_QUERY);
 export function useFlipIndicator(dep: unknown, reducedMotion: boolean) {
   const pillRef = useRef<HTMLSpanElement>(null);
   const prevRef = useRef<{ left: number; width: number } | null>(null);
+  const animRef = useRef<Animation | null>(null);
 
   useLayoutEffect(() => {
     const pill = pillRef.current;
-    if (!pill) { prevRef.current = null; return; }
+    if (!pill) {
+      animRef.current?.cancel();
+      animRef.current = null;
+      prevRef.current = null;
+      return;
+    }
+    const visualPrev = animRef.current ? pill.getBoundingClientRect() : null;
+    animRef.current?.cancel();
+    animRef.current = null;
+
     const rect = pill.getBoundingClientRect();
-    const prev = prevRef.current;
+    const prev = visualPrev && visualPrev.width > 0
+      ? { left: visualPrev.left, width: visualPrev.width }
+      : prevRef.current;
     prevRef.current = { left: rect.left, width: rect.width };
     if (!prev || reducedMotion || rect.width <= 0) return;
     const dx = prev.left - rect.left;
     const sx = prev.width / rect.width;
     if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
     pill.style.transformOrigin = "left center";
-    pill.animate(
+    const anim = pill.animate(
       [{ transform: `translateX(${dx}px) scaleX(${sx})` }, { transform: "translateX(0) scaleX(1)" }],
-      { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+      { duration: 200, easing: "cubic-bezier(0.77, 0, 0.175, 1)" }
     );
+    animRef.current = anim;
+    anim.onfinish = () => { if (animRef.current === anim) animRef.current = null; };
+    anim.oncancel = () => { if (animRef.current === anim) animRef.current = null; };
   }, [dep, reducedMotion]);
 
   return pillRef;

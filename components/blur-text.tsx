@@ -15,7 +15,7 @@ export function BlurText({ text, delay = 0, stagger = 0.055, className }: { text
 }
 
 export function BlurReveal({
-  children, delay = 0, y = 10, blur = 8, duration = 0.44, className = "", inline = false,
+  children, delay = 0, y = 10, blur = 7, duration = 0.38, className = "", inline = false,
 }: {
   children: ReactNode; delay?: number; y?: number; blur?: number; duration?: number; className?: string; inline?: boolean;
 }) {
