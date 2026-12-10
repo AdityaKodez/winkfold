@@ -485,6 +485,55 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
   handle.update({ embedStyles: true, nonce: "mount-nonce" });
   assert.ok(host.innerHTML.includes('<style nonce="mount-nonce">'), "mountAvatar nonce must attach to <style>");
   handle.destroy();
+
+  // Interactive Pixels web mount: verify pointermove/pointerleave tracking and click/keyboard pop handlers fire
+  const listeners = new Map();
+  const attrs = new Map();
+  const cssVars = new Map();
+  const prevWindow = globalThis.window;
+  globalThis.window = {
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    requestAnimationFrame: (fn) => { fn(); return 1; },
+    cancelAnimationFrame: () => {},
+  };
+  try {
+    const fakeSvg = {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+      hasAttribute: (k) => attrs.has(k),
+      setAttribute: (k, v) => attrs.set(k, v),
+      removeAttribute: (k) => attrs.delete(k),
+      style: { setProperty: (k, v) => cssVars.set(k, v) },
+      addEventListener: (type, fn) => listeners.set(type, fn),
+      removeEventListener: (type) => listeners.delete(type),
+    };
+    const pixelHost = { innerHTML: "", querySelector: (sel) => (sel === "svg" ? fakeSvg : null) };
+    const pixelHandle = mountAvatar(pixelHost, { avatar: "pixels/sprout", interactive: true });
+    assert.ok(listeners.has("pointermove") && listeners.has("click") && listeners.has("keydown"));
+    listeners.get("pointermove")({ clientX: 90, clientY: 25 });
+    assert.equal(attrs.get("data-wf-tracking"), "true", "Interactive Pixels pointermove must enable tracking");
+    assert.notEqual(cssVars.get("--wf-shift-x"), "0px", "Interactive Pixels pointermove must set --wf-shift-x");
+    assert.notEqual(cssVars.get("--wf-tilt"), "0deg", "Interactive Pixels pointermove must set --wf-tilt");
+    listeners.get("pointerleave")();
+    assert.equal(attrs.has("data-wf-tracking"), false, "Interactive Pixels pointerleave must clear tracking");
+    assert.equal(cssVars.get("--wf-shift-x"), "0px");
+    assert.equal(cssVars.get("--wf-tilt"), "0deg");
+    listeners.get("click")();
+    assert.equal(attrs.get("data-wf-pop"), "true", "Interactive Pixels click must trigger pop");
+    attrs.delete("data-wf-pop");
+    let prevented = false;
+    listeners.get("keydown")({ key: "Enter", repeat: false, preventDefault: () => { prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(attrs.get("data-wf-pop"), "true", "Interactive Pixels Enter key must trigger pop");
+    attrs.delete("data-wf-pop");
+    listeners.get("keyup")({ key: " ", preventDefault: () => {} });
+    assert.equal(attrs.get("data-wf-pop"), "true", "Interactive Pixels Space keyup must trigger pop");
+    pixelHandle.destroy();
+    assert.equal(listeners.size, 0, "destroy() must clean up Pixels event listeners");
+  } finally {
+    if (prevWindow === undefined) delete globalThis.window;
+    else globalThis.window = prevWindow;
+  }
 }
 
 // 15. Gzipped bundle-size budgets

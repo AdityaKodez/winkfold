@@ -132,6 +132,7 @@ import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
 import { DoodlesAvatar, DoodlesAvatarGroup } from "@winkfold/avatars/doodles";
 import { ProfilesAvatar, ProfilesAvatarGroup } from "@winkfold/avatars/profiles";
 import { BloomAvatar, BloomAvatarGroup } from "@winkfold/avatars/bloom";
+import { PixelsAvatar, PixelsAvatarGroup } from "@winkfold/avatars/pixels";
 import { Avatar } from "@winkfold/avatars/server";
 import { defineWinkfoldAvatar, mountAvatar } from "@winkfold/avatars/web";
 import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";

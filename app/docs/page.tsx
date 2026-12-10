@@ -47,7 +47,7 @@ export function UserAvatar({ name }: { name: string }) {
     <Avatar
       name={name}
       size={40}
-      variant="blocks" // "all" | "doodles" | "blocks" | "profiles" | "bloom"
+      variant="blocks" // "all" | "doodles" | "blocks" | "profiles" | "bloom" | "pixels"
       colors="boring"  // classic palette or custom hex array
       square={false}   // maps to shape="circle"
     />
@@ -238,7 +238,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Variant</h3><span className="wf-docs-prop-default">default &quot;all&quot;</span></div>
-              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, or <code>bloom</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
+              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, or <code>pixels</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
               <CodeBlock language="tsx" code={'<Avatar name="Alice Paul" variant="blocks" />'} compact />
               <div className="wf-docs-preview-row">
                 {VARIANTS.map((v) => (

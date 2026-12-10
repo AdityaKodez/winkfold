@@ -53,10 +53,9 @@ const pieces = [
   "blocks/cheeky-bleb", "doodles/starry-grin", "profiles/flower-bob",
   "pixels/sprout", "blocks/zen-bliss", "bloom/wink", "profiles/yellow-bow",
   "blocks/ecstatic-pop", "doodles/beaming", "profiles/tabby-cat",
-  "pixels/beret", "bloom/chuckle", "doodles/sparkling", "profiles/floppy-dog", "blocks/manic-glee",
+  "pixels/beret", "bloom/chuckle", "doodles/sparkling", "profiles/floppy-dog",
   "doodles/sunglasses", "profiles/blue-boater", "pixels/noodle", "blocks/bright-eyed",
-  "doodles/tongue-out", "profiles/round-frames", "doodles/winking",
-  "blocks/wink-swagger",
+  "doodles/tongue-out", "profiles/round-frames",
 ].map(face);
 
 const packs = ["doodles", "blocks", "profiles", "bloom", "pixels"].map((pack) => catalog.filter((a) => a.pack === pack));

@@ -65,7 +65,7 @@ function attachAvatarInteractions(
   onReaction?: (reaction: ProfileReaction) => void
 ): () => void {
   if (!interactive) return () => {};
-  const tracks = pack === "blocks" || pack === "doodles" || pack === "bloom";
+  const tracks = pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "pixels";
   let reactionTimer: number | undefined;
   let reactionRaf: number | undefined;
   let popTimer: number | undefined;

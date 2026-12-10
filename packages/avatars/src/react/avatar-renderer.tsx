@@ -76,7 +76,7 @@ function useAvatarInteractions({
   const cycleIndexRef = useRef(0);
   const [localReaction, setLocalReaction] = useState<ProfileReaction | null>(null);
 
-  const tracksPointer = interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom");
+  const tracksPointer = interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "pixels");
 
   useEffect(() => () => {
     window.clearTimeout(reactionTimerRef.current);

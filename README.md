@@ -13,6 +13,8 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&shape=circle&format=png&size=72" alt="Pixels Sprout" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/beret&shape=circle&format=png&size=72" alt="Pixels Beret" width="56" height="56" />
 </p>
 
 [Live Demo](https://winkfold.akoder.xyz) · [Documentation](https://winkfold.akoder.xyz/docs) · [Avatar Library](https://winkfold.akoder.xyz/library) · [Sponsor](https://winkfold.akoder.xyz/sponsor) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
@@ -24,7 +26,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 - **96 handcrafted characters** across five packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, and **Pixels**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
-- **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
+- **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles`, `bloom`, and `pixels`, with full keyboard navigation and `prefers-reduced-motion` support.
 - **Zero runtime dependencies** — works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge runtimes.
 - **Tree-shakeable & CSP-safe** — import only the pack you use, render with 0 KB of client JS via `/server`, or load static CSS from `@winkfold/avatars/styles.css`.
 
@@ -88,8 +90,9 @@ When `src` is provided, `<Avatar />` renders the user's photo and falls back aut
 | **Blocks** | 26 | Bold geometric characters | Cursor eye-tracking & click pop | `@winkfold/avatars/blocks` |
 | **Profiles** | 32 | Illustrated portraits | Hover, click & keyboard reactions (`delight`, `curious`, `sleepy`) | `@winkfold/avatars/profiles` |
 | **Bloom** | 8 | Hand-painted gradient characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/bloom` |
+| **Pixels** | 10 | Chunky crisp-edge pixel-art characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/pixels` |
 
-> `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
+> `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or `variant="pixels"` (or import from `@winkfold/avatars/bloom` / `@winkfold/avatars/pixels`) to use opt-in packs.
 
 ---
 
@@ -121,7 +124,7 @@ export function TeamStrip() {
 }
 ```
 
-Pack-specific stylesheets are also available at `@winkfold/avatars/styles/blocks.css`, `doodles.css`, `profiles.css`, and `bloom.css`.
+Pack-specific stylesheets are also available at `@winkfold/avatars/styles/blocks.css`, `doodles.css`, `profiles.css`, `bloom.css`, and `pixels.css`.
 
 ### Web Components & Framework-Agnostic DOM
 
@@ -191,11 +194,12 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/blocks` | `BlocksAvatar`, `BlocksAvatarGroup`, `renderBlocksSvg`, `renderBlocksDataUri`, `resolveBlocksAvatar` |
 | `@winkfold/avatars/profiles` | `ProfilesAvatar`, `ProfilesAvatarGroup`, `renderProfilesSvg`, `renderProfilesDataUri`, `resolveProfilesAvatar` |
 | `@winkfold/avatars/bloom` | `BloomAvatar`, `BloomAvatarGroup`, `renderBloomSvg`, `renderBloomDataUri`, `resolveBloomAvatar` |
+| `@winkfold/avatars/pixels` | `PixelsAvatar`, `PixelsAvatarGroup`, `renderPixelsSvg`, `renderPixelsDataUri`, `resolvePixelsAvatar` |
 | `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 86 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 96 avatars |
 
 ---
 
@@ -208,7 +212,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
-| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | `"all"` | Selects a character pack. |
+| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "pixels"` | `"all"` | Selects a character pack. |
 | `avatar` | `AvatarId \| string` | — | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
 | `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
@@ -254,7 +258,7 @@ Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
 
 ## Migrating from `boring-avatars`
 
-Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, or `all`):
+Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `pixels`, or `all`):
 
 ```diff
 - import Avatar from "boring-avatars";
@@ -356,7 +360,7 @@ Before `dev` and `build`, `scripts/prepare-art.mjs` compiles the SVG sources, bu
 
 The checkout form at `/sponsor/checkout/[placement]` sends buyers to Dodo's hosted checkout:
 - **Title Sponsor:** $49 USD one-time pass for 3 calendar months (no auto-renew), displayed in the home hero, `/docs` & `/library` headers (with tagline), and `/sponsor`.
-- **Pack Sponsors (Doodles, Blocks, Profiles, Bloom):** $9 USD monthly subscription per pack, displayed in the 4-pack preview grid on `/library`, on a featured card (with tagline) and beside the pack heading, and in the `/docs` subpaths list.
+- **Pack Sponsors (Doodles, Blocks, Profiles, Bloom, Pixels):** $9 USD monthly subscription per pack, displayed in the 5-pack preview grid on `/library`, on a featured card (with tagline) and beside the pack heading, and in the `/docs` subpaths list.
 
 Setup steps:
 1. Configure server environment variables from `.env.example`. The listed product IDs are for Dodo Live mode. For test deployments, set `DODO_PAYMENTS_MODE=test` with test product IDs, a test API key, and a test webhook signing key, and set `SPONSOR_SITE_URL` to the site origin.
@@ -378,7 +382,7 @@ Open placements are never locked during checkout — the first confirmed payment
 
 ## Artwork Provenance & Licensing
 
-All source code and all 86 bundled SVG avatars across **Doodles** (20), **Blocks** (26), **Profiles** (32), and **Bloom** (8) were created specifically for Winkfold and are copyright Aditya (`adityakodez`).
+All source code and all 96 bundled SVG avatars across **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), and **Pixels** (10) were created specifically for Winkfold and are copyright Aditya (`adityakodez`).
 
 - **Same MIT grant for code and art:** Both the library code and every bundled SVG asset are licensed under the [MIT License](./LICENSE) (see also [NOTICE](./NOTICE)), permitting commercial and open-source redistribution with no separate artwork attribution requirement beyond the MIT notice.
 - **Original assets:** The `emonji-svg e01`–`e26` class names in the Blocks SVG sources are internal Winkfold CSS animation hooks, not derived from an upstream emoji or icon set. No third-party or CC-licensed artwork packs are redistributed.
