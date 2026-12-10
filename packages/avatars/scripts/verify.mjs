@@ -264,6 +264,48 @@ for (const [label, Comp] of [
   assert.ok(html.includes("+1"), `Missing overflow badge for ${label} group`);
 }
 
+// 11b. Strict CSP: interactive *AvatarGroup respects embedStyles=false and forwards nonce
+for (const [label, Comp] of [
+  ["all", AvatarGroup],
+  ["blocks", BlocksAvatarGroup],
+  ["doodles", DoodlesAvatarGroup],
+  ["profiles", ProfilesAvatarGroup],
+  ["bloom", BloomAvatarGroup],
+]) {
+  const noStyleHtml = renderToStaticMarkup(
+    React.createElement(Comp, {
+      names: ["Ada", "Grace", "Alan"],
+      max: 2,
+      size: 32,
+      interactive: true,
+      embedStyles: false,
+      nonce: "csp-test-nonce",
+    })
+  );
+  assert.ok(!noStyleHtml.includes("<style"), `${label} interactive group with embedStyles=false must emit zero <style> tags`);
+
+  const inlineStyleHtml = renderToStaticMarkup(
+    React.createElement(Comp, {
+      names: ["Ada", "Grace"],
+      size: 32,
+      interactive: true,
+      embedStyles: "inline",
+      nonce: 'csp-"nonce"',
+    })
+  );
+  assert.ok(inlineStyleHtml.includes('<style nonce="csp-&quot;nonce&quot;">'), `${label} interactive group must escape and attach nonce to <style>`);
+  assert.ok(inlineStyleHtml.includes("[data-wf-member]"), `${label} interactive group inline style must include group member rules`);
+}
+
+const nonceAvatarHtml = renderToStaticMarkup(
+  React.createElement(Avatar, {
+    name: "Maria Mitchell",
+    variant: "blocks",
+    nonce: "avatar-nonce-123",
+  })
+);
+assert.ok(nonceAvatarHtml.includes('<style nonce="avatar-nonce-123">'), "Avatar must attach nonce to SSR <style>");
+
 // 12. True RSC / Server Component entrypoint (no "use client" directive)
 const serverSource = readFileSync(new URL("../dist/server.js", import.meta.url), "utf8");
 assert.ok(!serverSource.includes('"use client"'), "server.js must not contain 'use client'");
@@ -292,6 +334,13 @@ assert.ok(serverGroupHtml.includes('data-wf-group="true"'));
 assert.ok(serverGroupHtml.includes("+1"));
 assert.ok(renderToStaticMarkup(React.createElement(ServerBlocksAvatar, { name: "Ada" })).includes('data-wf-pack="blocks"'));
 assert.ok(renderToStaticMarkup(React.createElement(ServerBlocksAvatarGroup, { names: ["Ada", "Grace"] })).includes('data-wf-pack="blocks"'));
+const serverNonceHtml = renderToStaticMarkup(
+  React.createElement(ServerAvatarGroup, {
+    names: ["Ada", "Grace"],
+    nonce: "rsc-nonce-42",
+  })
+);
+assert.ok(serverNonceHtml.includes('<style nonce="rsc-nonce-42">'), "ServerAvatarGroup must forward nonce to child <style>");
 
 // 13. Exported CSS stylesheets & buildAvatarStylesheet()
 const distStyles = readFileSync(new URL("../dist/styles.css", import.meta.url), "utf8");
@@ -300,6 +349,11 @@ assert.ok(distStyles.includes('[data-wf-id="profiles/blue-boater"]'));
 assert.ok(distStyles.includes('[data-wf-id="bloom/chuckle"]'));
 assert.ok(distStyles.includes('@keyframes wf-avatar-pop'));
 assert.ok(distStyles.includes(':focus-visible'));
+assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include interactive group member styles");
+for (const pack of ["blocks", "doodles", "profiles", "bloom"]) {
+  const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
+  assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
+}
 assert.ok(buildAvatarStylesheet(BLOCKS_AVATARS).includes('[data-wf-pack="blocks"]'));
 
 // 14. Web Component SSR-safe exports

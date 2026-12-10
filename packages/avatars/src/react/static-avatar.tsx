@@ -11,6 +11,7 @@ export interface StaticAvatarProps
   alt?: string;
   imgProps?: Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height">;
   embedStyles?: boolean;
+  nonce?: string;
 }
 
 export interface StaticAvatarGroupItem {
@@ -34,6 +35,7 @@ export interface StaticAvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   motion?: AvatarMotion;
   background?: string;
   embedStyles?: boolean;
+  nonce?: string;
   ringColor?: string;
   ringWidth?: number;
 }
@@ -47,7 +49,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
     const {
       name, variant, avatar, size = 40, colors, shape, square,
       motion = "auto", reaction, background, title = false, embedStyles = true,
-      src, alt, imgProps, className, style, ...svgProps
+      nonce, src, alt, imgProps, className, style, ...svgProps
     } = props as StaticAvatarProps;
 
     const reactId = useId();
@@ -86,7 +88,8 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
       embedStyles
     );
     const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-    const styleTag = built.css ? `<style>${built.css}</style>` : "";
+    const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
+    const styleTag = built.css ? `<style${nonceAttr}>${built.css}</style>` : "";
 
     return (
       <svg
@@ -119,7 +122,7 @@ export function createStaticAvatarGroupComponent(
 ) {
   function StaticAvatarGroup({
     names, max = 5, size = 36, overlap, variant, colors, shape = "circle",
-    motion = "hover", background, embedStyles = true, ringColor = "var(--wf-ring, Canvas)",
+    motion = "hover", background, embedStyles = true, nonce, ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2, className, style, ...rest
   }: StaticAvatarGroupProps) {
     const visible = names.slice(0, Math.max(1, max));
@@ -143,6 +146,7 @@ export function createStaticAvatarGroupComponent(
                 motion={motion}
                 background={background}
                 embedStyles={embedStyles}
+                nonce={nonce}
                 src={item.src}
                 alt={item.alt}
                 title={item.title ?? item.name}

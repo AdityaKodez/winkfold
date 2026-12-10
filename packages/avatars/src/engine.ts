@@ -63,6 +63,12 @@ export interface AvatarStylesheetOptions {
   profileReactionCss?: string;
 }
 
+export const GROUP_MEMBER_STYLES =
+  `[data-wf-member]:focus-within{z-index:1}` +
+  `[data-wf-member]>svg:focus-visible{outline:2px solid currentColor;outline-offset:3px}` +
+  `@media(hover:hover){[data-wf-member]:hover{z-index:1}}` +
+  `@media(hover:hover)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 140ms ease-out}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}`;
+
 export const REACTION_CYCLE: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 export const REACTION_DURATIONS_MS: Record<ProfileReaction, number> = {
   delight: 1020,
@@ -389,6 +395,7 @@ export function buildAvatarStylesheet(
 
   if (interactive) {
     parts.push(`[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
+    parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
     if (packs.has("doodles") || packs.has("bloom")) {
       const sel = packs.has("doodles") && packs.has("bloom")

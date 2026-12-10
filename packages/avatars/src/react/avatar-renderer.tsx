@@ -43,6 +43,7 @@ export interface AvatarProps
   onImageError?: (event: SyntheticEvent<HTMLImageElement>) => void;
   onReaction?: (reaction: ProfileReaction) => void;
   embedStyles?: boolean | "inline";
+  nonce?: string;
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
@@ -60,7 +61,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const {
       name, variant, avatar, size = 40, colors, shape, square,
       motion = "auto", interactive = false, reaction, background, title = false,
-      embedStyles = true, src, alt, imgProps, onImageError, onReaction,
+      embedStyles = true, nonce, src, alt, imgProps, onImageError, onReaction,
       className, style, onPointerMove, onPointerEnter, onPointerLeave,
       onClick, onKeyDown, onKeyUp, ...svgProps
     } = props as AvatarProps;
@@ -101,15 +102,17 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     useDeduplicatedAvatarStyle(
       !showImage && embedStyles === true && isHydrated && Boolean(built.css),
       `${built.resolved.id}|${motion}|${interactive ? 1 : 0}|${needsReactionCss ? 1 : 0}`,
-      built.css
+      built.css,
+      nonce
     );
 
     const inlineCss = embedStyles === "inline" || (embedStyles === true && !isHydrated) ? built.css : "";
     const innerHtml = useMemo(() => {
       const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-      const styleTag = inlineCss ? `<style>${inlineCss}</style>` : "";
+      const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
+      const styleTag = inlineCss ? `<style${nonceAttr}>${inlineCss}</style>` : "";
       return { __html: `${titleTag}${styleTag}${built.innerMarkup}` };
-    }, [built.titleText, inlineCss, built.innerMarkup]);
+    }, [built.titleText, inlineCss, nonce, built.innerMarkup]);
 
     useEffect(() => () => {
       window.clearTimeout(reactionTimerRef.current);
