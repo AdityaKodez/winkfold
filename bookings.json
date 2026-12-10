@@ -1,11 +1,15 @@
 {
   "live/title": {
-    "id": "f54028e9-573b-421c-9886-dcbd51ab57af",
-    "attempt": "cac2e90f-7927-4b2e-ae40-4519aaf1f820",
-    "state": "pending",
-    "checkoutUrl": "https://checkout.dodopayments.com/session/cks_0NtZK1Zbkp52wYYsveL23",
-    "sessionId": "cks_0NtZK1Zbkp52wYYsveL23",
-    "expiresAt": 1796733744892
+    "id": "8245967b-bf6a-4200-bdee-4d2d9cf69191",
+    "state": "paid",
+    "dodoId": "pay_0NtmCwxWyIDhBblttRFlL",
+    "company": "Openinary",
+    "website": "https://openinary.dev/?utm_source=winkfold&utm_medium=sponsor",
+    "tagline": "The open-source Cloudinary alternative",
+    "logoPath": "logos/8245967b-bf6a-4200-bdee-4d2d9cf69191.png",
+    "lastEventAt": 1796899434057,
+    "paidAt": 1796899434721,
+    "endsAt": 1804675434721
   },
   "live/doodles": {
     "id": "3b8fb091-713c-4ff3-b197-9b5f3cc91f1f",
