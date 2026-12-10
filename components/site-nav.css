@@ -1,5 +1,7 @@
+/* Shared with pages that size themselves against the desktop header (e.g. /playground). */
+:root { --wf-nav-height-desktop: 58px; }
 .wf-nav {
-  --nav-height: 58px;
+  --nav-height: var(--wf-nav-height-desktop);
   --nav-tab-active-bg: #efefed;
   --nav-tab-active-ring: rgb(37 35 36 / 0.045);
   --nav-hover-bg: rgb(37 35 36 / 0.05);

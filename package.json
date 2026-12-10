@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "test:package": "npm --workspace=@winkfold/avatars test",
     "test:e2e": "node scripts/verify-library-session.mjs",
-    "test": "npm run test:package && npm run test:e2e"
+    "test:playground": "node scripts/verify-playground.mjs",
+    "test": "npm run test:package && npm run test:playground && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/quicksand": "5.3.0",

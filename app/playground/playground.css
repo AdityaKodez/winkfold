@@ -84,8 +84,7 @@ html.dark .wf-play { --play-surface: #171719; --play-border: #303033; }
 }
 @media (min-width: 901px) and (min-height: 600px) {
   html:has(.wf-play), body:has(.wf-play) { height: 100%; overflow: hidden; scrollbar-gutter: auto; }
-  /* Keep in sync with --nav-height in components/site-nav.css (58px on desktop). */
-  .wf-play { height: calc(100dvh - 58px); }
+  .wf-play { height: calc(100dvh - var(--wf-nav-height-desktop, 58px)); }
   .wf-play-layout { height: 100%; }
   .wf-play-preview { min-height: 0; }
   .wf-play-stage { min-height: 0; }
