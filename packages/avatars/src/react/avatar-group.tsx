@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 
 import { GROUP_MEMBER_STYLES } from "../engine.js";
 import type { CompiledAvatar } from "../generated/types.js";
 import type { createAvatarComponent } from "./avatar-renderer.js";
+import { useWinkfoldConfig } from "./config.js";
 import { buildGroupLayout, buildStableKeys } from "./shared.js";
 import type { StaticAvatarGroupItem, StaticAvatarGroupProps } from "./static-avatar.js";
 import { useDeduplicatedAvatarStyle, useIsHydrated } from "./style-registry.js";
@@ -114,18 +115,21 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
 ) {
   function AvatarGroup({
     names, max = 5, size = 36, overlap, variant, colors, shape = "circle",
-    motion = "hover", background, embedStyles = true, nonce, interactive = false,
+    motion = "hover", background, embedStyles, nonce, interactive = false,
     onMemberClick, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
     className, style, ...rest
   }: P) {
+    const config = useWinkfoldConfig();
+    const resolvedEmbedStyles = embedStyles ?? config.embedStyles ?? true;
+    const resolvedNonce = nonce ?? config.nonce;
     const hydrated = useIsHydrated();
     useDeduplicatedAvatarStyle(
-      interactive && embedStyles === true && hydrated,
+      interactive && resolvedEmbedStyles === true && hydrated,
       "wf-group-member",
       GROUP_MEMBER_STYLES,
-      nonce
+      resolvedNonce
     );
-    const emitInlineGroupStyle = interactive && (embedStyles === "inline" || (embedStyles === true && !hydrated));
+    const emitInlineGroupStyle = interactive && (resolvedEmbedStyles === "inline" || (resolvedEmbedStyles === true && !hydrated));
     const visible = useMemo(
       () => names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry)),
       [names, max]
@@ -144,7 +148,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
 
     return (
       <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
-        {emitInlineGroupStyle && <style nonce={nonce}>{GROUP_MEMBER_STYLES}</style>}
+        {emitInlineGroupStyle && <style nonce={resolvedNonce}>{GROUP_MEMBER_STYLES}</style>}
         {visible.map((item, index) => (
           <span
             key={visibleKeys[index]}
@@ -161,8 +165,8 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
               shape={shape}
               motion={motion}
               background={background}
-              embedStyles={embedStyles}
-              nonce={nonce}
+              embedStyles={resolvedEmbedStyles}
+              nonce={resolvedNonce}
               src={item.src}
               alt={item.alt}
               interactive={interactive}

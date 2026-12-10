@@ -22,6 +22,7 @@ const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"
 export interface WebAvatarOptions extends Omit<AvatarBaseOptions, "idPrefix"> {
   src?: string | null;
   alt?: string;
+  embedStyles?: boolean;
   onReaction?: (reaction: ProfileReaction) => void;
 }
 
@@ -153,13 +154,16 @@ function renderIntoContainer(
   const resolvedShape = resolveShape(options.shape, options.square);
   const sizeCss = typeof size === "number" ? `${size}px` : size;
 
+  const embedStyles = options.embedStyles ?? true;
+  const nonceAttr = options.nonce ? ` nonce="${escapeXml(options.nonce)}"` : "";
+
   const renderSvg = () => {
     const motion: AvatarMotion = options.motion ?? "auto";
     const built = buildAvatarSvg(
       ALL_AVATARS,
       { ...options, size, motion, interactive, reaction: interactive || options.reaction ? (options.reaction ?? "delight") : null, idPrefix: instanceToken },
       PROFILES_REACTION_CSS,
-      true
+      embedStyles
     );
     const attrs = Object.entries({
       ...built.dataAttributes,
@@ -168,12 +172,12 @@ function renderIntoContainer(
     }).map(([k, v]) => `${k}="${escapeXml(v)}"`).join(" ");
 
     const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-    const styleTag = built.css ? `<style>${built.css}</style>` : "";
+    const styleTag = built.css ? `<style${nonceAttr}>${built.css}</style>` : "";
     const a11yAttrs = interactive
       ? `role="button" tabindex="0" aria-label="${escapeXml(built.titleText || built.resolved.name)}"`
       : built.titleText ? `role="img" aria-label="${escapeXml(built.titleText)}"` : 'aria-hidden="true"';
-    const hostCss = root instanceof ShadowRoot
-      ? `<style>:host{display:inline-block;line-height:0;vertical-align:middle}svg{display:block;width:${sizeCss};height:${sizeCss};${interactive ? "cursor:pointer;" : ""}}</style>`
+    const hostCss = root instanceof ShadowRoot && embedStyles
+      ? `<style${nonceAttr}>:host{display:inline-block;line-height:0;vertical-align:middle}svg{display:block;width:${sizeCss};height:${sizeCss};${interactive ? "cursor:pointer;" : ""}}</style>`
       : "";
 
     root.innerHTML = `${hostCss}<svg xmlns="http://www.w3.org/2000/svg" viewBox="${built.viewBox}" width="${escapeXml(String(size))}" height="${escapeXml(String(size))}" fill="none" ${built.rootClass ? `class="${escapeXml(built.rootClass)}"` : ""} ${a11yAttrs} ${attrs}>${titleTag}${styleTag}${built.innerMarkup}</svg>`;
@@ -197,8 +201,9 @@ function renderIntoContainer(
     const onError = () => { cleanupFallback = renderSvg(); };
     img.addEventListener("error", onError, { once: true });
     root.innerHTML = "";
-    if (root instanceof ShadowRoot) {
+    if (root instanceof ShadowRoot && embedStyles) {
       const style = document.createElement("style");
+      if (options.nonce) style.nonce = options.nonce;
       style.textContent = ":host{display:inline-block;line-height:0;vertical-align:middle}";
       root.appendChild(style);
     }
@@ -215,6 +220,7 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
   static observedAttributes = [
     "name", "variant", "avatar", "size", "colors", "shape", "square",
     "motion", "interactive", "reaction", "background", "title", "src", "alt",
+    "embed-styles", "nonce",
   ] as const;
 
   #shadow: ShadowRoot | null = null;
@@ -245,6 +251,8 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
       title: rawTitle === null || rawTitle === "false" ? false : rawTitle === "" || rawTitle === "true" ? true : rawTitle,
       src: this.getAttribute("src") ?? undefined,
       alt: this.getAttribute("alt") ?? undefined,
+      embedStyles: parseBoolAttr(this.getAttribute("embed-styles")),
+      nonce: this.getAttribute("nonce") ?? undefined,
     };
   }
 

@@ -120,6 +120,10 @@ html.dark .wf-hero {
   from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
   to { opacity: 0; transform: translateY(-8%) scale(0.94); filter: blur(3px); }
 }
+.wf-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .wf-face-picture img {
   display: block; width: 100%; height: 100%; object-fit: contain; user-select: none;
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import Avatar, { AvatarGroup, PALETTES, resolveAvatar } from "../dist/index.js";
+import Avatar, { AvatarGroup, PALETTES, WinkfoldProvider, resolveAvatar } from "../dist/index.js";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import {
@@ -28,12 +28,22 @@ import { BlocksAvatar, BlocksAvatarGroup, BLOCKS_AVATARS, renderBlocksSvg } from
 import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
 import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 
-// 1. Catalog counts
-assert.equal(ALL_AVATARS.length, 80);
+// 1. Catalog counts & friendly Blocks additions
+assert.equal(ALL_AVATARS.length, 86);
 assert.equal(BLOOM_AVATARS.length, 8);
 assert.equal(DOODLES_AVATARS.length, 20);
-assert.equal(BLOCKS_AVATARS.length, 20);
+assert.equal(BLOCKS_AVATARS.length, 26);
 assert.equal(PROFILES_AVATARS.length, 32);
+for (const friendlyId of [
+  "blocks/sunny-grin",
+  "blocks/curious-tilt",
+  "blocks/cozy-doze",
+  "blocks/gentle-calm",
+  "blocks/starry-beam",
+  "blocks/thoughtful-hm",
+]) {
+  assert.ok(BLOCKS_AVATARS.some((item) => item.id === friendlyId), `Missing friendly block ${friendlyId}`);
+}
 
 // 2. Every avatar x every shape x every motion renders cleanly with zero unresolved tokens
 const unresolvedTokenRe = /__(?:BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL)__|\{[SR]\}/;
@@ -302,6 +312,39 @@ const nonceAvatarHtml = renderToStaticMarkup(
 );
 assert.ok(nonceAvatarHtml.includes('<style nonce="avatar-nonce-123">'), "Avatar must attach nonce to SSR <style>");
 
+// 11c. WinkfoldProvider global strict-CSP defaults + per-instance override
+const providerNoStyleHtml = renderToStaticMarkup(
+  React.createElement(
+    WinkfoldProvider,
+    { embedStyles: false },
+    React.createElement(Avatar, { name: "Ada Lovelace", variant: "blocks", interactive: true }),
+    React.createElement(BlocksAvatarGroup, { names: ["Ada", "Grace", "Alan"], max: 2, interactive: true })
+  )
+);
+assert.ok(!providerNoStyleHtml.includes("<style"), "WinkfoldProvider embedStyles=false must suppress all <style> tags");
+
+const providerNonceHtml = renderToStaticMarkup(
+  React.createElement(
+    WinkfoldProvider,
+    { nonce: "ctx-csp-nonce" },
+    React.createElement(Avatar, { name: "Ada Lovelace", variant: "blocks" }),
+    React.createElement(BlocksAvatarGroup, { names: ["Ada", "Grace"], interactive: true }),
+    React.createElement(BlocksAvatar, { name: "Grace", nonce: "local-override" })
+  )
+);
+assert.ok(providerNonceHtml.includes('<style nonce="ctx-csp-nonce">'), "WinkfoldProvider must propagate nonce to Avatar and interactive groups");
+assert.ok(providerNonceHtml.includes('<style nonce="local-override">'), "Per-component nonce prop must override WinkfoldProvider");
+
+// 11d. Core SVG string CSP helpers (embedStyles=false & nonce escaping)
+const coreNoStyleSvg = renderAvatarSvg({ name: "Ada", variant: "blocks", embedStyles: false });
+assert.ok(!coreNoStyleSvg.includes("<style"), "renderAvatarSvg embedStyles=false must emit zero <style>");
+const coreNonceSvg = renderBlocksSvg({ name: "Ada", nonce: 'core-"nonce"' });
+assert.ok(coreNonceSvg.includes('<style nonce="core-&quot;nonce&quot;">'), "renderBlocksSvg must escape and attach nonce");
+
+// 11e. License & provenance notice files present in package root
+assert.ok(readFileSync(new URL("../LICENSE", import.meta.url), "utf8").includes("MIT License"));
+assert.ok(readFileSync(new URL("../NOTICE", import.meta.url), "utf8").includes("MIT License"));
+
 // 12. True RSC / Server Component entrypoint (no "use client" directive)
 const serverSource = readFileSync(new URL("../dist/server.js", import.meta.url), "utf8");
 assert.ok(!serverSource.includes('"use client"'), "server.js must not contain 'use client'");
@@ -360,7 +403,7 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
 
 // 15. Gzipped bundle-size budgets
 const budgets = [
-  ["../dist/generated/blocks.js", 8 * 1024],
+  ["../dist/generated/blocks.js", 9 * 1024],
   ["../dist/generated/bloom.js", 7 * 1024],
   ["../dist/generated/doodles.js", 30 * 1024],
   ["../dist/generated/profiles.js", 25 * 1024],

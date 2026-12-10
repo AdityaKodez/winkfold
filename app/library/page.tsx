@@ -10,9 +10,25 @@ import "../docs/docs.css";
 import "./library.css";
 
 export const revalidate = 300;
+const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} Winkfold SVG avatars across Doodles, Blocks, Profiles, and Bloom. Test names, compare shape adaptation, and download SVG packs as ZIP.`;
+
+const LIBRARY_TITLE = `Free SVG Avatar Library (${catalog.length} Animated & Still Avatars)`;
+
 export const metadata: Metadata = {
-  title: "Library · Winkfold",
-  description: "Browse all 80 Winkfold SVG avatars across Doodles, Blocks, Profiles, and Bloom. Test names, compare shape adaptation, and download SVG packs as ZIP.",
+  title: LIBRARY_TITLE,
+  description: LIBRARY_DESCRIPTION,
+  alternates: { canonical: "/library" },
+  openGraph: {
+    type: "website",
+    url: "/library",
+    title: `${LIBRARY_TITLE} · Winkfold`,
+    description: LIBRARY_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${LIBRARY_TITLE} · Winkfold`,
+    description: LIBRARY_DESCRIPTION,
+  },
 };
 
 const TOC_ITEMS: readonly DocsTocItem[] = [

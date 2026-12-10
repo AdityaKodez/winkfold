@@ -11,8 +11,9 @@ import "../../sponsor.css";
 import "./checkout.css";
 
 export const metadata: Metadata = {
-  title: "Sponsor checkout · Winkfold",
-  robots: { index: false },
+  title: "Sponsor Checkout",
+  description: "Complete your Winkfold Title Sponsor or Avatar Pack sponsorship booking.",
+  robots: { index: false, follow: false },
 };
 
 export default async function SponsorCheckoutPage({

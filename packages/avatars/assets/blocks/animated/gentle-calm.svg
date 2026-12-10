@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Gentle Calm" class="emonji-svg e24">
+  <style>
+    .e24 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e24-face { animation: e24-bob 4.4s ease-in-out infinite; }
+    .e24-eye  { animation: e24-blink 4.4s ease-in-out infinite; }
+    .e24-pl   { animation: e24-gaze 4.4s ease-in-out infinite; }
+    .e24-pr   { animation: e24-gaze 4.4s ease-in-out infinite; }
+    .e24-m    { animation: e24-smile 4.4s ease-in-out infinite; }
+    @keyframes e24-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes e24-blink {
+      0%, 66%, 74%, 100% { transform: scaleY(1); }
+      70% { transform: scaleY(0.12); }
+    }
+    @keyframes e24-gaze {
+      0%, 100% { transform: translate(0, 0); }
+      30% { transform: translate(3px, -1px); }
+      62% { transform: translate(-3px, 0); }
+    }
+    @keyframes e24-smile {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.04, 1.04); }
+    }
+    @keyframes e24-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e24-face, .e24-el, .e24-pl, .e24-pr, .e24-m, .e24-bl, .e24-br, .e24-ll, .e24-lr, .e24-t { animation: none !important; }
+    .e24-face { animation: e24-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#00D85A"/>
+  <g class="m-el e24-face">
+    <g class="m-el e24-eye">
+      <rect x="22" y="42" width="70" height="74" rx="15" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="l"><rect class="m-el e24-pl" x="36" y="57" width="42" height="44" rx="9" fill="#1F1F1F"/></g>
+    </g>
+    <g class="m-el e24-eye">
+      <rect x="108" y="44" width="70" height="72" rx="15" fill="#FAFAFA"/>
+      <g class="pupil-track" data-eye="r"><rect class="m-el e24-pr" x="122" y="59" width="42" height="42" rx="9" fill="#1F1F1F"/></g>
+    </g>
+    <path class="m-el e24-m" d="M 68 146 Q 100 165 132 146" fill="none" stroke="#1F1F1F" stroke-width="13" stroke-linecap="butt"/>
+  </g>
+</svg>

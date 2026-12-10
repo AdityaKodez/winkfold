@@ -67,6 +67,8 @@ const requiredPaths = [
   "dist/bloom.d.ts",
   "dist/styles.css",
   "catalog.json",
+  "LICENSE",
+  "NOTICE",
 ];
 for (const required of requiredPaths) {
   if (!files.some((file) => file.path === required)) {

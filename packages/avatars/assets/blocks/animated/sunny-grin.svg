@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Sunny Grin" class="emonji-svg e21">
+  <style>
+    .e21 .m-el { transform-box: fill-box; transform-origin: center; }
+    .e21-face { transform-origin: 50% 80%; animation: e21-laugh 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    .e21-pl   { animation: e21-arc 2.6s ease-in-out infinite; }
+    .e21-pr   { animation: e21-arc 2.6s ease-in-out 0.1s infinite; }
+    .e21-m    { transform-origin: 50% 15%; animation: e21-mouth 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    @keyframes e21-laugh {
+      0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      18% { transform: translateY(-6px) scale(0.98, 1.04) rotate(-1.5deg); }
+      34% { transform: translateY(2px) scale(1.03, 0.97) rotate(0.8deg); }
+      52% { transform: translateY(-5px) scale(0.99, 1.03) rotate(1.6deg); }
+      72% { transform: translateY(1px) scale(1.02, 0.98) rotate(-0.5deg); }
+    }
+    @keyframes e21-arc {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      24%, 56% { transform: translateY(-4px) scale(1.05, 1.1); }
+    }
+    @keyframes e21-mouth {
+      0%, 100% { transform: scale(1, 1); }
+      20%, 54% { transform: scale(1.06, 1.1); }
+      36% { transform: scale(0.98, 0.94); }
+    }
+    @keyframes e21-calm {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .e21-face, .e21-el, .e21-pl, .e21-pr, .e21-m, .e21-bl, .e21-br, .e21-ll, .e21-lr, .e21-t { animation: none !important; }
+    .e21-face { animation: e21-calm 4s ease-in-out infinite !important; }
+    }
+  </style>
+  <rect width="200" height="200" rx="26" fill="#D9FB10"/>
+  <g class="m-el e21-face">
+    <rect x="20" y="28" width="76" height="72" rx="15" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="l"><path class="m-el e21-pl" d="M 33 76 Q 58 44 83 76" fill="none" stroke="#1F1F1F" stroke-width="14" stroke-linecap="butt"/></g>
+    <rect x="108" y="36" width="70" height="64" rx="14" fill="#FAFAFA"/>
+    <g class="pupil-track" data-eye="r"><path class="m-el e21-pr" d="M 120 79 Q 143 50 166 79" fill="none" stroke="#1F1F1F" stroke-width="14" stroke-linecap="butt"/></g>
+    <g class="m-el e21-m">
+      <path d="M 38 118 H 162 C 158 166, 132 180, 100 180 C 68 180, 42 166, 38 118 Z" fill="#1F1F1F"/>
+      <path d="M 60 118 H 140 V 133 A 4 4 0 0 1 136 137 H 64 A 4 4 0 0 1 60 133 Z" fill="#FAFAFA"/>
+    </g>
+  </g>
+</svg>
