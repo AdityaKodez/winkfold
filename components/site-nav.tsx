@@ -349,7 +349,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
   }, [menuOpen]);
 
   return (
-    <header ref={navRef} className="wf-nav" data-home={isHome ? "true" : undefined} data-menu-open={menuOpen ? "true" : undefined}>
+    <header ref={navRef} className="wf-nav" data-home={isHome ? "true" : undefined} data-playground={pathname === "/playground" ? "true" : undefined} data-menu-open={menuOpen ? "true" : undefined}>
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">
           <Link href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
