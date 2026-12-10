@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { findSponsorPlacement, normalizeWebsiteUrl, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { ExternalArrow } from "./icons";
+import { PackBotanical } from "./pack-sponsor-card";
 import "./sponsor-pill.css";
 import "./pack-sponsor-card.css";
 
@@ -111,6 +112,7 @@ export default function SponsorLivePreview({
             <div className="wf-pack-card-tray">
               <span className="wf-pack-card">
                 <span className="wf-pack-card-dots" aria-hidden="true" />
+                <PackBotanical pack={placement} />
                 <span className="wf-pack-card-body">
                   <span className="wf-pack-card-top">
                     {logoUrl ? (

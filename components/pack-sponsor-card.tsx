@@ -57,7 +57,7 @@ function PinkBlossom({
   );
 }
 
-function PackBotanical({ pack }: { pack: AvatarPack }) {
+export function PackBotanical({ pack }: { pack: AvatarPack }) {
   return (
     <svg className="wf-pack-card-flora" viewBox="0 0 140 132" fill="none" aria-hidden="true">
       {pack === "doodles" && (

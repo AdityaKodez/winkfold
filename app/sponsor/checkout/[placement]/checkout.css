@@ -114,6 +114,9 @@ html.dark .wf-checkout-error { color: #f87171; }
   --pc-bevel-bot: rgb(0 0 0 / 0.45);
   --pc-card-shadow: 0 2px 4px rgb(0 0 0 / 0.42), 0 6px 14px -2px rgb(0 0 0 / 0.48), 0 0 0 1px rgb(244 241 234 / 0.08);
   --pc-dots: rgb(244 241 234 / 0.09);
+  --pc-flora-shadow: drop-shadow(0 4px 7px rgb(0 0 0 / 0.45));
+  --wf-flora-stem: #75ae91;
+  --wf-flora-leaf: #4f9e79;
 }
 .wf-checkout-preview-stage[data-preview-theme="light"] .wf-pack-card-tray {
   --pc-tray-bg: #f3f2ee;
@@ -127,6 +130,9 @@ html.dark .wf-checkout-error { color: #f87171; }
   --pc-bevel-bot: rgb(37 35 36 / 0.045);
   --pc-card-shadow: 0 1px 2px rgb(37 35 36 / 0.06), 0 4px 12px -2px rgb(37 35 36 / 0.055), 0 0 0 1px rgb(37 35 36 / 0.055);
   --pc-dots: rgb(37 35 36 / 0.09);
+  --pc-flora-shadow: drop-shadow(0 3px 5px rgb(37 35 36 / 0.1));
+  --wf-flora-stem: #4c7c5c;
+  --wf-flora-leaf: #478a65;
 }
 .wf-checkout-preview-stack { display: grid; gap: 14px; }
 .wf-checkout-preview-row { display: grid; gap: 5px; }
@@ -134,7 +140,6 @@ html.dark .wf-checkout-error { color: #f87171; }
   color: var(--muted-ink); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.7rem;
 }
 .wf-checkout-preview-pack { max-width: 340px; }
-.wf-checkout-preview-pack .wf-pack-card-body { max-width: 100%; }
 .wf-checkout-reassurance {
   display: grid; gap: 5px; width: 100%; margin: 0; padding: 12px 14px 12px 28px; border: 1px solid var(--docs-hairline);
   border-radius: 14px; background: var(--docs-surface); color: var(--muted-ink); font: 400 0.78125rem/1.45 var(--font-sans);
