@@ -59,6 +59,8 @@ export function StaticTeam() {
 }
 ```
 
+Prefer automatic style injection with a nonce-based CSP? Pass `nonce={cspNonce}` on `Avatar`, `AvatarGroup`, or `/server` components instead of `embedStyles={false}`.
+
 ## Web Component (Vue, Svelte, Astro, plain HTML)
 
 ```html
@@ -80,3 +82,7 @@ import { Avatar } from "@winkfold/avatars/server";
 import { defineWinkfoldAvatar, mountAvatar } from "@winkfold/avatars/web";
 import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";
 ```
+
+## License
+
+[MIT](./LICENSE)

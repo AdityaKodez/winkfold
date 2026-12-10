@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { GROUP_MEMBER_STYLES } from "../engine.js";
 import type { CompiledAvatar } from "../generated/types.js";
 import type { createAvatarComponent } from "./avatar-renderer.js";
 import { buildGroupLayout, buildStableKeys } from "./shared.js";
@@ -15,12 +16,6 @@ export interface AvatarGroupProps extends Omit<StaticAvatarGroupProps, "embedSty
   onMemberClick?: (item: AvatarGroupItem, index: number) => void;
 }
 
-const MEMBER_STYLES =
-  `[data-wf-member]:focus-within{z-index:1}` +
-  `[data-wf-member]>svg:focus-visible{outline:2px solid currentColor;outline-offset:3px}` +
-  `@media(hover:hover)and (pointer:fine){[data-wf-member]:hover{z-index:1}}` +
-  `@media(hover:hover)and (pointer:fine)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 160ms cubic-bezier(.23,1,.32,1)}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}` +
-  `@media(prefers-reduced-motion:no-preference){[data-wf-overflow-panel]{transform-origin:top right;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 170ms cubic-bezier(.23,1,.32,1)}@starting-style{[data-wf-overflow-panel]:not([hidden]){opacity:0;transform:translateY(-4px) scale(.96)}}[data-wf-overflow-btn]{transition:transform 160ms cubic-bezier(.23,1,.32,1)}[data-wf-overflow-btn]:active{transform:scale(.97);transition-duration:90ms}}`;
 
 const PANEL_STYLE: CSSProperties = {
   position: "absolute",
@@ -119,12 +114,18 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
 ) {
   function AvatarGroup({
     names, max = 5, size = 36, overlap, variant, colors, shape = "circle",
-    motion = "hover", background, embedStyles = true, interactive = false,
+    motion = "hover", background, embedStyles = true, nonce, interactive = false,
     onMemberClick, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
     className, style, ...rest
   }: P) {
     const hydrated = useIsHydrated();
-    useDeduplicatedAvatarStyle(interactive, "wf-group-member", MEMBER_STYLES);
+    useDeduplicatedAvatarStyle(
+      interactive && embedStyles === true && hydrated,
+      "wf-group-member",
+      GROUP_MEMBER_STYLES,
+      nonce
+    );
+    const emitInlineGroupStyle = interactive && (embedStyles === "inline" || (embedStyles === true && !hydrated));
     const visible = useMemo(
       () => names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry)),
       [names, max]
@@ -143,7 +144,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
 
     return (
       <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
-        {interactive && !hydrated && <style>{MEMBER_STYLES}</style>}
+        {emitInlineGroupStyle && <style nonce={nonce}>{GROUP_MEMBER_STYLES}</style>}
         {visible.map((item, index) => (
           <span
             key={visibleKeys[index]}
@@ -161,6 +162,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
               motion={motion}
               background={background}
               embedStyles={embedStyles}
+              nonce={nonce}
               src={item.src}
               alt={item.alt}
               interactive={interactive}

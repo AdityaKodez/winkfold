@@ -42,6 +42,7 @@ export interface AvatarProps
   onImageError?: (event: SyntheticEvent<HTMLImageElement>) => void;
   onReaction?: (reaction: ProfileReaction) => void;
   embedStyles?: boolean | "inline";
+  nonce?: string;
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
@@ -172,7 +173,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const {
       name, variant, avatar, size = 40, colors, shape, square,
       motion = "auto", interactive = false, reaction, background, title = false,
-      embedStyles = true, src, alt, imgProps, onImageError, onReaction,
+      embedStyles = true, nonce, src, alt, imgProps, onImageError, onReaction,
       className, style, onPointerMove, onPointerEnter, onPointerLeave,
       onClick, onKeyDown, onKeyUp, ...svgProps
     } = props as AvatarProps;
@@ -212,15 +213,16 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const activeReaction = isControlledReaction ? reaction : localReaction;
     const styleKey = built ? `${built.resolved.id}|${motion}|${Number(interactive)}|${Number(interactive || Boolean(activeReaction))}` : "";
     const css = built?.css ?? "";
-    useDeduplicatedAvatarStyle(!showImage && embedStyles === true && isHydrated && Boolean(css), styleKey, css);
+    useDeduplicatedAvatarStyle(!showImage && embedStyles === true && isHydrated && Boolean(css), styleKey, css, nonce);
 
     const inlineCss = embedStyles === "inline" || (embedStyles === true && !isHydrated) ? css : "";
     const innerHtml = useMemo(() => {
       if (!built) return undefined;
       const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-      const styleTag = inlineCss ? `<style>${inlineCss}</style>` : "";
+      const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
+      const styleTag = inlineCss ? `<style${nonceAttr}>${inlineCss}</style>` : "";
       return { __html: `${titleTag}${styleTag}${built.innerMarkup}` };
-    }, [built, inlineCss]);
+    }, [built, inlineCss, nonce]);
 
     const handleRef = useCallback((node: SVGSVGElement | null) => {
       svgRef.current = node;

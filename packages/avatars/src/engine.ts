@@ -63,6 +63,13 @@ export interface AvatarStylesheetOptions {
   profileReactionCss?: string;
 }
 
+export const GROUP_MEMBER_STYLES =
+  `[data-wf-member]:focus-within{z-index:1}` +
+  `[data-wf-member]>svg:focus-visible{outline:2px solid currentColor;outline-offset:3px}` +
+  `@media(hover:hover)and (pointer:fine){[data-wf-member]:hover{z-index:1}}` +
+  `@media(hover:hover)and (pointer:fine)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 160ms cubic-bezier(.23,1,.32,1)}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}` +
+  `@media(prefers-reduced-motion:no-preference){[data-wf-overflow-panel]{transform-origin:top right;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 170ms cubic-bezier(.23,1,.32,1)}@starting-style{[data-wf-overflow-panel]:not([hidden]){opacity:0;transform:translateY(-4px) scale(.96)}}[data-wf-overflow-btn]{transition:transform 160ms cubic-bezier(.23,1,.32,1)}[data-wf-overflow-btn]:active{transform:scale(.97);transition-duration:90ms}}`;
+
 export const REACTION_CYCLE: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 export const REACTION_DURATIONS_MS: Record<ProfileReaction, number> = {
   delight: 1020,
@@ -411,6 +418,7 @@ export function buildAvatarStylesheet(
 
   if (interactive) {
     parts.push(`[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
+    parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
     if (packs.has("doodles") || packs.has("bloom")) {
       const sel = packs.has("doodles") && packs.has("bloom")

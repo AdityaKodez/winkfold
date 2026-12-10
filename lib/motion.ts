@@ -25,24 +25,41 @@ export const useReducedMotion = () => useMediaQuery(REDUCED_MOTION_QUERY);
 export function useFlipIndicator(dep: unknown, reducedMotion: boolean) {
   const pillRef = useRef<HTMLSpanElement>(null);
   const prevRef = useRef<{ left: number; width: number } | null>(null);
-  const animRef = useRef<Animation | null>(null);
+  const flightRef = useRef<{
+    anim: Animation;
+    targetLeft: number;
+    targetWidth: number;
+    dx: number;
+    sx: number;
+  } | null>(null);
 
   useLayoutEffect(() => {
     const pill = pillRef.current;
+    const flight = flightRef.current;
+    flightRef.current = null;
+
+    let visualPrev: { left: number; width: number } | null = null;
+    if (flight) {
+      const progress = flight.anim.effect?.getComputedTiming().progress;
+      if (typeof progress === "number" && Number.isFinite(progress)) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        const curDx = flight.dx * (1 - clamped);
+        const curSx = flight.sx + (1 - flight.sx) * clamped;
+        visualPrev = {
+          left: flight.targetLeft + curDx,
+          width: flight.targetWidth * curSx,
+        };
+      }
+      flight.anim.cancel();
+    }
+
     if (!pill) {
-      animRef.current?.cancel();
-      animRef.current = null;
       prevRef.current = null;
       return;
     }
-    const visualPrev = animRef.current ? pill.getBoundingClientRect() : null;
-    animRef.current?.cancel();
-    animRef.current = null;
 
     const rect = pill.getBoundingClientRect();
-    const prev = visualPrev && visualPrev.width > 0
-      ? { left: visualPrev.left, width: visualPrev.width }
-      : prevRef.current;
+    const prev = visualPrev && visualPrev.width > 0 ? visualPrev : prevRef.current;
     prevRef.current = { left: rect.left, width: rect.width };
     if (!prev || reducedMotion || rect.width <= 0) return;
     const dx = prev.left - rect.left;
@@ -53,9 +70,10 @@ export function useFlipIndicator(dep: unknown, reducedMotion: boolean) {
       [{ transform: `translateX(${dx}px) scaleX(${sx})` }, { transform: "translateX(0) scaleX(1)" }],
       { duration: 200, easing: "cubic-bezier(0.77, 0, 0.175, 1)" }
     );
-    animRef.current = anim;
-    anim.onfinish = () => { if (animRef.current === anim) animRef.current = null; };
-    anim.oncancel = () => { if (animRef.current === anim) animRef.current = null; };
+    const nextFlight = { anim, targetLeft: rect.left, targetWidth: rect.width, dx, sx };
+    flightRef.current = nextFlight;
+    anim.onfinish = () => { if (flightRef.current === nextFlight) flightRef.current = null; };
+    anim.oncancel = () => { if (flightRef.current === nextFlight) flightRef.current = null; };
   }, [dep, reducedMotion]);
 
   return pillRef;

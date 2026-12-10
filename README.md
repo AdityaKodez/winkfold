@@ -212,6 +212,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `imgProps` | `ImgHTMLAttributes<HTMLImageElement>` | — | Extra props forwarded to the `<img>` element when `src` is active. |
 | `onImageError` | `(event) => void` | — | Called when `src` fails to load before falling back to SVG. |
 | `embedStyles` | `boolean \| "inline"` | `true` | `true` deduplicates CSS in `<head>`, `"inline"` embeds `<style>` per SVG, `false` omits CSS (use with `/styles.css`). |
+| `nonce` | `string` | — | Optional CSP nonce applied to injected `<style>` tags when `embedStyles` is enabled. |
 
 ### `<AvatarGroup />` Props
 
@@ -224,6 +225,8 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `shape` | `AvatarShape` | `"circle"` | Shared framing shape for the stack. |
 | `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
 | `interactive` | `boolean` | `false` | Enables avatar interactions and turns the `+N` badge into an accessible overflow popover. |
+| `embedStyles` | `boolean \| "inline"` | `true` | Controls style injection for both the group container and child avatars. Set `false` with `/styles.css` for strict CSP. |
+| `nonce` | `string` | — | Optional CSP nonce forwarded to group and child `<style>` tags when `embedStyles` is enabled. |
 | `onMemberClick` | `(item, index) => void` | — | Fired when a member avatar is clicked. |
 | `ringColor` | `string` | `"var(--wf-ring, Canvas)"` | Separator ring color between overlapping avatars. |
 | `ringWidth` | `number` | `2` | Separator ring thickness in pixels. |
@@ -252,6 +255,26 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
     colors={["#92A1C6", "#146A7C", "#F0AB3D", "#C271B4", "#C20D90"]}
   />
 ```
+
+| `boring-avatars` | `@winkfold/avatars` | Notes |
+| --- | --- | --- |
+| `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
+| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
+| `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
+| — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
+| — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
+
+> **Bundlers & ESM:** `@winkfold/avatars` is pure ESM targeting Node 18+ and modern bundlers (Next.js App Router, Vite, Remix, Astro). See [CHANGELOG.md](./CHANGELOG.md) for release history and `v1` → `v2` packaging notes.
+
+## Strict CSP & Security
+
+- **Zero inline styles:** Import `@winkfold/avatars/styles.css` (or a per-pack sheet like `@winkfold/avatars/styles/blocks.css`) and pass `embedStyles={false}` on `Avatar`, `AvatarGroup`, or `/server` components so zero `<style>` tags are emitted.
+- **CSP nonces:** If you prefer automatic style injection under a strict `style-src` policy, pass `nonce={cspNonce}` to attach the nonce to both SSR and deduplicated `<head>` `<style>` elements.
+- **Escaping invariants:** All user-controlled text (`title`, `name`, `nonce`, and data attributes) is XML-escaped via `escapeXml`, and all color inputs (`colors`, `background`) are validated against `SAFE_COLOR_RE` before interpolation into SVG markup.
+
+## Versioning
+
+`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Deterministic seed-to-avatar mappings for existing pools are treated as part of the public contract (for example, adding the `bloom` pack kept the default `variant="all"` pool hashes unchanged) and are verified in the package test suite. See [CHANGELOG.md](./CHANGELOG.md) for release notes.
 
 ---
 
@@ -341,4 +364,4 @@ Built with [Capy.ai](https://capy.ai).
 
 ## License
 
-MIT
+[MIT](./LICENSE)

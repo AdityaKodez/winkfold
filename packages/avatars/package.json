@@ -101,6 +101,7 @@
   "files": [
     "dist",
     "catalog.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ]
 }

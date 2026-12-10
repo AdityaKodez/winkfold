@@ -387,18 +387,42 @@ function AvatarInspectorDialog({
     [target, tab, effectiveShape, palette, selectedSize]
   );
 
+  const isMobileRef = useRef(isMobile);
+  const reducedMotionRef = useRef(reducedMotion);
+  useEffect(() => {
+    isMobileRef.current = isMobile;
+    reducedMotionRef.current = reducedMotion;
+  }, [isMobile, reducedMotion]);
+
   const requestClose = useCallback((opts?: { instant?: boolean; fromDrag?: boolean }) => {
-    if (closingRef.current) return;
-    closingRef.current = true;
     if (opts?.instant) {
+      closingRef.current = true;
+      window.clearTimeout(closeTimerRef.current);
       onClose();
       return;
     }
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (!opts?.fromDrag) {
+      const panel = panelRef.current;
+      const backdrop = backdropRef.current;
+      if (panel) {
+        panel.style.animation = "";
+        panel.style.transition = "";
+        panel.style.transform = "";
+        panel.style.willChange = "";
+      }
+      if (backdrop) {
+        backdrop.style.animation = "";
+        backdrop.style.transition = "";
+        backdrop.style.opacity = "";
+      }
+    }
     setClosing(true);
-    const delay = opts?.fromDrag ? 260 : reducedMotion ? 130 : isMobile ? 260 : 140;
+    const delay = opts?.fromDrag ? 260 : reducedMotionRef.current ? 130 : isMobileRef.current ? 260 : 140;
     window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(onClose, delay);
-  }, [isMobile, onClose, reducedMotion]);
+  }, [onClose]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
@@ -408,13 +432,16 @@ function AvatarInspectorDialog({
     document.addEventListener("keydown", onKey);
     return () => {
       window.cancelAnimationFrame(frame);
-      dragCleanupRef.current?.();
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
-      window.clearTimeout(copyTimerRef.current);
-      window.clearTimeout(closeTimerRef.current);
     };
   }, [requestClose]);
+
+  useEffect(() => () => {
+    dragCleanupRef.current?.();
+    window.clearTimeout(copyTimerRef.current);
+    window.clearTimeout(closeTimerRef.current);
+  }, []);
 
   const copyValue = useCallback(async (slot: CopySlot, value: string) => {
     try {
