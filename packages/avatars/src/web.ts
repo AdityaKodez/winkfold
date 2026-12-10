@@ -143,6 +143,9 @@ function attachAvatarInteractions(
 
 let webInstanceCounter = 0;
 
+const isShadowRoot = (node: ShadowRoot | HTMLElement): node is ShadowRoot =>
+  typeof ShadowRoot !== "undefined" && node instanceof ShadowRoot;
+
 function renderIntoContainer(
   root: ShadowRoot | HTMLElement,
   options: WebAvatarOptions,
@@ -176,7 +179,7 @@ function renderIntoContainer(
     const a11yAttrs = interactive
       ? `role="button" tabindex="0" aria-label="${escapeXml(built.titleText || built.resolved.name)}"`
       : built.titleText ? `role="img" aria-label="${escapeXml(built.titleText)}"` : 'aria-hidden="true"';
-    const hostCss = root instanceof ShadowRoot && embedStyles
+    const hostCss = isShadowRoot(root) && embedStyles
       ? `<style${nonceAttr}>:host{display:inline-block;line-height:0;vertical-align:middle}svg{display:block;width:${sizeCss};height:${sizeCss};${interactive ? "cursor:pointer;" : ""}}</style>`
       : "";
 
@@ -201,7 +204,7 @@ function renderIntoContainer(
     const onError = () => { cleanupFallback = renderSvg(); };
     img.addEventListener("error", onError, { once: true });
     root.innerHTML = "";
-    if (root instanceof ShadowRoot && embedStyles) {
+    if (isShadowRoot(root) && embedStyles) {
       const style = document.createElement("style");
       if (options.nonce) style.nonce = options.nonce;
       style.textContent = ":host{display:inline-block;line-height:0;vertical-align:middle}";
@@ -228,7 +231,6 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
   #token = `wfw${++webInstanceCounter}`;
 
   connectedCallback() {
-    if (!this.#shadow && typeof this.attachShadow === "function") this.#shadow = this.attachShadow({ mode: "open" });
     this.#render();
   }
   disconnectedCallback() { this.#cleanup?.(); this.#cleanup = null; }
@@ -252,14 +254,24 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
       src: this.getAttribute("src") ?? undefined,
       alt: this.getAttribute("alt") ?? undefined,
       embedStyles: parseBoolAttr(this.getAttribute("embed-styles")),
-      nonce: this.getAttribute("nonce") ?? undefined,
+      nonce: (this.nonce || this.getAttribute("nonce")) || undefined,
     };
   }
 
   #render() {
-    if (!this.#shadow) return;
+    const options = this.#readOptions();
+    const embedStyles = options.embedStyles ?? true;
+    if (embedStyles) {
+      if (!this.#shadow && typeof this.attachShadow === "function") {
+        this.#shadow = this.attachShadow({ mode: "open" });
+      }
+      if (!this.#shadow) return;
+      if (this.innerHTML) this.innerHTML = "";
+    } else if (this.#shadow) {
+      this.#shadow.innerHTML = "<slot></slot>";
+    }
     this.#cleanup?.();
-    this.#cleanup = renderIntoContainer(this.#shadow, this.#readOptions(), this.#token, (reaction) => {
+    this.#cleanup = renderIntoContainer(embedStyles ? this.#shadow! : this, options, this.#token, (reaction) => {
       this.dispatchEvent(new CustomEvent("wf-reaction", { detail: { reaction }, bubbles: true, composed: true }));
     });
   }

@@ -395,11 +395,59 @@ for (const pack of ["blocks", "doodles", "profiles", "bloom"]) {
 }
 assert.ok(buildAvatarStylesheet(BLOCKS_AVATARS).includes('[data-wf-pack="blocks"]'));
 
-// 14. Web Component SSR-safe exports
+// 14. Web Component SSR-safe exports & CSP modes
 assert.equal(typeof WinkfoldAvatarElement, "function");
 assert.equal(typeof defineWinkfoldAvatar, "function");
 assert.equal(typeof mountAvatar, "function");
 defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
+
+// 14b. Web Component strict CSP: embed-styles="false" renders to light DOM (no shadow root),
+// and nonce reads browser-preserved IDL property even when getAttribute("nonce") is scrubbed to "".
+{
+  const makeElement = (attrs, idlNonce = "") => {
+    const el = new WinkfoldAvatarElement();
+    let shadow = null;
+    Object.assign(el, {
+      isConnected: true,
+      innerHTML: "",
+      nonce: idlNonce,
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      querySelector: () => null,
+      attachShadow: () => {
+        shadow = { innerHTML: "", querySelector: () => null };
+        return shadow;
+      },
+    });
+    return { el, getShadow: () => shadow };
+  };
+
+  // Static-CSS strict CSP mode: renders into light DOM so document @winkfold/avatars/styles.css applies
+  const light = makeElement({ name: "Ada", variant: "blocks", "embed-styles": "false" });
+  light.el.connectedCallback();
+  assert.equal(light.getShadow(), null, "embed-styles=false must not attach a ShadowRoot");
+  assert.ok(light.el.innerHTML.includes("<svg "), "embed-styles=false must render SVG in light DOM");
+  assert.ok(!light.el.innerHTML.includes("<style"), "embed-styles=false must emit zero <style> tags");
+
+  // Nonce CSP mode: browser hides content attribute (""), preserved on IDL el.nonce
+  const nonced = makeElement({ name: "Ada", variant: "blocks", nonce: "" }, "csp-web-nonce");
+  nonced.el.connectedCallback();
+  assert.ok(nonced.getShadow(), "default embedStyles must render into ShadowRoot");
+  assert.ok(nonced.getShadow().innerHTML.includes('<style nonce="csp-web-nonce">'), "ShadowRoot <style> must use IDL this.nonce");
+
+  // Dynamic toggle from embedded (shadow) -> light DOM projects via <slot>
+  nonced.el.getAttribute = (k) => ({ name: "Ada", variant: "blocks", "embed-styles": "false" }[k] ?? null);
+  nonced.el.attributeChangedCallback();
+  assert.equal(nonced.getShadow().innerHTML, "<slot></slot>", "Toggling to embed-styles=false must project light DOM via <slot>");
+  assert.ok(nonced.el.innerHTML.includes("<svg ") && !nonced.el.innerHTML.includes("<style"), "Toggled light DOM must render SVG with zero <style>");
+
+  // mountAvatar strict CSP options
+  const host = { innerHTML: "", querySelector: () => null };
+  const handle = mountAvatar(host, { name: "Ada", variant: "blocks", embedStyles: false });
+  assert.ok(host.innerHTML.includes("<svg ") && !host.innerHTML.includes("<style"), "mountAvatar embedStyles=false must emit zero <style>");
+  handle.update({ embedStyles: true, nonce: "mount-nonce" });
+  assert.ok(host.innerHTML.includes('<style nonce="mount-nonce">'), "mountAvatar nonce must attach to <style>");
+  handle.destroy();
+}
 
 // 15. Gzipped bundle-size budgets
 const budgets = [
