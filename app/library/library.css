@@ -93,7 +93,7 @@ html.dark .wf-lib-shape-dock {
 }
 .wf-lib-shuffle-btn:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-lib-name-grid {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-width: 0; padding-top: 4px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; min-width: 0; padding-top: 4px;
 }
 .wf-lib-name-slot { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .wf-lib-name-pick { width: 100%; padding: 6px 4px 4px; }

@@ -772,5 +772,95 @@
     "still": "/art/bloom/still/giddy.svg",
     "slug": "giddy",
     "defaultBg": "#F5DBD7"
+  },
+  {
+    "id": "pixels/sprout",
+    "pack": "pixels",
+    "name": "Sprout",
+    "src": "/art/pixels/animated/sprout.svg",
+    "still": "/art/pixels/still/sprout.svg",
+    "slug": "sprout",
+    "defaultBg": "#4DA980"
+  },
+  {
+    "id": "pixels/beret",
+    "pack": "pixels",
+    "name": "Beret",
+    "src": "/art/pixels/animated/beret.svg",
+    "still": "/art/pixels/still/beret.svg",
+    "slug": "beret",
+    "defaultBg": "#D93A34"
+  },
+  {
+    "id": "pixels/side-sweep",
+    "pack": "pixels",
+    "name": "Side Sweep",
+    "src": "/art/pixels/animated/side-sweep.svg",
+    "still": "/art/pixels/still/side-sweep.svg",
+    "slug": "side-sweep",
+    "defaultBg": "#4BA96B"
+  },
+  {
+    "id": "pixels/tilted-nap",
+    "pack": "pixels",
+    "name": "Tilted Nap",
+    "src": "/art/pixels/animated/tilted-nap.svg",
+    "still": "/art/pixels/still/tilted-nap.svg",
+    "slug": "tilted-nap",
+    "defaultBg": "#E69B5C"
+  },
+  {
+    "id": "pixels/noodle",
+    "pack": "pixels",
+    "name": "Noodle",
+    "src": "/art/pixels/animated/noodle.svg",
+    "still": "/art/pixels/still/noodle.svg",
+    "slug": "noodle",
+    "defaultBg": "#3F78CA"
+  },
+  {
+    "id": "pixels/clover",
+    "pack": "pixels",
+    "name": "Clover",
+    "src": "/art/pixels/animated/clover.svg",
+    "still": "/art/pixels/still/clover.svg",
+    "slug": "clover",
+    "defaultBg": "#E4914E"
+  },
+  {
+    "id": "pixels/blossom",
+    "pack": "pixels",
+    "name": "Blossom",
+    "src": "/art/pixels/animated/blossom.svg",
+    "still": "/art/pixels/still/blossom.svg",
+    "slug": "blossom",
+    "defaultBg": "#E483A9"
+  },
+  {
+    "id": "pixels/grump",
+    "pack": "pixels",
+    "name": "Grump",
+    "src": "/art/pixels/animated/grump.svg",
+    "still": "/art/pixels/still/grump.svg",
+    "slug": "grump",
+    "defaultBg": "#DF9A5C"
+  },
+  {
+    "id": "pixels/deadpan",
+    "pack": "pixels",
+    "name": "Deadpan",
+    "src": "/art/pixels/animated/deadpan.svg",
+    "still": "/art/pixels/still/deadpan.svg",
+    "slug": "deadpan",
+    "defaultBg": "#E687AE"
+  },
+  {
+    "id": "pixels/spark",
+    "pack": "pixels",
+    "name": "Spark",
+    "src": "/art/pixels/animated/spark.svg",
+    "still": "/art/pixels/still/spark.svg",
+    "slug": "spark",
+    "defaultBg": "#3F7FD4"
   }
 ]

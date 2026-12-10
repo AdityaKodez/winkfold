@@ -65,6 +65,8 @@ const requiredPaths = [
   "dist/profiles.js",
   "dist/bloom.js",
   "dist/bloom.d.ts",
+  "dist/pixels.js",
+  "dist/pixels.d.ts",
   "dist/styles.css",
   "catalog.json",
   "LICENSE",

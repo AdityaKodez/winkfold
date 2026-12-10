@@ -1,6 +1,6 @@
 import {
   ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS,
-  PROFILES_AVATARS, PROFILES_BASE_RULES, PROFILES_REACTION_CSS,
+  PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_BASE_RULES, PROFILES_REACTION_CSS,
 } from "./generated/index.js";
 import {
   buildAvatarCss, buildAvatarStylesheet as buildStylesheetFromPool, buildAvatarSvg, hashSeed,
@@ -12,11 +12,11 @@ import type { CompiledAvatar } from "./generated/types.js";
 
 export type {
   AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarVariant, BlockAvatarId,
-  BloomAvatarId, CompiledAvatar, DoodleAvatarId, ProfileAvatarId, ProfileReaction,
+  BloomAvatarId, CompiledAvatar, DoodleAvatarId, PixelAvatarId, ProfileAvatarId, ProfileReaction,
 } from "./generated/types.js";
 export type { AvatarBaseOptions, AvatarStylesheetOptions, BuiltAvatarSvg, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar };
 export {
-  ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, PROFILES_AVATARS,
+  ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, PIXELS_AVATARS, PROFILES_AVATARS,
   PROFILES_BASE_RULES, PROFILES_REACTION_CSS, buildAvatarCss, buildAvatarSvg, hashSeed,
   normalizeColor, pickContrastInk, relativeLuminance, renderSvgFromPool, resolveFromPool,
   resolvePalette, resolveShape, serializeBuiltSvg, tintColor, toSvgDataUri,

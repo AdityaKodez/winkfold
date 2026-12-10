@@ -90,6 +90,10 @@
       "types": "./dist/bloom.d.ts",
       "import": "./dist/bloom.js"
     },
+    "./pixels": {
+      "types": "./dist/pixels.d.ts",
+      "import": "./dist/pixels.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",
     "./catalog": "./catalog.json",

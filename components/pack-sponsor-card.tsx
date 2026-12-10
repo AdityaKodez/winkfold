@@ -142,6 +142,28 @@ function PackBotanical({ pack }: { pack: AvatarPack }) {
           <PinkBlossom transform="translate(125 66) rotate(14) scale(0.85)" centerR={4} centerFill="#e5ae44" />
         </>
       )}
+      {pack === "pixels" && (
+        <>
+          <g stroke="var(--wf-flora-stem, #4a7c5e)" strokeWidth="2.1" strokeLinecap="round">
+            <path d="M98 135c-2-24 2-46 6-68" />
+            <path d="M118 135c4-20 8-38 11-56" />
+          </g>
+          <g fill="#4da980" shapeRendering="crispEdges">
+            <rect x="96" y="54" width="8" height="8" />
+            <rect x="104" y="46" width="8" height="8" />
+            <rect x="112" y="54" width="8" height="8" />
+            <rect x="104" y="62" width="8" height="8" />
+            <rect x="122" y="70" width="6" height="6" />
+            <rect x="128" y="64" width="6" height="6" />
+            <rect x="134" y="70" width="6" height="6" />
+            <rect x="128" y="76" width="6" height="6" />
+          </g>
+          <g fill="#f4c85d" shapeRendering="crispEdges">
+            <rect x="104" y="54" width="8" height="8" />
+            <rect x="128" y="70" width="6" height="6" />
+          </g>
+        </>
+      )}
     </svg>
   );
 }

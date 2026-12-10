@@ -14,7 +14,7 @@ import {
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type { AvatarMotion, AvatarShape, AvatarVariant, ProfileReaction } from "./generated/types.js";
 
-const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom"]);
+const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "pixels"]);
 const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "hover", "always", "off"]);
 const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);

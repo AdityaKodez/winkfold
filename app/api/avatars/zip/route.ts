@@ -5,6 +5,7 @@ import {
   BLOCKS_AVATARS,
   BLOOM_AVATARS,
   DOODLES_AVATARS,
+  PIXELS_AVATARS,
   PROFILES_AVATARS,
   PROFILES_REACTION_CSS,
   buildAvatarSvg,
@@ -25,6 +26,7 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   blocks: BLOCKS_AVATARS,
   profiles: PROFILES_AVATARS,
   bloom: BLOOM_AVATARS,
+  pixels: PIXELS_AVATARS,
 };
 
 const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string }>(64);

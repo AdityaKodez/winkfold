@@ -10,7 +10,7 @@ import "../docs/docs.css";
 import "./library.css";
 
 export const revalidate = 300;
-const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} Winkfold SVG avatars across Doodles, Blocks, Profiles, and Bloom. Test names, compare shape adaptation, and download SVG packs as ZIP.`;
+const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} Winkfold SVG avatars across Doodles, Blocks, Profiles, Bloom, and Pixels. Test names, compare shape adaptation, and download SVG packs as ZIP.`;
 
 const LIBRARY_TITLE = `Free SVG Avatar Library (${catalog.length} Animated & Still Avatars)`;
 
@@ -36,9 +36,10 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "try-a-name", label: "Try a name" }, { id: "shapes", label: "Shapes" },
   { id: "doodles", label: "Doodles" }, { id: "blocks", label: "Blocks" },
   { id: "profiles", label: "Profiles" }, { id: "bloom", label: "Bloom" },
+  { id: "pixels", label: "Pixels" },
 ];
 
-const ITEMS_BY_PACK: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], blocks: [], profiles: [], bloom: [] };
+const ITEMS_BY_PACK: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], blocks: [], profiles: [], bloom: [], pixels: [] };
 for (const e of catalog) {
   if (e.pack in ITEMS_BY_PACK) {
     const pack = e.pack as AvatarPack;

@@ -21,7 +21,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **86 handcrafted characters** across four packs (**Doodles**, **Blocks**, **Profiles**, and **Bloom**), all rendered as crisp inline SVG.
+- **96 handcrafted characters** across five packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, and **Pixels**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -272,7 +272,7 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
-| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
+| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "pixels"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
 | — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
@@ -372,7 +372,7 @@ Open placements are never locked during checkout — the first confirmed payment
 ## Sponsors
 
 - **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) — *The open-source Cloudinary alternative*
-- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom — [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
+- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, Bloom, and Pixels — [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
 
 ---
 

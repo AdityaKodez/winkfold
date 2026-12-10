@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-grump-title" data-avatar="grump">
+<title id="wf-pixels-grump-title">Grump</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="grump"] [data-part] { transform-box: fill-box; }
+  [data-avatar="grump"] [data-part="expression"] { transform-origin: center; animation: pixels-grump-expr 4.8s cubic-bezier(.4, 0, .23, 1) 0.2s infinite; }
+  @keyframes pixels-grump-expr {
+    0%, 100%, 18%, 38% { transform: translate(0px, 0px); }
+    23% { transform: translate(-1.5px, -1px); }
+    28% { transform: translate(1.5px, -1px); }
+    33% { transform: translate(0px, 0.5px); }
+  }
+}
+</style>
+<defs>
+<clipPath id="wf-pixels-grump-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-grump-edge)" shape-rendering="crispEdges">
+<rect width="128" height="128" fill="#161214"/><path fill="#DF9A5C" d="M52 20h24v24h-24ZM44 44h40v4h-40ZM40 48h48v4h-48ZM32 52h64v4h-64ZM28 56h72v4h-72ZM20 60h88v4h-88ZM16 64h96v12h-96ZM12 76h104v20h-104ZM8 96h112v32h-112Z"/>
+<g data-part="face"><g data-part="expression" fill="#161214"><g data-part="eye-left"><path d="M44 68h8v4h-8ZM48 72h8v4h-8Z"/></g><g data-part="eye-right"><path d="M76 68h8v4h-8ZM72 72h8v4h-8Z"/></g><g data-part="mouth"><path d="M60 84h8v4h-8ZM56 88h4v4h-4ZM68 88h4v4h-4ZM52 92h4v4h-4ZM72 92h4v4h-4Z"/></g></g></g>
+</g>
+</svg>

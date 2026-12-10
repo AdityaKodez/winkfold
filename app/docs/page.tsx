@@ -86,7 +86,7 @@ const svg = renderAvatarSvg({
   size: 96,
 });`;
 
-const VARIANTS: readonly AvatarPack[] = ["doodles", "blocks", "profiles", "bloom"];
+const VARIANTS: readonly AvatarPack[] = ["doodles", "blocks", "profiles", "bloom", "pixels"];
 const SIZES = [24, 32, 40, 56, 80] as const;
 const PALETTE_PREVIEWS = ["vivid", "editorial", "ocean", "mono"] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
@@ -96,7 +96,7 @@ const PACK_COUNTS = catalog.reduce<Record<AvatarPack, number>>(
     if (item.pack in acc) acc[item.pack as AvatarPack] += 1;
     return acc;
   },
-  { doodles: 0, blocks: 0, profiles: 0, bloom: 0 }
+  { doodles: 0, blocks: 0, profiles: 0, bloom: 0, pixels: 0 }
 );
 
 const SUBPATH_PACKS = [
@@ -104,6 +104,7 @@ const SUBPATH_PACKS = [
   { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: `${PACK_COUNTS.profiles} portraits`, meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
   { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: `${PACK_COUNTS.doodles} faces`, meta: "~34 KB gz", avatar: "doodles/starry-grin" },
   { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: `${PACK_COUNTS.bloom} gradient faces`, meta: "custom palettes", avatar: "bloom/chuckle" },
+  { id: "pixels", label: "Pixels", comp: "PixelsAvatar", desc: `${PACK_COUNTS.pixels} pixel sprites`, meta: "~3 KB gz", avatar: "pixels/sprout" },
 ] as const satisfies readonly { id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string }[];
 
 const EXTRA_SUBPATHS = [
@@ -178,7 +179,7 @@ export default async function DocsPage() {
           <div className="wf-docs-section-header">
             <h2 id="migration" className="wf-docs-section-title">Migrating from boring-avatars</h2>
             <p className="wf-docs-lead">
-              Swap the import, keep your existing <code>name</code>/<code>size</code>/<code>colors</code>/<code>square</code> props, and remap <code>boring-avatars</code> <code>variant</code> names (<code>beam</code>, <code>marble</code>, etc.) to <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, or <code>bloom</code>. Pass <code>colors=&quot;boring&quot;</code> for the classic palette, or see{" "}
+              Swap the import, keep your existing <code>name</code>/<code>size</code>/<code>colors</code>/<code>square</code> props, and remap <code>boring-avatars</code> <code>variant</code> names (<code>beam</code>, <code>marble</code>, etc.) to <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, or <code>pixels</code>. Pass <code>colors=&quot;boring&quot;</code> for the classic palette, or see{" "}
               <a href="https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md" target="_blank" rel="noreferrer" className="wf-docs-link">MIGRATION.md</a>{" "}
               for <code>v1</code> → <code>v2</code> notes.
             </p>
@@ -201,7 +202,7 @@ export default async function DocsPage() {
                 </tr>
                 <tr>
                   <td><code>variant</code> (<code>beam</code>, <code>marble</code>, …)</td>
-                  <td><code>all</code>, <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code></td>
+                  <td><code>all</code>, <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, <code>pixels</code></td>
                   <td>Defaults to <code>&quot;all&quot;</code>.</td>
                 </tr>
                 <tr>
@@ -296,7 +297,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
-              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks, reactions on profiles, and tilt on doodles and bloom.</p>
+              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks, reactions on profiles, and tilt on doodles, bloom, and pixels.</p>
               <CodeBlock language="tsx" code={'<Avatar name="Alan Turing" variant="blocks" interactive />'} compact />
               <InteractivePreview />
             </div>

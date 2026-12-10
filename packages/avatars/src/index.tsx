@@ -9,7 +9,7 @@ import {
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
   type AvatarBaseOptions, type AvatarStylesheetOptions, type AvatarId, type AvatarMotion, type AvatarPack,
   type AvatarShape, type AvatarVariant, type BlockAvatarId, type BloomAvatarId, type CompiledAvatar,
-  type DoodleAvatarId, type ProfileAvatarId, type ProfileReaction, type RenderAvatarSvgOptions, type ResolvedAvatar,
+  type DoodleAvatarId, type PixelAvatarId, type ProfileAvatarId, type ProfileReaction, type RenderAvatarSvgOptions, type ResolvedAvatar,
 } from "./core.js";
 
 export const Avatar = createAvatarComponent(ALL_AVATARS, "Avatar", PROFILES_REACTION_CSS);
@@ -23,6 +23,6 @@ export {
 export type {
   AvatarBaseOptions, AvatarGroupItem, AvatarGroupProps, AvatarId, AvatarMotion, AvatarPack,
   AvatarProps, AvatarShape, AvatarStylesheetOptions, AvatarVariant, BlockAvatarId, BloomAvatarId,
-  CompiledAvatar, DoodleAvatarId, PaletteName, ProfileAvatarId, ProfileReaction, RenderAvatarSvgOptions,
+  CompiledAvatar, DoodleAvatarId, PaletteName, PixelAvatarId, ProfileAvatarId, ProfileReaction, RenderAvatarSvgOptions,
   ResolvedAvatar, WinkfoldConfig, WinkfoldProviderProps,
 };

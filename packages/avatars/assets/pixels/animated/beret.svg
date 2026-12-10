@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-beret-title" data-avatar="beret">
+<title id="wf-pixels-beret-title">Beret</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="beret"] [data-part] { transform-box: fill-box; }
+  [data-avatar="beret"] [data-part="expression"] { transform-origin: center; animation: pixels-beret-expr 5.0s cubic-bezier(.4, 0, .23, 1) 0.2s infinite; }
+  @keyframes pixels-beret-expr {
+    0%, 100%, 16%, 40% { transform: translate(0px, 0px) rotate(0deg); }
+    24% { transform: translate(1.5px, -1.5px) rotate(2deg); }
+    32% { transform: translate(-1px, 0px) rotate(-1.5deg); }
+  }
+  [data-avatar="beret"] [data-part="eye-right"] { transform-origin: center; animation: pixels-beret-wink 5.0s linear 0.2s infinite; }
+  @keyframes pixels-beret-wink {
+    0%, 58%, 68%, 100% { transform: scale(1, 1); }
+    61%, 65% { transform: scale(1.1, 0.22); }
+  }
+}
+</style>
+<defs>
+<clipPath id="wf-pixels-beret-edge"><path d="M56 4h12v4h-12ZM24 8h8v4h-8ZM44 8h36v4h-36ZM28 12h60v4h-60ZM32 16h64v4h-64ZM24 20h76v4h-76ZM20 24h84v4h-84ZM16 28h92v4h-92ZM12 32h100v8h-100ZM8 40h108v8h-108ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-beret-edge)" shape-rendering="crispEdges">
+<rect width="128" height="128" fill="#D93A34"/><path fill="#161214" d="M0 0h76v4h-76ZM0 4h72v4h-72ZM0 8h76v12h-76ZM0 20h72v4h-72ZM0 24h68v8h-68ZM0 32h64v4h-64ZM0 36h56v4h-56ZM0 40h52v4h-52ZM0 44h44v4h-44ZM0 48h36v4h-36ZM0 52h4v4h-4Z"/>
+<g data-part="face"><g data-part="expression" fill="#161214"><g data-part="eye-left"><path d="M52 60h8v4h-8ZM56 64h8v4h-8Z"/></g><g data-part="eye-right"><path d="M80 60h8v4h-8ZM76 64h8v4h-8Z"/></g><g data-part="mouth"><path d="M60 80h4v4h-4ZM76 80h4v4h-4ZM64 84h4v4h-4ZM72 84h4v4h-4ZM68 88h4v4h-4Z"/></g></g></g>
+</g>
+</svg>

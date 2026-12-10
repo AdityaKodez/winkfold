@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-clover-title">
+<title id="wf-pixels-clover-title">Clover</title>
+<defs>
+<clipPath id="wf-pixels-clover-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-clover-edge)" shape-rendering="crispEdges">
+<rect width="128" height="128" fill="#161214"/><path fill="#E4914E" d="M52 16h12v4h-12ZM44 20h28v4h-28ZM40 24h36v8h-36ZM36 32h44v8h-44ZM40 40h40v4h-40ZM40 44h36v4h-36ZM80 44h8v4h-8ZM32 48h8v4h-8ZM44 48h56v4h-56ZM24 52h80v4h-80ZM20 56h84v4h-84ZM20 60h88v4h-88ZM16 64h92v4h-92ZM16 68h88v8h-88ZM20 76h80v4h-80ZM20 80h32v4h-32ZM56 80h40v4h-40ZM24 84h28v4h-28ZM56 84h20v16h-20ZM32 88h12v4h-12ZM56 100h24v4h-24ZM56 104h28v16h-28ZM56 120h24v4h-24ZM60 124h16v4h-16Z"/>
+<path fill="#161214" d="M52 60h4v8h-4ZM72 56h4v8h-4ZM56 72h4v4h-4ZM68 72h4v4h-4ZM60 76h8v4h-8Z"/>
+</g>
+</svg>

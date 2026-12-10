@@ -531,7 +531,7 @@ export default function LibraryShowcase({
           <div className="wf-docs-subtitle-row">
             <span>{totalCount} SVGs</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
-            <span>4 packs</span>
+            <span>{PACKS.length} packs</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>animated &amp; still</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
@@ -539,7 +539,7 @@ export default function LibraryShowcase({
           </div>
         </div>
         <p className="wf-docs-summary">
-          Browse every avatar across Doodles, Blocks, Profiles, and Bloom. Download{" "}
+          Browse every avatar across Doodles, Blocks, Profiles, Bloom, and Pixels. Download{" "}
           <a href={buildZipHref("all", shape, palette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
           or jump to the <Link href="/docs" className="wf-docs-link">docs</Link>.
         </p>

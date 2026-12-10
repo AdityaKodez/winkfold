@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-tilted-nap-title">
+<title id="wf-pixels-tilted-nap-title">Tilted Nap</title>
+<defs>
+<clipPath id="wf-pixels-tilted-nap-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-tilted-nap-edge)" shape-rendering="crispEdges">
+<rect width="128" height="128" fill="#E69B5C"/><path fill="#161214" d="M40 0h88v4h-88ZM48 4h80v4h-80ZM52 8h76v4h-76ZM60 12h68v4h-68ZM64 16h64v4h-64ZM72 20h56v4h-56ZM76 24h52v4h-52ZM84 28h44v4h-44ZM88 32h40v4h-40ZM96 36h32v4h-32ZM100 40h28v16h-28ZM104 56h24v28h-24Z"/>
+<path fill="#161214" d="M60 52h4v4h-4ZM64 56h4v4h-4ZM76 68h4v4h-4ZM80 72h4v4h-4ZM56 72h4v8h-4ZM60 80h8v4h-8Z"/>
+</g>
+</svg>

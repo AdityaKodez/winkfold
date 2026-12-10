@@ -11,7 +11,7 @@ import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom"] as const;
+const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "pixels"] as const;
 const PLAYGROUND_FALLBACK_NAME = "Maria Mitchell";
 
 export function TryNameLabel({ htmlFor }: { htmlFor: string }) {

@@ -24,13 +24,15 @@ import {
   mountAvatar,
 } from "../dist/web.js";
 import { BloomAvatar, BloomAvatarGroup, BLOOM_AVATARS, renderBloomSvg } from "../dist/bloom.js";
+import { PixelsAvatar, PixelsAvatarGroup, PIXELS_AVATARS, renderPixelsSvg } from "../dist/pixels.js";
 import { BlocksAvatar, BlocksAvatarGroup, BLOCKS_AVATARS, renderBlocksSvg } from "../dist/blocks.js";
 import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
 import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 
 // 1. Catalog counts & friendly Blocks additions
-assert.equal(ALL_AVATARS.length, 86);
+assert.equal(ALL_AVATARS.length, 96);
 assert.equal(BLOOM_AVATARS.length, 8);
+assert.equal(PIXELS_AVATARS.length, 10);
 assert.equal(DOODLES_AVATARS.length, 20);
 assert.equal(BLOCKS_AVATARS.length, 26);
 assert.equal(PROFILES_AVATARS.length, 32);
@@ -100,13 +102,38 @@ assert.equal(r1.id, r2.id);
 assert.equal(r1.color, r2.color);
 assert.equal(hashSeed("Maria Mitchell"), hashSeed("Maria Mitchell"));
 
-// Bloom keeps the original seed pool stable and recolors its painted gradients on request.
-const legacyPool = ALL_AVATARS.filter((avatar) => avatar.pack !== "bloom");
+// Bloom and Pixels keep the original seed pool stable and recolor on request.
+const legacyPool = ALL_AVATARS.filter((avatar) => avatar.pack !== "bloom" && avatar.pack !== "pixels");
 for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
   const originalId = legacyPool[hashSeed(name) % legacyPool.length].id;
   assert.equal(resolveAvatar({ name }).id, originalId);
   assert.equal(resolveAvatar({ name, variant: "all" }).id, originalId);
   assert.equal(resolveAvatar({ name, variant: "bloom" }).pack, "bloom");
+  assert.equal(resolveAvatar({ name, variant: "pixels" }).pack, "pixels");
+}
+
+// Pixels reshapes cleanly across auto/circle/squircle/square, keeps crispEdges, and flips contrast ink on dark palettes.
+const pixelAuto = renderPixelsSvg({ avatar: "pixels/beret", shape: "auto", motion: "off" });
+const pixelCircle = renderPixelsSvg({ avatar: "pixels/beret", shape: "circle", motion: "off" });
+const pixelSquircle = renderPixelsSvg({ avatar: "pixels/beret", shape: "squircle", motion: "off" });
+const pixelSquare = renderPixelsSvg({ avatar: "pixels/beret", shape: "square", motion: "off" });
+assert.match(pixelAuto, /viewBox="0 0 128 128"/);
+assert.match(pixelAuto, /shape-rendering="crispEdges"/);
+assert.match(pixelCircle, /viewBox="8 8 112 112"/);
+assert.match(pixelCircle, /<clipPath id="[^"]+-edge"><circle cx="64" cy="64" r="56"\/><\/clipPath>/);
+assert.match(pixelSquircle, /<clipPath id="[^"]+-edge"><rect x="8" y="8" width="112" height="112" rx="27"\/><\/clipPath>/);
+assert.match(pixelSquare, /<clipPath id="[^"]+-edge"><rect x="8" y="8" width="112" height="112"\/><\/clipPath>/);
+assert.match(renderPixelsSvg({ avatar: "pixels/sprout", shape: "auto", background: "#ffffff", motion: "off" }), /<circle cx="64" cy="64" r="64" fill="#FFFFFF"\/>/);
+const darkPixel = resolveAvatar({ avatar: "pixels/sprout", colors: ["#18181B"] });
+assert.equal(darkPixel.color, "#18181B");
+assert.equal(darkPixel.inkColor, "#FAF9F5");
+assert.ok(renderPixelsSvg({ avatar: "pixels/sprout", motion: "off", interactive: true }).includes('[data-part="face"]'));
+for (const item of PIXELS_AVATARS) {
+  for (const motion of ["auto", "hover", "always"]) {
+    const animated = renderPixelsSvg({ avatar: item.id, motion });
+    assert.ok(animated.includes("<style>"), `Expected <style> for ${item.id} (${motion})`);
+    assert.ok(animated.includes("@keyframes "), `Expected @keyframes for ${item.id} (${motion})`);
+  }
 }
 const bloomOptions = { avatar: "bloom/chuckle", motion: "off" };
 const bloomSvg = renderAvatarSvg(bloomOptions);
@@ -197,6 +224,7 @@ assert.ok(dataUri.startsWith("data:image/svg+xml;utf8,"));
 assert.ok(renderBlocksSvg({ name: "Ada" }).includes('data-wf-pack="blocks"'));
 assert.ok(renderDoodlesSvg({ name: "Ada" }).includes('data-wf-pack="doodles"'));
 assert.ok(renderProfilesSvg({ name: "Ada", reaction: "delight" }).includes('data-pa-reaction="delight"'));
+assert.ok(renderPixelsSvg({ name: "Ada" }).includes('data-wf-pack="pixels"'));
 
 // 9. React SSR rendering of Avatar, AvatarGroup & subpath components
 const avatarHtml = renderToStaticMarkup(
@@ -234,9 +262,14 @@ const doodlesHtml = renderToStaticMarkup(
 const profilesHtml = renderToStaticMarkup(
   React.createElement(ProfilesAvatar, { name: "Ada", reaction: "curious" })
 );
+const pixelsHtml = renderToStaticMarkup(
+  React.createElement(PixelsAvatar, { name: "Ada", colors: ["#18181B"] })
+);
 assert.ok(blocksHtml.includes('data-wf-pack="blocks"'));
 assert.ok(doodlesHtml.includes("#FAF9F5"));
 assert.ok(profilesHtml.includes('data-pa-reaction="curious"'));
+assert.ok(pixelsHtml.includes('data-wf-pack="pixels"'));
+assert.ok(pixelsHtml.includes("#FAF9F5"));
 
 // 10. Standalone interactive keyboard accessibility & src image-with-fallback
 assert.ok(avatarHtml.includes('role="button"'), "Interactive standalone Avatar must have role=button");
@@ -261,6 +294,7 @@ for (const [label, Comp] of [
   ["doodles", DoodlesAvatarGroup],
   ["profiles", ProfilesAvatarGroup],
   ["bloom", BloomAvatarGroup],
+  ["pixels", PixelsAvatarGroup],
 ]) {
   const html = renderToStaticMarkup(
     React.createElement(Comp, { names: ["Ada", "Grace", "Alan"], max: 2, size: 32 })
@@ -277,6 +311,7 @@ for (const [label, Comp] of [
   ["doodles", DoodlesAvatarGroup],
   ["profiles", ProfilesAvatarGroup],
   ["bloom", BloomAvatarGroup],
+  ["pixels", PixelsAvatarGroup],
 ]) {
   const noStyleHtml = renderToStaticMarkup(
     React.createElement(Comp, {
@@ -386,12 +421,13 @@ const distStyles = readFileSync(new URL("../dist/styles.css", import.meta.url), 
 assert.ok(distStyles.includes('[data-wf-id="blocks/bright-eyed"]'));
 assert.ok(distStyles.includes('[data-wf-id="profiles/blue-boater"]'));
 assert.ok(distStyles.includes('[data-wf-id="bloom/chuckle"]'));
+assert.ok(distStyles.includes('[data-wf-id="pixels/sprout"]'));
 assert.ok(distStyles.includes('@keyframes wf-avatar-pop'));
 assert.ok(distStyles.includes(':focus-visible'));
 assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include interactive group member styles");
 assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
-for (const pack of ["blocks", "doodles", "profiles", "bloom"]) {
+for (const pack of ["blocks", "doodles", "profiles", "bloom", "pixels"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
 }
@@ -455,6 +491,7 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
 const budgets = [
   ["../dist/generated/blocks.js", 9 * 1024],
   ["../dist/generated/bloom.js", 7 * 1024],
+  ["../dist/generated/pixels.js", 7 * 1024],
   ["../dist/generated/doodles.js", 30 * 1024],
   ["../dist/generated/profiles.js", 25 * 1024],
   ["../dist/styles.css", 25 * 1024],

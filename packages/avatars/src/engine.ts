@@ -170,7 +170,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
 
   const byId = new Map<string, CompiledAvatar>();
   const bySlug = new Map<string, CompiledAvatar>();
-  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [] };
+  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [], pixels: [] };
 
   for (let i = 0; i < pool.length; i++) {
     const entry = pool[i];
@@ -179,7 +179,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
     byId.set(idLower, entry);
     if (!bySlug.has(slugLower)) bySlug.set(slugLower, entry);
     buckets[entry.pack].push(entry);
-    if (entry.pack !== "bloom") buckets.all.push(entry);
+    if (entry.pack !== "bloom" && entry.pack !== "pixels") buckets.all.push(entry);
   }
 
   index = {
@@ -191,6 +191,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
       blocks: buckets.blocks.length ? buckets.blocks : pool,
       profiles: buckets.profiles.length ? buckets.profiles : pool,
       bloom: buckets.bloom.length ? buckets.bloom : pool,
+      pixels: buckets.pixels.length ? buckets.pixels : pool,
     },
   };
   poolIndexCache.set(pool, index);
@@ -227,6 +228,8 @@ export function resolveFromPool(
   let inkColor = item.defaultInk;
   if (item.pack === "doodles") {
     inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk ?? "#22204F") : (item.defaultInk ?? "#22204F");
+  } else if (item.pack === "pixels") {
+    inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk ?? "#161214") : (item.defaultInk ?? "#161214");
   } else if (item.pack === "profiles" && paletteColor) {
     const lum = relativeLuminance(paletteColor);
     color = lum !== null && lum < 0.16 ? tintColor(paletteColor, 0.42) : paletteColor;
@@ -237,6 +240,7 @@ export function resolveFromPool(
   const viewBox = shape === "auto" ? item.viewBox
     : item.pack === "profiles" ? "8 8 104 104"
     : item.pack === "bloom" ? "10 10 108 108"
+    : item.pack === "pixels" ? "8 8 112 112"
     : item.viewBox;
 
   return { id: item.id, slug: item.slug, pack: item.pack, name: item.name, seed, shape, color, inkColor, backdropColor, viewBox, item };
@@ -245,6 +249,7 @@ export function resolveFromPool(
 const PACK_BASE_RULES: Record<AvatarPack, string> = {
   doodles: "{R} [data-part]{transform-box:fill-box}",
   bloom: "{R} [data-part]{transform-box:fill-box}",
+  pixels: "{R} [data-part]{transform-box:fill-box}",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -302,7 +307,7 @@ export function buildAvatarCss(
   if (interactive) {
     parts.push(`${rootSel}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
-    else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
+    else if (item.pack === "doodles" || item.pack === "bloom" || item.pack === "pixels") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -427,13 +432,14 @@ export function buildAvatarStylesheet(
     parts.push(`[data-wf-interactive="true"]{cursor:pointer}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
-    if (packs.has("doodles") || packs.has("bloom")) {
-      const sel = packs.has("doodles") && packs.has("bloom")
-        ? ':is([data-wf-pack="doodles"],[data-wf-pack="bloom"])'
-        : packs.has("doodles") ? '[data-wf-pack="doodles"]' : '[data-wf-pack="bloom"]';
+    const facePacks = (["doodles", "bloom", "pixels"] as const).filter((p) => packs.has(p));
+    if (facePacks.length) {
+      const sel = facePacks.length === 1
+        ? `[data-wf-pack="${facePacks[0]}"]`
+        : `:is(${facePacks.map((p) => `[data-wf-pack="${p}"]`).join(",")})`;
       parts.push(faceInteractiveCss(sel));
     }
-    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom")) parts.push(POP_KEYFRAME_BLOCKS);
+    if (packs.has("blocks") || facePacks.length > 0) parts.push(POP_KEYFRAME_BLOCKS);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
         hasAlways
@@ -486,6 +492,11 @@ export function buildAvatarSvg(
       : shape === "squircle" ? '<rect x="10" y="10" width="108" height="108" rx="26"/>'
       : shape === "square" ? '<rect x="10" y="10" width="108" height="108"/>'
       : (item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>');
+  } else if (item.pack === "pixels") {
+    clipShape = shape === "circle" ? '<circle cx="64" cy="64" r="56"/>'
+      : shape === "squircle" ? '<rect x="8" y="8" width="112" height="112" rx="27"/>'
+      : shape === "square" ? '<rect x="8" y="8" width="112" height="112"/>'
+      : (item.defaultClip ?? '<circle cx="64" cy="64" r="56"/>');
   }
 
   const variants = getBodyVariants(item);
@@ -529,6 +540,10 @@ export function buildAvatarSvg(
     innerMarkup = shape === "auto"
       ? `<circle cx="64" cy="64" r="64" fill="${backdropColor}"/>${body}`
       : wrapClip(frameClipId, clipShape, `<rect x="10" y="10" width="108" height="108" fill="${backdropColor}"/>${body}`);
+  } else if (item.pack === "pixels" && backdropColor) {
+    innerMarkup = shape === "auto"
+      ? `<circle cx="64" cy="64" r="64" fill="${backdropColor}"/>${body}`
+      : wrapClip(frameClipId, clipShape, `<rect x="8" y="8" width="112" height="112" fill="${backdropColor}"/>${body}`);
   }
 
   const dataAttributes: Record<string, string> = {

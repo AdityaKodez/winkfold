@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-side-sweep-title">
+<title id="wf-pixels-side-sweep-title">Side Sweep</title>
+<defs>
+<clipPath id="wf-pixels-side-sweep-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-side-sweep-edge)" shape-rendering="crispEdges">
+<rect width="128" height="128" fill="#4BA96B"/><path fill="#161214" d="M0 0h92v20h-92ZM0 20h60v4h-60ZM88 20h4v4h-4ZM0 24h48v4h-48ZM0 28h40v4h-40ZM0 32h36v4h-36ZM0 36h32v4h-32ZM0 40h28v8h-28ZM0 48h24v8h-24ZM0 56h20v32h-20Z"/>
+<path fill="#161214" d="M48 60h8v4h-8ZM52 64h8v4h-8ZM76 60h8v4h-8ZM72 64h8v4h-8ZM60 80h4v4h-4ZM68 80h4v4h-4ZM64 84h4v4h-4Z"/>
+</g>
+</svg>
