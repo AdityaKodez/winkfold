@@ -5,6 +5,7 @@ import {
   ALL_AVATARS,
   PROFILES_REACTION_CSS,
   buildAvatarSvg,
+  resolveFromPool,
   serializeBuiltSvg,
   type AvatarMotion,
   type AvatarShape,
@@ -16,15 +17,17 @@ import {
   VALID_REACTIONS,
   VALID_SHAPES,
   VALID_VARIANTS,
+  matchesIfNoneMatch,
   parseBoolParam,
   parseColorsParam,
   parseSizeParam,
 } from "@/lib/avatar-api";
+import { LruCache } from "@/lib/lru-cache";
 
 export const runtime = "nodejs";
 
-const MAX_PNG_CACHE = 128;
-const pngCache = new Map<string, { bytes: Uint8Array; etag: string }>();
+const svgCache = new LruCache<string, { svg: string; etag: string }>(256);
+const pngCache = new LruCache<string, { bytes: Uint8Array<ArrayBuffer>; etag: string }>(128);
 
 const parseEnum = <T extends string>(v: string | null, set: Set<T>): T | undefined => {
   const n = v?.trim().toLowerCase();
@@ -34,15 +37,30 @@ const parseEnum = <T extends string>(v: string | null, set: Set<T>): T | undefin
 const computeEtag = (body: string | Uint8Array) =>
   `"${createHash("sha256").update(body).digest("base64url").slice(0, 20)}"`;
 
-function getCachedPng(svg: string, size: number) {
-  const key = `${size}:${svg}`;
-  const hit = pngCache.get(key);
-  if (hit) { pngCache.delete(key); pngCache.set(key, hit); return hit; }
-  const pngBuffer = new Resvg(svg, { fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false } }).render().asPng();
-  const entry = { bytes: new Uint8Array(pngBuffer), etag: computeEtag(pngBuffer) };
-  if (pngCache.size >= MAX_PNG_CACHE) pngCache.delete(pngCache.keys().next().value!);
-  pngCache.set(key, entry);
-  return entry;
+function getOrBuildSvg(
+  cacheKey: string,
+  options: Parameters<typeof buildAvatarSvg>[1],
+  size: number
+): { svg: string; etag: string } {
+  return svgCache.getOrCreate(cacheKey, () => {
+    const built = buildAvatarSvg(ALL_AVATARS, options, PROFILES_REACTION_CSS);
+    const svg = serializeBuiltSvg(built, size);
+    return { svg, etag: computeEtag(svg) };
+  });
+}
+
+function getOrBuildPng(
+  cacheKey: string,
+  options: Parameters<typeof buildAvatarSvg>[1],
+  size: number
+): { bytes: Uint8Array<ArrayBuffer>; etag: string } {
+  return pngCache.getOrCreate(cacheKey, () => {
+    const built = buildAvatarSvg(ALL_AVATARS, options, PROFILES_REACTION_CSS);
+    const svg = serializeBuiltSvg(built, size);
+    const rendered = new Resvg(svg, { fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false } }).render().asPng();
+    const bytes = Uint8Array.from(rendered);
+    return { bytes, etag: computeEtag(bytes) };
+  });
 }
 
 export function GET(request: NextRequest) {
@@ -67,41 +85,42 @@ export function GET(request: NextRequest) {
     : rawTitle.slice(0, 120);
   const download = parseBoolParam(params.get("download")) === true;
 
-  const built = buildAvatarSvg(
-    ALL_AVATARS,
-    { name, variant, avatar, colors, shape, square, background, motion, reaction, title },
-    PROFILES_REACTION_CSS
-  );
-  const svg = serializeBuiltSvg(built, size);
-  const resolved = download ? built.resolved : null;
-  const safeSlug = resolved?.slug.replace(/[^a-z0-9_-]/gi, "") || "avatar";
-  const shapeSuffix = resolved && resolved.shape !== "auto" ? `-${resolved.shape}` : "";
+  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, colors, shape, square, background });
+  const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
+  const baseCacheKey = `${resolved.id}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
+  const svgCacheKey = `${baseCacheKey}|${resolved.seed.replaceAll("%", "%25").replaceAll("|", "%7C")}`;
+  const options = { name, variant, avatar: resolved.id, colors, shape: resolved.shape, background, motion, reaction, title };
 
   const headers: Record<string, string> = {
     "Cache-Control": "public, max-age=31536000, immutable",
     "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
   };
-  if (download && resolved) {
+  if (download) {
+    const safeSlug = resolved.slug.replace(/[^a-z0-9_-]/gi, "") || "avatar";
+    const shapeSuffix = resolved.shape !== "auto" ? `-${resolved.shape}` : "";
     headers["Content-Disposition"] = `attachment; filename="winkfold-${resolved.pack}-${safeSlug}${shapeSuffix}.${format}"`;
   }
 
   let body: BodyInit;
   let etag: string;
   if (format === "png") {
-    const png = getCachedPng(svg, size);
-    body = new Uint8Array(png.bytes);
+    const png = getOrBuildPng(baseCacheKey, options, size);
+    body = png.bytes;
     etag = png.etag;
     headers["Content-Type"] = "image/png";
     headers["Content-Length"] = String(png.bytes.byteLength);
   } else {
-    body = svg;
-    etag = computeEtag(svg);
+    const svg = getOrBuildSvg(svgCacheKey, options, size);
+    body = svg.svg;
+    etag = svg.etag;
     headers["Content-Type"] = "image/svg+xml; charset=utf-8";
     headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
   }
   headers.ETag = etag;
 
-  if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers });
+  if (matchesIfNoneMatch(request.headers.get("if-none-match"), etag)) {
+    return new Response(null, { status: 304, headers });
+  }
   return new Response(body, { status: 200, headers });
 }

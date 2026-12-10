@@ -78,13 +78,29 @@ export function createSpringSystem<K extends string>(
   onFrame: (values: Record<K, number>) => void
 ) {
   const keys = Object.keys(specs) as K[];
+  const count = keys.length;
+  const keyIndex = new Map<K, number>();
   const values = {} as Record<K, number>;
-  const targets = {} as Record<K, number>;
-  const velocities = {} as Record<K, number>;
-  for (const k of keys) {
-    const init = specs[k].initial ?? 0;
-    values[k] = targets[k] = init;
-    velocities[k] = 0;
+  const pos = new Float64Array(count);
+  const tgt = new Float64Array(count);
+  const vel = new Float64Array(count);
+  const stiff = new Float64Array(count);
+  const damp = new Float64Array(count);
+  const invMass = new Float64Array(count);
+  const prec = new Float64Array(count);
+
+  for (let i = 0; i < count; i++) {
+    const k = keys[i];
+    const spec = specs[k];
+    const init = spec.initial ?? 0;
+    keyIndex.set(k, i);
+    pos[i] = init;
+    tgt[i] = init;
+    stiff[i] = spec.stiffness;
+    damp[i] = spec.damping;
+    invMass[i] = 1 / spec.mass;
+    prec[i] = spec.precision ?? 0.005;
+    values[k] = init;
   }
 
   let frame = 0;
@@ -98,19 +114,24 @@ export function createSpringSystem<K extends string>(
     const dt = totalDt / steps;
     let moving = false;
 
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      const { stiffness, damping, mass, precision = 0.005 } = specs[k];
-      let x = values[k], v = velocities[k];
-      const target = targets[k];
+    for (let i = 0; i < count; i++) {
+      let x = pos[i];
+      let v = vel[i];
+      const target = tgt[i];
+      const p = prec[i];
+      if (x === target && v === 0) continue;
+      const kVal = stiff[i];
+      const dVal = damp[i];
+      const im = invMass[i];
       for (let s = 0; s < steps; s++) {
-        v += ((-stiffness * (x - target) - damping * v) / mass) * dt;
+        v += (-kVal * (x - target) - dVal * v) * im * dt;
         x += v * dt;
       }
-      if (Math.abs(x - target) < precision && Math.abs(v) < precision) { x = target; v = 0; }
+      if (Math.abs(x - target) < p && Math.abs(v) < p) { x = target; v = 0; }
       else moving = true;
-      values[k] = x;
-      velocities[k] = v;
+      pos[i] = x;
+      vel[i] = v;
+      values[keys[i]] = x;
     }
 
     onFrame(values);
@@ -123,14 +144,16 @@ export function createSpringSystem<K extends string>(
 
   return {
     set(key: K, target: number) {
-      if (targets[key] === target && values[key] === target && velocities[key] === 0) return;
-      targets[key] = target;
+      const i = keyIndex.get(key);
+      if (i === undefined || (tgt[i] === target && pos[i] === target && vel[i] === 0)) return;
+      tgt[i] = target;
       start();
     },
     jump(next: Partial<Record<K, number>>) {
       for (const k in next) {
         const v = next[k];
-        if (v !== undefined) { values[k] = targets[k] = v; velocities[k] = 0; }
+        const i = keyIndex.get(k);
+        if (v !== undefined && i !== undefined) { pos[i] = tgt[i] = v; vel[i] = 0; values[k] = v; }
       }
       onFrame(values);
     },

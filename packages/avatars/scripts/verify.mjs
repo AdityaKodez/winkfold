@@ -36,7 +36,7 @@ assert.equal(BLOCKS_AVATARS.length, 20);
 assert.equal(PROFILES_AVATARS.length, 32);
 
 // 2. Every avatar x every shape x every motion renders cleanly with zero unresolved tokens
-const unresolvedTokens = ["__BLOB__", "__BG__", "__SKIN__", "__INK__", "__RX__", "__CLIP__", "__CLIP_SHAPE__", "__ART_ID__", "__FRAMED_FILL__", "{S}", "{R}"];
+const unresolvedTokenRe = /__(?:BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL)__|\{[SR]\}/;
 for (const item of ALL_AVATARS) {
   for (const shape of ["auto", "circle", "squircle", "square"]) {
     for (const motion of ["auto", "hover", "always", "off"]) {
@@ -50,12 +50,8 @@ for (const item of ALL_AVATARS) {
       });
       assert.ok(svg.startsWith("<svg "), `Missing <svg> root for ${item.id}`);
       assert.ok(svg.endsWith("</svg>"), `Missing </svg> close for ${item.id}`);
-      for (const token of unresolvedTokens) {
-        assert.ok(
-          !svg.includes(token),
-          `Unresolved token ${token} in ${item.id} (${shape}/${motion})`
-        );
-      }
+      const leaked = svg.match(unresolvedTokenRe);
+      assert.ok(!leaked, `Unresolved token ${leaked?.[0]} in ${item.id} (${shape}/${motion})`);
       if (motion === "off") {
         assert.ok(
           !svg.includes("<style>"),

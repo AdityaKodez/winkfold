@@ -5,6 +5,7 @@ import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
 import GardenIllustration from "@/components/garden-illustration";
 import LibraryShowcase, { type LibraryAvatarItem } from "@/components/library-showcase";
 import { getLiveSponsors } from "@/lib/sponsor-store";
+import "@winkfold/avatars/styles.css";
 import "../docs/docs.css";
 import "./library.css";
 

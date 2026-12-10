@@ -1,11 +1,65 @@
+import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { ALL_AVATARS, renderAvatarSvg, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
-import { VALID_SHAPES, VALID_VARIANTS, parseColorsParam, parseSizeParam } from "@/lib/avatar-api";
+import {
+  ALL_AVATARS,
+  BLOCKS_AVATARS,
+  BLOOM_AVATARS,
+  DOODLES_AVATARS,
+  PROFILES_AVATARS,
+  PROFILES_REACTION_CSS,
+  buildAvatarSvg,
+  serializeBuiltSvg,
+  type AvatarPack,
+  type AvatarShape,
+  type CompiledAvatar,
+  type PaletteName,
+} from "@winkfold/avatars/core";
+import { VALID_SHAPES, VALID_VARIANTS, matchesIfNoneMatch, parseColorsParam, parseSizeParam } from "@/lib/avatar-api";
+import { LruCache } from "@/lib/lru-cache";
 import { createZip, type ZipEntryInput } from "@/lib/zip";
 
 type ZipPackParam = AvatarPack | "all";
-const MAX_CACHED_ARCHIVES = 64;
-const libraryArchives = new Map<string, Buffer<ArrayBuffer>>();
+const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
+  all: ALL_AVATARS,
+  doodles: DOODLES_AVATARS,
+  blocks: BLOCKS_AVATARS,
+  profiles: PROFILES_AVATARS,
+  bloom: BLOOM_AVATARS,
+};
+
+const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string }>(64);
+
+function buildArchive(
+  pack: ZipPackParam,
+  shape: AvatarShape,
+  size: number,
+  colors?: readonly string[] | PaletteName,
+  background?: string
+): { bytes: Buffer<ArrayBuffer>; etag: string } {
+  const items = PACK_POOLS[pack];
+  const entries: ZipEntryInput[] = new Array(items.length * 2);
+  let idx = 0;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const prefix = pack === "all" ? `${item.pack}/` : "";
+    const animatedBuilt = buildAvatarSvg(
+      items,
+      { name: item.name, avatar: item.id, shape, size, colors, background, title: item.name, motion: "auto" },
+      PROFILES_REACTION_CSS,
+      true
+    );
+    const stillBuilt = {
+      ...animatedBuilt,
+      css: "",
+      dataAttributes: { ...animatedBuilt.dataAttributes, "data-wf-motion": "off" },
+    };
+    entries[idx++] = { name: `${prefix}animated/${item.slug}.svg`, data: serializeBuiltSvg(animatedBuilt, size) };
+    entries[idx++] = { name: `${prefix}still/${item.slug}.svg`, data: serializeBuiltSvg(stillBuilt, size) };
+  }
+  const bytes = createZip(entries);
+  const etag = `"${createHash("sha256").update(bytes).digest("base64url").slice(0, 20)}"`;
+  return { bytes, etag };
+}
 
 function getOrBuildArchive(
   filename: string,
@@ -15,31 +69,10 @@ function getOrBuildArchive(
   size: number,
   colors?: readonly string[] | PaletteName,
   background?: string
-): Buffer<ArrayBuffer> {
-  if (cacheable) {
-    const cached = libraryArchives.get(filename);
-    if (cached) {
-      libraryArchives.delete(filename);
-      libraryArchives.set(filename, cached);
-      return cached;
-    }
-  }
-  const items = pack === "all" ? ALL_AVATARS : ALL_AVATARS.filter((i) => i.pack === pack);
-  const entries: ZipEntryInput[] = [];
-  for (const item of items) {
-    const prefix = pack === "all" ? `${item.pack}/` : "";
-    const base = { name: item.name, avatar: item.id, shape, size, colors, background, title: item.name };
-    entries.push(
-      { name: `${prefix}animated/${item.slug}.svg`, data: renderAvatarSvg({ ...base, motion: "auto" }) },
-      { name: `${prefix}still/${item.slug}.svg`, data: renderAvatarSvg({ ...base, motion: "off" }) }
-    );
-  }
-  const zip = Buffer.from(createZip(entries));
-  if (cacheable) {
-    if (libraryArchives.size >= MAX_CACHED_ARCHIVES) libraryArchives.delete(libraryArchives.keys().next().value!);
-    libraryArchives.set(filename, zip);
-  }
-  return zip;
+): { bytes: Buffer<ArrayBuffer>; etag: string } {
+  return cacheable
+    ? libraryArchives.getOrCreate(filename, () => buildArchive(pack, shape, size, colors, background))
+    : buildArchive(pack, shape, size, colors, background);
 }
 
 export function GET(request: NextRequest) {
@@ -53,15 +86,19 @@ export function GET(request: NextRequest) {
   const background = params.get("background")?.trim().slice(0, 40) || undefined;
 
   const filename = `winkfold-${pack}${presetName ? `-${presetName}` : ""}${shape === "auto" ? "" : `-${shape}`}.zip`;
-  const zip = getOrBuildArchive(filename, size === 128 && !background && (!colors || Boolean(presetName)), pack, shape, size, colors, background);
+  const archive = getOrBuildArchive(filename, size === 128 && !background && (!colors || Boolean(presetName)), pack, shape, size, colors, background);
 
-  return new Response(zip, {
-    headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Content-Length": String(zip.byteLength),
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  const headers = {
+    "Content-Type": "application/zip",
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Content-Length": String(archive.bytes.byteLength),
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+    ETag: archive.etag,
+  };
+
+  if (matchesIfNoneMatch(request.headers.get("if-none-match"), archive.etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(archive.bytes, { headers });
 }

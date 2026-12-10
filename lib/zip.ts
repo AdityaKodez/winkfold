@@ -7,7 +7,7 @@ export interface ZipEntryInput {
 
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
-export function createZip(entries: readonly ZipEntryInput[]): Uint8Array {
+export function createZip(entries: readonly ZipEntryInput[]): Buffer<ArrayBuffer> {
   const items: { name: Buffer; payload: Buffer; rawLen: number; method: number; crc: number; offset: number }[] = [];
   let localTotal = 0, centralTotal = 0;
 

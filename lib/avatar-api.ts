@@ -68,6 +68,16 @@ export function buildAvatarHref({
   return `/api/avatar?${params}`;
 }
 
+export function matchesIfNoneMatch(header: string | null, etag: string): boolean {
+  if (!header) return false;
+  if (header.trim() === "*") return true;
+  for (const part of header.split(",")) {
+    const candidate = part.trim();
+    if (candidate === etag || candidate === `W/${etag}`) return true;
+  }
+  return false;
+}
+
 export function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape, palette: PaletteName | "default"): string {
   const params = new URLSearchParams({ pack });
   if (shape !== "auto") params.set("shape", shape);

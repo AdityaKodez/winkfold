@@ -66,15 +66,18 @@ function attachAvatarInteractions(
   if (!interactive) return () => {};
   const tracks = pack === "blocks" || pack === "doodles" || pack === "bloom";
   let reactionTimer: number | undefined;
+  let reactionRaf: number | undefined;
   let popTimer: number | undefined;
   let cycleIndex = 0;
   let localReaction: ProfileReaction | null = null;
 
   const triggerReaction = (next: ProfileReaction) => {
     window.clearTimeout(reactionTimer);
+    if (reactionRaf !== undefined) window.cancelAnimationFrame(reactionRaf);
     localReaction = null;
     svg.removeAttribute("data-pa-reaction");
-    window.requestAnimationFrame(() => {
+    reactionRaf = window.requestAnimationFrame(() => {
+      reactionRaf = undefined;
       localReaction = next;
       svg.setAttribute("data-pa-reaction", next);
       onReaction?.(next);
@@ -126,6 +129,7 @@ function attachAvatarInteractions(
   svg.addEventListener("keyup", onKeyUp);
   return () => {
     window.clearTimeout(reactionTimer);
+    if (reactionRaf !== undefined) window.cancelAnimationFrame(reactionRaf);
     window.clearTimeout(popTimer);
     svg.removeEventListener("pointerenter", onPointerEnter);
     svg.removeEventListener("pointermove", onPointerMove);

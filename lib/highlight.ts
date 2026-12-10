@@ -1,3 +1,5 @@
+import { LruCache } from "./lru-cache";
+
 export type CodeLanguage = "tsx" | "jsx" | "ts" | "js" | "bash" | "html";
 export type TokenType = "plain" | "keyword" | "string" | "comment" | "number" | "tag" | "component" | "attr" | "fn" | "punct" | "flag" | "property";
 export interface SyntaxToken { type: TokenType; value: string }
@@ -9,6 +11,7 @@ const JS_KEYWORDS = new Set([
 ]);
 const BASH_CMDS = new Set(["npm", "npx", "pnpm", "yarn", "bun", "bunx", "curl", "cd", "mkdir", "ls", "git", "node"]);
 const BASH_SUBS = new Set(["install", "i", "add", "run", "dev", "build", "start", "test", "pack"]);
+const PUNCT_CHARS = new Set("{}[]().,;:=<>+-*/!?&|");
 
 const RE_WS = /\s+/y;
 const RE_WORD = /[^\s]+/y;
@@ -98,13 +101,13 @@ function tokenizeCode(code: string): SyntaxToken[] {
       push(type, w); i += w.length; continue;
     }
     if (ch === "=" && code[i + 1] === ">") { push("keyword", "=>"); i += 2; continue; }
-    push("{}[]().,;:=<>+-*/!?&|".includes(ch) ? "punct" : "plain", ch);
+    push(PUNCT_CHARS.has(ch) ? "punct" : "plain", ch);
     i++;
   }
   return tokens;
 }
 
-const highlightCache = new Map<string, readonly SyntaxToken[]>();
+const highlightCache = new LruCache<string, readonly SyntaxToken[]>(128);
 
 export function highlightCode(code: string, language: CodeLanguage): readonly SyntaxToken[] {
   const trimmed = code.replace(/^\n+|\n+$/g, "");
@@ -112,7 +115,6 @@ export function highlightCode(code: string, language: CodeLanguage): readonly Sy
   const cached = highlightCache.get(key);
   if (cached) return cached;
   const tokens = language === "bash" ? tokenizeBash(trimmed) : tokenizeCode(trimmed);
-  if (highlightCache.size >= 128) highlightCache.clear();
   highlightCache.set(key, tokens);
   return tokens;
 }
