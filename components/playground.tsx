@@ -19,6 +19,10 @@ export default function Playground({ initialSettings }: { initialSettings: Playg
     const timer = window.setTimeout(() => setNotice(""), 2500);
     return () => window.clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    const query = settingsParams(settings).toString();
+    window.history.replaceState(window.history.state, "", query ? `/playground?${query}` : "/playground");
+  }, [settings]);
   const update = <K extends keyof PlaygroundSettings>(key: K, value: PlaygroundSettings[K]) => setSettings((current) => ({ ...current, [key]: value }));
   const updateMany = (values: Partial<PlaygroundSettings>) => setSettings((current) => ({ ...current, ...values }));
   const items = useMemo(() => ALL_AVATARS.filter((item) => settings.variant === "all" || item.pack === settings.variant), [settings.variant]);
@@ -42,7 +46,7 @@ export default function Playground({ initialSettings }: { initialSettings: Playg
       <section className="wf-play-preview" aria-label="Avatar preview">
         <div className="wf-play-preview-head"><span>Preview</span><span className="wf-play-live"><span className="wf-play-live-dot" /> Live</span></div>
         <div className="wf-play-stage">
-          <div className="wf-play-avatar-stage" data-mode={settings.mode}>{settings.mode === "avatar" ? <Avatar {...common} name={settings.name} avatar={settings.avatar || undefined} size={Math.round(Math.min(settings.size, 260) * zoom / 100)} reaction={settings.reaction === "none" ? undefined : settings.reaction} src={settings.photo || undefined} alt={settings.name || "Avatar"} title={settings.name || "Avatar"} /> : <AvatarGroup {...common} names={names} size={Math.round(Math.min(settings.size, 100) * zoom / 100)} max={settings.max} overlap={settings.overlap} ringWidth={settings.ringWidth} />}</div>
+          <div className="wf-play-avatar-stage" data-mode={settings.mode} {...(settings.mode === "group" ? { tabIndex: 0, role: "region", "aria-label": "Avatar group preview" } : {})}>{settings.mode === "avatar" ? <Avatar {...common} name={settings.name} avatar={settings.avatar || undefined} size={Math.round(Math.min(settings.size, 260) * zoom / 100)} reaction={settings.reaction === "none" ? undefined : settings.reaction} src={settings.photo || undefined} alt={settings.name || "Avatar"} title={settings.name || "Avatar"} /> : <AvatarGroup {...common} names={names} size={Math.round(Math.min(settings.size, 100) * zoom / 100)} max={settings.max} overlap={settings.overlap} ringWidth={settings.ringWidth} />}</div>
           <div className="wf-play-stage-bottom"><span className="wf-play-zoom-value">{zoom}%</span><div className="wf-play-zoom"><button type="button" aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom((n) => Math.max(50, n - 25))}>−</button><button type="button" aria-label="Zoom in" disabled={zoom >= 125} onClick={() => setZoom((n) => Math.min(125, n + 25))}>+</button></div></div>
         </div>
         <div className="wf-play-tags" role="group" aria-label="Current settings"><span>{settings.mode === "avatar" ? selected?.name ?? "Based on name" : `${names.length} friends`}</span><span>{settings.variant}</span><span>{settings.shape}</span><span>{settings.palette === "default" ? "Original colors" : settings.palette}</span><span>{settings.motion}</span></div>
