@@ -1,9 +1,39 @@
+import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
 import Hero from "@/components/hero";
+import JsonLd from "@/components/json-ld";
 import { packageName } from "@/lib/avatar-package";
+import { SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 
 export const revalidate = 300;
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const HOME_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "Winkfold",
+      url: SITE_URL,
+      description: `${catalog.length} handcrafted, animated, interactive, deterministic SVG avatars for React, RSC, Web Components, and the web.`,
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Winkfold (@winkfold/avatars)",
+      alternateName: "@winkfold/avatars",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      url: SITE_URL,
+      license: "https://opensource.org/licenses/MIT",
+      codeRepository: "https://github.com/adityakodez/winkfold",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: { "@type": "Person", name: "Aditya", url: "https://github.com/adityakodez" },
+    },
+  ],
+};
 
 const byId = new Map(catalog.map((face) => [face.id, face]));
 const face = (id: string) => {
@@ -37,5 +67,10 @@ const lineup = [...openingFaces, ...mixed.filter((a) => !openingSet.has(a))];
 
 export default async function Home() {
   const { titleSponsor } = await getLiveSponsors();
-  return <Hero faces={lineup} pieces={pieces} packageName={packageName} titleSponsor={titleSponsor} />;
+  return (
+    <>
+      <JsonLd data={HOME_JSON_LD} />
+      <Hero faces={lineup} pieces={pieces} packageName={packageName} titleSponsor={titleSponsor} />
+    </>
+  );
 }

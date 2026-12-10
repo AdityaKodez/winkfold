@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import Avatar, { AvatarGroup, PALETTES, resolveAvatar } from "../dist/index.js";
+import Avatar, { AvatarGroup, PALETTES, WinkfoldProvider, resolveAvatar } from "../dist/index.js";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import {
@@ -28,12 +28,22 @@ import { BlocksAvatar, BlocksAvatarGroup, BLOCKS_AVATARS, renderBlocksSvg } from
 import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
 import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 
-// 1. Catalog counts
-assert.equal(ALL_AVATARS.length, 80);
+// 1. Catalog counts & friendly Blocks additions
+assert.equal(ALL_AVATARS.length, 86);
 assert.equal(BLOOM_AVATARS.length, 8);
 assert.equal(DOODLES_AVATARS.length, 20);
-assert.equal(BLOCKS_AVATARS.length, 20);
+assert.equal(BLOCKS_AVATARS.length, 26);
 assert.equal(PROFILES_AVATARS.length, 32);
+for (const friendlyId of [
+  "blocks/sunny-grin",
+  "blocks/curious-tilt",
+  "blocks/cozy-doze",
+  "blocks/gentle-calm",
+  "blocks/starry-beam",
+  "blocks/thoughtful-hm",
+]) {
+  assert.ok(BLOCKS_AVATARS.some((item) => item.id === friendlyId), `Missing friendly block ${friendlyId}`);
+}
 
 // 2. Every avatar x every shape x every motion renders cleanly with zero unresolved tokens
 const unresolvedTokenRe = /__(?:BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL)__|\{[SR]\}/;
@@ -302,6 +312,39 @@ const nonceAvatarHtml = renderToStaticMarkup(
 );
 assert.ok(nonceAvatarHtml.includes('<style nonce="avatar-nonce-123">'), "Avatar must attach nonce to SSR <style>");
 
+// 11c. WinkfoldProvider global strict-CSP defaults + per-instance override
+const providerNoStyleHtml = renderToStaticMarkup(
+  React.createElement(
+    WinkfoldProvider,
+    { embedStyles: false },
+    React.createElement(Avatar, { name: "Ada Lovelace", variant: "blocks", interactive: true }),
+    React.createElement(BlocksAvatarGroup, { names: ["Ada", "Grace", "Alan"], max: 2, interactive: true })
+  )
+);
+assert.ok(!providerNoStyleHtml.includes("<style"), "WinkfoldProvider embedStyles=false must suppress all <style> tags");
+
+const providerNonceHtml = renderToStaticMarkup(
+  React.createElement(
+    WinkfoldProvider,
+    { nonce: "ctx-csp-nonce" },
+    React.createElement(Avatar, { name: "Ada Lovelace", variant: "blocks" }),
+    React.createElement(BlocksAvatarGroup, { names: ["Ada", "Grace"], interactive: true }),
+    React.createElement(BlocksAvatar, { name: "Grace", nonce: "local-override" })
+  )
+);
+assert.ok(providerNonceHtml.includes('<style nonce="ctx-csp-nonce">'), "WinkfoldProvider must propagate nonce to Avatar and interactive groups");
+assert.ok(providerNonceHtml.includes('<style nonce="local-override">'), "Per-component nonce prop must override WinkfoldProvider");
+
+// 11d. Core SVG string CSP helpers (embedStyles=false & nonce escaping)
+const coreNoStyleSvg = renderAvatarSvg({ name: "Ada", variant: "blocks", embedStyles: false });
+assert.ok(!coreNoStyleSvg.includes("<style"), "renderAvatarSvg embedStyles=false must emit zero <style>");
+const coreNonceSvg = renderBlocksSvg({ name: "Ada", nonce: 'core-"nonce"' });
+assert.ok(coreNonceSvg.includes('<style nonce="core-&quot;nonce&quot;">'), "renderBlocksSvg must escape and attach nonce");
+
+// 11e. License & provenance notice files present in package root
+assert.ok(readFileSync(new URL("../LICENSE", import.meta.url), "utf8").includes("MIT License"));
+assert.ok(readFileSync(new URL("../NOTICE", import.meta.url), "utf8").includes("MIT License"));
+
 // 12. True RSC / Server Component entrypoint (no "use client" directive)
 const serverSource = readFileSync(new URL("../dist/server.js", import.meta.url), "utf8");
 assert.ok(!serverSource.includes('"use client"'), "server.js must not contain 'use client'");
@@ -346,21 +389,71 @@ assert.ok(distStyles.includes('[data-wf-id="bloom/chuckle"]'));
 assert.ok(distStyles.includes('@keyframes wf-avatar-pop'));
 assert.ok(distStyles.includes(':focus-visible'));
 assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include interactive group member styles");
+assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
+assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 for (const pack of ["blocks", "doodles", "profiles", "bloom"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
 }
 assert.ok(buildAvatarStylesheet(BLOCKS_AVATARS).includes('[data-wf-pack="blocks"]'));
 
-// 14. Web Component SSR-safe exports
+// 14. Web Component SSR-safe exports & CSP modes
 assert.equal(typeof WinkfoldAvatarElement, "function");
 assert.equal(typeof defineWinkfoldAvatar, "function");
 assert.equal(typeof mountAvatar, "function");
 defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
 
+// 14b. Web Component strict CSP: embed-styles="false" renders to light DOM (no shadow root),
+// and nonce reads browser-preserved IDL property even when getAttribute("nonce") is scrubbed to "".
+{
+  const makeElement = (attrs, idlNonce = "") => {
+    const el = new WinkfoldAvatarElement();
+    let shadow = null;
+    Object.assign(el, {
+      isConnected: true,
+      innerHTML: "",
+      nonce: idlNonce,
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      querySelector: () => null,
+      attachShadow: () => {
+        shadow = { innerHTML: "", querySelector: () => null };
+        return shadow;
+      },
+    });
+    return { el, getShadow: () => shadow };
+  };
+
+  // Static-CSS strict CSP mode: renders into light DOM so document @winkfold/avatars/styles.css applies
+  const light = makeElement({ name: "Ada", variant: "blocks", "embed-styles": "false" });
+  light.el.connectedCallback();
+  assert.equal(light.getShadow(), null, "embed-styles=false must not attach a ShadowRoot");
+  assert.ok(light.el.innerHTML.includes("<svg "), "embed-styles=false must render SVG in light DOM");
+  assert.ok(!light.el.innerHTML.includes("<style"), "embed-styles=false must emit zero <style> tags");
+
+  // Nonce CSP mode: browser hides content attribute (""), preserved on IDL el.nonce
+  const nonced = makeElement({ name: "Ada", variant: "blocks", nonce: "" }, "csp-web-nonce");
+  nonced.el.connectedCallback();
+  assert.ok(nonced.getShadow(), "default embedStyles must render into ShadowRoot");
+  assert.ok(nonced.getShadow().innerHTML.includes('<style nonce="csp-web-nonce">'), "ShadowRoot <style> must use IDL this.nonce");
+
+  // Dynamic toggle from embedded (shadow) -> light DOM projects via <slot>
+  nonced.el.getAttribute = (k) => ({ name: "Ada", variant: "blocks", "embed-styles": "false" }[k] ?? null);
+  nonced.el.attributeChangedCallback();
+  assert.equal(nonced.getShadow().innerHTML, "<slot></slot>", "Toggling to embed-styles=false must project light DOM via <slot>");
+  assert.ok(nonced.el.innerHTML.includes("<svg ") && !nonced.el.innerHTML.includes("<style"), "Toggled light DOM must render SVG with zero <style>");
+
+  // mountAvatar strict CSP options
+  const host = { innerHTML: "", querySelector: () => null };
+  const handle = mountAvatar(host, { name: "Ada", variant: "blocks", embedStyles: false });
+  assert.ok(host.innerHTML.includes("<svg ") && !host.innerHTML.includes("<style"), "mountAvatar embedStyles=false must emit zero <style>");
+  handle.update({ embedStyles: true, nonce: "mount-nonce" });
+  assert.ok(host.innerHTML.includes('<style nonce="mount-nonce">'), "mountAvatar nonce must attach to <style>");
+  handle.destroy();
+}
+
 // 15. Gzipped bundle-size budgets
 const budgets = [
-  ["../dist/generated/blocks.js", 8 * 1024],
+  ["../dist/generated/blocks.js", 9 * 1024],
   ["../dist/generated/bloom.js", 7 * 1024],
   ["../dist/generated/doodles.js", 30 * 1024],
   ["../dist/generated/profiles.js", 25 * 1024],

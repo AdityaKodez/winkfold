@@ -31,6 +31,11 @@ export interface AvatarBaseOptions {
   background?: string;
   title?: boolean | string;
   idPrefix?: string;
+  nonce?: string;
+}
+
+export interface RenderAvatarSvgOptions extends AvatarBaseOptions {
+  embedStyles?: boolean;
 }
 
 export interface ResolvedAvatar {
@@ -391,7 +396,9 @@ export function buildAvatarStylesheet(
   if (hasHover) motionParts.push('[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])');
   const motionSel = motionParts.length === 1 ? motionParts[0] : `:is(${motionParts.join(",")})`;
 
-  const parts: string[] = [];
+  const parts: string[] = [
+    `winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}winkfold-avatar>svg{display:block}`,
+  ];
   const animBlocks: string[] = [];
   const keyframes: string[] = [];
   const packs = new Set<AvatarPack>();
@@ -417,7 +424,7 @@ export function buildAvatarStylesheet(
   }
 
   if (interactive) {
-    parts.push(`[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
+    parts.push(`[data-wf-interactive="true"]{cursor:pointer}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
     if (packs.has("doodles") || packs.has("bloom")) {
@@ -548,23 +555,28 @@ export function buildAvatarSvg(
   };
 }
 
-export function serializeBuiltSvg(built: BuiltAvatarSvg, size: number | string = 40): string {
+export function serializeBuiltSvg(built: BuiltAvatarSvg, size: number | string = 40, nonce?: string): string {
   const sizeAttr = typeof size === "number" ? String(size) : escapeXml(String(size));
   const titleAttr = built.titleText ? ` role="img" aria-label="${escapeXml(built.titleText)}"` : ' aria-hidden="true"';
   const classAttr = built.rootClass ? ` class="${built.rootClass}"` : "";
   let dataStr = "";
   for (const [k, v] of Object.entries(built.dataAttributes)) dataStr += ` ${k}="${escapeXml(v)}"`;
   const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-  const styleTag = built.css ? `<style>${built.css}</style>` : "";
+  const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
+  const styleTag = built.css ? `<style${nonceAttr}>${built.css}</style>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${built.viewBox}" width="${sizeAttr}" height="${sizeAttr}" fill="none"${titleAttr}${classAttr}${dataStr}>${titleTag}${styleTag}${built.innerMarkup}</svg>`;
 }
 
 export function renderSvgFromPool(
   pool: readonly CompiledAvatar[],
-  options: AvatarBaseOptions = {},
+  options: RenderAvatarSvgOptions = {},
   profileReactionCss?: string
 ): string {
-  return serializeBuiltSvg(buildAvatarSvg(pool, options, profileReactionCss), options.size);
+  return serializeBuiltSvg(
+    buildAvatarSvg(pool, options, profileReactionCss, options.embedStyles ?? true),
+    options.size,
+    options.nonce
+  );
 }
 
 export function toSvgDataUri(svgMarkup: string): string {

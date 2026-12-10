@@ -10,12 +10,24 @@
     "avatar",
     "avatars",
     "react",
+    "nextjs",
+    "react-server-components",
     "rsc",
     "web-component",
     "svg",
+    "svg-avatar",
     "animated",
     "boring-avatars",
+    "dicebear-alternative",
+    "avatar-generator",
+    "avatar-api",
     "deterministic",
+    "zero-dependency",
+    "typescript",
+    "astro",
+    "vue",
+    "svelte",
+    "tailwind",
     "profile",
     "ui"
   ],
@@ -102,6 +114,7 @@
     "dist",
     "catalog.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ]
 }

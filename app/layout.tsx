@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Caveat, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
+import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
 import { getGitHubStars } from "@/lib/github";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,13 +30,27 @@ const quicksand = localFont({
   display: "optional",
 });
 
+const SITE_TITLE = "Winkfold — Animated SVG Avatars for React, RSC & the Web";
+const SITE_DESCRIPTION = `${catalog.length} handcrafted, animated, interactive, deterministic SVG avatars with zero dependencies. Drop-in boring-avatars replacement for React, Next.js Server Components, Web Components & free URL API.`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://winkfold.akoder.xyz"),
-  title: "Winkfold — Animated avatars",
-  description: "Meet 80 expressive SVG avatars across Doodles, Blocks, Profiles, and Bloom. Pick one up and play.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: "%s · Winkfold",
+  },
+  description: SITE_DESCRIPTION,
   openGraph: {
     type: "website",
     siteName: "Winkfold",
+    url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 

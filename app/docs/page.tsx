@@ -12,15 +12,57 @@ import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
 
 export const revalidate = 300;
+const DOCS_TITLE = "Docs — React, Next.js RSC & Avatar API";
+const DOCS_DESCRIPTION = "Drop-in animated, interactive, deterministic SVG avatars for React, Next.js Server Components, Web Components, and strict CSP. A modern zero-dependency replacement for boring-avatars.";
+
 export const metadata: Metadata = {
-  title: "Docs · Winkfold",
-  description: "Drop-in animated, interactive, deterministic SVG avatars for React. A modern zero-dependency replacement for boring-avatars.",
+  title: DOCS_TITLE,
+  description: DOCS_DESCRIPTION,
+  alternates: { canonical: "/docs" },
+  openGraph: {
+    type: "website",
+    siteName: "Winkfold",
+    url: "/docs",
+    title: `${DOCS_TITLE} · Winkfold`,
+    description: DOCS_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${DOCS_TITLE} · Winkfold`,
+    description: DOCS_DESCRIPTION,
+  },
 };
 
 const USAGE_SNIPPET = `import Avatar from "@winkfold/avatars";
 
 export function UserAvatar() {
   return <Avatar name="Maria Mitchell" variant="blocks" size={56} interactive />;
+}`;
+
+const MIGRATION_SNIPPET = `// Before: import Avatar from "boring-avatars";
+import Avatar from "@winkfold/avatars";
+
+export function UserAvatar({ name }: { name: string }) {
+  return (
+    <Avatar
+      name={name}
+      size={40}
+      variant="blocks" // "all" | "doodles" | "blocks" | "profiles" | "bloom"
+      colors="boring"  // classic palette or custom hex array
+      square={false}   // maps to shape="circle"
+    />
+  );
+}`;
+
+const STRICT_CSP_SNIPPET = `import "@winkfold/avatars/styles.css";
+import { WinkfoldProvider, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
+
+export function StrictCspTeam({ users }: { users: string[] }) {
+  return (
+    <WinkfoldProvider embedStyles={false}>
+      <BlocksAvatarGroup names={users} max={4} interactive />
+    </WinkfoldProvider>
+  );
 }`;
 
 const GROUP_NAMES = ["Mina", "Jules", "Cleo", "Mae", "Kit", "Theo", "Grace"] as const;
@@ -49,11 +91,19 @@ const SIZES = [24, 32, 40, 56, 80] as const;
 const PALETTE_PREVIEWS = ["vivid", "editorial", "ocean", "mono"] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
 
+const PACK_COUNTS = catalog.reduce<Record<AvatarPack, number>>(
+  (acc, item) => {
+    if (item.pack in acc) acc[item.pack as AvatarPack] += 1;
+    return acc;
+  },
+  { doodles: 0, blocks: 0, profiles: 0, bloom: 0 }
+);
+
 const SUBPATH_PACKS = [
-  { id: "blocks", label: "Blocks", comp: "BlocksAvatar", desc: "20 blocks", meta: "~14 KB gz", avatar: "blocks/cheeky-bleb" },
-  { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: "32 portraits", meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
-  { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: "20 faces", meta: "~34 KB gz", avatar: "doodles/starry-grin" },
-  { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: "8 gradient faces", meta: "custom palettes", avatar: "bloom/chuckle" },
+  { id: "blocks", label: "Blocks", comp: "BlocksAvatar", desc: `${PACK_COUNTS.blocks} blocks`, meta: "~15 KB gz", avatar: "blocks/cheeky-bleb" },
+  { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: `${PACK_COUNTS.profiles} portraits`, meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
+  { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: `${PACK_COUNTS.doodles} faces`, meta: "~34 KB gz", avatar: "doodles/starry-grin" },
+  { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: `${PACK_COUNTS.bloom} gradient faces`, meta: "custom palettes", avatar: "bloom/chuckle" },
 ] as const satisfies readonly { id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string }[];
 
 const EXTRA_SUBPATHS = [
@@ -65,8 +115,9 @@ const EXTRA_SUBPATHS = [
 
 const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "installation", label: "Installation" }, { id: "usage", label: "Usage" },
-  { id: "props", label: "Props" }, { id: "avatar-group", label: "AvatarGroup" },
-  { id: "subpaths", label: "Subpaths" }, { id: "server-api", label: "URL API" },
+  { id: "migration", label: "boring-avatars" }, { id: "props", label: "Props" },
+  { id: "avatar-group", label: "AvatarGroup" }, { id: "subpaths", label: "Subpaths" },
+  { id: "server-api", label: "URL API" },
 ];
 
 const WILDFLOWERS = [
@@ -121,6 +172,57 @@ export default async function DocsPage() {
           </div>
           <CodeBlock language="tsx" code={USAGE_SNIPPET} />
           <div className="wf-docs-preview"><Avatar name="Maria Mitchell" variant="blocks" size={56} interactive title embedStyles={false} /></div>
+        </section>
+
+        <section className="wf-docs-section" aria-labelledby="migration">
+          <div className="wf-docs-section-header">
+            <h2 id="migration" className="wf-docs-section-title">Migrating from boring-avatars</h2>
+            <p className="wf-docs-lead">
+              Swap the import, keep your existing <code>name</code>/<code>size</code>/<code>colors</code>/<code>square</code> props, and remap <code>boring-avatars</code> <code>variant</code> names (<code>beam</code>, <code>marble</code>, etc.) to <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, or <code>bloom</code>. Pass <code>colors=&quot;boring&quot;</code> for the classic palette, or see{" "}
+              <a href="https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md" target="_blank" rel="noreferrer" className="wf-docs-link">MIGRATION.md</a>{" "}
+              for <code>v1</code> → <code>v2</code> notes.
+            </p>
+          </div>
+          <CodeBlock language="tsx" code={MIGRATION_SNIPPET} />
+          <div className="wf-docs-table-wrap">
+            <table className="wf-docs-table">
+              <thead>
+                <tr>
+                  <th scope="col">boring-avatars</th>
+                  <th scope="col">@winkfold/avatars</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>name</code>, <code>size</code>, <code>colors</code>, <code>title</code></td>
+                  <td><code>name</code>, <code>size</code>, <code>colors</code>, <code>title</code></td>
+                  <td>Drop-in compatible (plus named <code>PALETTES</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>variant</code> (<code>beam</code>, <code>marble</code>, …)</td>
+                  <td><code>all</code>, <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code></td>
+                  <td>Defaults to <code>&quot;all&quot;</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>square</code></td>
+                  <td><code>square</code> or <code>shape</code></td>
+                  <td><code>square</code> maps to <code>square</code>/<code>circle</code>; <code>shape</code> adds <code>squircle</code>.</td>
+                </tr>
+                <tr>
+                  <td>—</td>
+                  <td><code>avatar</code>, <code>motion</code>, <code>interactive</code>, <code>src</code></td>
+                  <td>Character pinning, animations, eye-tracking, and photo fallback.</td>
+                </tr>
+                <tr>
+                  <td>—</td>
+                  <td><code>embedStyles</code>, <code>nonce</code>, <code>WinkfoldProvider</code></td>
+                  <td>Strict-CSP zero-inline-style mode and nonce propagation.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="props">

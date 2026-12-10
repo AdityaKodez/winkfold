@@ -36,6 +36,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceTagOpen, setFaceTagOpen] = useState(false);
+  const [faceTagMounted, setFaceTagMounted] = useState(false);
   const [faceFocused, setFaceFocused] = useState(false);
 
   const activeFace = faces[faceState.index] ?? faces[0];
@@ -130,15 +131,18 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
               {activeFace && (
                 <BlurReveal inline delay={0.3} y={10} blur={8}>
                   <span className="wf-inline-wrap">
-                    <span className="wf-face-tag" data-open={showFaceTag ? "true" : undefined} aria-hidden="true">
-                      <span key={activeFace.id} className="wf-face-tag-meta">
-                        <span className="wf-face-tag-pack">{getPackLabel(activeFace)}</span>
-                        <span className="wf-face-tag-dot">·</span>
-                        <span>{activeFace.name}</span>
+                    <span className="wf-sr-only" aria-hidden="true">avatar</span>
+                    {(faceTagMounted || showFaceTag) && (
+                      <span className="wf-face-tag" data-open={showFaceTag ? "true" : undefined} data-nosnippet="" aria-hidden="true">
+                        <span key={activeFace.id} className="wf-face-tag-meta">
+                          <span className="wf-face-tag-pack">{getPackLabel(activeFace)}</span>
+                          <span className="wf-face-tag-dot">·</span>
+                          <span>{activeFace.name}</span>
+                        </span>
+                        <span className="wf-face-tag-sep" />
+                        <span className="wf-face-tag-cta">{reducedMotion ? "Click to swap" : "Click to toss"}</span>
                       </span>
-                      <span className="wf-face-tag-sep" />
-                      <span className="wf-face-tag-cta">{reducedMotion ? "Click to swap" : "Click to toss"}</span>
-                    </span>
+                    )}
 
                     <button
                       ref={faceBtnRef}
@@ -148,6 +152,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                       onPointerEnter={(e) => {
                         if (e.pointerType !== "mouse") return;
                         setFaceHovered(true);
+                        setFaceTagMounted(true);
                         window.clearTimeout(faceTagDelayRef.current);
                         faceTagDelayRef.current = window.setTimeout(() => setFaceTagOpen(true), 160);
                         if (!reducedMotion) { springsRef.current?.set("rotate", 0); springsRef.current?.set("scale", 1.05); }
@@ -176,7 +181,11 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                       }}
                       onPointerDown={() => { if (!reducedMotion) springsRef.current?.set("scale", 0.96); }}
                       onPointerUp={() => { if (!reducedMotion) springsRef.current?.set("scale", faceHovered ? 1.05 : 1); }}
-                      onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setFaceFocused(true); }}
+                      onFocus={(e) => {
+                        if (!e.currentTarget.matches(":focus-visible")) return;
+                        if (faceTagMounted) setFaceFocused(true);
+                        else { setFaceTagMounted(true); window.requestAnimationFrame(() => setFaceFocused(true)); }
+                      }}
                       onBlur={() => setFaceFocused(false)}
                       onClick={(e) => {
                         if (faces.length <= 1) return;
@@ -193,7 +202,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                       )}
                       <picture key={activeFace.id} className={`wf-face-picture${faceState.animated ? " wf-face-picture-in" : ""}`}>
                         <source media={REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
-                        <img src={activeFace.src} alt="" draggable={false} />
+                        <img src={activeFace.src} alt={`${activeFace.name} (${getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} />
                       </picture>
                     </button>
                   </span>

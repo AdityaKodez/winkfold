@@ -360,6 +360,60 @@
     "defaultBg": "#D9FB10"
   },
   {
+    "id": "blocks/sunny-grin",
+    "pack": "blocks",
+    "name": "Sunny Grin",
+    "src": "/art/blocks/animated/sunny-grin.svg",
+    "still": "/art/blocks/still/sunny-grin.svg",
+    "slug": "sunny-grin",
+    "defaultBg": "#D9FB10"
+  },
+  {
+    "id": "blocks/curious-tilt",
+    "pack": "blocks",
+    "name": "Curious Tilt",
+    "src": "/art/blocks/animated/curious-tilt.svg",
+    "still": "/art/blocks/still/curious-tilt.svg",
+    "slug": "curious-tilt",
+    "defaultBg": "#108DFB"
+  },
+  {
+    "id": "blocks/cozy-doze",
+    "pack": "blocks",
+    "name": "Cozy Doze",
+    "src": "/art/blocks/animated/cozy-doze.svg",
+    "still": "/art/blocks/still/cozy-doze.svg",
+    "slug": "cozy-doze",
+    "defaultBg": "#743FE5"
+  },
+  {
+    "id": "blocks/gentle-calm",
+    "pack": "blocks",
+    "name": "Gentle Calm",
+    "src": "/art/blocks/animated/gentle-calm.svg",
+    "still": "/art/blocks/still/gentle-calm.svg",
+    "slug": "gentle-calm",
+    "defaultBg": "#00D85A"
+  },
+  {
+    "id": "blocks/starry-beam",
+    "pack": "blocks",
+    "name": "Starry Beam",
+    "src": "/art/blocks/animated/starry-beam.svg",
+    "still": "/art/blocks/still/starry-beam.svg",
+    "slug": "starry-beam",
+    "defaultBg": "#FA167F"
+  },
+  {
+    "id": "blocks/thoughtful-hm",
+    "pack": "blocks",
+    "name": "Thoughtful Hm",
+    "src": "/art/blocks/animated/thoughtful-hm.svg",
+    "still": "/art/blocks/still/thoughtful-hm.svg",
+    "slug": "thoughtful-hm",
+    "defaultBg": "#FF6A00"
+  },
+  {
     "id": "profiles/bald-moustache",
     "pack": "profiles",
     "name": "Bald with square brow and moustache",

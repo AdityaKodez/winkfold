@@ -1,14 +1,27 @@
 # Winkfold
 
+[![npm version](https://img.shields.io/npm/v/%40winkfold%2Favatars)](https://www.npmjs.com/package/@winkfold/avatars) [![npm downloads](https://img.shields.io/npm/dw/%40winkfold%2Favatars)](https://www.npmjs.com/package/@winkfold/avatars) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE) [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@winkfold/avatars)
+
 Animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web — built as a modern, zero-dependency replacement for [`boring-avatars`](https://github.com/boringdesigners/boring-avatars).
 
-[Live Demo](https://winkfold.akoder.xyz) · [Documentation](https://winkfold.akoder.xyz/docs) · [Avatar Library](https://winkfold.akoder.xyz/library) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
+<p align="center">
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/starry-grin&shape=circle&format=png&size=72" alt="Doodles Starry Grin" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blocks/bright-eyed&shape=squircle&format=png&size=72" alt="Blocks Bright Eyed" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blocks/cheeky-bleb&shape=squircle&format=png&size=72" alt="Blocks Cheeky Bleb" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/blue-boater&shape=circle&format=png&size=72" alt="Profiles Blue Boater" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
+</p>
+
+[Live Demo](https://winkfold.akoder.xyz) · [Documentation](https://winkfold.akoder.xyz/docs) · [Avatar Library](https://winkfold.akoder.xyz/library) · [Sponsor](https://winkfold.akoder.xyz/sponsor) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
 
 ---
 
 ## Why Winkfold
 
-- **80 handcrafted characters** across four packs (**Doodles**, **Blocks**, **Profiles**, and **Bloom**), all rendered as crisp inline SVG.
+- **86 handcrafted characters** across four packs (**Doodles**, **Blocks**, **Profiles**, and **Bloom**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -72,7 +85,7 @@ When `src` is provided, `<Avatar />` renders the user's photo and falls back aut
 | Pack | Characters | Style | Interactive behavior (`interactive`) | Subpath |
 | --- | ---: | --- | --- | --- |
 | **Doodles** | 20 | Playful hand-drawn expressions | Subtle face tilt & click pop | `@winkfold/avatars/doodles` |
-| **Blocks** | 20 | Bold geometric characters | Cursor eye-tracking & click pop | `@winkfold/avatars/blocks` |
+| **Blocks** | 26 | Bold geometric characters | Cursor eye-tracking & click pop | `@winkfold/avatars/blocks` |
 | **Profiles** | 32 | Illustrated portraits | Hover, click & keyboard reactions (`delight`, `curious`, `sleepy`) | `@winkfold/avatars/profiles` |
 | **Bloom** | 8 | Hand-painted gradient characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/bloom` |
 
@@ -182,7 +195,7 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 80 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 86 avatars |
 
 ---
 
@@ -264,17 +277,17 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
 | — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
 
-> **Bundlers & ESM:** `@winkfold/avatars` is pure ESM targeting Node 18+ and modern bundlers (Next.js App Router, Vite, Remix, Astro). See [CHANGELOG.md](./CHANGELOG.md) for release history and `v1` → `v2` packaging notes.
+> **Full guide & `v1` → `v2` notes:** See [MIGRATION.md](./MIGRATION.md) for the complete `boring-avatars` migration checklist, `v1` → `v2` upgrade details, and bundler/ESM notes, and [CHANGELOG.md](./CHANGELOG.md) for release history.
 
 ## Strict CSP & Security
 
-- **Zero inline styles:** Import `@winkfold/avatars/styles.css` (or a per-pack sheet like `@winkfold/avatars/styles/blocks.css`) and pass `embedStyles={false}` on `Avatar`, `AvatarGroup`, or `/server` components so zero `<style>` tags are emitted.
-- **CSP nonces:** If you prefer automatic style injection under a strict `style-src` policy, pass `nonce={cspNonce}` to attach the nonce to both SSR and deduplicated `<head>` `<style>` elements.
-- **Escaping invariants:** All user-controlled text (`title`, `name`, `nonce`, and data attributes) is XML-escaped via `escapeXml`, and all color inputs (`colors`, `background`) are validated against `SAFE_COLOR_RE` before interpolation into SVG markup.
+- **Zero inline styles:** Import `@winkfold/avatars/styles.css` (or a per-pack sheet like `@winkfold/avatars/styles/blocks.css`) and wrap React client trees once in `<WinkfoldProvider embedStyles={false}>` (or pass `embedStyles={false}` on `Avatar`, `AvatarGroup`, and pack components/groups including interactive `BlocksAvatarGroup`). For `/server`, `/core`, and `/web`, pass `embedStyles={false}` (or `embed-styles="false"` on `<winkfold-avatar>`) directly so zero `<style>` tags are emitted.
+- **CSP nonces:** Prefer automatic style injection under a strict `style-src` policy? Wrap React client trees in `<WinkfoldProvider nonce={cspNonce}>` (or pass `nonce={cspNonce}` per component) for SSR and deduplicated `<head>` `<style>` tags, and pass `nonce` directly to `/server`, `/core`, or `<winkfold-avatar nonce="...">`.
+- **Escaping invariants:** All user-controlled text (`title`, `name`, `nonce`, and data attributes) is XML-escaped via `escapeXml` (`&`, `<`, `>`, `"`, `'`), and all color inputs (`colors`, `background`) are validated against `SAFE_COLOR_RE` (3–8 digit hex, safe CSS color functions without quotes/semicolons/angle brackets, or 3–24 char named CSS colors) before interpolation into SVG markup.
 
 ## Versioning
 
-`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Deterministic seed-to-avatar mappings for existing pools are treated as part of the public contract (for example, adding the `bloom` pack kept the default `variant="all"` pool hashes unchanged) and are verified in the package test suite. See [CHANGELOG.md](./CHANGELOG.md) for release notes.
+`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Pinned `avatar` IDs (e.g. `avatar="blocks/bright-eyed"`) remain stable across releases, and opt-in packs (like `bloom`) do not alter `variant="all"`. Expanding an existing pool (such as growing `blocks` from 20 → 26) changes modulo-hashed defaults for unpinned `name` seeds under `variant="blocks"` and `variant="all"` — a behavioral breaking change for apps relying on unchanged default character assignments — and is called out explicitly in [CHANGELOG.md](./CHANGELOG.md) and [MIGRATION.md](./MIGRATION.md) (pin `avatar="..."` if an assignment must never move across pool expansions).
 
 ---
 
@@ -356,12 +369,23 @@ Open placements are never locked during checkout — the first confirmed payment
 
 ---
 
-## Credits
+## Sponsors
 
-Built with [Capy.ai](https://capy.ai).
+- **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) — *The open-source Cloudinary alternative*
+- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom — [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
+
+---
+
+## Artwork Provenance & Licensing
+
+All source code and all 86 bundled SVG avatars across **Doodles** (20), **Blocks** (26), **Profiles** (32), and **Bloom** (8) were created specifically for Winkfold and are copyright Aditya (`adityakodez`).
+
+- **Same MIT grant for code and art:** Both the library code and every bundled SVG asset are licensed under the [MIT License](./LICENSE) (see also [NOTICE](./NOTICE)), permitting commercial and open-source redistribution with no separate artwork attribution requirement beyond the MIT notice.
+- **Original assets:** The `emonji-svg e01`–`e26` class names in the Blocks SVG sources are internal Winkfold CSS animation hooks, not derived from an upstream emoji or icon set. No third-party or CC-licensed artwork packs are redistributed.
+- **Tooling:** Built with [Capy.ai](https://capy.ai) as a coding and development assistant.
 
 ---
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) · [NOTICE](./NOTICE)

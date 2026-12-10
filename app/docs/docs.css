@@ -220,6 +220,21 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
     display: flex; flex-wrap: wrap; align-items: center; justify-items: start; gap: 8px 14px; padding-left: 40px;
   }
 }
+.wf-docs-table-wrap {
+  width: 100%; overflow-x: auto; border: 1px solid var(--docs-hairline); border-radius: 12px;
+}
+.wf-docs-table {
+  width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.5; text-align: left;
+}
+.wf-docs-table th, .wf-docs-table td {
+  padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--docs-hairline);
+}
+.wf-docs-table th {
+  background: var(--docs-surface); color: var(--ink); font-family: var(--font-display); font-weight: 640;
+  letter-spacing: -0.01em; white-space: nowrap;
+}
+.wf-docs-table td { color: var(--muted-ink); }
+.wf-docs-table tbody tr:last-child td { border-bottom: 0; }
 .wf-docs-toc { display: none; }
 @media (min-width: 1160px) {
   .wf-docs-toc {

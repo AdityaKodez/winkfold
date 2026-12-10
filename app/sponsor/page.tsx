@@ -13,9 +13,26 @@ import "../docs/docs.css";
 import "./sponsor.css";
 
 const contactEmail = "adityakodez@gmail.com";
+const SPONSOR_DESCRIPTION = `Become Winkfold’s Title Sponsor for ${titlePlacement.price} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`;
+
+const SPONSOR_TITLE = "Sponsor Winkfold — Reach React & Next.js Builders";
+
 export const metadata: Metadata = {
-  title: "Sponsor · Winkfold",
-  description: `Become Winkfold’s Title Sponsor for ${titlePlacement.price} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`,
+  title: SPONSOR_TITLE,
+  description: SPONSOR_DESCRIPTION,
+  alternates: { canonical: "/sponsor" },
+  openGraph: {
+    type: "website",
+    siteName: "Winkfold",
+    url: "/sponsor",
+    title: `${SPONSOR_TITLE} · Winkfold`,
+    description: SPONSOR_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SPONSOR_TITLE} · Winkfold`,
+    description: SPONSOR_DESCRIPTION,
+  },
 };
 
 const ALL_IDS: readonly SponsorPlacementId[] = [titlePlacement.id, ...packPlacements.map((p) => p.id)];

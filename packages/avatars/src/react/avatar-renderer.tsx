@@ -30,6 +30,7 @@ import {
   resolveShape,
   type AvatarBaseOptions,
 } from "../engine.js";
+import { useWinkfoldConfig } from "./config.js";
 import { BASE_AVATAR_STYLE, buildAvatarImageProps, resolveSvgA11yProps } from "./shared.js";
 import { useDeduplicatedAvatarStyle, useIsHydrated } from "./style-registry.js";
 
@@ -173,10 +174,14 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const {
       name, variant, avatar, size = 40, colors, shape, square,
       motion = "auto", interactive = false, reaction, background, title = false,
-      embedStyles = true, nonce, src, alt, imgProps, onImageError, onReaction,
+      embedStyles, nonce, src, alt, imgProps, onImageError, onReaction,
       className, style, onPointerMove, onPointerEnter, onPointerLeave,
       onClick, onKeyDown, onKeyUp, ...svgProps
     } = props as AvatarProps;
+
+    const config = useWinkfoldConfig();
+    const resolvedEmbedStyles = embedStyles ?? config.embedStyles ?? true;
+    const resolvedNonce = nonce ?? config.nonce;
 
     const reactId = useId();
     const isHydrated = useIsHydrated();
@@ -185,7 +190,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 
     const showImage = Boolean(src) && failedSrc !== src;
     const isControlledReaction = reaction !== undefined;
-    const wantsCss = embedStyles !== false;
+    const wantsCss = resolvedEmbedStyles !== false;
 
     const built = useMemo(
       () =>
@@ -213,16 +218,16 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const activeReaction = isControlledReaction ? reaction : localReaction;
     const styleKey = built ? `${built.resolved.id}|${motion}|${Number(interactive)}|${Number(interactive || Boolean(activeReaction))}` : "";
     const css = built?.css ?? "";
-    useDeduplicatedAvatarStyle(!showImage && embedStyles === true && isHydrated && Boolean(css), styleKey, css, nonce);
+    useDeduplicatedAvatarStyle(!showImage && resolvedEmbedStyles === true && isHydrated && Boolean(css), styleKey, css, resolvedNonce);
 
-    const inlineCss = embedStyles === "inline" || (embedStyles === true && !isHydrated) ? css : "";
+    const inlineCss = resolvedEmbedStyles === "inline" || (resolvedEmbedStyles === true && !isHydrated) ? css : "";
     const innerHtml = useMemo(() => {
       if (!built) return undefined;
       const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
-      const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
+      const nonceAttr = resolvedNonce ? ` nonce="${escapeXml(resolvedNonce)}"` : "";
       const styleTag = inlineCss ? `<style${nonceAttr}>${inlineCss}</style>` : "";
       return { __html: `${titleTag}${styleTag}${built.innerMarkup}` };
-    }, [built, inlineCss, nonce]);
+    }, [built, inlineCss, resolvedNonce]);
 
     const handleRef = useCallback((node: SVGSVGElement | null) => {
       svgRef.current = node;
