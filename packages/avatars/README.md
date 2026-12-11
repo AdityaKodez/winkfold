@@ -13,6 +13,10 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=stamps/wink&shape=auto&format=png&size=72" alt="Stamps Wink" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=stamps/side-eye&shape=auto&format=png&size=72" alt="Stamps Side Eye" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/beret&shape=auto&format=png&size=72" alt="Pixels Beret" width="56" height="56" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&shape=auto&format=png&size=72" alt="Pixels Sprout" width="56" height="56" />
 </p>
 
 [Live Demo](https://winkfold.akoder.xyz) · [Docs](https://winkfold.akoder.xyz/docs) · [Library](https://winkfold.akoder.xyz/library) · [Hosted API](https://winkfold.akoder.xyz/docs#server-api) · [Sponsor](https://winkfold.akoder.xyz/sponsor) · [GitHub](https://github.com/adityakodez/winkfold) · [Migration Guide](https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md) · [Changelog](https://github.com/adityakodez/winkfold/blob/main/CHANGELOG.md)
