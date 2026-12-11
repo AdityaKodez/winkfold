@@ -3,28 +3,25 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="noodle"] [data-part] { transform-box: fill-box; }
-  [data-avatar="noodle"] [data-part="eye-right"] { transform-origin: center; animation: pixels-noodle-wink 5.3s steps(1, end) infinite; }
-  @keyframes pixels-noodle-wink {
-    0%, 100%, 64%, 71% { transform: none; }
-    68% { transform: scaleY(.5); }
+  [data-avatar="noodle"] [data-part="expression"] { transform-origin: center; animation: pixels-noodle-expr 4.6s cubic-bezier(.4, 0, .23, 1) 0.2s infinite; }
+  @keyframes pixels-noodle-expr {
+    0%, 100%, 14%, 42% { transform: translate(0px, 0px); }
+    22% { transform: translate(0px, -2px); }
+    30% { transform: translate(1.5px, -0.5px); }
+  }
+  [data-avatar="noodle"] [data-part="eye-left"],
+  [data-avatar="noodle"] [data-part="eye-right"] { transform-origin: center; animation: pixels-noodle-blink 4.6s linear 0.2s infinite; }
+  @keyframes pixels-noodle-blink {
+    0%, 68%, 75%, 100% { transform: scale(1, 1); }
+    71%, 72.5% { transform: scale(1, 0.2); }
   }
 }
 </style>
 <defs>
-  <clipPath id="wf-pixels-noodle-edge"><path shape-rendering="crispEdges" d="M44 8h40v4h-40ZM32 12h64v4h-64ZM24 16h80v4h-80ZM20 20h88v4h-88ZM16 24h96v8h-96ZM12 32h104v12h-104ZM8 44h112v40h-112ZM12 84h104v12h-104ZM16 96h96v8h-96ZM20 104h88v4h-88ZM24 108h80v4h-80ZM32 112h64v4h-64ZM44 116h40v4h-40Z"/></clipPath>
+<clipPath id="wf-pixels-noodle-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
 </defs>
 <g clip-path="url(#wf-pixels-noodle-edge)" shape-rendering="crispEdges">
-  <rect width="128" height="128" fill="#6BA5EE"/>
-  <path fill="#211A24" d="M40 24h28v4h-28ZM32 28h44v4h-44ZM28 32h52v4h-52ZM24 36h60v32h-60ZM28 68h64v4h-64ZM32 72h68v4h-68ZM36 76h68v4h-68ZM44 80h60v4h-60ZM48 84h60v12h-60ZM40 96h64v4h-64ZM36 100h64v4h-64ZM44 104h48v4h-48ZM56 108h28v4h-28Z"/>
-  <path fill="#6BA5EE" d="M40 32h28v4h-28ZM36 36h36v4h-36ZM32 40h44v24h-44ZM32 64h48v4h-48ZM36 68h48v4h-48ZM40 72h52v4h-52ZM44 76h52v4h-52ZM52 80h48v4h-48ZM56 84h44v12h-44ZM48 96h48v4h-48ZM48 100h40v4h-40Z"/>
-  <path fill="#FFFFFF" opacity=".29" d="M40 36h16v4h-16ZM36 40h8v4h-8Z"/>
-  <path fill="#211A24" opacity=".29" d="M80 84h16v4h-16ZM72 88h20v4h-20ZM68 92h16v4h-16Z"/>
-  <g data-part="face">
-    <g data-part="expression" fill="#211A24">
-      <g data-part="eye-left"><path d="M40 48h8v12h-8Z"/></g>
-      <g data-part="eye-right"><path d="M60 48h8v12h-8Z"/></g>
-      <g data-part="mouth"><path d="M44 64h24v8h-24ZM48 72h16v4h-16Z"/><path fill="#6BA5EE" d="M52 68h8v4h-8Z"/></g>
-    </g>
-  </g>
+<rect width="128" height="128" fill="#161214"/><path fill="#3F78CA" d="M32 24h16v4h-16ZM28 28h24v4h-24ZM24 32h32v16h-32ZM24 48h36v4h-36ZM28 52h40v4h-40ZM28 56h60v4h-60ZM28 60h64v4h-64ZM32 64h68v4h-68ZM36 68h68v4h-68ZM36 72h72v4h-72ZM40 76h72v4h-72ZM48 80h64v4h-64ZM52 84h60v4h-60ZM68 88h44v4h-44ZM84 92h28v4h-28ZM84 96h24v4h-24ZM80 100h28v4h-28ZM40 104h64v4h-64ZM40 108h56v4h-56ZM36 112h56v4h-56ZM40 116h52v12h-52Z"/>
+<g data-part="face"><g data-part="expression" fill="#161214"><g data-part="eye-left"><path d="M32 36h4v8h-4Z"/></g><g data-part="eye-right"><path d="M52 36h4v8h-4Z"/></g><g data-part="mouth"><path d="M36 48h4v4h-4ZM48 48h4v4h-4ZM40 52h8v4h-8Z"/></g></g></g>
 </g>
 </svg>

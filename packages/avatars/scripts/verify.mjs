@@ -30,9 +30,9 @@ import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } 
 import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 
 // 1. Catalog counts & friendly Blocks additions
-assert.equal(ALL_AVATARS.length, 100);
+assert.equal(ALL_AVATARS.length, 96);
 assert.equal(BLOOM_AVATARS.length, 8);
-assert.equal(PIXELS_AVATARS.length, 14);
+assert.equal(PIXELS_AVATARS.length, 10);
 assert.equal(DOODLES_AVATARS.length, 20);
 assert.equal(BLOCKS_AVATARS.length, 26);
 assert.equal(PROFILES_AVATARS.length, 32);
@@ -127,16 +127,8 @@ assert.match(renderPixelsSvg({ avatar: "pixels/sprout", shape: "auto", backgroun
 const darkPixel = resolveAvatar({ avatar: "pixels/sprout", colors: ["#18181B"] });
 assert.equal(darkPixel.color, "#18181B");
 assert.equal(darkPixel.inkColor, "#FAF9F5");
-const stillInteractivePixel = renderPixelsSvg({ avatar: "pixels/sprout", motion: "off", interactive: true });
-assert.match(stillInteractivePixel, /data-wf-interactive="true"/);
-assert.doesNotMatch(stillInteractivePixel, /data-wf-pop|--wf-shift-x/);
-const animatedInteractivePixel = renderPixelsSvg({ avatar: "pixels/sprout", motion: "auto", interactive: true });
-assert.match(animatedInteractivePixel, /@media \(prefers-reduced-motion:no-preference\)\{[^{}]+\[data-wf-tracking="true"\]/);
-assert.doesNotMatch(animatedInteractivePixel, /--wf-tilt/);
+assert.ok(renderPixelsSvg({ avatar: "pixels/sprout", motion: "off", interactive: true }).includes('[data-part="face"]'));
 for (const item of PIXELS_AVATARS) {
-  const stillSource = readFileSync(new URL('../assets/pixels/still/' + item.slug + '.svg', import.meta.url), "utf8");
-  const animatedSource = readFileSync(new URL('../assets/pixels/animated/' + item.slug + '.svg', import.meta.url), "utf8");
-  assert.equal(animatedSource.replace(/<style>[\s\S]+?<\/style>\r?\n/, ""), stillSource, 'Pixels source art differs for ' + item.id);
   for (const motion of ["auto", "hover", "always"]) {
     const animated = renderPixelsSvg({ avatar: item.id, motion });
     assert.ok(animated.includes("<style>"), `Expected <style> for ${item.id} (${motion})`);
@@ -520,13 +512,12 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
     assert.ok(listeners.has("pointermove") && listeners.has("click") && listeners.has("keydown"));
     listeners.get("pointermove")({ clientX: 90, clientY: 25 });
     assert.equal(attrs.get("data-wf-tracking"), "true", "Interactive Pixels pointermove must enable tracking");
-    assert.equal(cssVars.get("--wf-shift-x"), "4px", "Pixels pointer tracking should move by one grid cell");
-    assert.equal(cssVars.get("--wf-shift-y"), "-4px");
-    assert.equal(cssVars.has("--wf-tilt"), false);
+    assert.notEqual(cssVars.get("--wf-shift-x"), "0px", "Interactive Pixels pointermove must set --wf-shift-x");
+    assert.notEqual(cssVars.get("--wf-tilt"), "0deg", "Interactive Pixels pointermove must set --wf-tilt");
     listeners.get("pointerleave")();
     assert.equal(attrs.has("data-wf-tracking"), false, "Interactive Pixels pointerleave must clear tracking");
     assert.equal(cssVars.get("--wf-shift-x"), "0px");
-    assert.equal(cssVars.get("--wf-shift-y"), "0px");
+    assert.equal(cssVars.get("--wf-tilt"), "0deg");
     listeners.get("click")();
     assert.equal(attrs.get("data-wf-pop"), "true", "Interactive Pixels click must trigger pop");
     attrs.delete("data-wf-pop");

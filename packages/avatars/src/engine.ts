@@ -101,12 +101,6 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
   if (pack === "blocks") {
     el.style.setProperty("--wf-eye-x", `${(nx * 7.5).toFixed(2)}px`);
     el.style.setProperty("--wf-eye-y", `${(ny * 6.5).toFixed(2)}px`);
-  } else if (pack === "pixels") {
-    // One logical pixel is four SVG units in the Pixels artwork.
-    const stepX = Math.abs(nx) > 0.34 ? Math.sign(nx) * 4 : 0;
-    const stepY = Math.abs(ny) > 0.34 ? Math.sign(ny) * 4 : 0;
-    el.style.setProperty("--wf-shift-x", `${stepX}px`);
-    el.style.setProperty("--wf-shift-y", `${stepY}px`);
   } else {
     el.style.setProperty("--wf-shift-x", `${(nx * 2.4).toFixed(2)}px`);
     el.style.setProperty("--wf-shift-y", `${(ny * 2.0).toFixed(2)}px`);
@@ -122,7 +116,7 @@ export function resetPointerTracking(el: SVGSVGElement, pack: string): void {
   } else {
     el.style.setProperty("--wf-shift-x", "0px");
     el.style.setProperty("--wf-shift-y", "0px");
-    if (pack !== "pixels") el.style.setProperty("--wf-tilt", "0deg");
+    el.style.setProperty("--wf-tilt", "0deg");
   }
 }
 
@@ -274,15 +268,6 @@ const faceInteractiveCss = (sel: string) =>
   `${sel}[data-wf-interactive="true"][data-wf-tracking="true"] [data-part="face"]{transition:transform 55ms linear}` +
   `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
 
-const pixelInteractiveCss = (sel: string) => {
-  const active = `${sel}[data-wf-interactive="true"]:not([data-wf-motion="off"])`;
-  const tracking = `${active}[data-wf-tracking="true"]`;
-  return `@media (prefers-reduced-motion:no-preference){` +
-    `${tracking} [data-part="face"]{transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px))}` +
-    `${tracking} [data-part="expression"]{animation:none}` +
-    `${active}[data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}}`;
-};
-
 const cssCache = new WeakMap<CompiledAvatar, { slots: (string | undefined)[]; profileCss?: string }>();
 
 export function buildAvatarCss(
@@ -322,8 +307,7 @@ export function buildAvatarCss(
   if (interactive) {
     parts.push(`${rootSel}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
-    else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
-    else if (item.pack === "pixels" && motion !== "off") parts.push(pixelInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
+    else if (item.pack === "doodles" || item.pack === "bloom" || item.pack === "pixels") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -448,16 +432,14 @@ export function buildAvatarStylesheet(
     parts.push(`[data-wf-interactive="true"]{cursor:pointer}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
-    const facePacks = (["doodles", "bloom"] as const).filter((p) => packs.has(p));
+    const facePacks = (["doodles", "bloom", "pixels"] as const).filter((p) => packs.has(p));
     if (facePacks.length) {
       const sel = facePacks.length === 1
         ? `[data-wf-pack="${facePacks[0]}"]`
         : `:is(${facePacks.map((p) => `[data-wf-pack="${p}"]`).join(",")})`;
       parts.push(faceInteractiveCss(sel));
     }
-    const hasPixelsMotion = packs.has("pixels") && wantsAnim;
-    if (hasPixelsMotion) parts.push(pixelInteractiveCss('[data-wf-pack="pixels"]'));
-    if (packs.has("blocks") || facePacks.length > 0 || hasPixelsMotion) parts.push(POP_KEYFRAME_BLOCKS);
+    if (packs.has("blocks") || facePacks.length > 0) parts.push(POP_KEYFRAME_BLOCKS);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
         hasAlways

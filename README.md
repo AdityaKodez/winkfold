@@ -23,10 +23,10 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **100 handcrafted characters** across five packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, and **Pixels**), all rendered as crisp inline SVG.
+- **96 handcrafted characters** across five packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, and **Pixels**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
-- **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, and stepped face tracking on `pixels`, with full keyboard navigation and `prefers-reduced-motion` support.
+- **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles`, `bloom`, and `pixels`, with full keyboard navigation and `prefers-reduced-motion` support.
 - **Zero runtime dependencies** — works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge runtimes.
 - **Tree-shakeable & CSP-safe** — import only the pack you use, render with 0 KB of client JS via `/server`, or load static CSS from `@winkfold/avatars/styles.css`.
 
@@ -90,7 +90,7 @@ When `src` is provided, `<Avatar />` renders the user's photo and falls back aut
 | **Blocks** | 26 | Bold geometric characters | Cursor eye-tracking & click pop | `@winkfold/avatars/blocks` |
 | **Profiles** | 32 | Illustrated portraits | Hover, click & keyboard reactions (`delight`, `curious`, `sleepy`) | `@winkfold/avatars/profiles` |
 | **Bloom** | 8 | Hand-painted gradient characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/bloom` |
-| **Pixels** | 14 | Chunky crisp-edge pixel-art characters (opt-in) | Stepped face tracking & click pop | `@winkfold/avatars/pixels` |
+| **Pixels** | 10 | Chunky crisp-edge pixel-art characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/pixels` |
 
 > `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or `variant="pixels"` (or import from `@winkfold/avatars/bloom` / `@winkfold/avatars/pixels`) to use opt-in packs.
 
@@ -199,7 +199,7 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 100 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 96 avatars |
 
 ---
 
@@ -382,7 +382,7 @@ Open placements are never locked during checkout — the first confirmed payment
 
 ## Artwork Provenance & Licensing
 
-All source code and all 100 bundled SVG avatars across **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), and **Pixels** (14) were created specifically for Winkfold and are copyright Aditya (`adityakodez`).
+All source code and all 96 bundled SVG avatars across **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), and **Pixels** (10) were created specifically for Winkfold and are copyright Aditya (`adityakodez`).
 
 - **Same MIT grant for code and art:** Both the library code and every bundled SVG asset are licensed under the [MIT License](./LICENSE) (see also [NOTICE](./NOTICE)), permitting commercial and open-source redistribution with no separate artwork attribution requirement beyond the MIT notice.
 - **Original assets:** The `emonji-svg e01`–`e26` class names in the Blocks SVG sources are internal Winkfold CSS animation hooks, not derived from an upstream emoji or icon set. No third-party or CC-licensed artwork packs are redistributed.

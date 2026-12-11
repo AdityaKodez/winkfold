@@ -1,19 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-sprout-title" data-avatar="sprout">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-sprout-title">
 <title id="wf-pixels-sprout-title">Sprout</title>
 <defs>
-  <clipPath id="wf-pixels-sprout-edge"><path shape-rendering="crispEdges" d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+<clipPath id="wf-pixels-sprout-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
 </defs>
 <g clip-path="url(#wf-pixels-sprout-edge)" shape-rendering="crispEdges">
-  <rect width="128" height="128" fill="#81C998"/>
-  <path fill="#211A24" d="M84 28h12v4h-12ZM28 32h16v8h-16ZM76 32h24v4h-24ZM68 36h32v8h-32ZM28 40h24v4h-24ZM36 44h24v4h-24ZM64 44h28v4h-28ZM48 48h32v4h-32ZM48 52h20v4h-20ZM60 56h8v4h-8Z"/>
-  <path fill="#FFFFFF" opacity=".29" d="M80 36h12v4h-12ZM36 40h8v4h-8ZM72 40h12v4h-12Z"/>
-  <path fill="#211A24" opacity=".29" d="M32 80h12v4h-12ZM84 80h12v4h-12Z"/>
-  <g data-part="face">
-    <g data-part="expression" fill="#211A24">
-      <g data-part="eye-left"><path d="M40 64h8v12h-8Z"/></g>
-      <g data-part="eye-right"><path d="M80 64h8v12h-8Z"/></g>
-      <g data-part="mouth"><path d="M48 84h8v4h-8ZM72 84h8v4h-8ZM48 88h32v4h-32ZM52 92h24v4h-24ZM56 96h16v4h-16Z"/><path fill="#81C998" d="M56 88h16v4h-16Z"/></g>
-    </g>
-  </g>
+<rect width="128" height="128" fill="#161214"/><path fill="#4DA980" d="M60 24h8v4h-8ZM56 28h16v4h-16ZM44 32h8v4h-8ZM60 32h8v4h-8ZM76 32h8v4h-8ZM40 36h12v4h-12ZM56 36h16v4h-16ZM76 36h12v4h-12ZM44 40h40v4h-40ZM48 44h32v4h-32ZM36 48h56v4h-56ZM32 52h8v4h-8ZM44 52h8v8h-8ZM56 52h16v4h-16ZM76 52h8v8h-8ZM88 52h8v4h-8ZM28 56h12v4h-12ZM56 56h4v4h-4ZM68 56h4v4h-4ZM88 56h12v4h-12ZM24 60h20v4h-20ZM52 60h8v4h-8ZM68 60h8v4h-8ZM84 60h20v4h-20ZM24 64h80v4h-80ZM20 68h88v28h-88ZM16 96h96v32h-96Z"/><path fill="#161214" d="M40 52h4v8h-4ZM52 52h4v8h-4ZM72 52h4v8h-4ZM84 52h4v8h-4ZM60 56h8v8h-8ZM44 60h8v4h-8ZM76 60h8v4h-8Z"/>
+<path fill="#161214" d="M48 76h8v8h-8ZM72 76h8v8h-8ZM52 92h4v4h-4ZM60 92h8v4h-8ZM72 92h4v4h-4ZM56 96h4v4h-4ZM68 96h4v4h-4Z"/><path fill="#FFFFFF" d="M52 76h4v4h-4ZM76 76h4v4h-4Z"/>
 </g>
 </svg>

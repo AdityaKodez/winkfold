@@ -33,7 +33,7 @@ npm install ${packageName}
 - Blocks (${countByPack.blocks ?? 0}): bold geometric characters, cursor eye-tracking & click pop — \`@winkfold/avatars/blocks\`
 - Profiles (${countByPack.profiles ?? 0}): illustrated portraits, click/hover/keyboard reactions (delight, curious, sleepy) — \`@winkfold/avatars/profiles\`
 - Bloom (${countByPack.bloom ?? 0}): hand-painted gradient characters (opt-in) — \`@winkfold/avatars/bloom\`
-- Pixels (${countByPack.pixels ?? 0}): chunky crisp-edge pixel-art characters, stepped face tracking & click pop (opt-in) — \`@winkfold/avatars/pixels\`
+- Pixels (${countByPack.pixels ?? 0}): chunky crisp-edge pixel-art characters, face tilt & click pop (opt-in) — \`@winkfold/avatars/pixels\`
 
 ## Migrating from boring-avatars
 Swap the import from \`boring-avatars\` to \`@winkfold/avatars\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom" | "pixels"\` or pin a character with \`avatar="blocks/sunny-grin"\`.

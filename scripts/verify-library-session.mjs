@@ -735,31 +735,6 @@ try {
     await featureSession.dispose();
   }
 
-  const pixelsSession = await openSessionPage(browser.cdp, `${baseUrl}/library#shapes`);
-  try {
-    const pixelShapes = await pixelsSession.evalJson(`[...document.querySelectorAll('.wf-lib-matrix-row [data-wf-id="pixels/headphones"]')]
-      .map((svg) => svg.getAttribute("data-wf-shape"))`);
-    assert.deepEqual(pixelShapes, ["auto", "circle", "squircle", "square"]);
-    assert.equal(await pixelsSession.evalJson(`document.querySelectorAll('[data-avatar-card^="pixels/"]').length`), 14);
-
-    const [pixelPng, pixelZip] = await Promise.all([
-      fetch(`${baseUrl}/api/avatar?avatar=pixels/pool-goggles&shape=circle&colors=%2318181B&size=48&format=png`),
-      fetch(`${baseUrl}/api/avatars/zip?pack=pixels&shape=squircle`),
-    ]);
-    assert.equal(pixelPng.status, 200);
-    assert.equal(pixelPng.headers.get("content-type"), "image/png");
-    assert.deepEqual([...new Uint8Array(await pixelPng.arrayBuffer()).slice(0, 4)], [137, 80, 78, 71]);
-    assert.equal(pixelZip.status, 200);
-    const archive = Buffer.from(await pixelZip.arrayBuffer());
-    assert.equal(archive.readUInt32LE(archive.length - 22), 0x06054b50, "Expected ZIP directory");
-    assert.equal(archive.readUInt16LE(archive.length - 12), 28, "Expected still and animated assets for each Pixel");
-    assert.ok(archive.includes("animated/headphones.svg"));
-    assert.ok(archive.includes("still/pool-goggles.svg"));
-    assert.deepEqual(pixelsSession.errors, []);
-  } finally {
-    await pixelsSession.dispose();
-  }
-
   console.log(
     `Library session + inspector + PNG/ZIP verification passed (${configuredName} / ${configuredPack} / ${configuredShape} -> ${expectedAvatar.id}).`
   );

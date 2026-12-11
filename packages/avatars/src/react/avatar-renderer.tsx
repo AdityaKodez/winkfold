@@ -84,12 +84,6 @@ function useAvatarInteractions({
     window.clearTimeout(popTimerRef.current);
   }, []);
 
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!tracksPointer || !el || !pack) return;
-    return () => resetPointerTracking(el, pack);
-  }, [pack, svgRef, tracksPointer]);
-
   const triggerProfileReaction = useCallback((next: ProfileReaction) => {
     window.clearTimeout(reactionTimerRef.current);
     if (reactionRafRef.current !== undefined) window.cancelAnimationFrame(reactionRafRef.current);

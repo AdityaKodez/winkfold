@@ -32,7 +32,7 @@ Requires Node.js >= 18. \`react >= 18\` is an optional peer dependency.
 - **Blocks** (${countByPack.blocks ?? 0} characters, \`@winkfold/avatars/blocks\`): Bold geometric characters with cursor eye-tracking & click pop.
 - **Profiles** (${countByPack.profiles ?? 0} characters, \`@winkfold/avatars/profiles\`): Illustrated portraits with click, hover & keyboard reactions (\`delight\`, \`curious\`, \`sleepy\`).
 - **Bloom** (${countByPack.bloom ?? 0} characters, \`@winkfold/avatars/bloom\`): Hand-painted gradient characters (opt-in; not included in \`variant="all"\`).
-- **Pixels** (${countByPack.pixels ?? 0} characters, \`@winkfold/avatars/pixels\`): Crisp-edge chunky pixel-art characters with stepped face tracking & click pop (opt-in; not included in \`variant="all"\`).
+- **Pixels** (${countByPack.pixels ?? 0} characters, \`@winkfold/avatars/pixels\`): Crisp-edge chunky pixel-art characters with face tilt & click pop (opt-in; not included in \`variant="all"\`).
 
 ## React Quick Start
 \`\`\`tsx

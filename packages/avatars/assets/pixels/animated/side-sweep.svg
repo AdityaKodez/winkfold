@@ -3,27 +3,24 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="side-sweep"] [data-part] { transform-box: fill-box; }
-  [data-avatar="side-sweep"] [data-part="expression"] { transform-origin: center; animation: pixels-side-sweep-look 5.9s steps(1, end) infinite; }
-  @keyframes pixels-side-sweep-look {
-    0%, 100%, 36%, 57% { transform: none; }
-    42% { transform: translateX(4px); }
+  [data-avatar="side-sweep"] [data-part="expression"] { transform-origin: center; animation: pixels-side-sweep-expr 5.2s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
+  @keyframes pixels-side-sweep-expr {
+    0%, 100%, 14%, 42% { transform: translate(0px, 0px); }
+    22% { transform: translate(2px, -1px); }
+    34% { transform: translate(-1.5px, 0px); }
+  }
+  [data-avatar="side-sweep"] [data-part="mouth"] { transform-origin: center; animation: pixels-side-sweep-mouth 5.2s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
+  @keyframes pixels-side-sweep-mouth {
+    0%, 100%, 18%, 40% { transform: scale(1, 1); }
+    26% { transform: scale(1.12, 1.08); }
   }
 }
 </style>
 <defs>
-  <clipPath id="wf-pixels-side-sweep-edge"><path shape-rendering="crispEdges" d="M44 8h40v4h-40ZM32 12h64v4h-64ZM24 16h80v4h-80ZM20 20h88v4h-88ZM16 24h96v8h-96ZM12 32h104v12h-104ZM8 44h112v40h-112ZM12 84h104v12h-104ZM16 96h96v8h-96ZM20 104h88v4h-88ZM24 108h80v4h-80ZM32 112h64v4h-64ZM44 116h40v4h-40Z"/></clipPath>
+<clipPath id="wf-pixels-side-sweep-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
 </defs>
 <g clip-path="url(#wf-pixels-side-sweep-edge)" shape-rendering="crispEdges">
-  <rect width="128" height="128" fill="#68B986"/>
-  <path fill="#211A24" d="M48 20h32v4h-32ZM40 24h52v4h-52ZM32 28h68v4h-68ZM28 32h76v8h-76ZM24 40h32v4h-32ZM72 40h32v4h-32ZM24 44h28v4h-28ZM84 44h20v4h-20ZM24 48h20v4h-20ZM88 48h16v4h-16ZM24 52h16v4h-16ZM96 52h8v4h-8ZM24 56h8v4h-8Z"/>
-  <path fill="#FFFFFF" opacity=".29" d="M48 28h28v4h-28ZM40 32h20v4h-20ZM80 32h12v4h-12Z"/>
-  <path fill="#211A24" opacity=".29" d="M32 80h12v4h-12ZM88 80h12v4h-12Z"/>
-  <g data-part="face">
-    <g data-part="expression" fill="#211A24">
-      <g data-part="eye-left"><path d="M40 64h16v4h-16ZM48 68h8v8h-8Z"/></g>
-      <g data-part="eye-right"><path d="M76 64h16v4h-16ZM84 68h8v8h-8Z"/></g>
-      <g data-part="mouth"><path d="M76 84h8v4h-8ZM52 88h32v4h-32ZM60 92h16v4h-16Z"/></g>
-    </g>
-  </g>
+<rect width="128" height="128" fill="#4BA96B"/><path fill="#161214" d="M0 0h92v20h-92ZM0 20h60v4h-60ZM88 20h4v4h-4ZM0 24h48v4h-48ZM0 28h40v4h-40ZM0 32h36v4h-36ZM0 36h32v4h-32ZM0 40h28v8h-28ZM0 48h24v8h-24ZM0 56h20v32h-20Z"/>
+<g data-part="face"><g data-part="expression" fill="#161214"><g data-part="eye-left"><path d="M48 60h8v4h-8ZM52 64h8v4h-8Z"/></g><g data-part="eye-right"><path d="M76 60h8v4h-8ZM72 64h8v4h-8Z"/></g><g data-part="mouth"><path d="M60 80h4v4h-4ZM68 80h4v4h-4ZM64 84h4v4h-4Z"/></g></g></g>
 </g>
 </svg>
