@@ -734,7 +734,7 @@ export function createPhysicsSimulation(
   const resize = new ResizeObserver((entries) => {
     if (!arranged) return;
     const nw = stage.clientWidth, nh = stage.clientHeight;
-    if (Math.abs(nw - width) >= 2 || (Math.abs(nh - height) >= 2 && (!isMobile || Math.abs(nh - height) >= 80))) {
+    if (Math.abs(nw - width) >= 2 || Math.abs(nh - height) >= 2) {
       window.clearTimeout(resizeDebounceTimer);
       resizeDebounceTimer = window.setTimeout(() => { resizeDebounceTimer = undefined; if (stage.clientWidth !== width || stage.clientHeight !== height) arrange(false); }, 120);
     } else if (entries.some((e) => e.target !== stage)) syncHeroColliders();

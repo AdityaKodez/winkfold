@@ -1,5 +1,6 @@
 .wf-hero {
-  --hero-floor-gap: 22px;
+  /* Rotated artwork and its shadow extend past the physics collider. */
+  --hero-floor-gap: calc(clamp(22px, 3vw, 40px) + env(safe-area-inset-bottom, 0px));
   --dot-grid-color: rgb(37 35 36 / 0.115);
   --desk-shelf-edge: rgb(37 35 36 / 0.05);
   --desk-shelf-mid: rgb(37 35 36 / 0.075);
@@ -29,7 +30,7 @@
   --copy-badge-inset: rgb(255 255 255 / 0.55);
   --copy-check-color: #2f6b47;
   --copy-copied-bg: #d7efe0;
-  position: relative; isolation: isolate; display: grid; height: 100vh; height: 100dvh; max-height: 100dvh;
+  position: relative; isolation: isolate; display: grid; height: 100%; max-height: 100dvh;
   overflow: hidden; user-select: none; -webkit-user-select: none;
 }
 html.dark .wf-hero {
