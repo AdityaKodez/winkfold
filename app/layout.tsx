@@ -59,6 +59,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en" className={`${inter.variable} ${quicksand.variable} ${caveat.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          defer
+          src="https://talvess.app/script.js"
+          data-website-id="258505f0-8128-4b3f-b26c-6bb30aeeace0"
+        />
+      </head>
       <body>
         <ThemeProvider
           attribute="class"
