@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="wf-pixels-blossom-title" data-avatar="blossom">
+<title id="wf-pixels-blossom-title">Blossom</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="blossom"] [data-part] { transform-box: fill-box; transform-origin: center; }
+  [data-avatar="blossom"] [data-part="acc"] { transform-origin:55% 85%;animation:px-blo-a 2.9s ease infinite }
+  [data-avatar="blossom"] [data-part="expression"] { animation:px-swy 2.9s ease infinite }
+  [data-avatar="blossom"] [data-part="eyes"] { animation:px-blo-y 2.9s ease infinite }
+  [data-avatar="blossom"] [data-part="mo"] { animation:px-o2 2.9s steps(1,end) infinite }
+  [data-avatar="blossom"] [data-part="ma"] { transform-origin:50% 0;animation:px-blo-m 2.9s ease infinite }
+  [data-avatar="blossom"] [data-part="chk"] { animation:px-chk 2.9s ease infinite }
+  @keyframes px-swy{0%,58%,100%{transform:none}16%{transform:translate(-4px,-4px) rotate(-4.5deg)}34%{transform:translate(4px,-4px) rotate(4.5deg)}}
+  @keyframes px-o2{0%,11%,43%,100%{opacity:1}12%,42%{opacity:0}}
+  @keyframes px-chk{0%,6%,54%,100%{transform:none}18%,36%{transform:translateY(-3px) scale(1.14)}}
+  @keyframes px-blo-a{0%,58%,100%{transform:none}16%{transform:translate(-2px,-2px) rotate(-6deg)}34%{transform:translate(2px,-2px) rotate(6deg)}}
+  @keyframes px-blo-y{0%,58%,100%{transform:none}16%,34%{transform:translateY(-4px) scale(1.12,.82)}25%{transform:translateY(-1px)}}
+  @keyframes px-blo-m{0%,11%,43%,100%{opacity:0;transform:scale(.9)}12%,42%{opacity:1;transform:scale(1.08,1.12)}22%,34%{opacity:1;transform:translateY(-2px) scale(1.14,1.22)}}
+}
+</style>
+<defs>
+<clipPath id="wf-pixels-blossom-edge"><path d="M68 32h24v4h12v4h8v4h4v4h4v4h4v4h4v8h4v12h4v24h-4v12h-4v8h-4v4h-4v4h-4v4h-4v4h-8v4h-12v4h-24v-4h-12v-4h-8v-4h-4v-4h-4v-4h-4v-4h-4v-8h-4v-12h-4v-24h4v-12h4v-8h4v-4h4v-4h4v-4h4v-4h8v-4h12Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-blossom-edge)" shape-rendering="crispEdges" data-head-box="24 40 112 104 80 88 56">
+<rect width="160" height="160" fill="#D96CB8"/><path data-layer="round-shade" fill="#000000" fill-opacity="0.14" d="M0 100h32v4h4v8h4v4h4v4h4v4h8v4h8v4h32v-4h8v-4h8v-4h4v-4h4v-4h4v-8h4v-4h32v60h-160Z"/><path fill="#000000" fill-opacity="0.14" d="M84 36h4v4h-4ZM84 40v4h-4v-4ZM88 44h4v4h-4ZM92 48h4v4h-4ZM144 44h4v4h-4ZM144 48v4h-8v-4ZM76 48h4v4h-4ZM76 52v4h-8v-4ZM68 56v4h-8v-4ZM60 60v4h-8v-4ZM12 60h4v4h-4ZM16 64h4v4h-4ZM52 64v4h-12v-4ZM20 68h20v4h-20ZM112 64h8v4h-8ZM112 68v4h-4v-4ZM120 68h4v4h-4ZM92 68h4v4h-4ZM96 72h12v4h-12ZM124 72h12v4h-12ZM136 68h4v4h-4Z"/><path fill="#FFFFFF" fill-opacity="0.28" d="M52 60h8v4h-8ZM52 64v4h-4v4h-4v-8Z"/>
+</g>
+<g shape-rendering="crispEdges">
+<g data-part="acc"><path fill="#221E28" d="M108 12h16v4h4v8h12v4h4v4h4v12h-4v4h-8v4h4v16h-4v4h-12v-4h-4v-4h-8v4h-4v4h-12v-4h-4v-16h4v-4h-4v-4h-4v-8h-4v4h-4v8h-4v4h-8v4h-8v4h-8v4h-12v4h-20v-4h-4v-4h-4v-4h4v-8h4v-4h8v-4h4v-4h8v-4h12v-4h28v4h8v-4h4v-4h12v-8h4Z"/><path fill="#D96CB8" d="M112 32h8v4h4v12h-4v4h-8v-4h-4v-12h4Z"/><path fill="#FFFFFF" fill-opacity="0.24" d="M108 12h16v4h-4v4h-8v-4h-4ZM108 16v4h-4v-4ZM124 16h4v4h-4ZM92 24h12v4h-12ZM92 28v4h-4v-4ZM128 24h12v4h-12ZM140 28h4v4h-4ZM52 28h28v4h-28ZM52 32v4h-12v-4ZM80 32h4v4h-4ZM144 32h4v4h-4ZM140 32v4h-8v-4ZM40 36v4h12v4h-16v-4h-4v-4ZM112 32h8v4h4v12h-4v4h-8v-4h-4v-12h4ZM32 40v4h-4v-4ZM28 44v4h-8v-4ZM20 48v4h-4v-4ZM92 52h4v4h-4ZM136 52h4v4h-4Z"/></g>
+<g data-part="face"><g data-part="expression" fill="#221E28"><g data-part="chk"><path fill="#000000" fill-opacity="0.12" d="M40 96h8v4h-8ZM112 96h8v4h-8Z"/></g><g data-part="eyes"><path d="M52 80h8v4h-8ZM52 84v8h-4v-8ZM60 84h4v8h-4ZM100 80h8v4h-8ZM100 84v8h-4v-8ZM108 84h4v8h-4Z"/></g><g data-part="mo"><path d="M64 104h4v4h-4ZM68 108h24v4h-24ZM92 104h4v4h-4Z"/></g><g data-part="ma" opacity="0"><path d="M64 104h32v4h-4v4h-4v4h-16v-4h-4v-4h-4Z"/><path fill="#FFFFFF" d="M68 108h24v4h-24Z"/></g></g></g>
+</g>
+</svg>

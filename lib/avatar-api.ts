@@ -1,6 +1,6 @@
 import { PALETTES, type AvatarMotion, type AvatarPack, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
 
-export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom"]);
+export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]);
 export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);

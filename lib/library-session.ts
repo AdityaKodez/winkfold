@@ -50,7 +50,7 @@ let cachedPlayground: LibraryPlaygroundState = DEFAULT_PLAYGROUND;
 let cachedDisplay: LibraryDisplayState = DEFAULT_DISPLAY;
 let memoryFallback: LibrarySessionState | null = null;
 
-export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom";
+export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom" || v === "stamps" || v === "pixels";
 export const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
 export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || (typeof v === "string" && Object.prototype.hasOwnProperty.call(PALETTES, v));
 

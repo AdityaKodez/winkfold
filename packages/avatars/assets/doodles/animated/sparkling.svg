@@ -5,7 +5,7 @@
       [data-avatar="sparkling"] [data-resting-art] { display: none; }
       [data-avatar="sparkling"] [data-part="head"] { display: inline; }
       [data-avatar="sparkling"] [data-part] { transform-box: fill-box; }
-      [data-avatar="sparkling"] [data-part="head"] { transform-origin: center; animation: avatar-sparkling-head 5.35s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
+      [data-avatar="sparkling"] [data-part="head"] { transform-origin: center; animation: avatar-sparkling-head 3.76s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
       @keyframes avatar-sparkling-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.8411% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -13,7 +13,7 @@
         24.2991% { transform: translate(0px, 0.9px) rotate(1.25deg) scale(1.015, 0.972); opacity: 1; }
         31.9626% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sparkling"] [data-part="left-diamond"] { transform-origin: center; animation: avatar-sparkling-left-diamond 5.35s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
+      [data-avatar="sparkling"] [data-part="left-diamond"] { transform-origin: center; animation: avatar-sparkling-left-diamond 3.76s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
       @keyframes avatar-sparkling-left-diamond {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.2150% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -21,7 +21,7 @@
         17.1963% { transform: translate(0px, 0px) rotate(5deg) scale(0.93, 0.85); opacity: 1; }
         21.1215% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sparkling"] [data-part="right-diamond"] { transform-origin: center; animation: avatar-sparkling-right-diamond 5.35s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
+      [data-avatar="sparkling"] [data-part="right-diamond"] { transform-origin: center; animation: avatar-sparkling-right-diamond 3.76s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
       @keyframes avatar-sparkling-right-diamond {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         14.7664% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -29,7 +29,7 @@
         20.9346% { transform: translate(0px, 0px) rotate(-4deg) scale(0.92, 0.87); opacity: 1; }
         25.2336% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sparkling"] [data-part="mouth"] { transform-origin: center; animation: avatar-sparkling-mouth 5.35s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
+      [data-avatar="sparkling"] [data-part="mouth"] { transform-origin: center; animation: avatar-sparkling-mouth 3.76s cubic-bezier(.4, 0, .23, 1) 0.21s infinite; }
       @keyframes avatar-sparkling-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.5234% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

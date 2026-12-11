@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Unbothered Lids" class="emonji-svg e09">
   <style>
     .e09 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e09-face { animation: e09-chill 5s ease-in-out infinite; }
-    .e09-ll   { animation: e09-lid-l 5s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
-    .e09-lr   { animation: e09-lid-r 5s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
-    .e09-pl   { animation: e09-drift 5s ease-in-out infinite; }
-    .e09-pr   { animation: e09-drift 5s ease-in-out infinite; }
+    .e09-face { animation: e09-chill 4.3s ease-in-out infinite; }
+    .e09-ll   { animation: e09-lid-l 4.3s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    .e09-lr   { animation: e09-lid-r 4.3s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    .e09-pl   { animation: e09-drift 4.3s ease-in-out infinite; }
+    .e09-pr   { animation: e09-drift 4.3s ease-in-out infinite; }
     @keyframes e09-chill {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(3px); }

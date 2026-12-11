@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="wf-pixels-goggles-title" data-avatar="goggles">
+<title id="wf-pixels-goggles-title">Goggles</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="goggles"] [data-part] { transform-box: fill-box; transform-origin: center; }
+  [data-avatar="goggles"] [data-part="acc"] { transform-origin:50% 100%;animation:px-gog-a 3.2s ease infinite }
+  [data-avatar="goggles"] [data-part="expression"] { animation:px-gog-e 3.2s ease infinite }
+  [data-avatar="goggles"] [data-part="eo"] { animation:px-o4 3.2s steps(1,end) infinite }
+  [data-avatar="goggles"] [data-part="ea"] { animation:px-a4 3.2s steps(1,end) infinite }
+  [data-avatar="goggles"] [data-part="m"] { animation:px-gog-m 3.2s ease infinite }
+  @keyframes px-o4{0%,58%,68%,100%{opacity:1}59%,67%{opacity:0}}
+  @keyframes px-a4{0%,58%,68%,100%{opacity:0}59%,67%{opacity:1}}
+  @keyframes px-gog-a{0%,64%,100%{transform:none}16%{transform:translate(-3px,-3px) rotate(-4deg)}36%{transform:translate(3px,-3px) rotate(4deg)}52%{transform:translateY(-3px)}}
+  @keyframes px-gog-e{0%,64%,100%{transform:none}14%,24%{transform:translate(-6px,-2px) rotate(-3deg)}34%,44%{transform:translate(6px,-2px) rotate(3deg)}52%{transform:translateY(-4px)}}
+  @keyframes px-gog-m{0%,40%,68%,100%{transform:none}50%,58%{transform:scale(1.38,1.42)}}
+}
+</style>
+<defs>
+<clipPath id="wf-pixels-goggles-edge"><path d="M68 32h24v4h12v4h8v4h4v4h4v4h4v4h4v8h4v12h4v24h-4v12h-4v8h-4v4h-4v4h-4v4h-4v4h-8v4h-12v4h-24v-4h-12v-4h-8v-4h-4v-4h-4v-4h-4v-4h-4v-8h-4v-12h-4v-24h4v-12h4v-8h4v-4h4v-4h4v-4h4v-4h8v-4h12Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-goggles-edge)" shape-rendering="crispEdges" data-head-box="24 40 112 104 80 88 56">
+<rect width="160" height="160" fill="#3BA6C9"/><path data-layer="round-shade" fill="#000000" fill-opacity="0.14" d="M0 100h32v4h4v8h4v4h4v4h4v4h8v4h8v4h32v-4h8v-4h8v-4h4v-4h4v-4h4v-8h4v-4h32v60h-160Z"/><path fill="#000000" fill-opacity="0.14" d="M8 60h4v4h16v4h4v4h36v-4h4v-4h16v4h4v4h36v-4h4v-4h16v-4h4v8h-4v4h-16v4h-4v4h-36v-4h-4v-4h-16v4h-4v4h-36v-4h-4v-4h-16v-4h-4Z"/>
+</g>
+<g shape-rendering="crispEdges">
+<g data-part="acc"><path fill="#221E28" d="M32 28h36v4h4v12h16v-12h4v-4h36v4h4v16h16v4h4v8h-4v4h-16v4h-4v4h-36v-4h-4v-4h-16v4h-4v4h-36v-4h-4v-4h-16v-4h-4v-8h4v-4h16v-16h4Z"/><path fill="#3BA6C9" d="M36 36h28v28h-28ZM96 36h28v28h-28Z"/><path fill="#FFFFFF" fill-opacity="0.24" d="M32 28h36v4h-36ZM32 32v4h-4v-4ZM68 32h4v4h-4ZM92 28h36v4h-36ZM92 32v4h-4v-4ZM128 32h4v4h-4ZM36 36h28v28h-28ZM96 36h28v28h-28ZM72 44h16v4h-16ZM12 48h16v4h-16ZM12 52v4h-4v-4ZM132 48h16v4h-16ZM148 52h4v4h-4Z"/><path fill="#FFFFFF" d="M40 40h8v4h-4v4h-4ZM100 40h8v4h-4v4h-4Z"/></g>
+<g data-part="face"><g data-part="expression" fill="#221E28"><g data-part="chk"><path fill="#000000" fill-opacity="0.12" d="M40 104h8v4h-8ZM112 104h8v4h-8Z"/></g><g data-part="eyes"><g data-part="eo"><path d="M52 84h12v16h-12ZM96 84h12v16h-12Z"/><path fill="#FFFFFF" d="M52 84h4v4h-4ZM96 84h4v4h-4Z"/></g><g data-part="ea" opacity="0"><path d="M48 92h16v4h-16ZM96 92h16v4h-16Z"/></g></g><g data-part="m"><path d="M76 108h8v4h-8ZM76 112v8h-4v-8ZM84 112h4v8h-4ZM76 120h8v4h-8Z"/></g></g></g>
+</g>
+</svg>

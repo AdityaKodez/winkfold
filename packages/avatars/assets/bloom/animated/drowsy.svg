@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="drowsy"] [data-part] { transform-box: fill-box; }
-  [data-avatar="drowsy"] [data-part="expression"] { transform-origin: center; animation: bloom-drowsy-expression 6.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
+  [data-avatar="drowsy"] [data-part="expression"] { transform-origin: center; animation: bloom-drowsy-expression 4.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
   @keyframes bloom-drowsy-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     12% { transform: translate(0px, 0px) rotate(0deg); }
@@ -12,7 +12,7 @@
     64% { transform: translate(0px, -0.5px) rotate(0.6deg); }
     76% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="drowsy"] [data-part="hair"] { transform-origin: top center; animation: bloom-drowsy-hair 6.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
+  [data-avatar="drowsy"] [data-part="hair"] { transform-origin: top center; animation: bloom-drowsy-hair 4.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
   @keyframes bloom-drowsy-hair {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     14% { transform: translate(0px, 0px) rotate(0deg); }
@@ -20,7 +20,7 @@
     64% { transform: translate(0px, -0.3px) rotate(0.5deg); }
     78% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="drowsy"] [data-part="eyes"] { transform-origin: center; animation: bloom-drowsy-eyes 6.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
+  [data-avatar="drowsy"] [data-part="eyes"] { transform-origin: center; animation: bloom-drowsy-eyes 4.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
   @keyframes bloom-drowsy-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     14% { transform: translate(0px, 0px) scale(1, 1); }
@@ -28,7 +28,7 @@
     48% { transform: translate(0px, 0.4px) scale(1.02, 0.86); }
     68% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="drowsy"] [data-part="mouth"] { transform-origin: center; animation: bloom-drowsy-mouth 6.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
+  [data-avatar="drowsy"] [data-part="mouth"] { transform-origin: center; animation: bloom-drowsy-mouth 4.6s cubic-bezier(.4, 0, .23, 1) 0.5s infinite; }
   @keyframes bloom-drowsy-mouth {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     16% { transform: translate(0px, 0px) scale(1, 1); }

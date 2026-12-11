@@ -1,6 +1,6 @@
 {
   "name": "@winkfold/avatars",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -89,6 +89,14 @@
     "./bloom": {
       "types": "./dist/bloom.d.ts",
       "import": "./dist/bloom.js"
+    },
+    "./stamps": {
+      "types": "./dist/stamps.d.ts",
+      "import": "./dist/stamps.js"
+    },
+    "./pixels": {
+      "types": "./dist/pixels.d.ts",
+      "import": "./dist/pixels.js"
     },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",

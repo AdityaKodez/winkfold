@@ -5,7 +5,7 @@
       [data-avatar="grimacing"] [data-resting-art] { display: none; }
       [data-avatar="grimacing"] [data-part="head"] { display: inline; }
       [data-avatar="grimacing"] [data-part] { transform-box: fill-box; }
-      [data-avatar="grimacing"] [data-part="head"] { transform-origin: center; animation: avatar-grimacing-head 5.45s cubic-bezier(.4, 0, .23, 1) 0.84s infinite; }
+      [data-avatar="grimacing"] [data-part="head"] { transform-origin: center; animation: avatar-grimacing-head 3.81s cubic-bezier(.4, 0, .23, 1) 0.84s infinite; }
       @keyframes avatar-grimacing-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.0092% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -13,7 +13,7 @@
         22.0183% { transform: translate(0px, 0px) rotate(1.4deg) scale(1, 1); opacity: 1; }
         27.1560% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="grimacing"] [data-part="eyes"] { transform-origin: center; animation: avatar-grimacing-eyes 5.45s cubic-bezier(.4, 0, .23, 1) 0.84s infinite; }
+      [data-avatar="grimacing"] [data-part="eyes"] { transform-origin: center; animation: avatar-grimacing-eyes 3.81s cubic-bezier(.4, 0, .23, 1) 0.84s infinite; }
       @keyframes avatar-grimacing-eyes {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.0917% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -24,7 +24,7 @@
         53.3945% { transform: translate(0px, 0px) rotate(0deg) scale(1, 0.2); opacity: 1; }
         56.1468% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="grimacing"] [data-part="mouth"] { transform-origin: left center; animation: avatar-grimacing-mouth 5.45s cubic-bezier(.4, 0, .23, 1) 0.84s infinite; }
+      [data-avatar="grimacing"] [data-part="mouth"] { transform-origin: left center; animation: avatar-grimacing-mouth 3.81s cubic-bezier(.4, 0, .23, 1) 0.84s infinite; }
       @keyframes avatar-grimacing-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.8257% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

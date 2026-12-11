@@ -43,7 +43,7 @@ export default async function SponsorCheckoutPage({
         <p>
           {placement.id === "title"
             ? "One-time payment for 3 calendar months (no auto-renew). Your mark and brand name appear in the home hero, with your tagline at the top of /docs and /library and on /sponsor."
-            : `Monthly sponsorship, cancel anytime. Your mark and brand name appear in the 4-pack preview near the top of /library and in /docs, with your tagline on a featured card inside ${placement.label}.`}
+            : `Monthly sponsorship, cancel anytime. Your mark and brand name appear in the pack preview near the top of /library and in /docs, with your tagline on a featured card inside ${placement.label}.`}
         </p>
       </header>
 

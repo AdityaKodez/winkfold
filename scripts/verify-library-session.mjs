@@ -483,7 +483,7 @@ try {
         inputValue: document.querySelector("#wf-lib-name-input")?.value,
         activePackLabel: activeSlot?.querySelector(".wf-lib-name-pack")?.textContent?.trim(),
         activePackPressed: activePackBtn?.getAttribute("aria-pressed"),
-        activeCharName: activeSlot?.querySelector(".wf-lib-name-char")?.textContent?.trim(),
+        previewLabel: activeSlot?.querySelector(".wf-lib-name-avatar-btn")?.getAttribute("aria-label"),
         visibleAvatarId: activeSvg?.getAttribute("data-wf-id"),
         visibleAvatarPack: activeSvg?.getAttribute("data-wf-pack"),
         visibleAvatarShape: activeSvg?.getAttribute("data-wf-shape"),
@@ -515,7 +515,7 @@ try {
     assert.equal(restored.shapeDockLabel, "Circle");
 
     // Visible avatar
-    assert.equal(restored.activeCharName, expectedAvatar.name);
+    assert.equal(restored.previewLabel, `Open ${expectedAvatar.name} (Profiles) details`);
     assert.equal(restored.visibleAvatarId, expectedAvatar.id);
     assert.equal(restored.visibleAvatarPack, configuredPack);
     assert.equal(restored.visibleAvatarShape, configuredShape);

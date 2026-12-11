@@ -19,9 +19,9 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
 
 - **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
 - **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
-- **86 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), and **Bloom** (8). All four packs support custom palettes.
-- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles` and `bloom`.
-- **Tree-shakeable subpaths & first-class strict CSP** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
+- **118 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), and **Pixels** (16). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art.
+- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, and `pixels`.
+- **Tree-shakeable subpaths & first-class strict CSP** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
 
@@ -130,6 +130,8 @@ import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
 import { DoodlesAvatar, DoodlesAvatarGroup } from "@winkfold/avatars/doodles";
 import { ProfilesAvatar, ProfilesAvatarGroup } from "@winkfold/avatars/profiles";
 import { BloomAvatar, BloomAvatarGroup } from "@winkfold/avatars/bloom";
+import { StampsAvatar, StampsAvatarGroup } from "@winkfold/avatars/stamps";
+import { PixelsAvatar, PixelsAvatarGroup } from "@winkfold/avatars/pixels";
 import { Avatar } from "@winkfold/avatars/server";
 import { defineWinkfoldAvatar, mountAvatar } from "@winkfold/avatars/web";
 import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";
@@ -142,4 +144,4 @@ import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@wi
 
 ## Artwork Provenance & License
 
-Both the source code and all 86 bundled SVG avatars (Doodles, Blocks, Profiles, and Bloom) are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).
+Both the source code and all 118 bundled SVG avatars are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).

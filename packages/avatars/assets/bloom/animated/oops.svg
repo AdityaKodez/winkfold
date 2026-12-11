@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="oops"] [data-part] { transform-box: fill-box; }
-  [data-avatar="oops"] [data-part="expression"] { transform-origin: center; animation: bloom-oops-expression 5.4s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
+  [data-avatar="oops"] [data-part="expression"] { transform-origin: center; animation: bloom-oops-expression 3.94s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
   @keyframes bloom-oops-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     14% { transform: translate(0px, 0px) rotate(0deg); }
@@ -11,7 +11,7 @@
     27% { transform: translate(0px, 0.5px) rotate(0.9deg); }
     35% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="oops"] [data-part="hair"] { transform-origin: top center; animation: bloom-oops-hair 5.4s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
+  [data-avatar="oops"] [data-part="hair"] { transform-origin: top center; animation: bloom-oops-hair 3.94s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
   @keyframes bloom-oops-hair {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     15% { transform: translate(0px, 0px) scale(1, 1); }
@@ -19,7 +19,7 @@
     34% { transform: translate(0px, 0px) scale(1, 1); }
   }
   [data-avatar="oops"] [data-part="eye-left"],
-  [data-avatar="oops"] [data-part="eye-right"] { transform-origin: center; animation: bloom-oops-eyes 5.4s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
+  [data-avatar="oops"] [data-part="eye-right"] { transform-origin: center; animation: bloom-oops-eyes 3.94s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
   @keyframes bloom-oops-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     14% { transform: translate(0px, 0px) scale(1, 1); }
@@ -31,7 +31,7 @@
     72% { transform: translate(0px, 0px) scale(1.04, 0.14); }
     74.8% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="oops"] [data-part="mouth"] { transform-origin: center; animation: bloom-oops-mouth 5.4s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
+  [data-avatar="oops"] [data-part="mouth"] { transform-origin: center; animation: bloom-oops-mouth 3.94s cubic-bezier(.4, 0, .23, 1) 0.25s infinite; }
   @keyframes bloom-oops-mouth {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     14% { transform: translate(0px, 0px) scale(1, 1); }

@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="giddy"] [data-part] { transform-box: fill-box; }
-  [data-avatar="giddy"] [data-part="expression"] { transform-origin: center; animation: bloom-giddy-expression 4.6s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
+  [data-avatar="giddy"] [data-part="expression"] { transform-origin: center; animation: bloom-giddy-expression 3.5s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
   @keyframes bloom-giddy-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     12% { transform: translate(0px, 0px) rotate(0deg); }
@@ -12,7 +12,7 @@
     30% { transform: translate(0px, -1.8px) rotate(-2.2deg); }
     39% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="giddy"] [data-part="hair"] { transform-origin: center top; animation: bloom-giddy-hair 4.6s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
+  [data-avatar="giddy"] [data-part="hair"] { transform-origin: center top; animation: bloom-giddy-hair 3.5s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
   @keyframes bloom-giddy-hair {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     14% { transform: translate(0px, 0px) rotate(0deg); }
@@ -20,7 +20,7 @@
     31% { transform: translate(0px, -0.8px) rotate(-1.5deg); }
     41% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="giddy"] [data-part="eyes"] { transform-origin: center; animation: bloom-giddy-eyes 4.6s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
+  [data-avatar="giddy"] [data-part="eyes"] { transform-origin: center; animation: bloom-giddy-eyes 3.5s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
   @keyframes bloom-giddy-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     12% { transform: translate(0px, 0px) scale(1, 1); }
@@ -29,7 +29,7 @@
     30% { transform: translate(0px, -0.7px) scale(1.06, 1.1); }
     39% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="giddy"] [data-part="mouth"] { transform-origin: center top; animation: bloom-giddy-mouth 4.6s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
+  [data-avatar="giddy"] [data-part="mouth"] { transform-origin: center top; animation: bloom-giddy-mouth 3.5s cubic-bezier(.4, 0, .23, 1) 0.1s infinite; }
   @keyframes bloom-giddy-mouth {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     12% { transform: translate(0px, 0px) scale(1, 1); }

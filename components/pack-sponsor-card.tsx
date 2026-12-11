@@ -142,6 +142,42 @@ function PackBotanical({ pack }: { pack: AvatarPack }) {
           <PinkBlossom transform="translate(125 66) rotate(14) scale(0.85)" centerR={4} centerFill="#e5ae44" />
         </>
       )}
+      {pack === "stamps" && (
+        <>
+          <g stroke="var(--wf-flora-stem, #5d8460)" strokeWidth="2.1" strokeLinecap="round">
+            <path d="M96 135c-5-24-12-46-21-68" />
+            <path d="M108 135c4-25 10-48 18-72" />
+          </g>
+          <path
+            fill="var(--wf-flora-leaf, #6f986d)"
+            d="M86 104c-13-4-21-13-24-22 11 2 20 9 24 22Zm24-10c10-7 17-17 19-28-9 4-17 14-19 28Z"
+          />
+          <Chamomile transform="translate(76 62) rotate(-10) scale(1.25)" />
+          <Buttercup transform="translate(124 58) rotate(12) scale(0.36)" />
+        </>
+      )}
+      {pack === "pixels" && (
+        <>
+          <g stroke="var(--wf-flora-stem, #4a7c5e)" strokeWidth="2.1" strokeLinecap="round">
+            <path d="M98 135c-2-24 2-46 6-68" />
+            <path d="M118 135c4-20 8-38 11-56" />
+          </g>
+          <g fill="#4da980" shapeRendering="crispEdges">
+            <rect x="96" y="54" width="8" height="8" />
+            <rect x="104" y="46" width="8" height="8" />
+            <rect x="112" y="54" width="8" height="8" />
+            <rect x="104" y="62" width="8" height="8" />
+            <rect x="118" y="70" width="6" height="6" />
+            <rect x="124" y="64" width="6" height="6" />
+            <rect x="130" y="70" width="6" height="6" />
+            <rect x="124" y="76" width="6" height="6" />
+          </g>
+          <g fill="#f4c85d" shapeRendering="crispEdges">
+            <rect x="104" y="54" width="8" height="8" />
+            <rect x="124" y="70" width="6" height="6" />
+          </g>
+        </>
+      )}
     </svg>
   );
 }

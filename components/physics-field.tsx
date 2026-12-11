@@ -45,7 +45,7 @@ const PhysicsField = memo(function PhysicsField({
   return (
     <div className="physics-field" ref={field} role="group" aria-label="Draggable avatars">
       {pieces.map((piece, index) => (
-        <button key={piece.id} type="button" className={`field-piece slot-${index}`} data-shape={piece.id.startsWith("blocks/") ? "block" : "round"} aria-label={`Toss ${piece.name}`}>
+        <button key={piece.id} type="button" className={`field-piece slot-${index}`} data-shape={piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/") ? "block" : "round"} aria-label={`Toss ${piece.name}`}>
           <picture>
             <source media="(prefers-reduced-motion: reduce)" srcSet={piece.still} />
             <img src={piece.still} alt="" draggable={false} decoding="async" />

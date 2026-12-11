@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="peeking"] [data-part] { transform-box: fill-box; }
-  [data-avatar="peeking"] [data-part="expression"] { transform-origin: center; animation: bloom-peeking-expression 5.8s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
+  [data-avatar="peeking"] [data-part="expression"] { transform-origin: center; animation: bloom-peeking-expression 4.16s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
   @keyframes bloom-peeking-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     14% { transform: translate(0px, 0px) rotate(0deg); }
@@ -11,7 +11,7 @@
     42% { transform: translate(-3.8px, -0.4px) rotate(-2deg); }
     52% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="peeking"] [data-part="hair"] { transform-origin: top center; animation: bloom-peeking-hair 5.8s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
+  [data-avatar="peeking"] [data-part="hair"] { transform-origin: top center; animation: bloom-peeking-hair 4.16s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
   @keyframes bloom-peeking-hair {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     15% { transform: translate(0px, 0px) rotate(0deg); }
@@ -20,7 +20,7 @@
     54% { transform: translate(0px, 0px) rotate(0deg); }
   }
   [data-avatar="peeking"] [data-part="eye-left"],
-  [data-avatar="peeking"] [data-part="eye-right"] { transform-origin: center; animation: bloom-peeking-eyes 5.8s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
+  [data-avatar="peeking"] [data-part="eye-right"] { transform-origin: center; animation: bloom-peeking-eyes 4.16s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
   @keyframes bloom-peeking-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     28% { transform: translate(0px, 0px) scale(1, 1); }
@@ -30,7 +30,7 @@
     70.2% { transform: translate(0px, 0px) scale(1.04, 0.14); }
     73% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="peeking"] [data-part="mouth"] { transform-origin: center; animation: bloom-peeking-mouth 5.8s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
+  [data-avatar="peeking"] [data-part="mouth"] { transform-origin: center; animation: bloom-peeking-mouth 4.16s cubic-bezier(.4, 0, .23, 1) 0.3s infinite; }
   @keyframes bloom-peeking-mouth {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     16% { transform: translate(0px, 0px) scale(1, 1); }

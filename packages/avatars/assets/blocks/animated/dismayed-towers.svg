@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Dismayed Towers" class="emonji-svg e01">
   <style>
     .e01 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e01-face { transform-origin: 50% 65%; animation: e01-sigh 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-    .e01-pl { animation: e01-lp 4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-    .e01-pr { animation: e01-rp 4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-    .e01-el { animation: e01-blink 4s ease-in-out infinite; }
-    .e01-m  { transform-origin: 50% 25%; animation: e01-mouth 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e01-face { transform-origin: 50% 65%; animation: e01-sigh 3.88s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e01-pl { animation: e01-lp 3.88s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e01-pr { animation: e01-rp 3.88s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e01-el { animation: e01-blink 3.88s ease-in-out infinite; }
+    .e01-m  { transform-origin: 50% 25%; animation: e01-mouth 3.88s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
     @keyframes e01-sigh {
       0%, 14%, 100% { transform: translate(0, 0) rotate(0deg); }
       28% { transform: translate(0, -3px) rotate(1deg); }

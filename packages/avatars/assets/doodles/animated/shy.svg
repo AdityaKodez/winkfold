@@ -5,7 +5,7 @@
       [data-avatar="shy"] [data-resting-art] { display: none; }
       [data-avatar="shy"] [data-part="head"] { display: inline; }
       [data-avatar="shy"] [data-part] { transform-box: fill-box; }
-      [data-avatar="shy"] [data-part="head"] { transform-origin: center; animation: avatar-shy-head 7.0s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
+      [data-avatar="shy"] [data-part="head"] { transform-origin: center; animation: avatar-shy-head 4.55s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
       @keyframes avatar-shy-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         9.1429% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -14,7 +14,7 @@
         28.4286% { transform: translate(0px, 1.05px) rotate(2.1deg) scale(1, 1); opacity: 1; }
         34.2857% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="shy"] [data-part="face"] { transform-origin: center; animation: avatar-shy-face 7.0s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
+      [data-avatar="shy"] [data-part="face"] { transform-origin: center; animation: avatar-shy-face 4.55s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
       @keyframes avatar-shy-face {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         8.4286% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -23,7 +23,7 @@
         28.2857% { transform: translate(0.6px, 1.65px) rotate(0deg) scale(1, 1); opacity: 1; }
         33.7143% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="shy"] [data-part="eyes"] { transform-origin: center; animation: avatar-shy-eyes 7.0s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
+      [data-avatar="shy"] [data-part="eyes"] { transform-origin: center; animation: avatar-shy-eyes 4.55s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
       @keyframes avatar-shy-eyes {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         19.8571% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -31,7 +31,7 @@
         21.7429% { transform: translate(0px, 0px) rotate(0deg) scale(1, 0.22); opacity: 1; animation-timing-function: cubic-bezier(.2, .76, .32, 1); }
         23.8857% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="shy"] [data-part="mouth"] { transform-origin: center; animation: avatar-shy-mouth 7.0s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
+      [data-avatar="shy"] [data-part="mouth"] { transform-origin: center; animation: avatar-shy-mouth 4.55s cubic-bezier(.4, 0, .23, 1) 0.72s infinite; }
       @keyframes avatar-shy-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.5714% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

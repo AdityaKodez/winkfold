@@ -32,7 +32,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
   const faceTagDelayRef = useRef<number | undefined>(undefined);
   const springsRef = useRef<ReturnType<typeof createSpringSystem<"rotate" | "x" | "y" | "scale" | "dip">> | null>(null);
 
-  const [faceState, setFaceState] = useState<{ index: number; departing: Avatar | null; animated: boolean }>({ index: 0, departing: null, animated: false });
+  const [faceState, setFaceState] = useState<{ index: number; departing: Avatar | null; entrance: "initial" | "swap" | "pop" }>({ index: 0, departing: null, entrance: "initial" });
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceTagOpen, setFaceTagOpen] = useState(false);
@@ -72,7 +72,11 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
 
   const advanceFace = useCallback((runaway: boolean) => {
     window.clearTimeout(faceExitTimerRef.current);
-    setFaceState((curr) => ({ index: (curr.index + 1) % faces.length, departing: runaway ? null : (faces[curr.index] ?? null), animated: true }));
+    setFaceState((curr) => ({
+      index: (curr.index + 1) % faces.length,
+      departing: runaway ? null : (faces[curr.index] ?? null),
+      entrance: runaway ? "pop" : "swap",
+    }));
     if (!runaway) {
       faceExitTimerRef.current = window.setTimeout(
         () => setFaceState((curr) => (curr.departing ? { ...curr, departing: null } : curr)),
@@ -200,7 +204,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                           <img src={faceState.departing.src} alt="" draggable={false} />
                         </picture>
                       )}
-                      <picture key={activeFace.id} className={`wf-face-picture${faceState.animated ? " wf-face-picture-in" : ""}`}>
+                      <picture key={activeFace.id} className="wf-face-picture" data-entrance={faceState.entrance}>
                         <source media={REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
                         <img src={activeFace.src} alt={`${activeFace.name} (${getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} />
                       </picture>

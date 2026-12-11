@@ -220,6 +220,91 @@ function compileBloom(slug, name, id, svg) {
   return { id, slug, pack: "bloom", name, viewBox: vb, defaultBg: baseFill[1], defaultInk: faceInk[1], defaultClip: minifySvgBody(clipMatch[1]), animRules, keyframes, body: minifySvgBody(body) };
 }
 
+function compileStamp(slug, name, id, svg) {
+  const { vb, style, body: rawBody } = parseSvgParts(svg, id, "stamp");
+  const { blocks: mediaBlocks } = extractBlocks(style, "@media");
+  if (mediaBlocks.length !== 1) throw new Error(`Expected 1 @media block in stamp ${id}`);
+  const { rules, keyframes } = splitRulesAndKeyframes(mediaBlocks[0].inner);
+  const animRules = rules
+    .replace(new RegExp(`\\[data-avatar="${slug}"\\]\\s*\\[data-part\\]\\{transform-box:fill-box\\}`, "g"), "")
+    .replaceAll(`[data-avatar="${slug}"]`, "{S}");
+
+  const prefix = `wf-stamp-${slug}-`;
+  const baseFill = rawBody.match(/<rect width="128" height="128" fill="(#[0-9a-fA-F]{6})"\/>/);
+  const faceInk = rawBody.match(/<g data-part="face" fill="(#[0-9a-fA-F]{6})"/);
+  const silMatch = rawBody.match(new RegExp(`<path id="${prefix}s" d="([^"]+)"\\/>`));
+  const halftoneMatch = rawBody.match(/<g data-part="halftone"[\s\S]*?<\/g>/);
+  if (!baseFill || !faceInk || !silMatch) throw new Error(`Unexpected stamp SVG structure: ${id}`);
+
+  let body = rawBody
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/, "")
+    .replace(silMatch[0], "__CLIP_SHAPE__")
+    .replace(baseFill[0], '<rect width="128" height="128" fill="__BG__"/>')
+    .replace(faceInk[0], '<g data-part="face" fill="__INK__"')
+    .replaceAll(`id="${prefix}`, 'id="__ART_ID__-')
+    .replaceAll(`href="#${prefix}`, 'href="#__ART_ID__-')
+    .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-");
+
+  body = halftoneMatch
+    ? body.replace(halftoneMatch[0], "__HALFTONE__")
+    : body.replace('<rect width="128" height="128" fill="__BG__"/>', '<rect width="128" height="128" fill="__BG__"/>__HALFTONE__');
+  body = `${body}__CONTOUR__`;
+
+  if (!body.includes("__CLIP_SHAPE__") || body.includes(prefix)) {
+    throw new Error(`Unexpected stamp SVG definition IDs: ${id}`);
+  }
+  return { id, slug, pack: "stamps", name, viewBox: vb, defaultBg: baseFill[1], defaultInk: faceInk[1], defaultClip: silMatch[1], animRules, keyframes, body: minifySvgBody(body) };
+}
+
+function compilePixel(slug, name, id, svg, fallbackBg) {
+  const { vb, style, body: rawBody } = parseSvgParts(svg, id, "Pixels");
+  const { blocks: mediaBlocks } = extractBlocks(style, "@media");
+  if (mediaBlocks.length !== 1) throw new Error(`Expected 1 @media block in Pixels ${id}`);
+  const { rules, keyframes } = splitRulesAndKeyframes(mediaBlocks[0].inner);
+  const animRules = rules
+    .replace(new RegExp(`\\[data-avatar="${slug}"\\]\\s*\\[data-part\\]\\{transform-box:fill-box(?:;transform-origin:center)?\\}`, "g"), "")
+    .replaceAll(`[data-avatar="${slug}"]`, "{S}");
+
+  const prefix = `wf-pixels-${slug}-`;
+  const clipMatch = rawBody.match(new RegExp(`<clipPath id="${prefix}edge">([\\s\\S]*?)<\\/clipPath>`));
+  const faceInkMatch = rawBody.match(/<g data-part="expression" fill="(#[0-9a-fA-F]{6})"/);
+  if (!clipMatch || !faceInkMatch) throw new Error(`Unexpected Pixels SVG structure: ${id}`);
+
+  const defaultInk = faceInkMatch[1];
+  const baseRectMatch = rawBody.match(/<rect width="\d+" height="\d+" fill="(#[0-9a-fA-F]{6})"\/>/);
+  const colorMatches = [...rawBody.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
+  const defaultBg = baseRectMatch?.[1] ?? colorMatches.find((c) => {
+    const u = c.toUpperCase();
+    return u !== defaultInk.toUpperCase() && u !== "#FFFFFF" && u !== "#000000";
+  }) ?? fallbackBg;
+  if (!defaultBg) throw new Error(`Missing base color in Pixels SVG: ${id}`);
+
+  const headBoxMatch = rawBody.match(/ data-head-box="([^"]+)"/);
+  const pixelHead = headBoxMatch ? headBoxMatch[1].split(" ").map(Number) : undefined;
+  const roundShadeMatch = rawBody.match(/<path data-layer="round-shade"[^>]*\/>/);
+  const framedFill = roundShadeMatch ? roundShadeMatch[0].replace(' data-layer="round-shade"', "") : undefined;
+
+  let body = rawBody
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/, "")
+    .replace(/ data-head-box="[^"]+"/, "")
+    .replace(clipMatch[0], '<clipPath id="__ART_ID__-edge">__CLIP_SHAPE__</clipPath>')
+    .replaceAll(`id="${prefix}`, 'id="__ART_ID__-')
+    .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-")
+    .replaceAll(`fill="${defaultBg}"`, 'fill="__BG__"')
+    .replaceAll(`fill="${defaultInk}"`, 'fill="__INK__"');
+  if (roundShadeMatch) body = body.replace(roundShadeMatch[0], "__FRAMED_FILL__");
+  if (!body.includes('<clipPath id="__ART_ID__-edge">__CLIP_SHAPE__</clipPath>') || body.includes(prefix)) {
+    throw new Error(`Unexpected Pixels SVG definition IDs: ${id}`);
+  }
+  return {
+    id, slug, pack: "pixels", name, viewBox: vb, defaultBg, defaultInk,
+    defaultClip: minifySvgBody(clipMatch[1]),
+    ...(pixelHead ? { pixelHead } : {}),
+    ...(framedFill ? { framedFill } : {}),
+    animRules, keyframes, body: minifySvgBody(body),
+  };
+}
+
 const serializeModule = (name, items) =>
   `// Auto-generated by scripts/compile-art.mjs — do not edit manually.\nimport type { CompiledAvatar } from "./types.js";\n\nexport const ${name}: readonly CompiledAvatar[] = ${JSON.stringify(items)};\n`;
 
@@ -232,7 +317,7 @@ async function main() {
     catalog.map((item) => readFile(path.join(assetsDir, item.pack, "animated", `${item.id.split("/")[1]}.svg`), "utf8"))
   );
 
-  const buckets = { doodles: [], blocks: [], profiles: [], bloom: [] };
+  const buckets = { doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [] };
   let profileBaseRules = "", profileReactionCss = "";
 
   for (let i = 0; i < catalog.length; i++) {
@@ -241,6 +326,8 @@ async function main() {
     if (item.pack === "doodles") buckets.doodles.push(compileDoodle(slug, item.name, item.id, svgs[i]));
     else if (item.pack === "blocks") buckets.blocks.push(compileBlock(slug, item.name, item.id, svgs[i]));
     else if (item.pack === "bloom") buckets.bloom.push(compileBloom(slug, item.name, item.id, svgs[i]));
+    else if (item.pack === "stamps") buckets.stamps.push(compileStamp(slug, item.name, item.id, svgs[i]));
+    else if (item.pack === "pixels") buckets.pixels.push(compilePixel(slug, item.name, item.id, svgs[i], item.defaultBg));
     else if (item.pack === "profiles") {
       const { record, sharedBaseRules, sharedReactionCss } = compileProfile(slug, item.name, item.id, svgs[i]);
       buckets.profiles.push(record);
@@ -254,7 +341,7 @@ async function main() {
   const unionOf = (list) => list.map((a) => JSON.stringify(a.id)).join(" | ");
   const typesTs = `// Auto-generated by scripts/compile-art.mjs — do not edit manually.
 
-export type AvatarPack = "doodles" | "blocks" | "profiles" | "bloom";
+export type AvatarPack = "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels";
 export type AvatarVariant = AvatarPack | "all";
 export type AvatarMotion = "auto" | "hover" | "always" | "off";
 export type AvatarShape = "auto" | "circle" | "squircle" | "square";
@@ -270,6 +357,7 @@ export interface CompiledAvatar {
   readonly defaultInk?: string;
   readonly blobPath?: string;
   readonly defaultClip?: string;
+  readonly pixelHead?: readonly [number, number, number, number, number, number, number];
   readonly clipTopY?: number;
   readonly topFill?: string;
   readonly framedFill?: string;
@@ -287,7 +375,9 @@ export type DoodleAvatarId = ${unionOf(buckets.doodles)};
 export type BlockAvatarId = ${unionOf(buckets.blocks)};
 export type ProfileAvatarId = ${unionOf(buckets.profiles)};
 export type BloomAvatarId = ${unionOf(buckets.bloom)};
-export type AvatarId = DoodleAvatarId | BlockAvatarId | ProfileAvatarId | BloomAvatarId;
+export type StampAvatarId = ${unionOf(buckets.stamps)};
+export type PixelAvatarId = ${unionOf(buckets.pixels)};
+export type AvatarId = DoodleAvatarId | BlockAvatarId | ProfileAvatarId | BloomAvatarId | StampAvatarId | PixelAvatarId;
 `;
 
   const reactionsTs = `// Auto-generated by scripts/compile-art.mjs — do not edit manually.
@@ -300,16 +390,18 @@ import { DOODLES_AVATARS } from "./doodles.js";
 import { BLOCKS_AVATARS } from "./blocks.js";
 import { PROFILES_AVATARS } from "./profiles.js";
 import { BLOOM_AVATARS } from "./bloom.js";
+import { STAMPS_AVATARS } from "./stamps.js";
+import { PIXELS_AVATARS } from "./pixels.js";
 import type { CompiledAvatar } from "./types.js";
 
-export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS, BLOOM_AVATARS };
+export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS, BLOOM_AVATARS, STAMPS_AVATARS, PIXELS_AVATARS };
 export { PROFILES_BASE_RULES, PROFILES_REACTION_CSS } from "./profile-reactions.js";
 export type * from "./types.js";
 
-export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BLOCKS_AVATARS, ...PROFILES_AVATARS, ...BLOOM_AVATARS];
+export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BLOCKS_AVATARS, ...PROFILES_AVATARS, ...BLOOM_AVATARS, ...STAMPS_AVATARS, ...PIXELS_AVATARS];
 `;
 
-  const compiledById = new Map([...buckets.doodles, ...buckets.blocks, ...buckets.profiles, ...buckets.bloom].map((e) => [e.id, e]));
+  const compiledById = new Map([...buckets.doodles, ...buckets.blocks, ...buckets.profiles, ...buckets.bloom, ...buckets.stamps, ...buckets.pixels].map((e) => [e.id, e]));
   const nextCatalogJson = JSON.stringify(
     catalog.map((e) => {
       const c = compiledById.get(e.id);
@@ -326,6 +418,8 @@ export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BL
     ["blocks.ts", serializeModule("BLOCKS_AVATARS", buckets.blocks)],
     ["profiles.ts", serializeModule("PROFILES_AVATARS", buckets.profiles)],
     ["bloom.ts", serializeModule("BLOOM_AVATARS", buckets.bloom)],
+    ["stamps.ts", serializeModule("STAMPS_AVATARS", buckets.stamps)],
+    ["pixels.ts", serializeModule("PIXELS_AVATARS", buckets.pixels)],
     ["profile-reactions.ts", reactionsTs],
     ["index.ts", indexTs],
   ];
@@ -337,7 +431,7 @@ export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BL
     })
   );
 
-  console.log(`Compiled ${buckets.doodles.length} doodles, ${buckets.blocks.length} blocks, ${buckets.profiles.length} profiles, ${buckets.bloom.length} Bloom avatars (${compiledById.size} total)`);
+  console.log(`Compiled ${buckets.doodles.length} doodles, ${buckets.blocks.length} blocks, ${buckets.profiles.length} profiles, ${buckets.bloom.length} Bloom, ${buckets.stamps.length} Stamps, ${buckets.pixels.length} Pixels avatars (${compiledById.size} total)`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

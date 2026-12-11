@@ -11,7 +11,7 @@ import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom"] as const;
+const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"] as const;
 const PLAYGROUND_FALLBACK_NAME = "Maria Mitchell";
 
 export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
@@ -203,6 +203,10 @@ export function InteractivePreview() {
       <div className="wf-docs-preview-item">
         <Avatar avatar="doodles/starry-grin" size={56} interactive embedStyles={false} title="Tilt and pop doodle" />
         <span className="wf-docs-caption">tilt &amp; pop</span>
+      </div>
+      <div className="wf-docs-preview-item">
+        <Avatar avatar="stamps/wink" size={56} interactive embedStyles={false} title="Ink press and gaze stamp" />
+        <span className="wf-docs-caption">press &amp; gaze</span>
       </div>
     </div>
   );

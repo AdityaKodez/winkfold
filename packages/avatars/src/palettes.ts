@@ -88,6 +88,63 @@ export function pickContrastInk(bgColor: string, darkInk = "#22204F", lightInk =
   return lum !== null && lum < 0.22 ? lightInk : darkInk;
 }
 
+const STAMP_LUM_DARK = relativeLuminance("#141418") ?? 0.007;
+const STAMP_LUM_LIGHT = relativeLuminance("#FAFAFA") ?? 0.956;
+
+function contrastRatio(l1: number, l2: number): number {
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+export function pickStampInk(bgColor: string, darkInk = "#141418", lightInk = "#FAFAFA"): string {
+  const bgLum = relativeLuminance(bgColor);
+  if (bgLum === null) return darkInk;
+  const crDark = contrastRatio(bgLum, STAMP_LUM_DARK);
+  const crLight = contrastRatio(bgLum, STAMP_LUM_LIGHT);
+  const best = Math.max(crDark, crLight);
+  if (best >= 4.5) return crLight >= crDark ? lightInk : darkInk;
+  const crBlack = contrastRatio(bgLum, 0);
+  const crWhite = contrastRatio(bgLum, 1);
+  return crWhite >= crBlack ? "#FFFFFF" : "#000000";
+}
+
+export function solveStampHalftone(bgColor: string): { shadeFill: string; peakAlpha: readonly [number, number, number] } {
+  const rgb = parseHexRgb(bgColor);
+  const bgLum = relativeLuminance(bgColor);
+  if (!rgb || bgLum === null) return { shadeFill: "#100E18", peakAlpha: [0.08, 0.14, 0.22] };
+
+  const cross = 0.065;
+  const halfBand = 0.025;
+  const dist = Math.abs(bgLum - cross);
+  const taper = dist >= halfBand ? 1 : dist / halfBand;
+  const useLift = bgLum < cross;
+  const targetR = useLift ? 255 : 16;
+  const targetG = useLift ? 255 : 14;
+  const targetB = useLift ? 255 : 24;
+  const [br, bg, bb] = rgb;
+
+  const solveAlpha = (targetRatio: number): number => {
+    const effRatio = 1 + (targetRatio - 1) * taper;
+    if (effRatio <= 1.01) return 0;
+    let lo = 0.03;
+    let hi = 0.78;
+    for (let i = 0; i < 10; i++) {
+      const mid = (lo + hi) / 2;
+      const mr = Math.round(br * (1 - mid) + targetR * mid);
+      const mg = Math.round(bg * (1 - mid) + targetG * mid);
+      const mb = Math.round(bb * (1 - mid) + targetB * mid);
+      const mLum = 0.2126 * SRGB_TO_LINEAR[mr] + 0.7152 * SRGB_TO_LINEAR[mg] + 0.0722 * SRGB_TO_LINEAR[mb];
+      if (contrastRatio(bgLum, mLum) < effRatio) lo = mid;
+      else hi = mid;
+    }
+    return Math.min(1, +((lo + hi) / 2).toFixed(3));
+  };
+
+  return {
+    shadeFill: useLift ? "#FFFFFF" : "#100E18",
+    peakAlpha: [solveAlpha(1.16), solveAlpha(1.28), solveAlpha(1.42)],
+  };
+}
+
 export function tintColor(color: string, whiteRatio = 0.82): string {
   const rgb = parseHexInt(color);
   if (rgb < 0) return `color-mix(in srgb, ${color} ${Math.round((1 - whiteRatio) * 100)}%, #ffffff)`;

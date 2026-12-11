@@ -1,4 +1,4 @@
-import { ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PROFILES_AVATARS, PROFILES_REACTION_CSS } from "./generated/index.js";
+import { ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_REACTION_CSS, STAMPS_AVATARS } from "./generated/index.js";
 import {
   createStaticAvatarComponent, createStaticAvatarGroupComponent,
   type StaticAvatarGroupItem, type StaticAvatarGroupProps, type StaticAvatarProps,
@@ -8,7 +8,7 @@ import {
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
   type AvatarBaseOptions, type AvatarId, type AvatarMotion, type AvatarPack, type AvatarShape,
   type AvatarStylesheetOptions, type AvatarVariant, type BlockAvatarId, type BloomAvatarId,
-  type CompiledAvatar, type DoodleAvatarId, type ProfileAvatarId, type ProfileReaction, type ResolvedAvatar,
+  type CompiledAvatar, type DoodleAvatarId, type PixelAvatarId, type ProfileAvatarId, type ProfileReaction, type ResolvedAvatar, type StampAvatarId,
 } from "./core.js";
 
 export type ServerAvatarProps = StaticAvatarProps;
@@ -18,6 +18,8 @@ export type ServerBlocksAvatarProps = Omit<StaticAvatarProps, "variant" | "react
 export type ServerDoodlesAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction"> & { avatar?: DoodleAvatarId | (string & {}) };
 export type ServerProfilesAvatarProps = Omit<StaticAvatarProps, "variant"> & { avatar?: ProfileAvatarId | (string & {}) };
 export type ServerBloomAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction"> & { avatar?: BloomAvatarId | (string & {}) };
+export type ServerStampsAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction"> & { avatar?: StampAvatarId | (string & {}) };
+export type ServerPixelsAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction"> & { avatar?: PixelAvatarId | (string & {}) };
 
 type ServerAvatarComp = ReturnType<typeof createStaticAvatarComponent>;
 
@@ -31,14 +33,18 @@ export const ProfilesAvatar = createStaticAvatarComponent<ServerProfilesAvatarPr
 export const ProfilesAvatarGroup = createStaticAvatarGroupComponent(ProfilesAvatar as ServerAvatarComp, "ServerProfilesAvatarGroup");
 export const BloomAvatar = createStaticAvatarComponent<ServerBloomAvatarProps>(BLOOM_AVATARS, "ServerBloomAvatar");
 export const BloomAvatarGroup = createStaticAvatarGroupComponent(BloomAvatar as ServerAvatarComp, "ServerBloomAvatarGroup");
+export const StampsAvatar = createStaticAvatarComponent<ServerStampsAvatarProps>(STAMPS_AVATARS, "ServerStampsAvatar");
+export const StampsAvatarGroup = createStaticAvatarGroupComponent(StampsAvatar as ServerAvatarComp, "ServerStampsAvatarGroup");
+export const PixelsAvatar = createStaticAvatarComponent<ServerPixelsAvatarProps>(PIXELS_AVATARS, "ServerPixelsAvatar");
+export const PixelsAvatarGroup = createStaticAvatarGroupComponent(PixelsAvatar as ServerAvatarComp, "ServerPixelsAvatarGroup");
 export default Avatar;
 
 export {
-  ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, PROFILES_AVATARS,
+  ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, PIXELS_AVATARS, PROFILES_AVATARS, STAMPS_AVATARS,
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
 };
 export type {
   AvatarBaseOptions, AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarStylesheetOptions,
   AvatarVariant, BlockAvatarId, BloomAvatarId, CompiledAvatar, DoodleAvatarId, PaletteName,
-  ProfileAvatarId, ProfileReaction, ResolvedAvatar,
+  PixelAvatarId, ProfileAvatarId, ProfileReaction, ResolvedAvatar, StampAvatarId,
 };

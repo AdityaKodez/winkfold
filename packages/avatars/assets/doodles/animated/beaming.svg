@@ -5,7 +5,7 @@
       [data-avatar="beaming"] [data-resting-art] { display: none; }
       [data-avatar="beaming"] [data-part="head"] { display: inline; }
       [data-avatar="beaming"] [data-part] { transform-box: fill-box; }
-      [data-avatar="beaming"] [data-part="head"] { transform-origin: center; animation: avatar-beaming-head 5.72s cubic-bezier(.4, 0, .23, 1) 0.04s infinite; }
+      [data-avatar="beaming"] [data-part="head"] { transform-origin: center; animation: avatar-beaming-head 3.94s cubic-bezier(.4, 0, .23, 1) 0.04s infinite; }
       @keyframes avatar-beaming-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.5874% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -13,7 +13,7 @@
         27.4476% { transform: translate(0px, -1.75px) rotate(1deg) scale(1, 1); opacity: 1; }
         37.0629% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="beaming"] [data-part="eyes"] { transform-origin: center; animation: avatar-beaming-eyes 5.72s cubic-bezier(.4, 0, .23, 1) 0.04s infinite; }
+      [data-avatar="beaming"] [data-part="eyes"] { transform-origin: center; animation: avatar-beaming-eyes 3.94s cubic-bezier(.4, 0, .23, 1) 0.04s infinite; }
       @keyframes avatar-beaming-eyes {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         13.1119% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -21,7 +21,7 @@
         26.0490% { transform: translate(0px, -1.1px) rotate(0deg) scale(1, 1.13); opacity: 1; }
         35.1399% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="beaming"] [data-part="smile"] { transform-origin: center bottom; animation: avatar-beaming-smile 5.72s cubic-bezier(.4, 0, .23, 1) 0.04s infinite; }
+      [data-avatar="beaming"] [data-part="smile"] { transform-origin: center bottom; animation: avatar-beaming-smile 3.94s cubic-bezier(.4, 0, .23, 1) 0.04s infinite; }
       @keyframes avatar-beaming-smile {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.2378% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

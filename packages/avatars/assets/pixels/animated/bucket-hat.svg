@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="wf-pixels-bucket-hat-title" data-avatar="bucket-hat">
+<title id="wf-pixels-bucket-hat-title">Bucket Hat</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="bucket-hat"] [data-part] { transform-box: fill-box; transform-origin: center; }
+  [data-avatar="bucket-hat"] [data-part="acc"] { transform-origin:50% 100%;animation:px-bkt-a 3.4s ease infinite }
+  [data-avatar="bucket-hat"] [data-part="expression"] { animation:px-bkt-e 3.4s ease infinite }
+  [data-avatar="bucket-hat"] [data-part="eyes"] { animation:px-bkt-y 3.4s steps(2,end) infinite }
+  [data-avatar="bucket-hat"] [data-part="eo"] { animation:px-o4 3.4s steps(1,end) infinite }
+  [data-avatar="bucket-hat"] [data-part="ea"] { animation:px-a4 3.4s steps(1,end) infinite }
+  [data-avatar="bucket-hat"] [data-part="m"] { animation:px-smk 3.4s ease infinite }
+  @keyframes px-o4{0%,58%,68%,100%{opacity:1}59%,67%{opacity:0}}
+  @keyframes px-a4{0%,58%,68%,100%{opacity:0}59%,67%{opacity:1}}
+  @keyframes px-smk{0%,6%,54%,100%{transform:none}18%,38%{transform:translate(2px,-4px) rotate(-6deg) scale(1.15)}}
+  @keyframes px-bkt-a{0%,56%,100%{transform:none}16%,44%{transform:translateY(2px) rotate(-2deg)}}
+  @keyframes px-bkt-e{0%,56%,100%{transform:none}16%,44%{transform:translate(3px,1px) rotate(2.5deg)}}
+  @keyframes px-bkt-y{0%,10%,52%,100%{transform:none}16%,44%{transform:translateX(6px)}}
+}
+</style>
+<defs>
+<clipPath id="wf-pixels-bucket-hat-edge"><path d="M68 36h24v4h12v4h8v4h4v4h4v4h4v4h4v8h4v12h4v24h-4v12h-4v8h-4v4h-4v4h-4v4h-4v4h-8v4h-12v4h-24v-4h-12v-4h-8v-4h-4v-4h-4v-4h-4v-4h-4v-8h-4v-12h-4v-24h4v-12h4v-8h4v-4h4v-4h4v-4h4v-4h8v-4h12Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-bucket-hat-edge)" shape-rendering="crispEdges" data-head-box="24 56 112 92 80 92 56">
+<rect width="160" height="160" fill="#69A952"/><path data-layer="round-shade" fill="#000000" fill-opacity="0.14" d="M0 104h32v4h4v8h4v4h4v4h4v4h8v4h8v4h32v-4h8v-4h8v-4h4v-4h4v-4h4v-8h4v-4h32v56h-160Z"/><path fill="#000000" fill-opacity="0.14" d="M40 64h80v4h12v4h16v8h-16v-4h-12v-4h-80v4h-12v4h-16v-8h16v-4h12Z"/>
+</g>
+<g shape-rendering="crispEdges">
+<g data-part="acc"><path fill="#221E28" d="M44 24h72v4h8v4h4v8h4v8h4v4h4v4h4v4h4v12h-16v-4h-12v-4h-80v4h-12v4h-16v-12h4v-4h4v-4h4v-4h4v-8h4v-8h4v-4h8Z"/><path fill="#FFFFFF" fill-opacity="0.24" d="M44 24h72v4h-72ZM44 28v4h-8v-4ZM116 28h8v4h-8ZM36 32v4h-4v-4ZM124 32h4v4h-4ZM52 32h24v4h-24ZM28 40h4v4h-4ZM128 40h4v4h-4ZM24 48h4v4h-4ZM24 52v4h-4v-4ZM40 48h80v4h-80ZM132 48h4v4h-4ZM136 52h4v4h-4ZM20 56v4h-4v-4ZM140 56h4v4h-4ZM16 60v4h-4v-4ZM144 60h4v4h-4Z"/></g>
+<g data-part="face"><g data-part="expression" fill="#221E28"><g data-part="chk"><path fill="#000000" fill-opacity="0.12" d="M40 100h8v4h-8ZM112 100h8v4h-8Z"/></g><g data-part="eyes"><g data-part="eo"><path d="M48 84h16v8h-16ZM96 84h16v8h-16Z"/><path fill="#FFFFFF" d="M48 84h4v4h-4ZM96 84h4v4h-4Z"/></g><g data-part="ea" opacity="0"><path d="M48 88h16v4h-16ZM96 88h16v4h-16Z"/></g></g><g data-part="m"><path d="M92 108h4v4h-4ZM92 112v8h-24v-8Z"/></g></g></g>
+</g>
+</svg>

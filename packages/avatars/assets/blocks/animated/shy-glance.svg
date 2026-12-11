@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Shy Glance" class="emonji-svg e15">
   <style>
     .e15 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e15-face { transform-origin: 40% 70%; animation: e15-tilt 4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-    .e15-eye  { animation: e15-blink 4s ease-in-out infinite; }
-    .e15-pl   { animation: e15-peek-l 4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-    .e15-pr   { animation: e15-peek-r 4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-    .e15-m    { animation: e15-smile 4s ease-in-out infinite; }
+    .e15-face { transform-origin: 40% 70%; animation: e15-tilt 3.88s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e15-eye  { animation: e15-blink 3.88s ease-in-out infinite; }
+    .e15-pl   { animation: e15-peek-l 3.88s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e15-pr   { animation: e15-peek-r 3.88s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e15-m    { animation: e15-smile 3.88s ease-in-out infinite; }
     @keyframes e15-tilt {
       0%, 100% { transform: rotate(-1.5deg) translateY(1px); }
       32%, 44% { transform: rotate(1.5deg) translateY(-2px); }

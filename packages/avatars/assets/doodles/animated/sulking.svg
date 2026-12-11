@@ -5,7 +5,7 @@
       [data-avatar="sulking"] [data-resting-art] { display: none; }
       [data-avatar="sulking"] [data-part="head"] { display: inline; }
       [data-avatar="sulking"] [data-part] { transform-box: fill-box; }
-      [data-avatar="sulking"] [data-part="head"] { transform-origin: center; animation: avatar-sulking-head 6.65s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
+      [data-avatar="sulking"] [data-part="head"] { transform-origin: center; animation: avatar-sulking-head 4.38s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
       @keyframes avatar-sulking-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         8.8722% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -13,7 +13,7 @@
         26.1654% { transform: translate(-2.1px, 1.3px) rotate(-6deg) scale(1.025, 0.97); opacity: 1; }
         36.3910% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sulking"] [data-part="face"] { transform-origin: center; animation: avatar-sulking-face 6.65s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
+      [data-avatar="sulking"] [data-part="face"] { transform-origin: center; animation: avatar-sulking-face 4.38s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
       @keyframes avatar-sulking-face {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         9.4737% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -21,7 +21,7 @@
         25.5639% { transform: translate(-1.7px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         33.8346% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sulking"] [data-part="left-eye"] { transform-origin: center; animation: avatar-sulking-left-eye 6.65s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
+      [data-avatar="sulking"] [data-part="left-eye"] { transform-origin: center; animation: avatar-sulking-left-eye 4.38s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
       @keyframes avatar-sulking-left-eye {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         8.8722% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -29,7 +29,7 @@
         20.9023% { transform: translate(0px, 1.25px) rotate(-6deg) scale(1, 0.59); opacity: 1; }
         30.5263% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sulking"] [data-part="right-eye"] { transform-origin: center; animation: avatar-sulking-right-eye 6.65s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
+      [data-avatar="sulking"] [data-part="right-eye"] { transform-origin: center; animation: avatar-sulking-right-eye 4.38s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
       @keyframes avatar-sulking-right-eye {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.9774% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -37,7 +37,7 @@
         24.0602% { transform: translate(0px, 1.1px) rotate(0deg) scale(1, 0.85); opacity: 1; }
         31.8797% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sulking"] [data-part="mouth"] { transform-origin: right top; animation: avatar-sulking-mouth 6.65s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
+      [data-avatar="sulking"] [data-part="mouth"] { transform-origin: right top; animation: avatar-sulking-mouth 4.38s cubic-bezier(.4, 0, .23, 1) 0.76s infinite; }
       @keyframes avatar-sulking-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.1805% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

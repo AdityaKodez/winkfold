@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="pout"] [data-part] { transform-box: fill-box; }
-  [data-avatar="pout"] [data-part="expression"] { transform-origin: center; animation: bloom-pout-expression 5.6s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
+  [data-avatar="pout"] [data-part="expression"] { transform-origin: center; animation: bloom-pout-expression 4.05s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
   @keyframes bloom-pout-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     16% { transform: translate(0px, 0px) rotate(0deg); }
@@ -12,7 +12,7 @@
     35% { transform: translate(-0.4px, 0.4px) rotate(-1deg); }
     43% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="pout"] [data-part="hair"] { transform-origin: top center; animation: bloom-pout-hair 5.6s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
+  [data-avatar="pout"] [data-part="hair"] { transform-origin: top center; animation: bloom-pout-hair 4.05s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
   @keyframes bloom-pout-hair {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     17% { transform: translate(0px, 0px) rotate(0deg); }
@@ -20,7 +20,7 @@
     30% { transform: translate(0.5px, -0.4px) rotate(1.6deg); }
     43% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="pout"] [data-part="eyes"] { transform-origin: center; animation: bloom-pout-eyes 5.6s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
+  [data-avatar="pout"] [data-part="eyes"] { transform-origin: center; animation: bloom-pout-eyes 4.05s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
   @keyframes bloom-pout-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     16% { transform: translate(0px, 0px) scale(1, 1); }
@@ -28,7 +28,7 @@
     33% { transform: translate(0px, 0.4px) scale(1.04, 0.78); }
     43% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="pout"] [data-part="mouth"] { transform-origin: center; animation: bloom-pout-mouth 5.6s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
+  [data-avatar="pout"] [data-part="mouth"] { transform-origin: center; animation: bloom-pout-mouth 4.05s cubic-bezier(.4, 0, .23, 1) 0.4s infinite; }
   @keyframes bloom-pout-mouth {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     16% { transform: translate(0px, 0px) scale(1, 1); }

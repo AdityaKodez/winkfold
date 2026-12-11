@@ -11,11 +11,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
 [data-pa-avatar="charcoal-fade"] [data-pa-part="brow"] { --pa-delight-brow:scaleY(.91) rotate(-3deg); --pa-curious-brow:translateY(.25px) scaleY(1.12) rotate(-2deg); }
-[data-pa-avatar="charcoal-fade"] [data-pa-part="eye"] { animation:pa-charcoal-fade-eye 6150ms cubic-bezier(.42,0,.35,1) infinite; }
-[data-pa-avatar="charcoal-fade"] [data-pa-part="lid"] { animation:pa-charcoal-fade-lid 6150ms cubic-bezier(.42,0,.35,1) infinite; }
-[data-pa-avatar="charcoal-fade"] [data-pa-part="brow"] { animation:pa-charcoal-fade-brow 6150ms cubic-bezier(.42,0,.35,1) infinite; }
-[data-pa-avatar="charcoal-fade"] [data-pa-part="smile"] { animation:pa-charcoal-fade-smile 6150ms cubic-bezier(.42,0,.35,1) infinite; }
-[data-pa-avatar="charcoal-fade"] [data-pa-part="cheek"] { animation:pa-charcoal-fade-cheek 6150ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="charcoal-fade"] [data-pa-part="eye"] { animation:pa-charcoal-fade-eye 4070ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="charcoal-fade"] [data-pa-part="lid"] { animation:pa-charcoal-fade-lid 4070ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="charcoal-fade"] [data-pa-part="brow"] { animation:pa-charcoal-fade-brow 4070ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="charcoal-fade"] [data-pa-part="smile"] { animation:pa-charcoal-fade-smile 4070ms cubic-bezier(.42,0,.35,1) infinite; }
+[data-pa-avatar="charcoal-fade"] [data-pa-part="cheek"] { animation:pa-charcoal-fade-cheek 4070ms cubic-bezier(.42,0,.35,1) infinite; }
 @keyframes pa-charcoal-fade-eye {
   20.4878% { transform:scaleY(1);opacity:1;animation-timing-function:cubic-bezier(.52,.03,.75,.48); }
   21.6545% { transform:scaleY(.075);opacity:0; }

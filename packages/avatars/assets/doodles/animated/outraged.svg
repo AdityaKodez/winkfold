@@ -5,7 +5,7 @@
       [data-avatar="outraged"] [data-resting-art] { display: none; }
       [data-avatar="outraged"] [data-part="head"] { display: inline; }
       [data-avatar="outraged"] [data-part] { transform-box: fill-box; }
-      [data-avatar="outraged"] [data-part="head"] { transform-origin: center; animation: avatar-outraged-head 6.05s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
+      [data-avatar="outraged"] [data-part="head"] { transform-origin: center; animation: avatar-outraged-head 4.1s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
       @keyframes avatar-outraged-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.0744% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -14,7 +14,7 @@
         22.3140% { transform: translate(0px, -0.9px) rotate(-2deg) scale(1, 1); opacity: 1; }
         30.4132% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="outraged"] [data-part="brows"] { transform-origin: center; animation: avatar-outraged-brows 6.05s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
+      [data-avatar="outraged"] [data-part="brows"] { transform-origin: center; animation: avatar-outraged-brows 4.1s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
       @keyframes avatar-outraged-brows {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.9008% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -22,7 +22,7 @@
         21.4876% { transform: translate(0px, -2.4px) rotate(0deg) scale(1, 1); opacity: 1; }
         28.9256% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="outraged"] [data-part="eyes"] { transform-origin: center; animation: avatar-outraged-eyes 6.05s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
+      [data-avatar="outraged"] [data-part="eyes"] { transform-origin: center; animation: avatar-outraged-eyes 4.1s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
       @keyframes avatar-outraged-eyes {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.7273% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -33,7 +33,7 @@
         66.6116% { transform: translate(0px, 0px) rotate(0deg) scale(1, 0.14); opacity: 1; }
         69.0909% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="outraged"] [data-part="mouth"] { transform-origin: center top; animation: avatar-outraged-mouth 6.05s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
+      [data-avatar="outraged"] [data-part="mouth"] { transform-origin: center top; animation: avatar-outraged-mouth 4.1s cubic-bezier(.4, 0, .23, 1) 0.06s infinite; }
       @keyframes avatar-outraged-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.2397% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

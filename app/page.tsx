@@ -44,22 +44,22 @@ const face = (id: string) => {
 
 const openingFaces = [
   "doodles/winking", "blocks/bright-eyed", "profiles/blue-boater",
-  "bloom/chuckle", "doodles/heart-eyes", "blocks/cheeky-bleb", "profiles/yellow-bow",
-  "doodles/sunglasses", "profiles/tabby-cat",
+  "bloom/chuckle", "stamps/wink", "pixels/beret", "doodles/heart-eyes", "blocks/cheeky-bleb", "profiles/yellow-bow",
+  "pixels/headphones", "doodles/sunglasses", "profiles/tabby-cat",
 ].map(face);
 const openingSet = new Set(openingFaces);
 
 const pieces = [
   "blocks/cheeky-bleb", "doodles/starry-grin", "profiles/flower-bob",
-  "blocks/zen-bliss", "bloom/wink", "profiles/yellow-bow",
+  "stamps/wink", "bloom/wink", "profiles/yellow-bow",
   "blocks/ecstatic-pop", "doodles/beaming", "profiles/tabby-cat",
-  "bloom/chuckle", "doodles/sparkling", "profiles/floppy-dog", "blocks/manic-glee",
-  "doodles/sunglasses", "profiles/blue-boater", "blocks/bright-eyed",
-  "doodles/tongue-out", "profiles/round-frames", "doodles/winking",
+  "bloom/chuckle", "doodles/sparkling", "profiles/floppy-dog", "stamps/beaming",
+  "doodles/sunglasses", "profiles/blue-boater", "pixels/beret",
+  "stamps/shades", "profiles/round-frames", "pixels/headphones",
   "blocks/wink-swagger",
 ].map(face);
 
-const packs = ["doodles", "blocks", "profiles", "bloom"].map((pack) => catalog.filter((a) => a.pack === pack));
+const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"].map((pack) => catalog.filter((a) => a.pack === pack));
 const mixed = Array.from({ length: Math.max(...packs.map((p) => p.length)) }, (_, i) =>
   packs.flatMap((p) => (p[i] ? [p[i]] : []))
 ).flat();

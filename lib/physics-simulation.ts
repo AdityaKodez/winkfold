@@ -350,7 +350,7 @@ export function createPhysicsSimulation(
     const button = document.createElement("button");
     button.type = "button";
     button.className = `field-piece is-${kind}`;
-    button.dataset.shape = piece.id.startsWith("blocks/") ? "block" : "round";
+    button.dataset.shape = piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/") ? "block" : "round";
     button.style.width = `${size}px`;
     button.setAttribute("aria-label", `Toss ${piece.name}`);
     const picture = document.createElement("picture");
@@ -386,7 +386,7 @@ export function createPhysicsSimulation(
     element.dataset.moving = "";
     stage.append(element);
 
-    const isBlock = piece.id.startsWith("blocks/");
+    const isBlock = piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/");
     const body = createBody(isBlock, pos.x, pos.y, size, angle, 0.58, 0.42, 0.96, 6.5, 2.6);
     Body.setVelocity(body, vel);
     Body.setAngularVelocity(body, spin * (isBlock ? 0.35 : 0.85));
@@ -588,7 +588,7 @@ export function createPhysicsSimulation(
         const r = size / 2;
         const { button: element, img } = createDynamicEl(piece, size, "mobile-fill", false);
         frag.append(element);
-        const isBlock = piece.id.startsWith("blocks/");
+        const isBlock = piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/");
         const tilt = (MOBILE_TILTS[k % MOBILE_TILTS.length] * Math.PI) / 180;
         const row = Math.floor(k / fillCols), col = k % fillCols;
         const colCount = Math.min(fillCols, extraCount - row * fillCols);

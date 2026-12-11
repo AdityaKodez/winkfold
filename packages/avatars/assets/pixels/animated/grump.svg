@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="wf-pixels-grump-title" data-avatar="grump">
+<title id="wf-pixels-grump-title">Grump</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="grump"] [data-part] { transform-box: fill-box; transform-origin: center; }
+  [data-avatar="grump"] [data-part="acc"] { transform-origin:50% 60%;animation:px-grp-a 2.6s steps(2,end) infinite }
+  [data-avatar="grump"] [data-part="expression"] { animation:px-grp-e 2.6s steps(2,end) infinite }
+  [data-avatar="grump"] [data-part="el"] { animation:px-grp-l 2.6s ease infinite }
+  [data-avatar="grump"] [data-part="er"] { animation:px-grp-r 2.6s ease infinite }
+  [data-avatar="grump"] [data-part="m"] { animation:px-grp-m 2.6s ease infinite }
+  [data-avatar="grump"] [data-part="fx"] { animation:px-grp-f 2.6s steps(2,end) infinite }
+  @keyframes px-grp-a{0%,10%,52%,100%{transform:none}16%,32%{transform:translate(3px,2px) rotate(4deg)}24%,40%{transform:translate(-3px,2px) rotate(-4deg)}}
+  @keyframes px-grp-e{0%,10%,52%,100%{transform:none}16%,32%{transform:translate(-5px,4px)}24%,40%{transform:translate(5px,4px)}46%{transform:translateY(3px)}}
+  @keyframes px-grp-l{0%,10%,54%,100%{transform:none}16%,44%{transform:translate(2px,3px) rotate(8deg)}}
+  @keyframes px-grp-r{0%,10%,54%,100%{transform:none}16%,44%{transform:translate(-2px,3px) rotate(-8deg)}}
+  @keyframes px-grp-m{0%,10%,54%,100%{transform:none}16%,44%{transform:translateY(3px) scale(1.16,1.18)}}
+  @keyframes px-grp-f{0%,12%,50%,100%{opacity:0;transform:scale(.7)}18%,34%{opacity:1;transform:scale(1.15)}26%,42%{opacity:1;transform:scale(.95)}}
+}
+</style>
+<defs>
+<clipPath id="wf-pixels-grump-edge"><path d="M64 32h24v4h12v4h8v4h4v4h4v4h4v4h4v8h4v12h4v24h-4v12h-4v8h-4v4h-4v4h-4v4h-4v4h-8v4h-12v4h-24v-4h-12v-4h-8v-4h-4v-4h-4v-4h-4v-4h-4v-8h-4v-12h-4v-24h4v-12h4v-8h4v-4h4v-4h4v-4h4v-4h8v-4h12Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-grump-edge)" shape-rendering="crispEdges" data-head-box="20 36 112 108 76 88 56">
+<rect width="160" height="160" fill="#DE9644"/><path data-layer="round-shade" fill="#000000" fill-opacity="0.14" d="M0 100h28v4h4v8h4v4h4v4h4v4h8v4h8v4h32v-4h8v-4h8v-4h4v-4h4v-4h4v-8h4v-4h36v60h-160Z"/><path fill="#000000" fill-opacity="0.14" d="M152 40h4v4h-4ZM152 44v4h-4v-4ZM148 48v4h-8v-4ZM140 52v4h-4v-4ZM128 60h4v4h-4ZM132 64h4v4h-4ZM128 64v4h-104v-4ZM136 68h4v4h-4ZM140 72h4v4h-4ZM144 76h12v4h-12Z"/><path fill="#FFFFFF" fill-opacity="0.28" d="M48 60h8v4h-8ZM48 64v4h-4v4h-4v-8Z"/>
+</g>
+<g shape-rendering="crispEdges">
+<g data-part="acc"><path fill="#221E28" d="M144 32h12v8h-4v4h-4v4h-8v4h-4v4h4v4h8v4h4v4h4v8h-12v-4h-4v-4h-4v-4h-4v-4h-4v4h-104v-4h4v-8h4v-4h4v-4h80v4h4v4h4v-4h8v-4h4v-4h4v-4h4Z"/><path fill="#FFFFFF" fill-opacity="0.24" d="M144 32h12v4h-12ZM144 36v4h-4v-4ZM140 40v4h-4v-4ZM136 44v4h-4v-4ZM36 44h80v4h-80ZM36 48v4h80v-4h4v4h4v4h-96v-4h4v-4ZM132 48v8h-4v-4h-4v-4ZM136 56h4v4h-4ZM140 60h8v4h-8ZM148 64h4v4h-4ZM152 68h4v4h-4Z"/></g><g fill="#221E28"><g data-part="fx" opacity="0"><path fill="#DE9644" d="M24 16h4v8h-8v-4h4ZM32 16h4v4h4v4h-8ZM20 28h8v8h-4v-4h-4ZM32 28h8v4h-4v4h-4Z"/></g></g>
+<g data-part="face"><g data-part="expression" fill="#221E28"><g data-part="el"><path d="M44 72h8v4h8v12h-8v-4h-4v-8h-4Z"/><path fill="#FFFFFF" d="M48 80h4v4h-4Z"/></g><g data-part="er"><path d="M100 72h8v4h-4v8h-4v4h-8v-12h8Z"/><path fill="#FFFFFF" d="M100 80h4v4h-4Z"/></g><g data-part="m"><path d="M68 104h16v4h4v4h4v4h-8v-4h-4v-4h-8v4h-4v4h-8v-4h4v-4h4Z"/></g></g></g>
+</g>
+</svg>

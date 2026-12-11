@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Zen Bliss" class="emonji-svg e12">
   <style>
     .e12 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e12-face { animation: e12-float 4.2s ease-in-out infinite; }
-    .e12-pl   { animation: e12-arc 4.2s ease-in-out infinite; }
-    .e12-pr   { animation: e12-arc 4.2s ease-in-out 0.14s infinite; }
-    .e12-m    { animation: e12-smile 4.2s ease-in-out infinite; }
+    .e12-face { animation: e12-float 3.97s ease-in-out infinite; }
+    .e12-pl   { animation: e12-arc 3.97s ease-in-out infinite; }
+    .e12-pr   { animation: e12-arc 3.97s ease-in-out 0.14s infinite; }
+    .e12-m    { animation: e12-smile 3.97s ease-in-out infinite; }
     @keyframes e12-float {
       0%, 100% { transform: translateY(2px) rotate(-1.6deg); }
       50% { transform: translateY(-5px) rotate(1.6deg); }

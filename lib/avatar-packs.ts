@@ -12,4 +12,6 @@ export const PACKS: readonly PackMeta[] = [
   { id: "blocks", label: "Blocks", unit: "blocks", sampleId: "blocks/bright-eyed" },
   { id: "profiles", label: "Profiles", unit: "portraits", sampleId: "profiles/blue-boater" },
   { id: "bloom", label: "Bloom", unit: "gradient faces", sampleId: "bloom/chuckle" },
+  { id: "stamps", label: "Stamps", unit: "stamps", sampleId: "stamps/wink" },
+  { id: "pixels", label: "Pixels", unit: "pixel sprites", sampleId: "pixels/beret" },
 ];

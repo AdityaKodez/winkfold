@@ -5,7 +5,7 @@
       [data-avatar="smirking"] [data-resting-art] { display: none; }
       [data-avatar="smirking"] [data-part="head"] { display: inline; }
       [data-avatar="smirking"] [data-part] { transform-box: fill-box; }
-      [data-avatar="smirking"] [data-part="head"] { transform-origin: center; animation: avatar-smirking-head 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      [data-avatar="smirking"] [data-part="head"] { transform-origin: center; animation: avatar-smirking-head 4.27s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
       @keyframes avatar-smirking-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.4688% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -13,7 +13,7 @@
         28.4375% { transform: translate(0px, 0px) rotate(-4.3deg) scale(1, 1); opacity: 1; }
         37.8125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="smirking"] [data-part="lid-left"] { transform-origin: center; animation: avatar-smirking-lid-left 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      [data-avatar="smirking"] [data-part="lid-left"] { transform-origin: center; animation: avatar-smirking-lid-left 4.27s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
       @keyframes avatar-smirking-lid-left {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.3125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -22,7 +22,7 @@
         24.2188% { transform: translate(1.35px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         30.3125% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="smirking"] [data-part="lid-right"] { transform-origin: center; animation: avatar-smirking-lid-right 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      [data-avatar="smirking"] [data-part="lid-right"] { transform-origin: center; animation: avatar-smirking-lid-right 4.27s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
       @keyframes avatar-smirking-lid-right {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.4688% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -30,7 +30,7 @@
         24.2188% { transform: translate(1.2px, -1.5px) rotate(5deg) scale(1, 1); opacity: 1; }
         31.0938% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="smirking"] [data-part="mouth"] { transform-origin: left bottom; animation: avatar-smirking-mouth 6.4s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
+      [data-avatar="smirking"] [data-part="mouth"] { transform-origin: left bottom; animation: avatar-smirking-mouth 4.27s cubic-bezier(.4, 0, .23, 1) 0.32s infinite; }
       @keyframes avatar-smirking-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         12.6562% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

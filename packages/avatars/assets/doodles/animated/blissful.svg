@@ -5,7 +5,7 @@
       [data-avatar="blissful"] [data-resting-art] { display: none; }
       [data-avatar="blissful"] [data-part="head"] { display: inline; }
       [data-avatar="blissful"] [data-part] { transform-box: fill-box; }
-      [data-avatar="blissful"] [data-part="head"] { transform-origin: center; animation: avatar-blissful-head 6.85s cubic-bezier(.4, 0, .23, 1) 1.05s infinite; }
+      [data-avatar="blissful"] [data-part="head"] { transform-origin: center; animation: avatar-blissful-head 4.48s cubic-bezier(.4, 0, .23, 1) 1.05s infinite; }
       @keyframes avatar-blissful-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         8.4672% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -13,7 +13,7 @@
         35.3285% { transform: translate(0px, 0.8px) rotate(-1.1deg) scale(1.019, 0.982); opacity: 1; }
         46.2774% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="blissful"] [data-part="eyes"] { transform-origin: center; animation: avatar-blissful-eyes 6.85s cubic-bezier(.4, 0, .23, 1) 1.05s infinite; }
+      [data-avatar="blissful"] [data-part="eyes"] { transform-origin: center; animation: avatar-blissful-eyes 4.48s cubic-bezier(.4, 0, .23, 1) 1.05s infinite; }
       @keyframes avatar-blissful-eyes {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.0730% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -22,7 +22,7 @@
         36.7883% { transform: translate(0px, 0.5px) rotate(0deg) scale(1, 0.62); opacity: 1; }
         44.3796% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="blissful"] [data-part="mouth"] { transform-origin: center; animation: avatar-blissful-mouth 6.85s cubic-bezier(.4, 0, .23, 1) 1.05s infinite; }
+      [data-avatar="blissful"] [data-part="mouth"] { transform-origin: center; animation: avatar-blissful-mouth 4.48s cubic-bezier(.4, 0, .23, 1) 1.05s infinite; }
       @keyframes avatar-blissful-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.3869% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

@@ -27,8 +27,8 @@ const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 const PREVIEW_SIZES = [16, 24, 32, 48] as const;
 type PreviewSize = (typeof PREVIEW_SIZES)[number];
 
-const PACK_LABELS: Record<AvatarPack, string> = { doodles: "Doodles", blocks: "Blocks", profiles: "Profiles", bloom: "Bloom" };
-const SUBPATH_EXPORT: Record<AvatarPack, string> = { doodles: "DoodlesAvatar", blocks: "BlocksAvatar", profiles: "ProfilesAvatar", bloom: "BloomAvatar" };
+const PACK_LABELS: Record<AvatarPack, string> = { doodles: "Doodles", blocks: "Blocks", profiles: "Profiles", bloom: "Bloom", stamps: "Stamps", pixels: "Pixels" };
+const SUBPATH_EXPORT: Record<AvatarPack, string> = { doodles: "DoodlesAvatar", blocks: "BlocksAvatar", profiles: "ProfilesAvatar", bloom: "BloomAvatar", stamps: "StampsAvatar", pixels: "PixelsAvatar" };
 const EXPORT_TABS: readonly { readonly id: ExportTab; readonly label: string; readonly language: CodeLanguage; readonly codeLabel: string; readonly filename: string }[] = [
   { id: "react", label: "React", language: "tsx", codeLabel: "TSX", filename: "subpath" },
   { id: "rsc", label: "RSC", language: "tsx", codeLabel: "TSX", filename: "server" },

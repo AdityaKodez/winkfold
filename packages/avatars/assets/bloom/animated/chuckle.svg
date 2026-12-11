@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="chuckle"] [data-part] { transform-box: fill-box; }
-  [data-avatar="chuckle"] [data-part="expression"] { transform-origin: center; animation: bloom-chuckle-expression 5.2s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
+  [data-avatar="chuckle"] [data-part="expression"] { transform-origin: center; animation: bloom-chuckle-expression 3.83s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
   @keyframes bloom-chuckle-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     14% { transform: translate(0px, 0px) rotate(0deg); }
@@ -12,7 +12,7 @@
     30% { transform: translate(0px, -1.4px) rotate(-1.8deg); }
     38% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="chuckle"] [data-part="hair"] { transform-origin: left top; animation: bloom-chuckle-hair 5.2s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
+  [data-avatar="chuckle"] [data-part="hair"] { transform-origin: left top; animation: bloom-chuckle-hair 3.83s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
   @keyframes bloom-chuckle-hair {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     15% { transform: translate(0px, 0px) rotate(0deg); }
@@ -21,7 +21,7 @@
     40% { transform: translate(0px, 0px) rotate(0deg); }
   }
   [data-avatar="chuckle"] [data-part="eye-left"],
-  [data-avatar="chuckle"] [data-part="eye-right"] { transform-origin: center; animation: bloom-chuckle-eyes 5.2s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
+  [data-avatar="chuckle"] [data-part="eye-right"] { transform-origin: center; animation: bloom-chuckle-eyes 3.83s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
   @keyframes bloom-chuckle-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     14% { transform: translate(0px, 0px) scale(1, 1); }
@@ -33,7 +33,7 @@
     74.5% { transform: translate(0px, 0px) scale(1.05, 0.15); }
     77.5% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="chuckle"] [data-part="mouth"] { transform-origin: center top; animation: bloom-chuckle-mouth 5.2s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
+  [data-avatar="chuckle"] [data-part="mouth"] { transform-origin: center top; animation: bloom-chuckle-mouth 3.83s cubic-bezier(.4, 0, .23, 1) 0.15s infinite; }
   @keyframes bloom-chuckle-mouth {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     14% { transform: translate(0px, 0px) scale(1, 1); }

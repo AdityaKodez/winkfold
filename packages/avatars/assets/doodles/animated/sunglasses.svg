@@ -5,7 +5,7 @@
       [data-avatar="sunglasses"] [data-resting-art] { display: none; }
       [data-avatar="sunglasses"] [data-part="head"] { display: inline; }
       [data-avatar="sunglasses"] [data-part] { transform-box: fill-box; }
-      [data-avatar="sunglasses"] [data-part="head"] { transform-origin: center; animation: avatar-sunglasses-head 6.75s cubic-bezier(.4, 0, .23, 1) 0.11s infinite; }
+      [data-avatar="sunglasses"] [data-part="head"] { transform-origin: center; animation: avatar-sunglasses-head 4.43s cubic-bezier(.4, 0, .23, 1) 0.11s infinite; }
       @keyframes avatar-sunglasses-head {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         9.9259% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -14,7 +14,7 @@
         22.5185% { transform: translate(0px, 0px) rotate(1deg) scale(1, 1); opacity: 1; }
         28.1481% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sunglasses"] [data-part="glasses"] { transform-origin: center; animation: avatar-sunglasses-glasses 6.75s cubic-bezier(.4, 0, .23, 1) 0.11s infinite; }
+      [data-avatar="sunglasses"] [data-part="glasses"] { transform-origin: center; animation: avatar-sunglasses-glasses 4.43s cubic-bezier(.4, 0, .23, 1) 0.11s infinite; }
       @keyframes avatar-sunglasses-glasses {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         10.2222% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
@@ -23,7 +23,7 @@
         19.8519% { transform: translate(0px, 0.62px) rotate(0deg) scale(1, 1); opacity: 1; }
         24.7407% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
       }
-      [data-avatar="sunglasses"] [data-part="mouth"] { transform-origin: left center; animation: avatar-sunglasses-mouth 6.75s cubic-bezier(.4, 0, .23, 1) 0.11s infinite; }
+      [data-avatar="sunglasses"] [data-part="mouth"] { transform-origin: left center; animation: avatar-sunglasses-mouth 4.43s cubic-bezier(.4, 0, .23, 1) 0.11s infinite; }
       @keyframes avatar-sunglasses-mouth {
         0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }
         11.1111% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; }

@@ -130,10 +130,10 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
           </div>
           <p className="wf-docs-lead">
-            Adopt one of the four avatar packs. All four packs appear together near the top of <Link href="/library" className="wf-docs-link">/library</Link>, plus inside their own pack section and in <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link>:
+            Adopt one of the six avatar packs. All six packs appear together near the top of <Link href="/library" className="wf-docs-link">/library</Link>, plus inside their own pack section and in <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link>:
           </p>
           <ul className="wf-sponsor-perks">
-            <li>In the 4-pack preview grid at the top of <Link href="/library" className="wf-docs-link">/library</Link> (mark &amp; brand name — 4 across on desktop, 2×2 on mobile)</li>
+            <li>In the six-pack preview grid at the top of <Link href="/library" className="wf-docs-link">/library</Link> (mark &amp; brand name)</li>
             <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <Link href="/library" className="wf-docs-link">/library</Link>, plus beside its heading and ZIP download</li>
             <li>Next to your pack in the <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link> subpaths list (mark &amp; brand name)</li>
           </ul>

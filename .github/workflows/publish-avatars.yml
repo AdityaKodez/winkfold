@@ -1,0 +1,36 @@
+name: Publish @winkfold/avatars
+
+on:
+  push:
+    tags:
+      - "avatars-v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Enable npm trusted publishing
+        run: npm install --global npm@11.5.1
+
+      - run: npm ci
+
+      - name: Build and verify @winkfold/avatars
+        run: |
+          npm --workspace=@winkfold/avatars run build
+          npm --workspace=@winkfold/avatars test
+
+      - name: Publish with provenance
+        working-directory: packages/avatars
+        run: npm publish --access public

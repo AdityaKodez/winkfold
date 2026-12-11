@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Existential Void" class="emonji-svg e13">
   <style>
     .e13 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e13-pl { animation: e13-void-l 5s ease-in-out infinite; }
-    .e13-pr { animation: e13-void-r 5s ease-in-out infinite; }
-    .e13-m  { animation: e13-breath 5s ease-in-out infinite; }
+    .e13-pl { animation: e13-void-l 4.3s ease-in-out infinite; }
+    .e13-pr { animation: e13-void-r 4.3s ease-in-out infinite; }
+    .e13-m  { animation: e13-breath 4.3s ease-in-out infinite; }
     @keyframes e13-void-l {
       0%, 24%, 100% { transform: translate(0, 0) scale(1); }
       45%, 64% { transform: translate(-2px, -3px) scale(0.76); }

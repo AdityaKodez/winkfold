@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Tall Deadpan" class="emonji-svg e04">
   <style>
     .e04 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e04-pl  { animation: e04-gl-l 4.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-    .e04-pr  { animation: e04-gl-r 4.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-    .e04-eye { animation: e04-dryblink 4.6s ease-in-out infinite; }
+    .e04-pl  { animation: e04-gl-l 4.13s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e04-pr  { animation: e04-gl-r 4.13s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .e04-eye { animation: e04-dryblink 4.13s ease-in-out infinite; }
     @keyframes e04-gl-l {
       0%, 30%, 100% { transform: translate(0, 0); }
       35%, 56% { transform: translate(7px, -16px); }

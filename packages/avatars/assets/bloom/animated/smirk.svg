@@ -3,7 +3,7 @@
 <style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="smirk"] [data-part] { transform-box: fill-box; }
-  [data-avatar="smirk"] [data-part="expression"] { transform-origin: center; animation: bloom-smirk-expression 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  [data-avatar="smirk"] [data-part="expression"] { transform-origin: center; animation: bloom-smirk-expression 4.27s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
   @keyframes bloom-smirk-expression {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     14% { transform: translate(0px, 0px) rotate(0deg); }
@@ -11,7 +11,7 @@
     35% { transform: translate(0.6px, -0.4px) rotate(-2.8deg); }
     45% { transform: translate(0px, 0px) rotate(0deg); }
   }
-  [data-avatar="smirk"] [data-part="hair"] { transform-origin: top right; animation: bloom-smirk-hair 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  [data-avatar="smirk"] [data-part="hair"] { transform-origin: top right; animation: bloom-smirk-hair 4.27s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
   @keyframes bloom-smirk-hair {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
     15% { transform: translate(0px, 0px) rotate(0deg); }
@@ -20,7 +20,7 @@
     47% { transform: translate(0px, 0px) rotate(0deg); }
   }
   [data-avatar="smirk"] [data-part="eye-left"],
-  [data-avatar="smirk"] [data-part="eye-right"] { transform-origin: center; animation: bloom-smirk-eyes 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  [data-avatar="smirk"] [data-part="eye-right"] { transform-origin: center; animation: bloom-smirk-eyes 4.27s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
   @keyframes bloom-smirk-eyes {
     0%, 100% { transform: translate(0px, 0px) scale(1, 1); }
     14% { transform: translate(0px, 0px) scale(1, 1); }
@@ -31,7 +31,7 @@
     74.5% { transform: translate(0px, 0px) scale(1.05, 0.14); }
     77.5% { transform: translate(0px, 0px) scale(1, 1); }
   }
-  [data-avatar="smirk"] [data-part="mouth"] { transform-origin: left center; animation: bloom-smirk-mouth 6s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
+  [data-avatar="smirk"] [data-part="mouth"] { transform-origin: left center; animation: bloom-smirk-mouth 4.27s cubic-bezier(.4, 0, .23, 1) 0.35s infinite; }
   @keyframes bloom-smirk-mouth {
     0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }
     16% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }

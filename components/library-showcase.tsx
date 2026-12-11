@@ -20,7 +20,7 @@ import {
   useLibraryPlaygroundSession,
   type PaletteSelection,
 } from "@/lib/library-session";
-import { useCopied, useReducedMotion } from "@/lib/motion";
+import { useCopied } from "@/lib/motion";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget } from "./avatar-inspector";
 import CodeBlock from "./code-block";
@@ -75,13 +75,12 @@ function ShapeGlyph({ shape }: { shape: AvatarShape }) {
 }
 
 const LibraryAvatarCard = memo(function LibraryAvatarCard({
-  item, shape, palette, isCopied, isLocated, onInspect, onCopy,
+  item, shape, palette, isCopied, onInspect, onCopy,
 }: {
   item: LibraryAvatarItem;
   shape: AvatarShape;
   palette: PaletteSelection;
   isCopied: boolean;
-  isLocated: boolean;
   onInspect: (target: InspectorTarget) => void;
   onCopy: (id: string, snippet: string) => void;
 }) {
@@ -94,7 +93,6 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
       className="wf-lib-card"
       data-avatar-card={item.id}
       data-copied={isCopied ? "true" : undefined}
-      data-located={isLocated ? "true" : undefined}
     >
       <button
         type="button"
@@ -139,7 +137,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
 });
 
 const LibraryPackSection = memo(function LibraryPackSection({
-  pack, items, sponsor, shape, palette, copiedId, locatedId, onInspect, onCopy,
+  pack, items, sponsor, shape, palette, copiedId, onInspect, onCopy,
 }: {
   pack: (typeof PACKS)[number];
   items: readonly LibraryAvatarItem[];
@@ -147,7 +145,6 @@ const LibraryPackSection = memo(function LibraryPackSection({
   shape: AvatarShape;
   palette: PaletteSelection;
   copiedId: string | null;
-  locatedId: string | null;
   onInspect: (target: InspectorTarget) => void;
   onCopy: (id: string, snippet: string) => void;
 }) {
@@ -188,7 +185,6 @@ const LibraryPackSection = memo(function LibraryPackSection({
             shape={shape}
             palette={palette}
             isCopied={copiedId === item.id}
-            isLocated={locatedId === item.id}
             onInspect={onInspect}
             onCopy={onCopy}
           />
@@ -256,13 +252,12 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
 });
 
 const LibraryNamePlayground = memo(function LibraryNamePlayground({
-  shape, palette, onInspect, packSponsors, scrollToAvatar,
+  shape, palette, onInspect, packSponsors,
 }: {
   shape: AvatarShape;
   palette: PaletteSelection;
   onInspect: (target: InspectorTarget) => void;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
-  scrollToAvatar: (avatarId: string) => void;
 }) {
   const { rawName, pack: selectedPack } = useLibraryPlaygroundSession();
   const sampleIndexRef = useRef(0);
@@ -342,7 +337,6 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                   type="button"
                   className="wf-docs-try-avatar wf-lib-avatar-trigger wf-lib-name-avatar-btn"
                   aria-label={`Open ${resolved.name} (${pack.label}) details`}
-                  title={`View ${resolved.name}`}
                   onClick={() => {
                     updateLibrarySession({ pack: pack.id });
                     onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName });
@@ -351,16 +345,8 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                   <Avatar name={activeName} variant={pack.id} embedStyles={false} shape={shape} colors={activeColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
                 </button>
                 <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => updateLibrarySession({ pack: pack.id })}>
-                  <span className="wf-lib-name-meta">
-                    <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
-                    <span className="wf-lib-name-char">{resolved.name}</span>
-                  </span>
+                  <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
                 </button>
-                <div className="wf-lib-name-links">
-                  <button type="button" className="wf-lib-mini-link" onClick={() => scrollToAvatar(resolved.id)}>locate</button>
-                  <span aria-hidden="true" className="wf-docs-subtitle-sep">·</span>
-                  <a href={buildAvatarHref({ avatar: resolved.id, shape, palette, download: true, color: resolved.color })} download className="wf-lib-mini-link">svg</a>
-                </div>
                 <SponsorSlot
                   sponsor={packSponsor}
                   href={`/sponsor/checkout/${pack.id}`}
@@ -425,17 +411,14 @@ export default function LibraryShowcase({
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
-  const reducedMotion = useReducedMotion();
   const { shape, palette } = useLibraryDisplaySession();
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [locatedId, setLocatedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
   const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
   const [palettePhase, setPalettePhase] = useState<"closed" | "open" | "closing">("closed");
   const paletteOpen = palettePhase === "open";
   const dockRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
-  const locateTimerRef = useRef<number | undefined>(undefined);
   const paletteCloseTimerRef = useRef<number | undefined>(undefined);
 
   const openPalette = useCallback(() => {
@@ -470,7 +453,6 @@ export default function LibraryShowcase({
 
   useEffect(() => () => {
     window.clearTimeout(copyTimerRef.current);
-    window.clearTimeout(locateTimerRef.current);
     window.clearTimeout(paletteCloseTimerRef.current);
   }, []);
 
@@ -499,18 +481,6 @@ export default function LibraryShowcase({
     }
   }, []);
 
-  const scrollToAvatar = useCallback((avatarId: string) => {
-    const el = document.getElementById(`avatar-${avatarId.replace("/", "-")}`);
-    if (!el) return;
-    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-    el.tabIndex = -1;
-    el.focus({ preventScroll: true });
-    el.addEventListener("blur", () => el.removeAttribute("tabindex"), { once: true });
-    setLocatedId(avatarId);
-    window.clearTimeout(locateTimerRef.current);
-    locateTimerRef.current = window.setTimeout(() => setLocatedId(null), 900);
-  }, [reducedMotion]);
-
   const openInspector = useCallback((target: InspectorTarget) => {
     closePalette(true);
     setHasOpenedInspector(true);
@@ -531,7 +501,7 @@ export default function LibraryShowcase({
           <div className="wf-docs-subtitle-row">
             <span>{totalCount} SVGs</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
-            <span>4 packs</span>
+            <span>{PACKS.length} packs</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>animated &amp; still</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
@@ -539,7 +509,7 @@ export default function LibraryShowcase({
           </div>
         </div>
         <p className="wf-docs-summary">
-          Browse every avatar across Doodles, Blocks, Profiles, and Bloom. Download{" "}
+          Browse every avatar across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. Download{" "}
           <a href={buildZipHref("all", shape, palette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
           or jump to the <Link href="/docs" className="wf-docs-link">docs</Link>.
         </p>
@@ -563,7 +533,6 @@ export default function LibraryShowcase({
           palette={palette}
           onInspect={openInspector}
           packSponsors={packSponsors}
-          scrollToAvatar={scrollToAvatar}
         />
         <ShapeMatrixSection itemsByPack={itemsByPack} colors={activeColors} onInspect={openInspector} />
 
@@ -578,7 +547,6 @@ export default function LibraryShowcase({
               shape={shape}
               palette={palette}
               copiedId={copiedId?.startsWith(prefix) ? copiedId : null}
-              locatedId={locatedId?.startsWith(prefix) ? locatedId : null}
               onInspect={openInspector}
               onCopy={handleCopySnippet}
             />
@@ -617,51 +585,54 @@ export default function LibraryShowcase({
           )}
 
           <div className="wf-lib-shape-dock">
-            <span className="wf-lib-shape-dock-label" aria-hidden="true">
-              <span key={activeShapeMeta.id} className="wf-lib-shape-dock-label-text">{activeShapeMeta.title}</span>
-            </span>
-            <div className="wf-lib-shape-switch" role="radiogroup" aria-label="Avatar shape" style={{ "--shape-idx": activeShapeIndex } as CSSProperties}>
-              <span className="wf-lib-shape-pill-bg" aria-hidden="true" />
-              {SHAPES.map((option) => {
-                const active = shape === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    aria-label={option.tooltip}
-                    title={option.tooltip}
-                    className="wf-lib-shape-pill"
-                    data-active={active ? "true" : undefined}
-                    onClick={() => updateLibrarySession({ shape: option.id })}
-                  >
-                    <span className="wf-lib-shape-pill-content"><ShapeGlyph shape={option.id} /></span>
-                  </button>
-                );
-              })}
+            <div className="wf-lib-dock-segment wf-lib-dock-segment-shape">
+              <span className="wf-lib-shape-dock-label" aria-hidden="true">
+                <span key={activeShapeMeta.id} className="wf-lib-shape-dock-label-text">{activeShapeMeta.title}</span>
+              </span>
+              <div className="wf-lib-shape-switch" role="radiogroup" aria-label="Avatar shape" style={{ "--shape-idx": activeShapeIndex } as CSSProperties}>
+                <span className="wf-lib-shape-pill-bg" aria-hidden="true" />
+                {SHAPES.map((option) => {
+                  const active = shape === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      aria-label={option.tooltip}
+                      title={option.tooltip}
+                      className="wf-lib-shape-pill"
+                      data-active={active ? "true" : undefined}
+                      onClick={() => updateLibrarySession({ shape: option.id })}
+                    >
+                      <span className="wf-lib-shape-pill-content"><ShapeGlyph shape={option.id} /></span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <span className="wf-lib-dock-sep" aria-hidden="true" />
-            <button
-              type="button"
-              className="wf-lib-palette-trigger"
-              aria-expanded={paletteOpen}
-              aria-haspopup="true"
-              aria-label={`Color palette: ${activePaletteMeta.label}`}
-              title="Switch color palette"
-              data-open={paletteOpen ? "true" : undefined}
-              onClick={() => (paletteOpen ? closePalette() : openPalette())}
-            >
-              <span className="wf-lib-palette-dots" aria-hidden="true">
-                {activePaletteMeta.swatches.slice(0, 3).map((hex) => <span key={hex} style={{ background: hex }} />)}
-              </span>
-              <span className="wf-lib-palette-trigger-label">
-                <span key={activePaletteMeta.id} className="wf-lib-shape-dock-label-text">{activePaletteMeta.label}</span>
-              </span>
-              <svg className="wf-lib-palette-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M3 7.5 6 4.5 9 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+            <div className="wf-lib-dock-segment">
+              <button
+                type="button"
+                className="wf-lib-palette-trigger"
+                aria-expanded={paletteOpen}
+                aria-haspopup="true"
+                aria-label={`Color palette: ${activePaletteMeta.label}`}
+                title="Switch color palette"
+                data-open={paletteOpen ? "true" : undefined}
+                onClick={() => (paletteOpen ? closePalette() : openPalette())}
+              >
+                <span className="wf-lib-palette-dots" aria-hidden="true">
+                  {activePaletteMeta.swatches.slice(0, 3).map((hex) => <span key={hex} style={{ background: hex }} />)}
+                </span>
+                <span className="wf-lib-palette-trigger-label">
+                  <span key={activePaletteMeta.id} className="wf-lib-shape-dock-label-text">{activePaletteMeta.label}</span>
+                </span>
+                <svg className="wf-lib-palette-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 7.5 6 4.5 9 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>

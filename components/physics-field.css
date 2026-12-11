@@ -5,7 +5,7 @@
 }
 .physics-field[data-painting] { cursor: grabbing; }
 .field-piece {
-  position: absolute; left: var(--x);
+  position: absolute; --x: 50%; --size: clamp(42px, 5.5cqw, 84px); --tilt: 0deg; left: var(--x);
   --piece-size: calc(var(--size) * var(--size-variation, 1));
   top: calc(100% - var(--floor-gap) - var(--piece-size) * 0.48); width: var(--piece-size); aspect-ratio: 1;
   padding: 0; appearance: none; border: 0; background: transparent; border-radius: 20%;
@@ -23,6 +23,16 @@
   animation: wf-spawn-pop 240ms var(--ease-out) both; will-change: transform, opacity;
 }
 .field-piece.is-spawned[data-exiting] picture { animation: wf-spawn-exit 240ms var(--ease-out) forwards; }
+@media (prefers-reduced-motion: no-preference) {
+  .field-piece.is-inline-launch img {
+    animation: wf-launch-stretch 220ms ease-out;
+  }
+}
+@keyframes wf-launch-stretch {
+  0%, 100% { transform: none; }
+  22% { transform: scale(0.9, 1.17); }
+  65% { transform: scale(1.05, 0.96); }
+}
 @keyframes wf-spawn-pop {
   0% { opacity: 0; transform: scale(0.84); filter: blur(3px); }
   65% { opacity: 1; transform: scale(1.03); filter: blur(0); }

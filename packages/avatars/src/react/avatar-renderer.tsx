@@ -76,13 +76,17 @@ function useAvatarInteractions({
   const cycleIndexRef = useRef(0);
   const [localReaction, setLocalReaction] = useState<ProfileReaction | null>(null);
 
-  const tracksPointer = interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom");
+  const tracksPointer = interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "stamps" || pack === "pixels");
 
   useEffect(() => () => {
     window.clearTimeout(reactionTimerRef.current);
     if (reactionRafRef.current !== undefined) window.cancelAnimationFrame(reactionRafRef.current);
     window.clearTimeout(popTimerRef.current);
   }, []);
+
+  useEffect(() => () => {
+    if (tracksPointer && svgRef.current && pack) resetPointerTracking(svgRef.current, pack);
+  }, [tracksPointer, svgRef, pack]);
 
   const triggerProfileReaction = useCallback((next: ProfileReaction) => {
     window.clearTimeout(reactionTimerRef.current);

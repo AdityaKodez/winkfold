@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build and verify @winkfold/avatars
+        run: |
+          npm --workspace=@winkfold/avatars run build
+          npm --workspace=@winkfold/avatars test
+
+      - name: Typecheck and lint
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Library E2E & API checks
+        run: npm run test:e2e

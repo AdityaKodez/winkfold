@@ -11,8 +11,10 @@ import type {
 import {
   normalizeColor,
   pickContrastInk,
+  pickStampInk,
   relativeLuminance,
   resolvePalette,
+  solveStampHalftone,
   tintColor,
   type PaletteName,
 } from "./palettes.js";
@@ -101,6 +103,15 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
   if (pack === "blocks") {
     el.style.setProperty("--wf-eye-x", `${(nx * 7.5).toFixed(2)}px`);
     el.style.setProperty("--wf-eye-y", `${(ny * 6.5).toFixed(2)}px`);
+  } else if (pack === "stamps") {
+    const gx = `${Math.round(nx) * 4}px`;
+    const gy = `${Math.round(ny * 0.75) * 4}px`;
+    if (el.style.getPropertyValue("--wf-gx") !== gx) el.style.setProperty("--wf-gx", gx);
+    if (el.style.getPropertyValue("--wf-gy") !== gy) el.style.setProperty("--wf-gy", gy);
+  } else if (pack === "pixels") {
+    el.style.setProperty("--wf-shift-x", `${(nx * 4.0).toFixed(2)}px`);
+    el.style.setProperty("--wf-shift-y", `${(ny * 3.0).toFixed(2)}px`);
+    el.style.setProperty("--wf-tilt", `${(nx * 4.5).toFixed(2)}deg`);
   } else {
     el.style.setProperty("--wf-shift-x", `${(nx * 2.4).toFixed(2)}px`);
     el.style.setProperty("--wf-shift-y", `${(ny * 2.0).toFixed(2)}px`);
@@ -113,6 +124,9 @@ export function resetPointerTracking(el: SVGSVGElement, pack: string): void {
   if (pack === "blocks") {
     el.style.setProperty("--wf-eye-x", "0px");
     el.style.setProperty("--wf-eye-y", "0px");
+  } else if (pack === "stamps") {
+    el.style.setProperty("--wf-gx", "0px");
+    el.style.setProperty("--wf-gy", "0px");
   } else {
     el.style.setProperty("--wf-shift-x", "0px");
     el.style.setProperty("--wf-shift-y", "0px");
@@ -170,7 +184,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
 
   const byId = new Map<string, CompiledAvatar>();
   const bySlug = new Map<string, CompiledAvatar>();
-  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [] };
+  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [] };
 
   for (let i = 0; i < pool.length; i++) {
     const entry = pool[i];
@@ -179,7 +193,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
     byId.set(idLower, entry);
     if (!bySlug.has(slugLower)) bySlug.set(slugLower, entry);
     buckets[entry.pack].push(entry);
-    if (entry.pack !== "bloom") buckets.all.push(entry);
+    if (entry.pack !== "bloom" && entry.pack !== "stamps" && entry.pack !== "pixels") buckets.all.push(entry);
   }
 
   index = {
@@ -191,6 +205,8 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
       blocks: buckets.blocks.length ? buckets.blocks : pool,
       profiles: buckets.profiles.length ? buckets.profiles : pool,
       bloom: buckets.bloom.length ? buckets.bloom : pool,
+      stamps: buckets.stamps.length ? buckets.stamps : pool,
+      pixels: buckets.pixels.length ? buckets.pixels : pool,
     },
   };
   poolIndexCache.set(pool, index);
@@ -232,6 +248,10 @@ export function resolveFromPool(
     color = lum !== null && lum < 0.16 ? tintColor(paletteColor, 0.42) : paletteColor;
   } else if (item.pack === "bloom") {
     inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk) : undefined;
+  } else if (item.pack === "stamps") {
+    inkColor = pickStampInk(color);
+  } else if (item.pack === "pixels") {
+    inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk ?? "#221E28") : (item.defaultInk ?? "#221E28");
   }
 
   const viewBox = shape === "auto" ? item.viewBox
@@ -245,12 +265,28 @@ export function resolveFromPool(
 const PACK_BASE_RULES: Record<AvatarPack, string> = {
   doodles: "{R} [data-part]{transform-box:fill-box}",
   bloom: "{R} [data-part]{transform-box:fill-box}",
+  stamps: "{R} [data-part]{transform-box:fill-box}",
+  pixels: "{R} [data-part]{transform-box:fill-box;transform-origin:center}",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
 
 const POP_KEYFRAME_BLOCKS = "@keyframes wf-avatar-pop{0%{transform:scale(1)}35%{transform:scale(1.06,.94)}70%{transform:scale(.98,1.03)}100%{transform:scale(1)}}";
 const POP_KEYFRAME_FACE = "@keyframes wf-avatar-pop{0%{transform:scale(1)}35%{transform:scale(1.07,.93)}70%{transform:scale(.97,1.03)}100%{transform:scale(1)}}";
+const STAMP_PRESS_KEYFRAMES =
+  "@keyframes wf-st-press-open{0%,49%{opacity:0}50%,100%{opacity:1}}" +
+  "@keyframes wf-st-press-closed{0%,49%{opacity:1}50%,100%{opacity:0}}" +
+  "@keyframes wf-st-press-mouth{0%,20%{transform:translateY(0)}21%,57%{transform:translateY(4px)}58%,100%{transform:translateY(0)}}" +
+  "@keyframes wf-st-press-ink{0%{opacity:.6}22%{opacity:.9}50%{opacity:1}78%{opacity:.78}100%{opacity:.6}}";
+
+const stampsInteractiveCss = (sel: string) =>
+  `${sel}[data-wf-interactive="true"] [data-part="gaze"]{transform:translate(var(--wf-gx,0px),var(--wf-gy,0px));transition:transform 85ms steps(2,end)}` +
+  `@media (prefers-reduced-motion:no-preference){` +
+  `${sel}[data-wf-interactive="true"]:is(:hover,:focus-visible) [data-part="hover-lift"]{transform:translateY(-2px);transition:transform 100ms steps(1,end)}` +
+  `${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-eyes"]{animation:wf-st-press-open 280ms steps(1,end) both}` +
+  `${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-lids"]{animation:wf-st-press-closed 280ms steps(1,end) both}` +
+  `${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-mouth"]{animation:wf-st-press-mouth 280ms steps(1,end) both}` +
+  `${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="halftone"]{animation:wf-st-press-ink 280ms linear both}}`;
 
 const blocksInteractiveCss = (sel: string) =>
   `${sel}[data-wf-interactive="true"] .pupil-track{transform:translate(var(--wf-eye-x,0px),var(--wf-eye-y,0px));transition:transform 160ms cubic-bezier(.23,1,.32,1)}` +
@@ -262,6 +298,15 @@ const faceInteractiveCss = (sel: string) =>
   `${sel}[data-wf-interactive="true"] [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg));transition:transform 180ms cubic-bezier(.23,1,.32,1)}` +
   `${sel}[data-wf-interactive="true"][data-wf-tracking="true"] [data-part="face"]{transition:transform 55ms linear}` +
   `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
+
+const pixelInteractiveCss = (sel: string) => {
+  const active = `${sel}[data-wf-interactive="true"]:not([data-wf-motion="off"])`;
+  const tracking = `${active}[data-wf-tracking="true"]`;
+  return `@media (prefers-reduced-motion:no-preference){` +
+    `${active} [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg));transition:transform 180ms cubic-bezier(.23,1,.32,1)}` +
+    `${tracking} [data-part="face"]{transition:transform 55ms linear}` +
+    `${active}[data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}}`;
+};
 
 const cssCache = new WeakMap<CompiledAvatar, { slots: (string | undefined)[]; profileCss?: string }>();
 
@@ -303,6 +348,8 @@ export function buildAvatarCss(
     parts.push(`${rootSel}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
+    else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
+    else if (item.pack === "pixels" && motion !== "off") parts.push(pixelInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -316,8 +363,112 @@ export function buildAvatarCss(
   return css;
 }
 
-const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL)__/g;
-const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8 };
+const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL|HALFTONE|CONTOUR)__/g;
+const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8, HALFTONE: 9, CONTOUR: 10 };
+
+function buildStampAutoPath(isSmall: boolean): string {
+  const min = 4, max = 124, ch = isSmall ? 4 : 3, r = isSmall ? 7.2 : 6;
+  const topX = isSmall ? [32, 64, 96] : [28, 52, 76, 100];
+  const sideY = isSmall ? [44, 84] : [40, 64, 88];
+  let d = `M${min + ch} ${min}`;
+  for (const cx of topX) d += `L${+(cx - r).toFixed(1)} ${min}A${r} ${r} 0 0 0 ${+(cx + r).toFixed(1)} ${min}`;
+  d += `L${max - ch} ${min}L${max} ${min + ch}`;
+  for (const cy of sideY) d += `L${max} ${+(cy - r).toFixed(1)}A${r} ${r} 0 0 0 ${max} ${+(cy + r).toFixed(1)}`;
+  d += `L${max} ${max - ch}L${max - ch} ${max}`;
+  for (let i = topX.length - 1; i >= 0; i--) {
+    const cx = topX[i];
+    d += `L${+(cx + r).toFixed(1)} ${max}A${r} ${r} 0 0 0 ${+(cx - r).toFixed(1)} ${max}`;
+  }
+  d += `L${min + ch} ${max}L${min} ${max - ch}`;
+  for (let i = sideY.length - 1; i >= 0; i--) {
+    const cy = sideY[i];
+    d += `L${min} ${+(cy + r).toFixed(1)}A${r} ${r} 0 0 0 ${min} ${+(cy - r).toFixed(1)}`;
+  }
+  return `${d}L${min} ${min + ch}Z`;
+}
+
+function buildStampCirclePath(isSmall: boolean): string {
+  const cx = 64, cy = 64, R = 64;
+  const rx = isSmall ? 7.8 : 6.4;
+  const ry = isSmall ? 10.2 : 6.8;
+  const dTheta = 2 * Math.asin(rx / (2 * R));
+  const pt = (ang: number) => `${+(cx + R * Math.cos(ang)).toFixed(1)} ${+(cy + R * Math.sin(ang)).toFixed(1)}`;
+  const angles = [66, 90, 114].map((deg) => (deg * Math.PI) / 180);
+  let d = `M64 0`;
+  for (const a of angles) d += `A${R} ${R} 0 0 1 ${pt(a - dTheta)}A${rx} ${ry} 0 0 0 ${pt(a + dTheta)}`;
+  return `${d}A${R} ${R} 0 0 1 64 0Z`;
+}
+
+function buildStampBoxPath(rx: number, isSmall: boolean): string {
+  const bxr = isSmall ? 7.8 : 6.4;
+  const byr = isSmall ? 10.2 : 6.8;
+  let d = rx > 0
+    ? `M${rx} 0H${128 - rx}Q128 0 128 ${rx}V${128 - rx}Q128 128 ${128 - rx} 128`
+    : `M0 0H128V128`;
+  for (const bx of [88, 64, 40]) d += `L${+(bx + bxr).toFixed(1)} 128A${bxr} ${byr} 0 0 0 ${+(bx - bxr).toFixed(1)} 128`;
+  return d + (rx > 0 ? `H${rx}Q0 128 0 ${128 - rx}V${rx}Q0 0 ${rx} 0Z` : `H0V0Z`);
+}
+
+const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
+  auto: buildStampAutoPath(false),
+  auto24: buildStampAutoPath(true),
+  circle: buildStampCirclePath(false),
+  circle24: buildStampCirclePath(true),
+  squircle: buildStampBoxPath(30, false),
+  squircle24: buildStampBoxPath(30, true),
+  square: buildStampBoxPath(0, false),
+  square24: buildStampBoxPath(0, true),
+};
+
+const STAMP_HALFTONE_ROWS: readonly { y: number; r: number; xs: readonly number[]; idx: 0 | 1 | 2 }[] = [
+  { y: 94, r: 1.5, xs: [94, 104], idx: 0 },
+  { y: 102, r: 2, xs: [79, 89, 99, 109], idx: 1 },
+  { y: 110, r: 2.5, xs: [74, 84, 94, 104], idx: 2 },
+];
+
+function buildStampHalftone(bgColor: string, shape: AvatarShape, isSmall: boolean): string {
+  if (isSmall) return "";
+  const { shadeFill, peakAlpha } = solveStampHalftone(bgColor);
+  let markup = "";
+  for (const row of STAMP_HALFTONE_ROWS) {
+    const alpha = peakAlpha[row.idx];
+    if (alpha <= 0) continue;
+    let d = "";
+    for (const cx of row.xs) {
+      if (shape !== "auto" && row.y >= 110 && cx <= 90) continue;
+      const ok = shape === "circle" ? Math.hypot(cx - 64, row.y - 64) + row.r <= 59 && row.y <= 112
+        : shape === "squircle" ? cx + row.r <= 116 && row.y + row.r <= 114
+        : shape === "square" ? cx + row.r <= 122 && row.y + row.r <= 114
+        : cx + row.r <= 114 && row.y + row.r <= 114;
+      if (!ok) continue;
+      const x0 = +(cx - row.r).toFixed(1), d2 = +(row.r * 2).toFixed(1);
+      d += `M${x0} ${row.y}a${row.r} ${row.r} 0 1 0 ${d2} 0a${row.r} ${row.r} 0 1 0 ${-d2} 0`;
+    }
+    if (d) markup += `<path d="${d}" opacity="${alpha}"/>`;
+  }
+  return markup ? `<g data-part="halftone" fill="${shadeFill}" opacity="0.6">${markup}</g>` : "";
+}
+
+function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): void {
+  let i = 0;
+  while (i < raw.length) {
+    const start = raw.indexOf("@keyframes", i);
+    if (start === -1) break;
+    const open = raw.indexOf("{", start);
+    if (open === -1) break;
+    let depth = 0, end = raw.length - 1;
+    for (let j = open; j < raw.length; j++) {
+      if (raw[j] === "{") depth++;
+      else if (raw[j] === "}" && --depth === 0) { end = j; break; }
+    }
+    const block = raw.slice(start, end + 1);
+    if (!seen.has(block)) {
+      seen.add(block);
+      out.push(block);
+    }
+    i = end + 1;
+  }
+}
 
 interface CompiledTemplate { parts: string[]; tokens: number[] }
 interface BodyVariants {
@@ -401,6 +552,7 @@ export function buildAvatarStylesheet(
   ];
   const animBlocks: string[] = [];
   const keyframes: string[] = [];
+  const seenKeyframes = new Set<string>();
   const packs = new Set<AvatarPack>();
 
   for (const item of pool) {
@@ -411,7 +563,7 @@ export function buildAvatarStylesheet(
     }
     const rootSel = `[data-wf-id="${item.id}"]`;
     if (item.baseRules) parts.push(item.baseRules.replaceAll("{R}", rootSel));
-    if (wantsAnim && item.keyframes) keyframes.push(item.keyframes);
+    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item.keyframes, seenKeyframes, keyframes);
     if (wantsAnim && item.animRules) {
       animBlocks.push(`&${rootSel}{${item.animRules.replaceAll("{S} ", "")}}`);
     }
@@ -433,7 +585,9 @@ export function buildAvatarStylesheet(
         : packs.has("doodles") ? '[data-wf-pack="doodles"]' : '[data-wf-pack="bloom"]';
       parts.push(faceInteractiveCss(sel));
     }
-    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom")) parts.push(POP_KEYFRAME_BLOCKS);
+    if (packs.has("pixels")) parts.push(pixelInteractiveCss('[data-wf-pack="pixels"]'));
+    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom") || packs.has("pixels")) parts.push(POP_KEYFRAME_BLOCKS);
+    if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
         hasAlways
@@ -475,6 +629,7 @@ export function buildAvatarSvg(
     ? `<path fill="${color}" d="${item.blobPath}"/>`
     : "";
 
+  const isStampSmall = item.pack === "stamps" && typeof options.size === "number" && options.size <= 28;
   let clipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
   if (item.pack === "profiles" && shape !== "auto") {
     if (item.clipTopY !== undefined) {
@@ -486,6 +641,25 @@ export function buildAvatarSvg(
       : shape === "squircle" ? '<rect x="10" y="10" width="108" height="108" rx="26"/>'
       : shape === "square" ? '<rect x="10" y="10" width="108" height="108"/>'
       : (item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>');
+  } else if (item.pack === "stamps") {
+    const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
+    clipShape = `<path id="${uniqueToken}-s" d="${STAMP_PATHS[pathKey]}"/>`;
+  } else if (item.pack === "pixels") {
+    const [bx, by, bw, bh, cx, cy, r] = item.pixelHead ?? [24, 32, 112, 112, 80, 88, 56];
+    clipShape = shape === "circle" ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
+      : shape === "squircle" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="28"/>`
+      : shape === "square" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`
+      : (item.defaultClip ?? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`);
+  }
+
+  let stampHalftone = "";
+  let stampContour = "";
+  if (item.pack === "stamps") {
+    stampHalftone = buildStampHalftone(color, shape, isStampSmall);
+    const bgLum = relativeLuminance(color);
+    if (bgLum !== null && (bgLum > 0.78 || bgLum < 0.04)) {
+      stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="${inkColor ?? item.defaultInk ?? "#141418"}" stroke-opacity="0.22" stroke-width="${isStampSmall ? 5 : 2}"/>`;
+    }
   }
 
   const variants = getBodyVariants(item);
@@ -504,7 +678,13 @@ export function buildAvatarSvg(
     `${uniqueToken}-head`,
     clipShape,
     uniqueToken,
-    isBoxFramed && item.framedFill ? item.framedFill : "",
+    item.pack === "pixels"
+      ? (isBoxFramed
+        ? (() => { const [bx, by, bw, bh] = item.pixelHead ?? [24, 32, 112, 112]; return `<rect x="${bx}" y="${by + bh - 8}" width="${bw}" height="8" fill="#000000" fill-opacity="0.14"/>`; })()
+        : (item.framedFill ?? ""))
+      : (isBoxFramed && item.framedFill ? item.framedFill : ""),
+    stampHalftone,
+    stampContour,
   ]);
 
   let innerMarkup = body;
@@ -529,6 +709,20 @@ export function buildAvatarSvg(
     innerMarkup = shape === "auto"
       ? `<circle cx="64" cy="64" r="64" fill="${backdropColor}"/>${body}`
       : wrapClip(frameClipId, clipShape, `<rect x="10" y="10" width="108" height="108" fill="${backdropColor}"/>${body}`);
+  } else if (item.pack === "stamps" && backdropColor) {
+    if (shape === "auto") {
+      innerMarkup = `<rect width="128" height="128" fill="${backdropColor}"/>${body}`;
+    } else {
+      const frameShape = shape === "circle" ? '<circle cx="64" cy="64" r="64"/>'
+        : shape === "squircle" ? '<rect width="128" height="128" rx="30"/>'
+        : '<rect width="128" height="128"/>';
+      innerMarkup = wrapClip(frameClipId, frameShape, `<rect width="128" height="128" fill="${backdropColor}"/>${body}`);
+    }
+  } else if (item.pack === "pixels" && backdropColor) {
+    const bgEl = shape === "squircle" ? `<rect width="160" height="160" rx="38" fill="${backdropColor}"/>`
+      : shape === "square" ? `<rect width="160" height="160" fill="${backdropColor}"/>`
+      : `<circle cx="80" cy="80" r="80" fill="${backdropColor}"/>`;
+    innerMarkup = `${bgEl}${body}`;
   }
 
   const dataAttributes: Record<string, string> = {

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Bummed Stagger" class="emonji-svg e03">
   <style>
     .e03 .m-el { transform-box: fill-box; transform-origin: center; }
-    .e03-el { animation: e03-droop-l 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-    .e03-er { animation: e03-droop-r 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-    .e03-pl { animation: e03-look 4.4s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
-    .e03-pr { animation: e03-look 4.4s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
-    .e03-m  { transform-origin: 50% 80%; animation: e03-pout 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e03-el { animation: e03-droop-l 4.05s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e03-er { animation: e03-droop-r 4.05s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .e03-pl { animation: e03-look 4.05s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    .e03-pr { animation: e03-look 4.05s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    .e03-m  { transform-origin: 50% 80%; animation: e03-pout 4.05s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
     @keyframes e03-droop-l {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       42%, 58% { transform: translateY(6px) rotate(-1.6deg); }

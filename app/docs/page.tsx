@@ -86,7 +86,7 @@ const svg = renderAvatarSvg({
   size: 96,
 });`;
 
-const VARIANTS: readonly AvatarPack[] = ["doodles", "blocks", "profiles", "bloom"];
+const VARIANTS: readonly AvatarPack[] = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"];
 const SIZES = [24, 32, 40, 56, 80] as const;
 const PALETTE_PREVIEWS = ["vivid", "editorial", "ocean", "mono"] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
@@ -96,7 +96,7 @@ const PACK_COUNTS = catalog.reduce<Record<AvatarPack, number>>(
     if (item.pack in acc) acc[item.pack as AvatarPack] += 1;
     return acc;
   },
-  { doodles: 0, blocks: 0, profiles: 0, bloom: 0 }
+  { doodles: 0, blocks: 0, profiles: 0, bloom: 0, stamps: 0, pixels: 0 }
 );
 
 const SUBPATH_PACKS = [
@@ -104,6 +104,8 @@ const SUBPATH_PACKS = [
   { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: `${PACK_COUNTS.profiles} portraits`, meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
   { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: `${PACK_COUNTS.doodles} faces`, meta: "~34 KB gz", avatar: "doodles/starry-grin" },
   { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: `${PACK_COUNTS.bloom} gradient faces`, meta: "custom palettes", avatar: "bloom/chuckle" },
+  { id: "stamps", label: "Stamps", comp: "StampsAvatar", desc: "16 perforated stamps", meta: "~3 KB gz", avatar: "stamps/wink" },
+  { id: "pixels", label: "Pixels", comp: "PixelsAvatar", desc: "16 pixel sprites", meta: "~7 KB gz", avatar: "pixels/beret" },
 ] as const satisfies readonly { id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string }[];
 
 const EXTRA_SUBPATHS = [
@@ -237,7 +239,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Variant</h3><span className="wf-docs-prop-default">default &quot;all&quot;</span></div>
-              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, or <code>bloom</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
+              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, or <code>stamps</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
               <CodeBlock language="tsx" code={'<Avatar name="Alice Paul" variant="blocks" />'} compact />
               <div className="wf-docs-preview-row">
                 {VARIANTS.map((v) => (
@@ -296,7 +298,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
-              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks, reactions on profiles, and tilt on doodles and bloom.</p>
+              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks and stamps, ink-press beats on stamps, reactions on profiles, and tilt on doodles, bloom, and pixels.</p>
               <CodeBlock language="tsx" code={'<Avatar name="Alan Turing" variant="blocks" interactive />'} compact />
               <InteractivePreview />
             </div>
