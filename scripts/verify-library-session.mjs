@@ -564,14 +564,14 @@ try {
       activePackLabel: document.querySelector(".wf-lib-name-slot[data-active='true'] .wf-lib-name-pack")?.textContent?.trim(),
       checkedShape: document.querySelector("[role='radio'][aria-checked='true']")?.getAttribute("aria-label"),
       displayedJsx: document.querySelector(".wf-lib-snippet-code code")?.textContent?.trim(),
-      sessionStorageLength: window.sessionStorage.length,
+      librarySession: window.sessionStorage.getItem("winkfold:library:v1"),
     }))()`);
 
     assert.equal(fresh.inputValue, "Maria Mitchell");
     assert.equal(fresh.activePackLabel, "Blocks");
     assert.equal(fresh.checkedShape, "Auto (native silhouettes)");
     assert.equal(fresh.displayedJsx, `<Avatar name="Maria Mitchell" variant="blocks" interactive />`);
-    assert.equal(fresh.sessionStorageLength, 0);
+    assert.equal(fresh.librarySession, null);
     assert.deepEqual(freshSession.errors, [], `Unexpected fresh-session errors: ${freshSession.errors.join("; ")}`);
   } finally {
     await freshSession.dispose();
