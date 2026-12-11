@@ -25,6 +25,7 @@ jobs:
 
       - name: Typecheck and lint
         run: |
+          npm run typegen
           npm run typecheck
           npm run lint
 

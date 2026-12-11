@@ -12,6 +12,7 @@
     "prebuild": "node scripts/prepare-art.mjs",
     "build": "next build",
     "start": "next start",
+    "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:package": "npm --workspace=@winkfold/avatars test",
