@@ -297,7 +297,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
-              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks, reactions on profiles, and tilt on doodles, bloom, and pixels.</p>
+              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks, reactions on profiles, tilt on doodles and bloom, and stepped face tracking on pixels.</p>
               <CodeBlock language="tsx" code={'<Avatar name="Alan Turing" variant="blocks" interactive />'} compact />
               <InteractivePreview />
             </div>

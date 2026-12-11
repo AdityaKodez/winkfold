@@ -780,7 +780,7 @@
     "src": "/art/pixels/animated/sprout.svg",
     "still": "/art/pixels/still/sprout.svg",
     "slug": "sprout",
-    "defaultBg": "#4DA980"
+    "defaultBg": "#81C998"
   },
   {
     "id": "pixels/beret",
@@ -789,7 +789,7 @@
     "src": "/art/pixels/animated/beret.svg",
     "still": "/art/pixels/still/beret.svg",
     "slug": "beret",
-    "defaultBg": "#D93A34"
+    "defaultBg": "#EE5048"
   },
   {
     "id": "pixels/side-sweep",
@@ -798,7 +798,7 @@
     "src": "/art/pixels/animated/side-sweep.svg",
     "still": "/art/pixels/still/side-sweep.svg",
     "slug": "side-sweep",
-    "defaultBg": "#4BA96B"
+    "defaultBg": "#68B986"
   },
   {
     "id": "pixels/tilted-nap",
@@ -807,7 +807,7 @@
     "src": "/art/pixels/animated/tilted-nap.svg",
     "still": "/art/pixels/still/tilted-nap.svg",
     "slug": "tilted-nap",
-    "defaultBg": "#E69B5C"
+    "defaultBg": "#F5AF73"
   },
   {
     "id": "pixels/noodle",
@@ -816,7 +816,7 @@
     "src": "/art/pixels/animated/noodle.svg",
     "still": "/art/pixels/still/noodle.svg",
     "slug": "noodle",
-    "defaultBg": "#3F78CA"
+    "defaultBg": "#6BA5EE"
   },
   {
     "id": "pixels/clover",
@@ -825,7 +825,7 @@
     "src": "/art/pixels/animated/clover.svg",
     "still": "/art/pixels/still/clover.svg",
     "slug": "clover",
-    "defaultBg": "#E4914E"
+    "defaultBg": "#F3C05F"
   },
   {
     "id": "pixels/blossom",
@@ -834,7 +834,7 @@
     "src": "/art/pixels/animated/blossom.svg",
     "still": "/art/pixels/still/blossom.svg",
     "slug": "blossom",
-    "defaultBg": "#E483A9"
+    "defaultBg": "#F29ABA"
   },
   {
     "id": "pixels/grump",
@@ -843,7 +843,7 @@
     "src": "/art/pixels/animated/grump.svg",
     "still": "/art/pixels/still/grump.svg",
     "slug": "grump",
-    "defaultBg": "#DF9A5C"
+    "defaultBg": "#EBA360"
   },
   {
     "id": "pixels/deadpan",
@@ -852,7 +852,7 @@
     "src": "/art/pixels/animated/deadpan.svg",
     "still": "/art/pixels/still/deadpan.svg",
     "slug": "deadpan",
-    "defaultBg": "#E687AE"
+    "defaultBg": "#DA94BD"
   },
   {
     "id": "pixels/spark",
@@ -861,6 +861,42 @@
     "src": "/art/pixels/animated/spark.svg",
     "still": "/art/pixels/still/spark.svg",
     "slug": "spark",
-    "defaultBg": "#3F7FD4"
+    "defaultBg": "#7BA9ED"
+  },
+  {
+    "id": "pixels/headphones",
+    "pack": "pixels",
+    "name": "Headphones",
+    "src": "/art/pixels/animated/headphones.svg",
+    "still": "/art/pixels/still/headphones.svg",
+    "slug": "headphones",
+    "defaultBg": "#E1ADFA"
+  },
+  {
+    "id": "pixels/ball-cap",
+    "pack": "pixels",
+    "name": "Ball Cap",
+    "src": "/art/pixels/animated/ball-cap.svg",
+    "still": "/art/pixels/still/ball-cap.svg",
+    "slug": "ball-cap",
+    "defaultBg": "#FFAA79"
+  },
+  {
+    "id": "pixels/pool-goggles",
+    "pack": "pixels",
+    "name": "Pool Goggles",
+    "src": "/art/pixels/animated/pool-goggles.svg",
+    "still": "/art/pixels/still/pool-goggles.svg",
+    "slug": "pool-goggles",
+    "defaultBg": "#75D3CE"
+  },
+  {
+    "id": "pixels/beanie",
+    "pack": "pixels",
+    "name": "Beanie",
+    "src": "/art/pixels/animated/beanie.svg",
+    "still": "/art/pixels/still/beanie.svg",
+    "slug": "beanie",
+    "defaultBg": "#B5A2F0"
   }
 ]

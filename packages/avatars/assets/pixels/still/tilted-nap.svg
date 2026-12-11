@@ -1,10 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-tilted-nap-title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-tilted-nap-title" data-avatar="tilted-nap">
 <title id="wf-pixels-tilted-nap-title">Tilted Nap</title>
 <defs>
-<clipPath id="wf-pixels-tilted-nap-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+  <clipPath id="wf-pixels-tilted-nap-edge"><path shape-rendering="crispEdges" d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
 </defs>
 <g clip-path="url(#wf-pixels-tilted-nap-edge)" shape-rendering="crispEdges">
-<rect width="128" height="128" fill="#E69B5C"/><path fill="#161214" d="M40 0h88v4h-88ZM48 4h80v4h-80ZM52 8h76v4h-76ZM60 12h68v4h-68ZM64 16h64v4h-64ZM72 20h56v4h-56ZM76 24h52v4h-52ZM84 28h44v4h-44ZM88 32h40v4h-40ZM96 36h32v4h-32ZM100 40h28v16h-28ZM104 56h24v28h-24Z"/>
-<path fill="#161214" d="M60 52h4v4h-4ZM64 56h4v4h-4ZM76 68h4v4h-4ZM80 72h4v4h-4ZM56 72h4v8h-4ZM60 80h8v4h-8Z"/>
+  <rect width="128" height="128" fill="#F5AF73"/>
+  <path fill="#211A24" d="M56 20h20v4h-20ZM52 24h36v4h-36ZM68 28h28v4h-28ZM80 32h20v4h-20ZM84 36h20v4h-20ZM88 40h16v8h-16ZM92 48h16v4h-16ZM96 52h12v4h-12Z"/>
+  <path fill="#FFFFFF" opacity=".29" d="M80 28h8v4h-8ZM88 32h8v4h-8Z"/>
+  <path fill="#211A24" opacity=".29" d="M24 84h16v4h-16ZM96 84h8v4h-8Z"/>
+  <g data-part="face">
+    <g data-part="expression" fill="#211A24">
+      <g data-part="eye-left"><path d="M36 64h8v4h-8ZM52 64h4v4h-4ZM40 68h16v4h-16ZM44 72h8v4h-8Z"/></g>
+      <g data-part="eye-right"><path d="M76 68h4v4h-4ZM88 68h8v4h-8ZM76 72h16v4h-16ZM80 76h8v4h-8Z"/></g>
+      <g data-part="mouth"><path d="M60 84h12v4h-12ZM56 88h20v8h-20ZM60 96h12v4h-12Z"/><path fill="#F5AF73" d="M64 88h4v8h-4Z"/></g>
+    </g>
+  </g>
 </g>
 </svg>

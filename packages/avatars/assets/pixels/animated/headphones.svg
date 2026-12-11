@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-headphones-title" data-avatar="headphones">
+<title id="wf-pixels-headphones-title">Headphones</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="headphones"] [data-part] { transform-box: fill-box; }
+  [data-avatar="headphones"] [data-part="expression"] { transform-origin: center; animation: pixels-headphones-breathe 4.7s steps(1, end) infinite; }
+  @keyframes pixels-headphones-breathe {
+    0%, 100%, 36%, 57% { transform: none; }
+    42% { transform: translateY(-4px); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-pixels-headphones-edge"><path shape-rendering="crispEdges" d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-headphones-edge)" shape-rendering="crispEdges">
+  <rect width="128" height="128" fill="#E1ADFA"/>
+  <path fill="#211A24" d="M48 20h32v4h-32ZM40 24h48v4h-48ZM36 28h16v4h-16ZM76 28h16v4h-16ZM32 32h12v4h-12ZM84 32h12v4h-12ZM28 36h12v4h-12ZM88 36h12v4h-12ZM24 40h12v12h-12ZM92 40h12v12h-12ZM20 52h20v4h-20ZM88 52h20v4h-20ZM16 56h20v24h-20ZM92 56h20v24h-20ZM20 80h20v4h-20ZM88 80h20v4h-20ZM24 84h12v4h-12ZM92 84h12v4h-12Z"/>
+  <path fill="#FFFFFF" opacity=".29" d="M48 24h32v4h-32ZM20 60h8v16h-8ZM100 60h8v16h-8Z"/>
+  <path fill="#211A24" opacity=".29" d="M44 76h12v4h-12ZM72 76h12v4h-12Z"/>
+  <g data-part="face">
+    <g data-part="expression" fill="#211A24">
+      <g data-part="eye-left"><path d="M48 60h12v4h-12ZM44 64h8v4h-8ZM56 64h8v4h-8Z"/></g>
+      <g data-part="eye-right"><path d="M72 60h12v4h-12ZM68 64h8v4h-8ZM80 64h8v4h-8Z"/></g>
+      <g data-part="mouth"><path d="M44 80h8v4h-8ZM76 80h8v4h-8ZM48 84h32v4h-32ZM52 88h24v4h-24ZM56 92h16v4h-16Z"/><path fill="#E1ADFA" d="M56 88h16v4h-16Z"/></g>
+    </g>
+  </g>
+</g>
+</svg>

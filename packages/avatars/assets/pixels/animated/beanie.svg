@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-beanie-title" data-avatar="beanie">
+<title id="wf-pixels-beanie-title">Beanie</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="beanie"] [data-part] { transform-box: fill-box; }
+  [data-avatar="beanie"] [data-part="expression"] { transform-origin: center; animation: pixels-beanie-breathe 6.1s steps(1, end) infinite; }
+  @keyframes pixels-beanie-breathe {
+    0%, 100%, 36%, 57% { transform: none; }
+    42% { transform: translateY(-4px); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-pixels-beanie-edge"><path shape-rendering="crispEdges" d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v8h-72ZM24 28h80v8h-80ZM20 36h88v12h-88ZM16 48h96v36h-96ZM20 84h88v12h-88ZM24 96h80v8h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+</defs>
+<g clip-path="url(#wf-pixels-beanie-edge)" shape-rendering="crispEdges">
+  <rect width="128" height="128" fill="#B5A2F0"/>
+  <path fill="#211A24" d="M56 16h20v4h-20ZM48 20h36v4h-36ZM40 24h48v4h-48ZM36 28h56v4h-56ZM32 32h64v4h-64ZM32 36h68v4h-68ZM28 40h72v4h-72ZM24 44h80v12h-80ZM28 56h72v4h-72Z"/>
+  <path fill="#FFFFFF" opacity=".29" d="M56 24h20v4h-20ZM48 28h4v12h-4ZM64 28h4v12h-4ZM76 28h4v12h-4ZM32 44h64v4h-64Z"/>
+  <path fill="#B5A2F0" d="M72 44h16v12h-16Z"/>
+  <path fill="#211A24" d="M76 48h8v4h-8Z"/>
+  <path fill="#211A24" opacity=".29" d="M32 80h12v4h-12ZM84 80h12v4h-12Z"/>
+  <g data-part="face">
+    <g data-part="expression" fill="#211A24">
+      <g data-part="eye-left"><path d="M40 68h16v4h-16ZM48 72h8v4h-8Z"/></g>
+      <g data-part="eye-right"><path d="M72 72h16v4h-16Z"/></g>
+      <g data-part="mouth"><path d="M52 88h20v4h-20ZM56 92h12v4h-12Z"/></g>
+    </g>
+  </g>
+</g>
+</svg>

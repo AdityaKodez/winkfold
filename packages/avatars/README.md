@@ -21,8 +21,8 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
 
 - **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
 - **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
-- **96 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), and **Pixels** (10). All five packs support custom palettes.
-- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, and `pixels`.
+- **100 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), and **Pixels** (14). All five packs support custom palettes.
+- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles` and `bloom`, and stepped face tracking on `pixels`.
 - **Tree-shakeable subpaths & first-class strict CSP** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/pixels` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
@@ -145,4 +145,4 @@ import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@wi
 
 ## Artwork Provenance & License
 
-Both the source code and all 96 bundled SVG avatars (Doodles, Blocks, Profiles, Bloom, and Pixels) are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).
+Both the source code and all 100 bundled SVG avatars (Doodles, Blocks, Profiles, Bloom, and Pixels) are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).

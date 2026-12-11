@@ -1,10 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-grump-title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="wf-pixels-grump-title" data-avatar="grump">
 <title id="wf-pixels-grump-title">Grump</title>
 <defs>
-<clipPath id="wf-pixels-grump-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+  <clipPath id="wf-pixels-grump-edge"><path shape-rendering="crispEdges" d="M40 12h48v4h-48ZM32 16h64v4h-64ZM24 20h80v4h-80ZM20 24h88v8h-88ZM16 32h96v8h-96ZM12 40h104v48h-104ZM16 88h96v8h-96ZM20 96h88v8h-88ZM28 104h72v4h-72ZM36 108h56v4h-56ZM48 112h32v4h-32Z"/></clipPath>
 </defs>
 <g clip-path="url(#wf-pixels-grump-edge)" shape-rendering="crispEdges">
-<rect width="128" height="128" fill="#161214"/><path fill="#DF9A5C" d="M52 20h24v24h-24ZM44 44h40v4h-40ZM40 48h48v4h-48ZM32 52h64v4h-64ZM28 56h72v4h-72ZM20 60h88v4h-88ZM16 64h96v12h-96ZM12 76h104v20h-104ZM8 96h112v32h-112Z"/>
-<path fill="#161214" d="M44 68h8v4h-8ZM48 72h8v4h-8ZM76 68h8v4h-8ZM72 72h8v4h-8ZM60 84h8v4h-8ZM56 88h4v4h-4ZM68 88h4v4h-4ZM52 92h4v4h-4ZM72 92h4v4h-4Z"/>
+  <rect width="128" height="128" fill="#EBA360"/>
+  <path fill="#211A24" d="M44 24h40v4h-40ZM36 28h56v4h-56ZM28 32h68v4h-68ZM24 36h80v8h-80ZM24 44h20v4h-20ZM84 44h20v4h-20ZM24 48h16v4h-16ZM88 48h16v4h-16ZM24 52h12v4h-12ZM92 52h12v4h-12ZM24 56h8v4h-8ZM96 56h8v4h-8Z"/>
+  <path fill="#FFFFFF" opacity=".29" d="M40 32h24v4h-24ZM32 36h12v4h-12Z"/>
+  <path fill="#211A24" opacity=".29" d="M28 84h12v4h-12ZM88 84h12v4h-12Z"/>
+  <g data-part="face">
+    <g data-part="expression" fill="#211A24">
+      <g data-part="eye-left"><path d="M36 60h12v4h-12ZM36 64h20v4h-20ZM44 68h12v4h-12ZM44 72h8v4h-8Z"/></g>
+      <g data-part="eye-right"><path d="M80 60h12v4h-12ZM72 64h20v4h-20ZM72 68h12v4h-12ZM76 72h8v4h-8Z"/></g>
+      <g data-part="mouth"><path d="M56 84h16v4h-16ZM48 88h32v4h-32ZM48 92h8v4h-8ZM72 92h8v4h-8Z"/></g>
+    </g>
+  </g>
 </g>
 </svg>

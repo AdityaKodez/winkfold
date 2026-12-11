@@ -4,18 +4,26 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="deadpan"] [data-part] { transform-box: fill-box; }
   [data-avatar="deadpan"] [data-part="eye-left"],
-  [data-avatar="deadpan"] [data-part="eye-right"] { transform-origin: center; animation: pixels-deadpan-glance 6.2s steps(1, end) 0.4s infinite; }
-  @keyframes pixels-deadpan-glance {
-    0%, 24%, 54%, 100% { transform: translate(0px, 0px); }
-    26%, 52% { transform: translate(2px, 0px); }
+  [data-avatar="deadpan"] [data-part="eye-right"] { transform-origin: center; animation: pixels-deadpan-blink 6.3s steps(1, end) infinite; }
+  @keyframes pixels-deadpan-blink {
+    0%, 100%, 64%, 71% { transform: none; }
+    68% { transform: scaleY(.5); }
   }
 }
 </style>
 <defs>
-<clipPath id="wf-pixels-deadpan-edge"><path d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v4h-72ZM24 24h80v4h-80ZM20 28h88v4h-88ZM16 32h96v8h-96ZM12 40h104v8h-104ZM8 48h112v32h-112ZM12 80h104v8h-104ZM16 88h96v8h-96ZM20 96h88v4h-88ZM24 100h80v4h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
+  <clipPath id="wf-pixels-deadpan-edge"><path shape-rendering="crispEdges" d="M48 8h32v4h-32ZM40 12h48v4h-48ZM32 16h64v4h-64ZM28 20h72v8h-72ZM24 28h80v8h-80ZM20 36h88v12h-88ZM16 48h96v36h-96ZM20 84h88v12h-88ZM24 96h80v8h-80ZM28 104h72v4h-72ZM32 108h64v4h-64ZM40 112h48v4h-48ZM48 116h32v4h-32Z"/></clipPath>
 </defs>
 <g clip-path="url(#wf-pixels-deadpan-edge)" shape-rendering="crispEdges">
-<rect width="128" height="128" fill="#161214"/><path fill="#E687AE" d="M44 32h40v4h-40ZM40 36h48v12h-48ZM36 48h56v12h-56ZM32 60h64v12h-64ZM28 72h72v12h-72ZM24 84h80v8h-80ZM20 92h88v12h-88ZM16 104h96v12h-96ZM12 116h104v12h-104Z"/>
-<g data-part="face"><g data-part="expression" fill="#161214"><g data-part="eye-left"><path d="M44 68h12v4h-12Z"/></g><g data-part="eye-right"><path d="M72 68h12v4h-12Z"/></g><g data-part="mouth"><path d="M56 88h16v4h-16Z"/></g></g></g>
+  <rect width="128" height="128" fill="#DA94BD"/>
+  <path fill="#211A24" d="M44 20h40v4h-40ZM36 24h56v4h-56ZM32 28h64v4h-64ZM28 32h72v8h-72ZM24 40h80v8h-80ZM24 48h24v4h-24ZM80 48h24v4h-24ZM24 52h16v32h-16ZM88 52h16v32h-16ZM28 84h8v12h-8ZM92 84h8v12h-8Z"/>
+  <path fill="#FFFFFF" opacity=".29" d="M32 36h8v4h-8ZM88 36h8v4h-8ZM32 40h4v32h-4ZM92 40h4v32h-4Z"/>
+  <g data-part="face">
+    <g data-part="expression" fill="#211A24">
+      <g data-part="eye-left"><path d="M44 64h16v4h-16ZM48 68h8v4h-8Z"/></g>
+      <g data-part="eye-right"><path d="M68 64h16v4h-16ZM72 68h8v4h-8Z"/></g>
+      <g data-part="mouth"><path d="M56 88h20v4h-20Z"/></g>
+    </g>
+  </g>
 </g>
 </svg>
