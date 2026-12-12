@@ -323,7 +323,8 @@ function stopChild(child) {
   });
 }
 
-const configuredName = "Aditya";
+const configuredName = "D'Angelo";
+const configuredHtmlName = "D&#39;Angelo";
 const configuredPack = "profiles";
 const configuredShape = "circle";
 const expectedAvatar = resolveAvatar({
@@ -366,7 +367,7 @@ try {
     assert.equal(initial.activePackLabel, "Blocks");
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
 
-    // 2. Configure Aditya / Profiles / Circle using real user interactions
+    // 2. Configure a name containing an apostrophe with Profiles and Circle using real user interactions
     await session.evalJson(`(() => {
       const input = document.querySelector("#wf-lib-name-input");
       input.focus();
@@ -440,7 +441,7 @@ try {
     assert.equal(docsImage.searchParams.get("avatar"), expectedAvatar.id);
     assert.equal(await session.evalJson(`document.querySelector(".wf-docs-live-img").alt`), configuredName);
     assert.ok((await session.evalJson(`document.querySelector('[aria-labelledby="server-api"] .wf-code-body').textContent`))
-      .includes(`alt="${configuredName}"`));
+      .includes(`alt="${configuredHtmlName}"`));
     assert.ok(!docsImage.searchParams.has("name"), "Live Docs image requests should not expose typed names");
 
     // 4. Use browser Back to return to Library
@@ -735,9 +736,9 @@ try {
       `document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 2`,
       "pinned and selected previews to appear side by side"
     );
-    const selectedId = await featureSession.evalJson(`document.querySelector('.wf-inspector-browse [aria-current] svg').dataset.wfId`);
-    assert.match(selectedId, /^bloom\//);
-    assert.notEqual(selectedId, "bloom/chuckle");
+    const nextBloomId = await featureSession.evalJson(`document.querySelector('.wf-inspector-browse [aria-current] svg').dataset.wfId`);
+    assert.match(nextBloomId, /^bloom\//);
+    assert.notEqual(nextBloomId, "bloom/chuckle");
     const pinButton = `document.querySelector(".wf-inspector-tools button[aria-pressed]")`;
     assert.equal(await featureSession.evalJson(`${pinButton}.ariaPressed`), "false");
     const copyState = await featureSession.evalJson(`(async () => {
@@ -761,7 +762,7 @@ try {
     assert.deepEqual(copyState, [false, true], "Only the latest copy may change feedback");
 
     const browsedCode = await featureSession.evalJson(`document.querySelector(".wf-inspector-code").textContent`);
-    assert.ok(browsedCode.includes(`<winkfold-avatar avatar="${selectedId}"`));
+    assert.ok(browsedCode.includes(`<winkfold-avatar avatar="${nextBloomId}"`));
     assert.ok(browsedCode.includes('colors="vivid"') && browsedCode.includes('size="24"'));
     await featureSession.evalJson(`document.querySelector(".wf-inspector-hero svg[data-wf-interactive]").focus()`);
     const arrow = (key) => browser.cdp.send("Input.dispatchKeyEvent", {
@@ -810,7 +811,11 @@ try {
       "fresh inspector during the close animation"
     );
     await featureSession.evalJson(`new Promise(resolve => setTimeout(resolve, 300))`);
-    assert.equal(await featureSession.evalJson(`document.querySelector('.wf-inspector-hero svg').dataset.wfId`), selectedId);
+    const comparison = await featureSession.evalJson(`({
+      pinned: document.querySelector(".wf-inspector-hero:has(button.wf-inspector-compare-label) svg[data-wf-id]")?.dataset.wfId,
+      selected: document.querySelector(".wf-inspector-hero svg[data-wf-interactive]")?.dataset.wfId,
+    })`);
+    assert.deepEqual(comparison, { pinned: nextBloomId, selected: "blocks/bright-eyed" });
     await featureSession.evalJson(`document.querySelector("button.wf-inspector-compare-label").click()`);
     await featureSession.waitFor(`document.querySelectorAll(".wf-inspector-hero").length === 1`, "remove the comparison pin");
     await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
@@ -838,7 +843,7 @@ try {
       }, mobileSession);
     }
     await featureSession.waitFor(
-      `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === "${selectedId}"`,
+      `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === "${nextBloomId}"`,
       "mobile swipe to advance to the same neighbor"
     );
 
