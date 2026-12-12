@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import Avatar from "@winkfold/avatars";
 import { PALETTES, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
-import { buildAvatarHref } from "@/lib/avatar-api";
+import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { copyText } from "@/lib/clipboard";
 import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
@@ -63,7 +63,7 @@ function buildSnippet(
   if (tab === "react") return `import { ${comp}${palImport} } from "@winkfold/avatars/${target.pack}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${palJsx} size={${size}} interactive />`;
   if (tab === "rsc") return `import { ${comp}${palImport} } from "@winkfold/avatars/server";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${palJsx} size={${size}} />`;
   if (tab === "html") {
-    const nameHtml = pal ? ` name="${seed.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;")}"` : "";
+    const nameHtml = pal ? ` name="${escapeHtmlAttr(seed)}"` : "";
     return `<script type="module">\n  import "@winkfold/avatars/web/register";\n</script>\n\n<winkfold-avatar avatar="${target.id}"${nameHtml}${shapeAttr}${pal ? ` colors="${pal}"` : ""} size="${size}" interactive></winkfold-avatar>`;
   }
   if (tab === "js") {
@@ -79,7 +79,7 @@ function buildSnippet(
 
 function InspectorStage({
   target, seed, effectiveShape, palette, colors, accentHex, surface, reaction, reactionTick,
-  isMobile, selectedSize, onSelectedSizeChange, onPointerDown, pinned, onStep, children,
+  isMobile, selectedSize, onSelectedSizeChange, onPointerDown, pinned, onUnpin, onStep, children,
 }: {
   target: InspectorTarget;
   seed: string;
@@ -95,6 +95,7 @@ function InspectorStage({
   onSelectedSizeChange: (size: PreviewSize) => void;
   onPointerDown: (e: ReactPointerEvent) => void;
   pinned: InspectorTarget | null;
+  onUnpin: () => void;
   onStep: (delta: number) => void;
   children: ReactNode;
 }) {
@@ -131,7 +132,9 @@ function InspectorStage({
           <div className="wf-inspector-hero" title={`Pinned · ${pinned.name}`}>
             <Avatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
               colors={colors} embedStyles={false} size={80} title={`Pinned ${pinned.name}`} />
-            <span className="wf-inspector-compare-label">Pinned</span>
+            <button type="button" className="wf-inspector-compare-label" aria-label={`Unpin ${pinned.name}`} onClick={onUnpin}>
+              Pinned <span aria-hidden="true">×</span>
+            </button>
           </div>
         )}
         <div key={`${target.id}-${effectiveShape}-${palette}`} className="wf-inspector-hero">
@@ -405,15 +408,28 @@ function AvatarInspectorDialog({
   const closingRef = useRef(false);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const copyRequest = useRef(0);
   const copyTimerRef = useRef<number | undefined>(undefined);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const dragCleanupRef = useRef<(() => void) | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
 
+  const isPinned = pinned?.id === target.id;
+  const clearCopy = () => {
+    copyRequest.current++;
+    window.clearTimeout(copyTimerRef.current);
+    setCopiedSlot(null);
+  };
+
   const step = (delta: number) => {
     if (closingRef.current || !delta) return;
+    // Browsing replaces the keyed preview SVG. Keep keyboard events in the dialog.
+    const panel = panelRef.current;
+    if (panel?.querySelector(".wf-inspector-hero-wrap")?.contains(document.activeElement)) {
+      panel.focus({ preventScroll: true });
+    }
     setIndex((current) => (current + delta + items.length) % items.length);
-    setCopiedSlot(null);
+    clearCopy();
     setReaction(null);
   };
   const replay = () => setReactionTick((tick) => tick + 1);
@@ -485,18 +501,22 @@ function AvatarInspectorDialog({
 
   useEffect(() => () => {
     dragCleanupRef.current?.();
+    copyRequest.current++;
     window.clearTimeout(copyTimerRef.current);
     window.clearTimeout(closeTimerRef.current);
   }, []);
 
   const copyValue = useCallback(async (slot: CopySlot, value: string) => {
+    const request = ++copyRequest.current;
+    window.clearTimeout(copyTimerRef.current);
+    setCopiedSlot(null);
     try {
       await copyText(value);
+      if (request !== copyRequest.current) return;
       setCopiedSlot(slot);
-      window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedSlot(null), 1700);
     } catch {
-      setCopiedSlot(null);
+      if (request === copyRequest.current) setCopiedSlot(null);
     }
   }, []);
 
@@ -697,9 +717,13 @@ function AvatarInspectorDialog({
             reactionTick={reactionTick}
             isMobile={isMobile}
             selectedSize={selectedSize}
-            onSelectedSizeChange={onSelectedSizeChange}
+            onSelectedSizeChange={(size) => { clearCopy(); onSelectedSizeChange(size); }}
             onPointerDown={startDrawerDrag}
             pinned={pinned}
+            onUnpin={() => {
+              panelRef.current?.focus({ preventScroll: true });
+              onPin(null);
+            }}
             onStep={step}
           >
             <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_LABELS[target.pack]}`}>
@@ -723,12 +747,12 @@ function AvatarInspectorDialog({
                 </svg>
                 Replay
               </button>
-              <button type="button" aria-pressed={Boolean(pinned)} onClick={() => onPin(pinned ? null : target)}
-                title={pinned ? `Unpin ${pinned.name}` : "Pin this face to compare as you browse"}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill={pinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <button type="button" aria-pressed={isPinned} onClick={() => onPin(isPinned ? null : target)}
+                title={isPinned ? `Unpin ${target.name}` : pinned ? `Replace ${pinned.name} with ${target.name}` : "Pin this face to compare as you browse"}>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill={isPinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 2h6l-1 5 2.5 2v1h-9V9L6 7zM8 10v4" />
                 </svg>
-                {pinned ? "Unpin" : "Pin"}
+                {isPinned ? "Unpin" : "Pin"}
               </button>
             </div>
           </InspectorStage>
@@ -779,7 +803,7 @@ function AvatarInspectorDialog({
               snippet={snippet}
               copiedSlot={copiedSlot}
               reducedMotion={reducedMotion}
-              onClearSnippetCopy={() => { if (copiedSlot === "snippet") setCopiedSlot(null); }}
+              onClearSnippetCopy={clearCopy}
               onCopySnippet={() => void copyValue("snippet", snippet)}
             />
 
@@ -801,8 +825,9 @@ function AvatarInspectorDialog({
 }
 
 export default function AvatarInspector({
-  target, items, shape, palette, onClose,
+  session, target, items, shape, palette, onClose,
 }: {
+  session: number;
   target: InspectorTarget | null;
   items: readonly InspectorTarget[];
   shape: AvatarShape;
@@ -818,6 +843,7 @@ export default function AvatarInspector({
   if (!target) return null;
   return (
     <AvatarInspectorDialog
+      key={session}
       items={items}
       pinned={pinned}
       onPin={setPinned}

@@ -5,6 +5,9 @@ export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", 
 export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
 
+export const escapeHtmlAttr = (value: string) =>
+  value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
 export const toJsxAttr = (value: string) =>
   /["\\{}&\n\r]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
 

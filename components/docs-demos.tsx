@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
 import { PALETTES, resolveAvatar } from "@winkfold/avatars/core";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
-import { buildAvatarHref, toJsxAttr } from "@/lib/avatar-api";
+import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
 import { useCopied } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
@@ -272,9 +272,9 @@ export function IdentityExample({ kind }: { kind: ExampleKind }) {
 // Resolve locally so a name or email is never sent by the live image preview.
 function useImageExample(size: number) {
   const { props } = useIdentity();
-  const { id, color, name } = resolveAvatar(props);
+  const { id, color } = resolveAvatar(props);
   const path = buildAvatarHref({ avatar: id, shape: props.shape, palette: props.colors, size, color });
-  return { path, name, props };
+  return { path, props };
 }
 
 export function UrlApiLink() {
@@ -284,15 +284,15 @@ export function UrlApiLink() {
 
 export function UrlApiExample() {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
-  const { path, name, props } = useImageExample(64);
+  const { path, props } = useImageExample(64);
   const fullUrl = `${origin || "https://winkfold.akoder.xyz"}${path}`;
   const options = JSON.stringify({ ...props, size: 96 }, null, 2);
   return (
     <>
-      <CodeBlock language="html" code={`<img src="${fullUrl}" width="64" height="64" alt="${name}" />`} />
+      <CodeBlock language="html" code={`<img src="${fullUrl}" width="64" height="64" alt="${escapeHtmlAttr(props.name)}" />`} />
       <div className="wf-docs-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={path} alt={name} width={56} height={56} className="wf-docs-live-img" />
+        <img src={path} alt={props.name} width={56} height={56} className="wf-docs-live-img" />
       </div>
       <CodeBlock language="ts" code={`import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg(${options});`} />
     </>

@@ -415,7 +415,7 @@ export default function LibraryShowcase({
   const { shape, palette } = useLibraryDisplaySession();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
-  const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
+  const [inspectorSession, setInspectorSession] = useState(0);
   const [palettePhase, setPalettePhase] = useState<"closed" | "open" | "closing">("closed");
   const paletteOpen = palettePhase === "open";
   const dockRef = useRef<HTMLDivElement | null>(null);
@@ -484,7 +484,7 @@ export default function LibraryShowcase({
 
   const openInspector = useCallback((target: InspectorTarget) => {
     closePalette(true);
-    setHasOpenedInspector(true);
+    setInspectorSession((session) => session + 1);
     setInspected(target);
   }, [closePalette]);
   const closeInspector = useCallback(() => setInspected(null), []);
@@ -638,7 +638,16 @@ export default function LibraryShowcase({
         </div>
       </div>
 
-      {hasOpenedInspector && <AvatarInspector items={inspected ? itemsByPack[inspected.pack] : []} target={inspected} shape={shape} palette={palette} onClose={closeInspector} />}
+      {inspectorSession > 0 && (
+        <AvatarInspector
+          session={inspectorSession}
+          items={inspected ? itemsByPack[inspected.pack] : []}
+          target={inspected}
+          shape={shape}
+          palette={palette}
+          onClose={closeInspector}
+        />
+      )}
       <span className="wf-docs-sr" aria-live="polite">{copiedId ? "Avatar JSX copied to clipboard" : ""}</span>
     </>
   );
