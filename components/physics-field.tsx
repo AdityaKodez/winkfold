@@ -7,10 +7,11 @@ import "./physics-field.css";
 export type { LaunchFace };
 
 const PhysicsField = memo(function PhysicsField({
-  pieces, pool, launchRef, colliderRef, onColliderImpact, entranceDelayMs = 380,
+  pieces, pool, launchRef, onDrop, colliderRef, onColliderImpact, entranceDelayMs = 380,
 }: {
   pieces: PhysicsPiece[];
   pool?: PhysicsPiece[];
+  onDrop?: (piece: PhysicsPiece, event: PointerEvent) => void;
   launchRef?: { current: LaunchFace | null };
   colliderRef?: { current: HTMLElement | null };
   onColliderImpact?: (intensity: number) => void;
@@ -33,14 +34,14 @@ const PhysicsField = memo(function PhysicsField({
       .then(({ default: Matter }) => {
         if (disposed) return;
         teardown = createPhysicsSimulation(Matter, {
-          stage, pieces, pool, launchRef, colliderRef,
+          stage, pieces, pool, launchRef, onDrop, colliderRef,
           impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
         });
       })
       .catch(() => { if (!disposed) stage.dataset.ready = ""; });
 
     return () => { disposed = true; teardown?.(); };
-  }, [pieces, pool, launchRef, colliderRef, entranceDelayMs]);
+  }, [pieces, pool, launchRef, onDrop, colliderRef, entranceDelayMs]);
 
   return (
     <div className="physics-field" ref={field} role="group" aria-label="Draggable avatars">

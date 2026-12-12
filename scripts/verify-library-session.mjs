@@ -787,6 +787,23 @@ try {
       "Default palette to restore Bloom artwork"
     );
 
+    await browser.cdp.send("Page.navigate", { url: baseUrl }, mobileSession);
+    await featureSession.waitFor(
+      `document.readyState === "complete" && Boolean(document.querySelector(".physics-field[data-ready]"))`,
+      "homepage physics field"
+    );
+    await featureSession.evalJson(`document.querySelector(".wf-thread-trigger").click()`);
+    await featureSession.waitFor(
+      `document.querySelectorAll(".wf-thread-panel:popover-open picture").length === 3`,
+      "thread preview to replace all three initials"
+    );
+    await featureSession.evalJson(`document.querySelector(".wf-thread-switch").click()`);
+    await featureSession.waitFor(
+      `!document.querySelector(".wf-thread-panel picture") && document.querySelectorAll(".wf-thread-comment").length === 3`,
+      "initials to return without changing the comments"
+    );
+    await featureSession.evalJson(`document.querySelector(".wf-thread-close").click()`);
+
     assert.deepEqual(featureSession.errors, [], `Unexpected feature-session errors: ${featureSession.errors.join("; ")}`);
   } finally {
     await featureSession.dispose();

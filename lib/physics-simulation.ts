@@ -65,6 +65,7 @@ export interface PhysicsSimulationOptions {
   stage: HTMLDivElement;
   pieces: PhysicsPiece[];
   pool?: PhysicsPiece[];
+  onDrop?: (piece: PhysicsPiece, event: PointerEvent) => void;
   launchRef?: { current: LaunchFace | null };
   colliderRef?: { current: HTMLElement | null };
   impactCallbackRef: { current: ((intensity: number) => void) | undefined };
@@ -75,7 +76,7 @@ export interface PhysicsSimulationOptions {
 
 export function createPhysicsSimulation(
   Matter: typeof MatterNS,
-  { stage, pieces, pool, launchRef, colliderRef, impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime }: PhysicsSimulationOptions
+  { stage, pieces, pool, launchRef, onDrop, colliderRef, impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime }: PhysicsSimulationOptions
 ): () => void {
   const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector } = Matter;
   const avatarPool = pool?.length ? pool : pieces;
@@ -694,7 +695,11 @@ export function createPhysicsSimulation(
 
   const end = (e: PointerEvent) => {
     if (brush?.id === e.pointerId) stopBrush();
-    else if (drag?.id === e.pointerId) releasePointer();
+    else if (drag?.id === e.pointerId) {
+      const { piece } = drag.prop;
+      releasePointer();
+      if (e.type === "pointerup") onDrop?.(piece, e);
+    }
   };
 
   const toss = (prop: Prop, x: number, y: number) => {
