@@ -13,6 +13,7 @@ const STAR_CACHE_KEY = "winkfold:github-stars";
 const STAR_CACHE_TTL_MS = 10 * 60 * 1000;
 const NAV_ITEMS = [
   { href: "/library", label: "Library" },
+  { href: "/playground", label: "Playground" },
   { href: "/docs", label: "Docs" },
   { href: "/sponsor", label: "Sponsor" },
 ] as const;
@@ -348,7 +349,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
   }, [menuOpen]);
 
   return (
-    <header ref={navRef} className="wf-nav" data-home={isHome ? "true" : undefined} data-menu-open={menuOpen ? "true" : undefined}>
+    <header ref={navRef} className="wf-nav" data-home={isHome ? "true" : undefined} data-playground={pathname === "/playground" ? "true" : undefined} data-menu-open={menuOpen ? "true" : undefined}>
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">
           <Link href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
