@@ -731,7 +731,23 @@ try {
       });
       document.querySelector(".wf-inspector-primary-btn").click();
     })()`);
-    await featureSession.evalJson(`document.querySelector('[aria-label="Next avatar"]').click()`);
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
+    }, featureSession.sessionId);
+    const stripMotion = await featureSession.evalJson(`(async () => {
+      const strip = document.querySelector(".wf-inspector-strip");
+      const faces = strip.querySelectorAll("button:not([inert])");
+      const next = faces[3];
+      await Promise.all(document.querySelector(".wf-inspector-panel").getAnimations().map(a => a.finished));
+      const center = faces[2].getBoundingClientRect().left;
+      document.querySelector('[aria-label="Next avatar"]').click();
+      await new Promise(requestAnimationFrame);
+      const slide = next.getAnimations().find(a => a.transitionProperty === "transform");
+      await slide?.finished;
+      const centered = Math.abs(next.getBoundingClientRect().left - center) < 1;
+      return [faces.length, next.matches("[aria-current]"), Boolean(slide), centered];
+    })()`);
+    assert.deepEqual(stripMotion, [5, true, true, true], "The next thumbnail should slide into selection");
     await featureSession.waitFor(
       `document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 2`,
       "pinned and selected previews to appear side by side"
@@ -798,7 +814,7 @@ try {
       };
     })()`);
     assert.equal(styles.outline, styles.foreground);
-    assert.ok(styles.transitions.every(properties => !properties.includes("box-shadow")));
+    assert.ok(styles.transitions.every(properties => !properties.includes("box-shadow") && !properties.includes("transform")));
     await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, featureSession.sessionId);
 
     // Open a different pack before the old close timer fires.

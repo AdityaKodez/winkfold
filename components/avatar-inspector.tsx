@@ -170,7 +170,7 @@ function InspectorStage({
               title={`Set snippet size to ${px}px`}
               onClick={() => onSelectedSizeChange(px)}
             >
-              <span className="wf-inspector-size-avatar">
+              <span key={target.id} className="wf-inspector-size-avatar">
                 <Avatar name={seed} avatar={target.id} embedStyles={false} shape={effectiveShape} colors={colors} size={px} motion="hover" role="presentation" tabIndex={-1} />
               </span>
               <span className="wf-inspector-size-label">{px}</span>
@@ -396,7 +396,9 @@ function AvatarInspectorDialog({
   isMobile: boolean;
   onClose: () => void;
 }) {
-  const [index, setIndex] = useState(() => items.findIndex((item) => item.id === initial.id));
+  // Keep positions continuous across pack boundaries so overlapping faces can slide in place.
+  const [position, setPosition] = useState(() => items.findIndex((item) => item.id === initial.id));
+  const index = ((position % items.length) + items.length) % items.length;
   const target = useMemo(() => ({
     ...items[index], seedName: initial.seedName, shapeOverride: initial.shapeOverride,
   }), [index, items, initial]);
@@ -423,12 +425,12 @@ function AvatarInspectorDialog({
 
   const step = (delta: number) => {
     if (closingRef.current || !delta) return;
-    // Browsing replaces the keyed preview SVG. Keep keyboard events in the dialog.
+    // Keep focus in the dialog when the preview is replaced or a thumbnail slides out.
     const panel = panelRef.current;
-    if (panel?.querySelector(".wf-inspector-hero-wrap")?.contains(document.activeElement)) {
+    if (panel && document.activeElement?.closest(".wf-inspector-hero-wrap, .wf-inspector-strip")) {
       panel.focus({ preventScroll: true });
     }
-    setIndex((current) => (current + delta + items.length) % items.length);
+    setPosition((current) => current + delta);
     clearCopy();
     setReaction(null);
   };
@@ -728,16 +730,20 @@ function AvatarInspectorDialog({
           >
             <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_LABELS[target.pack]}`}>
               <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><ChevronIcon /></button>
-              {[-2, -1, 0, 1, 2].map((delta) => {
-                const item = items[(index + delta + items.length) % items.length];
-                return (
-                  <button key={delta} type="button" aria-label={`Show ${item.name}`} title={item.name}
-                    aria-current={delta === 0 ? "true" : undefined} onClick={() => step(delta)}>
-                    <Avatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors}
-                      shape={effectiveShape} size={22} motion="off" embedStyles={false} role="presentation" />
-                  </button>
-                );
-              })}
+              <div className="wf-inspector-strip">
+                {/* Two offscreen slots on either side cover the longest thumbnail jump. */}
+                {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((delta) => {
+                  const item = items[(index + delta + items.length) % items.length];
+                  return (
+                    <button key={position + delta} type="button" aria-label={`Show ${item.name}`} title={item.name}
+                      inert={Math.abs(delta) > 2} style={{ "--offset": delta } as CSSProperties}
+                      aria-current={delta === 0 ? "true" : undefined} onClick={() => step(delta)}>
+                      <Avatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors}
+                        shape={effectiveShape} size={22} motion="off" embedStyles={false} role="presentation" />
+                    </button>
+                  );
+                })}
+              </div>
               <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><ChevronIcon /></button>
             </div>
             <div className="wf-inspector-tools">
