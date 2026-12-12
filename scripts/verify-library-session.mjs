@@ -323,7 +323,8 @@ function stopChild(child) {
   });
 }
 
-const configuredName = "Aditya";
+const configuredName = "D'Angelo";
+const configuredHtmlName = "D&#39;Angelo";
 const configuredPack = "profiles";
 const configuredShape = "circle";
 const expectedAvatar = resolveAvatar({
@@ -366,7 +367,7 @@ try {
     assert.equal(initial.activePackLabel, "Blocks");
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
 
-    // 2. Configure Aditya / Profiles / Circle using real user interactions
+    // 2. Configure a name containing an apostrophe with Profiles and Circle using real user interactions
     await session.evalJson(`(() => {
       const input = document.querySelector("#wf-lib-name-input");
       input.focus();
@@ -406,6 +407,9 @@ try {
       "configured Library state before navigating to Docs"
     );
 
+    const matrixIds = await session.evalJson(`[...document.querySelectorAll(".wf-lib-matrix svg[data-wf-pack='profiles']")].map(svg => svg.dataset.wfId)`);
+    assert.deepEqual(matrixIds, Array(4).fill(expectedAvatar.id));
+
     const urlBeforeNav = await session.evalJson("window.location.href");
     assert.equal(new URL(urlBeforeNav).pathname, "/library");
     assert.equal(new URL(urlBeforeNav).search, "");
@@ -426,6 +430,19 @@ try {
 
     const docsUrl = await session.evalJson("window.location.href");
     assert.ok(!docsUrl.includes(configuredName), "Name must not appear in Docs URL");
+
+    await session.waitFor(
+      `document.querySelector("#wf-docs-name-input")?.value === ${JSON.stringify(configuredName)}
+        && document.querySelector('.wf-docs-try-pick[aria-pressed="true"] svg')?.dataset.wfId === "${expectedAvatar.id}"
+        && document.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape === "circle"`,
+      "Docs to inherit the name, pack and shape"
+    );
+    const docsImage = new URL(await session.evalJson(`document.querySelector(".wf-docs-live-img").src`));
+    assert.equal(docsImage.searchParams.get("avatar"), expectedAvatar.id);
+    assert.equal(await session.evalJson(`document.querySelector(".wf-docs-live-img").alt`), configuredName);
+    assert.ok((await session.evalJson(`document.querySelector('[aria-labelledby="server-api"] .wf-code-body').textContent`))
+      .includes(`alt="${configuredHtmlName}"`));
+    assert.ok(!docsImage.searchParams.has("name"), "Live Docs image requests should not expose typed names");
 
     // 4. Use browser Back to return to Library
     const history = await browser.cdp.send("Page.getNavigationHistory", {}, session.sessionId);
@@ -702,6 +719,149 @@ try {
     assert.equal(originalPngRes.status, 200);
     assert.notEqual(vividPngRes.headers.get("etag"), originalPngRes.headers.get("etag"));
     await Promise.all([vividPngRes.arrayBuffer(), originalPngRes.arrayBuffer()]);
+
+    await featureSession.evalJson(`document.querySelector('[aria-label="Use 24px in snippet"]').click()`);
+    await featureSession.evalJson(`document.querySelector('.wf-inspector-tools button[aria-pressed]').click()`);
+    // Resolve a delayed clipboard write only after the user has browsed away.
+    await featureSession.evalJson(`(() => {
+      window.pendingCopies = [];
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => new Promise((resolve, reject) => window.pendingCopies.push({ resolve, reject })) },
+      });
+      document.querySelector(".wf-inspector-primary-btn").click();
+    })()`);
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
+    }, featureSession.sessionId);
+    const stripMotion = await featureSession.evalJson(`(async () => {
+      const strip = document.querySelector(".wf-inspector-strip");
+      const faces = strip.querySelectorAll("button:not([inert])");
+      const next = faces[3];
+      await Promise.all(document.querySelector(".wf-inspector-panel").getAnimations().map(a => a.finished));
+      const center = faces[2].getBoundingClientRect().left;
+      document.querySelector('[aria-label="Next avatar"]').click();
+      await new Promise(requestAnimationFrame);
+      const slide = next.getAnimations().find(a => a.transitionProperty === "transform");
+      await slide?.finished;
+      const centered = Math.abs(next.getBoundingClientRect().left - center) < 1;
+      return [faces.length, next.matches("[aria-current]"), Boolean(slide), centered];
+    })()`);
+    assert.deepEqual(stripMotion, [5, true, true, true], "The next thumbnail should slide into selection");
+    await featureSession.waitFor(
+      `document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 2`,
+      "pinned and selected previews to appear side by side"
+    );
+    const nextBloomId = await featureSession.evalJson(`document.querySelector('.wf-inspector-browse [aria-current] svg').dataset.wfId`);
+    assert.match(nextBloomId, /^bloom\//);
+    assert.notEqual(nextBloomId, "bloom/chuckle");
+    const pinButton = `document.querySelector(".wf-inspector-tools button[aria-pressed]")`;
+    assert.equal(await featureSession.evalJson(`${pinButton}.ariaPressed`), "false");
+    const copyState = await featureSession.evalJson(`(async () => {
+      const svg = document.querySelector(".wf-inspector-primary-btn");
+      const id = document.querySelector(".wf-inspector-id-copy");
+      const tick = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      window.pendingCopies.shift().resolve();
+      await tick();
+      const stale = svg.dataset.copied === "true";
+      svg.click();
+      id.click();
+      const [older, newer] = window.pendingCopies;
+      newer.resolve();
+      await tick();
+      older.reject(new Error("Delayed write failed"));
+      await tick();
+      delete navigator.clipboard;
+      delete window.pendingCopies;
+      return [stale, id.dataset.copied === "true"];
+    })()`);
+    assert.deepEqual(copyState, [false, true], "Only the latest copy may change feedback");
+
+    const browsedCode = await featureSession.evalJson(`document.querySelector(".wf-inspector-code").textContent`);
+    assert.ok(browsedCode.includes(`<winkfold-avatar avatar="${nextBloomId}"`));
+    assert.ok(browsedCode.includes('colors="vivid"') && browsedCode.includes('size="24"'));
+    await featureSession.evalJson(`document.querySelector(".wf-inspector-hero svg[data-wf-interactive]").focus()`);
+    const arrow = (key) => browser.cdp.send("Input.dispatchKeyEvent", {
+      type: "keyDown", key, code: key, windowsVirtualKeyCode: key === "ArrowLeft" ? 37 : 39,
+    }, featureSession.sessionId);
+    await arrow("ArrowLeft");
+    await featureSession.waitFor(
+      `document.querySelector(".wf-inspector-title")?.textContent === "Chuckle"
+        && document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 1`,
+      "ArrowLeft to return to the pinned avatar"
+    );
+
+    assert.equal(await featureSession.evalJson(`${pinButton}.ariaPressed`), "true");
+    await arrow("ArrowRight");
+    await featureSession.waitFor(
+      `document.querySelector(".wf-inspector-panel").contains(document.activeElement) && ${pinButton}.ariaPressed === "false"`,
+      "arrow browsing to keep focus inside the dialog"
+    );
+    await featureSession.evalJson(`${pinButton}.click()`);
+    await featureSession.waitFor(`${pinButton}.ariaPressed === "true"`, "pin the new selection");
+
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    }, featureSession.sessionId);
+    const styles = await featureSession.evalJson(`(() => {
+      const primary = document.querySelector(".wf-inspector-primary-btn");
+      primary.focus();
+      return {
+        outline: getComputedStyle(primary).outlineColor,
+        foreground: getComputedStyle(document.querySelector(".wf-inspector-panel")).color,
+        transitions: [...document.querySelectorAll(".wf-inspector-browse button, .wf-inspector-tools button")]
+          .map(button => getComputedStyle(button).transitionProperty),
+      };
+    })()`);
+    assert.equal(styles.outline, styles.foreground);
+    assert.ok(styles.transitions.every(properties => !properties.includes("box-shadow") && !properties.includes("transform")));
+    await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, featureSession.sessionId);
+
+    // Open a different pack before the old close timer fires.
+    await featureSession.evalJson(`(() => {
+      document.querySelector(".wf-inspector-close").click();
+      document.querySelector('[data-avatar-card="blocks/bright-eyed"] .wf-lib-avatar-trigger').click();
+    })()`);
+    await featureSession.waitFor(
+      `document.querySelector('.wf-inspector-hero svg[data-wf-interactive]')?.dataset.wfId === "blocks/bright-eyed"`,
+      "fresh inspector during the close animation"
+    );
+    await featureSession.evalJson(`new Promise(resolve => setTimeout(resolve, 300))`);
+    const comparison = await featureSession.evalJson(`({
+      pinned: document.querySelector(".wf-inspector-hero:has(button.wf-inspector-compare-label) svg[data-wf-id]")?.dataset.wfId,
+      selected: document.querySelector(".wf-inspector-hero svg[data-wf-interactive]")?.dataset.wfId,
+    })`);
+    assert.deepEqual(comparison, { pinned: nextBloomId, selected: "blocks/bright-eyed" });
+    await featureSession.evalJson(`document.querySelector("button.wf-inspector-compare-label").click()`);
+    await featureSession.waitFor(`document.querySelectorAll(".wf-inspector-hero").length === 1`, "remove the comparison pin");
+    await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
+    await featureSession.waitFor(`!document.querySelector(".wf-inspector-panel")`, "close the second inspector");
+    await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
+    await featureSession.waitFor(`document.querySelector(".wf-inspector-title")?.textContent === "Chuckle"`, "reopen Bloom");
+
+    // A horizontal gesture over the preview should browse without dismissing the drawer.
+    const mobileSession = featureSession.sessionId;
+    await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+    }, mobileSession);
+    await browser.cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true }, mobileSession);
+    await featureSession.waitFor(`Boolean(document.querySelector('.wf-inspector-panel[data-drawer="true"]'))`, "mobile drawer");
+    const swipeY = await featureSession.evalJson(`(async () => {
+      const panel = document.querySelector(".wf-inspector-panel");
+      await Promise.all(panel.getAnimations().map((a) => a.finished));
+      const rect = panel.querySelector(".wf-inspector-hero-wrap").getBoundingClientRect();
+      return Math.round(rect.top + rect.height / 2);
+    })()`);
+    for (const x of [300, 245, 180, 100, null]) {
+      await browser.cdp.send("Input.dispatchTouchEvent", {
+        type: x === 300 ? "touchStart" : x === null ? "touchEnd" : "touchMove",
+        touchPoints: x === null ? [] : [{ x, y: swipeY }],
+      }, mobileSession);
+    }
+    await featureSession.waitFor(
+      `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === "${nextBloomId}"`,
+      "mobile swipe to advance to the same neighbor"
+    );
 
     // Close inspector with Escape
     await browser.cdp.send(

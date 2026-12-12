@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { GROUP_MEMBER_STYLES } from "../engine.js";
+import { GROUP_MEMBER_STYLES, groupAvatarOverrides } from "../engine.js";
 import type { CompiledAvatar } from "../generated/types.js";
 import type { createAvatarComponent } from "./avatar-renderer.js";
 import { useWinkfoldConfig } from "./config.js";
@@ -114,7 +114,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
   displayName = "AvatarGroup"
 ) {
   function AvatarGroup({
-    names, max = 5, size = 36, overlap, variant, colors, shape = "circle",
+    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, shape = "circle",
     motion = "hover", background, embedStyles, nonce, interactive = false,
     onMemberClick, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
     className, style, ...rest
@@ -134,6 +134,10 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
       () => names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry)),
       [names, max]
     );
+    const overrides = useMemo(
+      () => avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors) : undefined,
+      [avoidDuplicates, visible, variant, colors]
+    );
     const visibleKeys = useMemo(
       () => buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`),
       [visible]
@@ -144,7 +148,6 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
       () => buildGroupLayout(shape, size, ringWidth, ringColor, style),
       [shape, size, ringWidth, ringColor, style]
     );
-    void pool;
 
     return (
       <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
@@ -159,7 +162,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
             <AvatarComp
               name={item.name}
               variant={item.variant ?? variant}
-              avatar={item.avatar}
+              avatar={overrides?.[index] ?? item.avatar}
               colors={item.colors ?? colors}
               size={size}
               shape={shape}

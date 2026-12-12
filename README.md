@@ -234,6 +234,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `title`, `src`, `alt`). |
 | `max` | `number` | `5` | Maximum visible avatars before collapsing the rest into a `+N` badge. |
 | `size` | `number` | `36` | Diameter of each avatar in pixels. |
+| `avoidDuplicates` | `boolean` | `false` | Try other faces in the same variant when visible members share a face and color. Pinned IDs and photos stay fixed. Results depend on visible order and may repeat when choices run out. |
 | `overlap` | `number` | `20%` of `size` | Negative overlap spacing in pixels. |
 | `shape` | `AvatarShape` | `"circle"` | Shared framing shape for the stack. |
 | `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
