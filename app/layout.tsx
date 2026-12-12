@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import catalog from "@winkfold/avatars/catalog";
@@ -16,9 +16,10 @@ const inter = Inter({
   display: "optional",
 });
 
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["500", "600"],
+// Subset of Caveat 2.000 for the fixed GitHub hint. Regenerate if its copy changes.
+const caveat = localFont({
+  src: "./fonts/caveat-hint.woff2",
+  weight: "600",
   variable: "--font-hand",
   display: "swap",
 });

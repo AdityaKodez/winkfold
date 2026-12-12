@@ -416,6 +416,18 @@ try {
     assert.equal(new URL(urlBeforeNav).hash, "");
     assert.ok(!urlBeforeNav.includes(configuredName), "Name must not appear in Library URL");
 
+    // Typing and changing shapes should never warm unrelated checkout routes.
+    const startup = await session.evalJson(`(async () => {
+      await document.fonts.ready;
+      const resources = performance.getEntriesByType("resource");
+      return {
+        fontBytes: resources.filter((r) => r.name.endsWith(".woff2")).reduce((sum, r) => sum + r.encodedBodySize, 0),
+        checkouts: resources.filter((r) => new URL(r.name).pathname.startsWith("/sponsor/checkout/")).length,
+      };
+    })()`);
+    assert.equal(startup.checkouts, 0, "Library should only prefetch checkouts on intent");
+    assert.ok(startup.fontBytes <= 100 * 1024, "Initial font transfer exceeded 100 KiB");
+
     // 3. Navigate to Docs in the same tab
     await session.evalJson(`(() => {
       const docsLink = document.querySelector("a.wf-nav-tab[href='/docs']");

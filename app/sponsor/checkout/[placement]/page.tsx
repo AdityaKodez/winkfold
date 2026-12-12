@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import IntentLink from "@/components/intent-link";
 import { notFound } from "next/navigation";
 import LinkArrow from "@/components/link-arrow";
 import SponsorGardenFooter from "@/components/sponsor-garden-footer";
@@ -28,9 +28,9 @@ export default async function SponsorCheckoutPage({
 
   return (
     <main className="wf-docs wf-checkout">
-      <Link href="/sponsor" className="wf-checkout-back">
+      <IntentLink href="/sponsor" className="wf-checkout-back">
         <LinkArrow direction="left" /> Sponsor
-      </Link>
+      </IntentLink>
       <header className="wf-checkout-header">
         <div className="wf-checkout-heading">
           <h1>
