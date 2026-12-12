@@ -85,20 +85,20 @@ html.dark .wf-nav {
   justify-self: start; display: inline-flex; align-items: center; min-width: 0; gap: 10px; pointer-events: auto;
 }
 .wf-nav-brand {
-  display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 5px 4px; margin-left: -4px;
+  display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 5px 4px; margin-left: -4px;
   border-radius: 9px; color: var(--ink); text-decoration: none;
   transition: opacity 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 .wf-nav-brand:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-nav-brand:focus-visible { outline-offset: 2px; }
-.wf-nav-logo { display: block; width: 23px; height: 23px; flex: none; overflow: visible; }
+.wf-nav-logo { display: block; width: 27px; height: 27px; flex: none; overflow: visible; }
 .wf-nav-wordmark {
   font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1;
   color: currentColor; transform: translateY(-0.5px);
 }
 .wf-nav-mark { transform-origin: 20px 21px; transition: transform 200ms var(--ease-spring-soft); }
-.wf-nav-mark-wink { transform-origin: 28px 19px; transition: transform 160ms var(--ease-out); }
+.wf-nav-mark-wink { transform-box: fill-box; transform-origin: center; transition: transform 160ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-brand:hover .wf-nav-mark { transform: translateY(-0.6px) rotate(-5.5deg) scale(1.04); }
   .wf-nav-brand:hover .wf-nav-mark-wink { transform: scaleX(1.06) scaleY(0.84); }
@@ -401,7 +401,7 @@ html.dark .wf-nav {
   }
   .wf-nav-brand-area, .wf-nav-links, .wf-nav-actions { flex-shrink: 0; }
   .wf-nav-brand-area { gap: 8px; }
-  .wf-nav-logo { width: 21px; height: 21px; }
+  .wf-nav-logo { width: 25px; height: 25px; }
   .wf-nav-wordmark { font-size: 1.125rem; }
   .wf-nav-links { gap: 2px; }
   .wf-nav-tab { height: 32px; padding: 0 11px; border-radius: 9px; font-size: 0.84375rem; }
@@ -423,7 +423,6 @@ html.dark .wf-nav {
   .wf-nav-links { display: none; }
   .wf-nav-menu-toggle { display: inline-grid; }
   .wf-nav-mobile-panel { display: block; }
-  .wf-nav-logo { width: 22px; height: 22px; }
   .wf-nav-wordmark { font-size: 1.125rem; }
   .wf-nav-github { height: 34px; padding: 0 10.5px 1px 9.5px; }
   .wf-nav-theme, .wf-nav-menu-toggle { width: 34px; height: 34px; border-radius: 10px; }
@@ -455,7 +454,6 @@ html.dark .wf-nav {
     inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
     width: min(140px, calc(100% - 24px));
   }
-  .wf-nav-logo { width: 23px; height: 23px; }
   .wf-nav-wordmark { display: none; }
   .wf-nav-github { height: 30px; padding: 0 8px 1px 7.5px; }
   .wf-nav-github-sep { display: none; }

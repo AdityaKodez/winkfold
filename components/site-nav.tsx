@@ -352,13 +352,16 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">
           <Link href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" className="wf-nav-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1.4 42 42" aria-hidden="true" className="wf-nav-logo">
               <g className="wf-nav-mark">
-                <path d="M3.8 10.4Q3.9 8.9 5.4 8.3L19.6 2.7Q21.1 2.1 22.7 2.7L36.3 7.8Q37.6 8.3 37.4 10L35.5 31.6Q35.3 33.8 33.2 33L19.4 28.5L5 35.3Q1.7 36.8 2 33.3Z" fill="#ffd46b" />
-                <path d="M21.5 2.5L36.3 7.8Q37.6 8.3 37.4 10L35.5 31.6Q35.3 33.8 33.2 33L19.4 28.5Z" fill="#ffac48" />
-                <path d="M3.8 10.4Q3.9 8.9 5.4 8.3L19.6 2.7Q21.1 2.1 22.7 2.7L36.3 7.8Q37.6 8.3 37.4 10L35.5 31.6Q35.3 33.8 33.2 33L19.4 28.5L5 35.3Q1.7 36.8 2 33.3ZM21.4 3.3L19.4 28.5" fill="none" stroke="#252324" strokeWidth="2.5" strokeLinejoin="round" />
-                <g transform="rotate(8 11.4 18.9)"><ellipse cx="11.4" cy="18.9" rx="2.6" ry="4.3" fill="#252324" /></g>
-                <path className="wf-nav-mark-wink" d="M32.4 14.8Q33.2 15.6 32.3 16.5L28 19.2L31.7 20.8Q32.7 21.3 32.2 22.3Q31.9 22.9 30.9 22.8L24.7 21.2Q23.5 20.9 23.6 19.6Q23.7 18.7 24.5 18.1L30.9 14.6Q31.8 14.2 32.4 14.8Z" fill="#252324" />
+                <g transform="rotate(-6 20 20)" strokeWidth="3.1" strokeLinejoin="round" strokeLinecap="round">
+                  <path d="M2 14C-.2 4.4 9.8 .9 13.1 9.1L14.1 13.1 15.3 8.3C17.1 1.4 24.5 1.9 25.5 8.8L26.1 12.8 27.9 7.5C30.1 1 39.8 3 38.1 12.6L34.8 28C32.8 37.5 23.3 38.3 19.7 30.5 15.5 38.7 6.8 37.3 5.2 28.7Z" fill="#ffcf42" stroke="#ffcf42" />
+                  <g transform="translate(13 18.6)">
+                    <ellipse rx="2.08" ry="3.5" fill="#252324" />
+                    <path className="wf-nav-mark-wink" d="M16.8 -2.9 11.2 .35 16.5 2.35" fill="none" stroke="#252324" />
+                    <path d="M3.2 5.1C4.8 7.8 8.8 7.8 10.8 4.9" fill="none" stroke="#252324" />
+                  </g>
+                </g>
               </g>
             </svg>
             <span className="wf-nav-wordmark" aria-hidden="true">winkfold</span>
