@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes, type SVGProps } from "react";
 import type { AvatarId, AvatarMotion, AvatarShape, AvatarVariant, CompiledAvatar } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
-import { buildAvatarSvg, escapeXml, resolveShape, type AvatarBaseOptions } from "../engine.js";
+import { groupAvatarOverrides, buildAvatarSvg, escapeXml, resolveShape, type AvatarBaseOptions } from "../engine.js";
 import { BASE_AVATAR_STYLE, buildAvatarImageProps, buildGroupLayout, buildStableKeys } from "./shared.js";
 
 export interface StaticAvatarProps
@@ -26,6 +26,8 @@ export interface StaticAvatarGroupItem {
 
 export interface StaticAvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   names: readonly (string | StaticAvatarGroupItem)[];
+  /** Try a different face for matching visible avatars. Defaults to false. */
+  avoidDuplicates?: boolean;
   max?: number;
   size?: number;
   overlap?: number;
@@ -103,15 +105,17 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
 }
 
 export function createStaticAvatarGroupComponent(
+  pool: readonly CompiledAvatar[],
   AvatarComp: ReturnType<typeof createStaticAvatarComponent>,
   displayName = "AvatarGroup"
 ) {
   function StaticAvatarGroup({
-    names, max = 5, size = 36, overlap, variant, colors, shape = "circle",
+    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, shape = "circle",
     motion = "hover", background, embedStyles = true, nonce, ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2, className, style, ...rest
   }: StaticAvatarGroupProps) {
     const visible = names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry));
+    const overrides = avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors) : undefined;
     const visibleKeys = buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`);
     const overflow = Math.max(0, names.length - visible.length);
     const overlapPx = overlap ?? Math.round(size * 0.2);
@@ -124,7 +128,7 @@ export function createStaticAvatarGroupComponent(
             <AvatarComp
               name={item.name}
               variant={item.variant ?? variant}
-              avatar={item.avatar}
+              avatar={overrides?.[index] ?? item.avatar}
               colors={item.colors ?? colors}
               size={size}
               shape={shape}

@@ -213,6 +213,50 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
   return index;
 }
 
+/** Reserve natural matches before allocating alternatives, so a collision
+ * cannot displace an unrelated member later in the visible group. */
+export function groupAvatarOverrides(
+  pool: readonly CompiledAvatar[],
+  members: readonly (Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors"> & { src?: string | null })[],
+  variant?: AvatarVariant,
+  colors?: AvatarBaseOptions["colors"]
+) {
+  const used = new Set<string>();
+  const key = ({ id, color }: ResolvedAvatar) => `${id}:${color.toLowerCase()}`;
+  const matches = members.map((member) => {
+    if (member.src) return;
+    const options = { name: member.name, avatar: member.avatar, variant: member.variant ?? variant, colors: member.colors ?? colors };
+    const face = resolveFromPool(pool, options);
+    if (member.avatar) {
+      used.add(key(face));
+      return;
+    }
+    return { options, face };
+  });
+
+  const collisions = matches.map((match) => {
+    if (!match || used.has(key(match.face))) return match;
+    used.add(key(match.face));
+  });
+
+  return collisions.map((match) => {
+    if (!match) return;
+    const { options, face } = match;
+    const variants = getPoolIndex(pool).byVariant;
+    const choices = variants[options.variant ?? "all"] ?? variants.all;
+    const start = hashSeed(face.seed) % choices.length;
+    for (let offset = 1; offset < choices.length; offset++) {
+      const avatar = choices[(start + offset) % choices.length].id;
+      const candidate = key(resolveFromPool(pool, { ...options, avatar }));
+      if (!used.has(candidate)) {
+        used.add(candidate);
+        return avatar;
+      }
+    }
+    // Exhausted the pack. Leave the original assignment in place.
+  });
+}
+
 export function resolveFromPool(
   pool: readonly CompiledAvatar[],
   options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "shape" | "square" | "background"> = {}

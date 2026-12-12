@@ -61,6 +61,8 @@ export function UserBadge({ photoUrl }: { photoUrl?: string }) {
 }
 ```
 
+Use `<AvatarGroup names={users} avoidDuplicates />` to give matching visible faces and colors a deterministic alternative in the same variant. Photos and explicit avatar IDs stay fixed. Results depend on visible order and can repeat when choices run out. This also works on pack and server groups.
+
 ## Migrating from `boring-avatars`
 
 Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `profiles`, or `bloom`):

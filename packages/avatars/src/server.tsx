@@ -24,19 +24,19 @@ export type ServerPixelsAvatarProps = Omit<StaticAvatarProps, "variant" | "react
 type ServerAvatarComp = ReturnType<typeof createStaticAvatarComponent>;
 
 export const Avatar = createStaticAvatarComponent<ServerAvatarProps>(ALL_AVATARS, "ServerAvatar", PROFILES_REACTION_CSS);
-export const AvatarGroup = createStaticAvatarGroupComponent(Avatar, "ServerAvatarGroup");
+export const AvatarGroup = createStaticAvatarGroupComponent(ALL_AVATARS, Avatar, "ServerAvatarGroup");
 export const BlocksAvatar = createStaticAvatarComponent<ServerBlocksAvatarProps>(BLOCKS_AVATARS, "ServerBlocksAvatar");
-export const BlocksAvatarGroup = createStaticAvatarGroupComponent(BlocksAvatar as ServerAvatarComp, "ServerBlocksAvatarGroup");
+export const BlocksAvatarGroup = createStaticAvatarGroupComponent(BLOCKS_AVATARS, BlocksAvatar as ServerAvatarComp, "ServerBlocksAvatarGroup");
 export const DoodlesAvatar = createStaticAvatarComponent<ServerDoodlesAvatarProps>(DOODLES_AVATARS, "ServerDoodlesAvatar");
-export const DoodlesAvatarGroup = createStaticAvatarGroupComponent(DoodlesAvatar as ServerAvatarComp, "ServerDoodlesAvatarGroup");
+export const DoodlesAvatarGroup = createStaticAvatarGroupComponent(DOODLES_AVATARS, DoodlesAvatar as ServerAvatarComp, "ServerDoodlesAvatarGroup");
 export const ProfilesAvatar = createStaticAvatarComponent<ServerProfilesAvatarProps>(PROFILES_AVATARS, "ServerProfilesAvatar", PROFILES_REACTION_CSS);
-export const ProfilesAvatarGroup = createStaticAvatarGroupComponent(ProfilesAvatar as ServerAvatarComp, "ServerProfilesAvatarGroup");
+export const ProfilesAvatarGroup = createStaticAvatarGroupComponent(PROFILES_AVATARS, ProfilesAvatar as ServerAvatarComp, "ServerProfilesAvatarGroup");
 export const BloomAvatar = createStaticAvatarComponent<ServerBloomAvatarProps>(BLOOM_AVATARS, "ServerBloomAvatar");
-export const BloomAvatarGroup = createStaticAvatarGroupComponent(BloomAvatar as ServerAvatarComp, "ServerBloomAvatarGroup");
+export const BloomAvatarGroup = createStaticAvatarGroupComponent(BLOOM_AVATARS, BloomAvatar as ServerAvatarComp, "ServerBloomAvatarGroup");
 export const StampsAvatar = createStaticAvatarComponent<ServerStampsAvatarProps>(STAMPS_AVATARS, "ServerStampsAvatar");
-export const StampsAvatarGroup = createStaticAvatarGroupComponent(StampsAvatar as ServerAvatarComp, "ServerStampsAvatarGroup");
+export const StampsAvatarGroup = createStaticAvatarGroupComponent(STAMPS_AVATARS, StampsAvatar as ServerAvatarComp, "ServerStampsAvatarGroup");
 export const PixelsAvatar = createStaticAvatarComponent<ServerPixelsAvatarProps>(PIXELS_AVATARS, "ServerPixelsAvatar");
-export const PixelsAvatarGroup = createStaticAvatarGroupComponent(PixelsAvatar as ServerAvatarComp, "ServerPixelsAvatarGroup");
+export const PixelsAvatarGroup = createStaticAvatarGroupComponent(PIXELS_AVATARS, PixelsAvatar as ServerAvatarComp, "ServerPixelsAvatarGroup");
 export default Avatar;
 
 export {

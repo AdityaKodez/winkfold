@@ -343,6 +343,34 @@ for (const [label, Comp] of [
   assert.ok(html.includes("+1"), `Missing overflow badge for ${label} group`);
 }
 
+// Duplicate avoidance is local to visible members and identical across renderers.
+function groupIds(Component, names, options = {}) {
+  const html = renderToStaticMarkup(React.createElement(Component, {
+    names, embedStyles: false, ...options,
+  }));
+  assert.ok(!/avoidduplicates/i.test(html));
+  return [...html.matchAll(/data-wf-id="([^"]+)"/g)].map((match) => match[1]);
+}
+const pair = ["Ananya", "Tara"];
+const original = resolveAvatar({ name: pair[0], variant: "blocks" }).id;
+const distinctOptions = { colors: "ocean", avoidDuplicates: true };
+const distinct = groupIds(BlocksAvatarGroup, pair, distinctOptions);
+assert.equal(distinct[0], original);
+assert.notEqual(distinct[1], original);
+for (const Group of [BlocksAvatarGroup, ServerBlocksAvatarGroup, AvatarGroup, ServerAvatarGroup]) {
+  const options = { ...distinctOptions, variant: "blocks" };
+  assert.deepEqual(groupIds(Group, pair, { variant: "blocks" }), [original, original]);
+  assert.deepEqual(groupIds(Group, pair, options), distinct);
+  assert.deepEqual(groupIds(Group, [...pair, { name: "Hidden", avatar: original }], { ...options, max: 2 }), distinct);
+  assert.deepEqual(groupIds(Group, [pair[0], { name: pair[1], avatar: original }], options), distinct.slice().reverse());
+  assert.deepEqual(groupIds(Group, [{ name: "A", avatar: original }, { name: "B", avatar: original }], options), [original, original]);
+  assert.deepEqual(groupIds(Group, [{ name: pair[0], src: "/photo.png" }, pair[1]], options), [original]);
+  assert.deepEqual(groupIds(Group, [pair[0], { name: pair[1], colors: ["#ABCDEF"] }], options), [original, original]);
+}
+const exhausted = groupIds(BloomAvatarGroup, Array(9).fill("Ada"), { avoidDuplicates: true, max: 9 });
+assert.equal(new Set(exhausted).size, 8);
+assert.equal(exhausted[8], exhausted[0]);
+
 // 11b. Strict CSP: interactive *AvatarGroup respects embedStyles=false and forwards nonce
 for (const [label, Comp] of [
   ["all", AvatarGroup],
