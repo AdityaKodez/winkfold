@@ -92,6 +92,8 @@ html.dark .wf-hero {
   line-height: 1.035; text-shadow: 0 0 0.09em var(--paper);
 }
 .wf-headline-line { display: block; }
+.wf-nav[data-home="true"] .wf-nav-inner { --reveal-y: -6px; --reveal-blur: 4px; }
+.wf-nav[data-home="true"] .wf-nav-inner,
 .wf-reveal { animation: wf-blur-reveal var(--reveal-duration, 0.38s) var(--ease-out) backwards; }
 .wf-reveal-inline { display: inline-block; }
 @keyframes wf-blur-reveal {
@@ -290,6 +292,7 @@ html.dark .wf-hero {
   .wf-command-code { font-size: 0.6875rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wf-nav[data-home="true"] .wf-nav-inner,
   .wf-reveal { animation-name: wf-reveal-fade; animation-duration: 180ms; }
   .wf-inline-face, .wf-pill-content { transition: none; }
   .wf-library-link, .wf-command, .wf-copy-badge { transition: background-color 140ms var(--ease-out); }
