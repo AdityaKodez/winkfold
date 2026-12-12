@@ -9,8 +9,12 @@ let sharedStyleEl: HTMLStyleElement | null = null;
 const emptySubscribe = () => () => {};
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export function useIsHydrated(): boolean {
-  return useSyncExternalStore(emptySubscribe, () => true, () => false);
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
+// Only auto-deduplicated styles transition from inline SSR to the shared sheet.
+export function useStyleHydration(enabled: boolean): boolean {
+  return useSyncExternalStore(emptySubscribe, clientSnapshot, enabled ? serverSnapshot : clientSnapshot);
 }
 
 export function ensureAvatarStyleRule(key: string, css: string, nonce?: string): void {

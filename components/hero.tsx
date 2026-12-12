@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import IntentLink from "@/components/intent-link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
@@ -223,7 +223,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
           <BlurReveal delay={0.54} y={10} blur={8} className="wf-actions-wrap">
             <div ref={actionsImpactRef} className="wf-actions-impact">
               <nav ref={actionsRef} className="wf-actions" aria-label="Avatar package" data-hover={hoveredPill ?? undefined}>
-                <Link
+                <IntentLink
                   className="wf-library-link"
                   href="/docs"
                   data-collider-pill=""
@@ -239,7 +239,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                     </svg>
                     <span>Docs</span>
                   </span>
-                </Link>
+                </IntentLink>
 
                 <span className="wf-goo-bridge" aria-hidden="true">
                   <svg className="wf-goo-svg wf-goo-svg-h" viewBox="0 0 32 44" width="32" height="44">

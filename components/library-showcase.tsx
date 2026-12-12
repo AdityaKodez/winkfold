@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Avatar from "@winkfold/avatars";
 import { PALETTES, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
@@ -506,13 +506,13 @@ export default function LibraryShowcase({
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
             <span>animated &amp; still</span>
             <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
-            <Link href="/sponsor" className="wf-docs-link">Sponsor a pack</Link>
+            <IntentLink href="/sponsor" className="wf-docs-link">Sponsor a pack</IntentLink>
           </div>
         </div>
         <p className="wf-docs-summary">
           Browse every avatar across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. Download{" "}
           <a href={buildZipHref("all", shape, palette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
-          or jump to the <Link href="/docs" className="wf-docs-link">docs</Link>.
+          or jump to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>.
         </p>
         <div className="wf-docs-intro-sponsor">
           <SponsorSlot

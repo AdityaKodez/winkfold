@@ -35,7 +35,8 @@ const HOME_JSON_LD = {
   ],
 };
 
-const byId = new Map(catalog.map((face) => [face.id, face]));
+const faces = catalog.map(({ id, name, src, still, pack }) => ({ id, name, src, still, pack }));
+const byId = new Map(faces.map((face) => [face.id, face]));
 const face = (id: string) => {
   const asset = byId.get(id);
   if (!asset) throw new Error(`Unknown hero avatar: ${id}`);
@@ -59,7 +60,7 @@ const pieces = [
   "blocks/wink-swagger",
 ].map(face);
 
-const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"].map((pack) => catalog.filter((a) => a.pack === pack));
+const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"].map((pack) => faces.filter((a) => a.pack === pack));
 const mixed = Array.from({ length: Math.max(...packs.map((p) => p.length)) }, (_, i) =>
   packs.flatMap((p) => (p[i] ? [p[i]] : []))
 ).flat();

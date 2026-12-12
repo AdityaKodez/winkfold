@@ -7,7 +7,7 @@ import type { createAvatarComponent } from "./avatar-renderer.js";
 import { useWinkfoldConfig } from "./config.js";
 import { buildGroupLayout, buildStableKeys } from "./shared.js";
 import type { StaticAvatarGroupItem, StaticAvatarGroupProps } from "./static-avatar.js";
-import { useDeduplicatedAvatarStyle, useIsHydrated } from "./style-registry.js";
+import { useDeduplicatedAvatarStyle, useStyleHydration } from "./style-registry.js";
 
 export type AvatarGroupItem = StaticAvatarGroupItem;
 
@@ -122,7 +122,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
     const config = useWinkfoldConfig();
     const resolvedEmbedStyles = embedStyles ?? config.embedStyles ?? true;
     const resolvedNonce = nonce ?? config.nonce;
-    const hydrated = useIsHydrated();
+    const hydrated = useStyleHydration(resolvedEmbedStyles === true);
     useDeduplicatedAvatarStyle(
       interactive && resolvedEmbedStyles === true && hydrated,
       "wf-group-member",

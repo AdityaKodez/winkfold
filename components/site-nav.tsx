@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import IntentLink from "@/components/intent-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useTheme } from "next-themes";
@@ -351,7 +352,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
     <header ref={navRef} className="wf-nav" data-home={isHome ? "true" : undefined} data-menu-open={menuOpen ? "true" : undefined}>
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">
-          <Link href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
+          <IntentLink href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1.4 42 42" aria-hidden="true" className="wf-nav-logo">
               <g className="wf-nav-mark">
                 <g transform="rotate(-6 20 20)" strokeWidth="3.1" strokeLinejoin="round" strokeLinecap="round">
@@ -365,17 +366,17 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
               </g>
             </svg>
             <span className="wf-nav-wordmark" aria-hidden="true">winkfold</span>
-          </Link>
+          </IntentLink>
         </div>
 
         <nav className="wf-nav-links" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const active = activeHref === item.href;
             return (
-              <Link key={item.href} href={item.href} className="wf-nav-tab" data-label={item.label} data-active={active ? "true" : undefined} aria-current={active ? "page" : undefined}>
+              <IntentLink key={item.href} href={item.href} className="wf-nav-tab" data-label={item.label} data-active={active ? "true" : undefined} aria-current={active ? "page" : undefined}>
                 {active && <span ref={activePillRef} className="wf-nav-tab-active" aria-hidden="true" />}
                 <span className="wf-nav-tab-label">{item.label}</span>
-              </Link>
+              </IntentLink>
             );
           })}
         </nav>
@@ -414,6 +415,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
             return (
               <Link
                 key={item.href}
+                prefetch={menuOpen && !active ? null : false}
                 href={item.href}
                 className="wf-nav-mobile-link"
                 style={{ "--i": idx } as CSSProperties}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import IntentLink from "@/components/intent-link";
 import catalog from "@winkfold/avatars/catalog";
 import LinkArrow from "@/components/link-arrow";
 import SponsorGardenFooter from "@/components/sponsor-garden-footer";
@@ -88,7 +88,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         <div className="wf-sponsor-notice" role="status">
           <p>{checkoutNotice.message}</p>
           {checkoutNotice.actionHref && checkoutNotice.actionLabel && (
-            <Link href={checkoutNotice.actionHref} className="wf-docs-link wf-sponsor-action-label">{checkoutNotice.actionLabel} <LinkArrow direction="right" /></Link>
+            <IntentLink href={checkoutNotice.actionHref} className="wf-docs-link wf-sponsor-action-label">{checkoutNotice.actionLabel} <LinkArrow direction="right" /></IntentLink>
           )}
         </div>
       )}
@@ -110,8 +110,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </p>
           <ul className="wf-sponsor-perks">
             <li>Home hero, directly above the headline (mark &amp; brand name)</li>
-            <li>Top of the <Link href="/docs" className="wf-docs-link">docs</Link> and <Link href="/library" className="wf-docs-link">library</Link> pages (mark, brand name, and visible tagline)</li>
-            <li>Featured as the active Title Sponsor on <Link href="/sponsor" className="wf-docs-link">/sponsor</Link></li>
+            <li>Top of the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink> and <IntentLink href="/library" className="wf-docs-link">library</IntentLink> pages (mark, brand name, and visible tagline)</li>
+            <li>Featured as the active Title Sponsor on <IntentLink href="/sponsor" className="wf-docs-link">/sponsor</IntentLink></li>
           </ul>
           {activeTitle ? (
             <div className="wf-sponsor-active-title"><SponsorPill sponsor={activeTitle} label="Currently sponsored by" variant="banner" /></div>
@@ -120,7 +120,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           ) : titleState.status === "unknown" ? (
             <p className="wf-docs-lead">Title Sponsor availability couldn’t be verified right now. Refresh in a moment to check.</p>
           ) : (
-            <Link className="wf-sponsor-slot" href="/sponsor/checkout/title"><span className="wf-sponsor-action-label">Become the Title Sponsor <LinkArrow /></span></Link>
+            <IntentLink className="wf-sponsor-slot" href="/sponsor/checkout/title"><span className="wf-sponsor-action-label">Become the Title Sponsor <LinkArrow /></span></IntentLink>
           )}
         </section>
 
@@ -130,12 +130,12 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
           </div>
           <p className="wf-docs-lead">
-            Adopt one of the six avatar packs. All six packs appear together near the top of <Link href="/library" className="wf-docs-link">/library</Link>, plus inside their own pack section and in <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link>:
+            Adopt one of the six avatar packs. All six packs appear together near the top of <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus inside their own pack section and in <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink>:
           </p>
           <ul className="wf-sponsor-perks">
-            <li>In the six-pack preview grid at the top of <Link href="/library" className="wf-docs-link">/library</Link> (mark &amp; brand name)</li>
-            <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <Link href="/library" className="wf-docs-link">/library</Link>, plus beside its heading and ZIP download</li>
-            <li>Next to your pack in the <Link href="/docs#subpaths" className="wf-docs-link">/docs</Link> subpaths list (mark &amp; brand name)</li>
+            <li>In the six-pack preview grid at the top of <IntentLink href="/library" className="wf-docs-link">/library</IntentLink> (mark &amp; brand name)</li>
+            <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus beside its heading and ZIP download</li>
+            <li>Next to your pack in the <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink> subpaths list (mark &amp; brand name)</li>
           </ul>
           <ul className="wf-sponsor-slots">
             {PACK_SAMPLES.map((pack) => {
@@ -162,9 +162,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                   ) : state.status === "booked" || state.status === "unknown" ? (
                     <span className="wf-sponsor-slot wf-sponsor-slot-booked">{illustration}<small>{state.status === "booked" ? "Booked" : "Availability unavailable"}</small></span>
                   ) : (
-                    <Link className="wf-sponsor-slot" href={`/sponsor/checkout/${pack.id}`} aria-label={`Sponsor ${pack.label}`}>
+                    <IntentLink className="wf-sponsor-slot" href={`/sponsor/checkout/${pack.id}`} aria-label={`Sponsor ${pack.label}`}>
                       {illustration}<span className="wf-sponsor-slot-placeholder" aria-hidden="true">+ Sponsor {pack.label}</span>
-                    </Link>
+                    </IntentLink>
                   )}
                 </li>
               );

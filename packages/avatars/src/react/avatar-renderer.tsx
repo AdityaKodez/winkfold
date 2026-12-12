@@ -32,7 +32,7 @@ import {
 } from "../engine.js";
 import { useWinkfoldConfig } from "./config.js";
 import { BASE_AVATAR_STYLE, buildAvatarImageProps, resolveSvgA11yProps } from "./shared.js";
-import { useDeduplicatedAvatarStyle, useIsHydrated } from "./style-registry.js";
+import { useDeduplicatedAvatarStyle, useStyleHydration } from "./style-registry.js";
 
 export interface AvatarProps
   extends Omit<SVGProps<SVGSVGElement>, "name" | "color" | "children" | "title" | "width" | "height">,
@@ -188,7 +188,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const resolvedNonce = nonce ?? config.nonce;
 
     const reactId = useId();
-    const isHydrated = useIsHydrated();
+    const isHydrated = useStyleHydration(resolvedEmbedStyles === true);
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
 

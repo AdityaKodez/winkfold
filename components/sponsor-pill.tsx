@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import IntentLink from "@/components/intent-link";
 import { isSponsorActive, type Sponsor } from "@/lib/title-sponsor";
 import { ExternalArrow } from "./icons";
 import "./sponsor-pill.css";
@@ -85,8 +85,8 @@ export function SponsorSlot({
   return wrapBanner(
     variant,
     label || "Title sponsor",
-    <Link href={href} className={classes} title={hint ?? `${placeholder} — sponsor this spot`} aria-label={hint ?? `Sponsor this spot (${placeholder})`}>
+    <IntentLink href={href} className={classes} title={hint ?? `${placeholder} — sponsor this spot`} aria-label={hint ?? `Sponsor this spot (${placeholder})`}>
       <SponsorBadgeBody label={label} placeholder={placeholder} placeholderTagline={placeholderTagline} variant={variant} />
-    </Link>
+    </IntentLink>
   );
 }
