@@ -23,7 +23,7 @@ function choreography(docs: DOMRect, command: DOMRect) {
   const origin = stacked ? docs.left + docs.width / 2 : (docs.left + command.right) / 2;
   const start = docs.left - origin + 32;
   const edge = docs.right - origin - 16;
-  const gap = stacked ? docs.right - origin + 18 : (docs.right + command.left) / 2 - origin;
+  const gap = stacked ? docs.right - origin + 25 : (docs.right + command.left) / 2 - origin;
   const floor = command.top - docs.top;
   const drop = stacked ? floor : 11;
   const finish = command.right - origin - 22;
@@ -75,21 +75,28 @@ function choreography(docs: DOMRect, command: DOMRect) {
 
   // Miss a step, land on the seat, then push off with both hands.
   const trip = walk(1490, start, edge, 0);
-  key(trip + 105, edge + 5, -10, 15, [-18, -12], [17, -9], [-8, 16], [14, 14], "gasp");
-  key(trip + 200, edge + 11, -9, -8, [-20, -21], [20, -22], [-12, 14], [16, 7], "gasp");
-  const impact = trip + (stacked ? 530 : 365);
-  key((impact + trip + 200) / 2, (edge + 11 + gap) / 2, -8 + (drop + 8) / 4, -17,
-    [-21, -24], [21, -24], [-10, 11], [17, 2], "gasp");
+  key(trip + 115, edge + 6, -10, 15, [-18, -12], [17, -9], [-8, 16], [14, 14], "gasp");
+  key(trip + 250, edge + 10, -11, 10, [-18, -17], [19, -16], [-12, 16], [16, 7], "gasp");
+  // Clear the rounded Docs rim before dropping onto the lower mobile pill.
+  const takeoff = trip + (stacked ? 420 : 330);
+  const ledge = stacked ? gap - 13 : edge + 13;
+  const fallMs = stacked ? 335 : 205;
+  const impact = takeoff + fallMs;
+  for (let i = 0; i < 5; i++) {
+    const t = i / 5;
+    key(takeoff + fallMs * t, ledge + (gap - ledge) * t, -11 + (drop + 10) * t * t, -8 - 10 * t,
+      [-20, -21 + 15 * t ** 3], [20, -22 + 14 * t ** 3], [-11, 13 - 9 * t], [16 - 8 * t, 6 - 3 * t], "gasp");
+  }
   action = "fall";
   key(impact, gap, drop - 1, -10, [-18, -4], [18, -6], [-7, 4], [8, 3], "wince");
   key(impact + 85, gap, drop - 4, -8, [-17, -6], [17, -9], [-7, 5], [7, 2], "wince");
   key(impact + 190, gap, drop - 2, -6, [-16, -1], [16, -1], [-7, 5], [7, 5], "wince");
-  key(impact + 385, gap, drop - 2, -6, [-16, -1], [16, -1], [-7, 5], [7, 5], "blink");
-  key(impact + 510, gap, drop - 3, 10, [-15, 2], [15, 1], [-6, 6], [7, 6]);
+  key(impact + 430, gap, drop - 2, -6, [-16, -1], [16, -1], [-7, 5], [7, 5], "blink");
+  key(impact + 555, gap, drop - 3, 10, [-15, 2], [15, 1], [-6, 6], [7, 6]);
   action = "cross";
-  stand(impact + 700, gap, drop);
+  stand(impact + 770, gap, drop);
 
-  let resume = impact + 800;
+  let resume = impact + 920;
   let landing = gap;
   if (!stacked) {
     landing = gap + 29;
@@ -286,9 +293,8 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
 
     let frame = 0;
     let timer = 0;
-    // Let the hero's falling avatars settle before the first peek.
-    const start = performance.now() + 2300;
-    let seatedAt: number | undefined;
+    let elapsed = -240;
+    let seatedFor: number | undefined;
     let gaze = 0;
     const stop = () => {
       refresh.current = null;
@@ -299,20 +305,23 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
       stop();
       const keys = choreography(pills[0].getBoundingClientRect(), pills[1].getBoundingClientRect());
       const end = keys[keys.length - 1].at;
+      let previous = performance.now();
       let lastDraw = -Infinity;
       const paint = (now: number) => {
+        // Keep the trip and landing visible even after a delayed frame.
+        const delta = Math.min(50, Math.max(0, now - previous));
+        previous = now;
+        elapsed += delta;
         const sinceCopy = Math.max(0, now - reaction.current.copiedAt);
         const happy = sinceCopy < CHEER_MS;
-        if (now < start && !reducedMotion && seatedAt === undefined) {
-          if (happy) seatedAt = now;
-          else {
-            timer = window.setTimeout(() => paint(performance.now()), start - now);
-            return;
-          }
+        if (seatedFor !== undefined) seatedFor += delta;
+        else if (elapsed >= end || reducedMotion || (elapsed < 0 && happy)) seatedFor = 0;
+        else if (elapsed < 0) {
+          frame = requestAnimationFrame(paint);
+          return;
         }
-        if (now - start >= end) seatedAt ??= start + end;
-        if (reducedMotion || seatedAt === undefined || happy || now - lastDraw >= 1000 / 30) {
-          const time = seatedAt === undefined ? now - start : end + now - seatedAt;
+        if (reducedMotion || seatedFor === undefined || happy || now - lastDraw >= 1000 / 30) {
+          const time = seatedFor === undefined ? elapsed : end + seatedFor;
           const target = reaction.current.hovered && !happy ? 1 : 0;
           gaze += (target - gaze) * (reducedMotion ? 1 : 1 - Math.exp((lastDraw - now) / 75));
           draw(ctx, keys, reducedMotion ? end : time, gaze, sinceCopy, reducedMotion);

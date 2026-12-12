@@ -36,6 +36,8 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
   const [faceState, setFaceState] = useState<{ index: number; departing: Avatar | null; entrance: "initial" | "swap" | "pop" }>({ index: 0, departing: null, entrance: "initial" });
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [copiedAt, setCopiedAt] = useState(-Infinity);
+  const [entranceComplete, setEntranceComplete] = useState(false);
+  const finishEntrance = useCallback(() => setEntranceComplete(true), []);
   const handleCopied = useCallback(() => setCopiedAt(performance.now()), []);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceTagOpen, setFaceTagOpen] = useState(false);
@@ -265,13 +267,15 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
 
                 <InstallCommand packageName={packageName} onHoverChange={handleCommandHover} onCopied={handleCopied} />
               </nav>
-              <BridgeWalker actionsRef={actionsRef} reducedMotion={reducedMotion} hovered={hoveredPill === "command"} copiedAt={copiedAt} />
+              {(entranceComplete || reducedMotion) && (
+                <BridgeWalker actionsRef={actionsRef} reducedMotion={reducedMotion} hovered={hoveredPill === "command"} copiedAt={copiedAt} />
+              )}
             </div>
           </BlurReveal>
         </div>
       </div>
 
-      <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} entranceDelayMs={380} />
+      <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={finishEntrance} entranceDelayMs={380} />
     </main>
   );
 }

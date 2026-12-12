@@ -24,7 +24,7 @@
   --goo-edge-top-right: rgb(255 255 255 / 0.78);
   --goo-edge-bot-left: rgb(0 0 0 / 0.22);
   --goo-edge-bot-right: rgb(37 35 36 / 0.06);
-  --goo-shadow: drop-shadow(0 6px 16px rgb(37 35 36 / 0.08)) drop-shadow(0 1px 2px rgb(37 35 36 / 0.06));
+  --goo-shadow: drop-shadow(0 6px 10px rgb(37 35 36 / 0.12)) drop-shadow(0 1px 2px rgb(37 35 36 / 0.06));
   --copy-badge-bg: #e4dfd6;
   --copy-badge-hover: #dad4c9;
   --copy-badge-inset: rgb(255 255 255 / 0.55);
@@ -50,11 +50,11 @@ html.dark .wf-hero {
   --goo-left-inset-bot: rgb(24 23 25 / 0.14);
   --goo-right-base: #272528;
   --goo-right-hover: #302d31;
-  --goo-right-fg: #b8b1a7;
-  --goo-right-inset-top: rgb(255 255 255 / 0.08);
+  --goo-right-fg: #d0cbc3;
+  --goo-right-inset-top: rgb(255 255 255 / 0.22);
   --goo-right-inset-bot: rgb(0 0 0 / 0.36);
   --goo-edge-top-left: rgb(255 255 255 / 0.82);
-  --goo-edge-top-right: rgb(255 255 255 / 0.08);
+  --goo-edge-top-right: rgb(255 255 255 / 0.22);
   --goo-edge-bot-left: rgb(24 23 25 / 0.14);
   --goo-edge-bot-right: rgb(0 0 0 / 0.36);
   --goo-shadow: drop-shadow(0 8px 20px rgb(0 0 0 / 0.38)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
@@ -70,8 +70,7 @@ html.dark .wf-hero {
 .wf-dot-grid {
   position: absolute; inset: 0; background-image: radial-gradient(circle, var(--dot-grid-color) 1px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 50% 44% at 50% 38%, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.32) 56%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 50% 44% at 50% 38%, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.32) 56%, transparent 100%);
+  mask-image: radial-gradient(ellipse 65% 55% at 50% 40%, transparent 15%, rgb(0 0 0 / 0.65) 55%, transparent 100%);
 }
 .wf-desk-shelf { position: absolute; inset-inline: 0; bottom: 0; height: var(--hero-floor-gap); }
 .wf-desk-shelf::before {
@@ -89,7 +88,7 @@ html.dark .wf-hero {
 }
 .wf-headline {
   margin: 0; font-size: clamp(2.15rem, 5.4vw, 4.75rem); font-weight: 680; letter-spacing: -0.052em;
-  line-height: 1.035; text-shadow: 0 0 0.09em var(--paper);
+  line-height: 1.035;
 }
 .wf-headline-line { display: block; }
 .wf-nav[data-home="true"] .wf-nav-inner { --reveal-y: -6px; --reveal-blur: 4px; }
@@ -167,28 +166,13 @@ html.dark .wf-hero {
 .wf-face-tag-sep { width: 1px; height: 10px; background: var(--face-tag-sep); }
 .wf-face-tag-cta { color: var(--ink); font-weight: 600; }
 .wf-description {
-  position: relative; isolation: isolate;
-  margin: 15px 0 0; max-width: 100%; color: color-mix(in srgb, var(--muted-ink) 78%, var(--ink));
+  margin: 15px 0 0; max-width: 100%; color: color-mix(in srgb, var(--muted-ink) 68%, var(--ink));
   font-family: var(--font-sans);
   font-size: clamp(0.9375rem, 1.25vw, 1.03125rem); font-weight: 450; letter-spacing: -0.015em; line-height: 1.48;
-  text-wrap: balance; text-shadow: 0 0 2px var(--paper), 0 0 5px var(--paper);
-}
-.wf-description::before {
-  --mist: color-mix(in srgb, var(--paper) 96%, #8390a3);
-  --mist-core: color-mix(in srgb, var(--mist) 52%, transparent);
-  content: "";
-  position: absolute;
-  inset: -100% -24px;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 26% 39% at 17% 53%, var(--mist-core), transparent 100%),
-    radial-gradient(ellipse 33% 47% at 38% 40%, var(--mist-core), transparent 100%),
-    radial-gradient(ellipse 32% 42% at 61% 58%, var(--mist-core), transparent 100%),
-    radial-gradient(ellipse 29% 35% at 82% 46%, var(--mist-core), transparent 100%);
+  text-wrap: balance;
 }
 .wf-hero-sponsor { max-width: 100%; margin-bottom: 18px; }
-.wf-actions-wrap { max-width: 100%; margin-top: 48px; }
+.wf-actions-wrap { max-width: 100%; margin-top: 56px; }
 .wf-actions {
   --goo-left: var(--goo-left-base);
   --goo-right: var(--goo-right-base);
@@ -230,7 +214,33 @@ html.dark .wf-hero {
 .wf-install { position: relative; z-index: 1; max-width: 100%; min-width: 0; }
 .wf-command {
   max-width: 100%; padding: 5px 5px 5px 16px; background: var(--goo-right); color: var(--goo-right-fg);
-  cursor: pointer; box-shadow: inset 0 1px 0 var(--goo-right-inset-top), inset 0 -1px 0 var(--goo-right-inset-bot);
+  cursor: pointer;
+  background-image: linear-gradient(rgb(255 255 255 / 0.06), transparent 45%, rgb(0 0 0 / 0.055));
+  box-shadow: inset 0 1px 0 var(--goo-right-inset-top), inset 0 -1px 0 var(--goo-right-inset-bot);
+}
+.wf-library-link::after, .wf-command::after {
+  content: ""; position: absolute; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--glint-start) 26%, #fff 50%, var(--glint-end) 74%, transparent);
+  filter: drop-shadow(0 0 2px var(--glint-start)) drop-shadow(0 0 5px var(--glint-end));
+}
+.wf-library-link::after {
+  --glint-start: #ff642f; --glint-end: #ffbf18; --travel: 36%;
+  top: -1px; left: 27%; width: 46%;
+}
+.wf-command::after {
+  --glint-start: #9262ff; --glint-end: #177bff; --travel: 76%;
+  bottom: -1px; left: 32%; width: 36%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wf-library-link::after, .wf-command::after {
+    animation: wf-rim-glint 1.8s ease-in-out infinite alternate;
+  }
+  .wf-command::after { animation-duration: 2.4s; animation-delay: -1.2s; }
+}
+@keyframes wf-rim-glint {
+  from { opacity: 0.78; transform: translateX(calc(-1 * var(--travel))) scaleX(0.62); }
+  50% { opacity: 1; transform: translateX(0) scaleX(1); }
+  to { opacity: 0.78; transform: translateX(var(--travel)) scaleX(0.62); }
 }
 .wf-command-inner { gap: 10px; max-width: 100%; }
 .wf-command-code {
@@ -279,14 +289,14 @@ html.dark .wf-hero {
   .wf-hero-sponsor { margin-bottom: 12px; }
   .wf-headline { font-size: clamp(1.85rem, min(5.4vw, 9.5dvh), 3.75rem); }
   .wf-description { margin-top: 10px; }
-  .wf-actions-wrap { margin-top: 42px; }
+  .wf-actions-wrap { margin-top: 48px; }
 }
 @media (max-width: 650px) {
   .wf-center { margin-block-end: clamp(24px, 11dvh, 104px); }
   .wf-headline { font-size: clamp(1.65rem, min(8.4vw, 8.5dvh), 3rem); }
   .wf-face-tag { font-size: 0.6875rem; padding: 4px 9px; bottom: calc(100% + 10px); }
   .wf-description { margin-top: 14px; }
-  .wf-actions-wrap { margin-top: 44px; width: 100%; }
+  .wf-actions-wrap { margin-top: 52px; width: 100%; }
   .wf-hero-sponsor { margin-bottom: 14px; }
   .wf-actions-impact { width: 100%; }
   .wf-actions { flex-direction: column; min-width: 0; max-width: 100%; }

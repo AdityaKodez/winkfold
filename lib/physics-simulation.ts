@@ -19,9 +19,10 @@ type Prop = {
   offscreen: boolean;
   moving: boolean;
   animated: boolean;
+  drift?: number;
   impactAnimation?: Animation;
   spawned?: boolean;
-  mobileFill?: boolean;
+  fill?: boolean;
   exiting?: boolean;
   fadeTimer?: number;
   removeTimer?: number;
@@ -34,8 +35,16 @@ type DragBrush = {
 
 const STEP = 1000 / 60;
 const MOBILE_BP = 680;
-const MOBILE_VARIATIONS = [0.92, 1.08, 0.98, 0.88, 1.04, 0.96, 1.1, 0.94, 1.02, 0.9, 1.06, 0.97];
-const MOBILE_TILTS = [-13, 11, -9, 14, -7, 10, -12, 8, -14, 9, -10, 13];
+const FILL_VARIATIONS = [0.92, 1.08, 0.98, 0.88, 1.04, 0.96, 1.1, 0.94, 1.02, 0.9, 1.06, 0.97];
+const FILL_TILTS = [-13, 11, -9, 14, -7, 10, -12, 8, -14, 9, -10, 13];
+// Stagger the two sides independently. Positions run from the outer edge
+// to the headline, with heights measured in avatar diameters.
+const SIDE_DROPS = [
+  [0.64, 0], [0.05, 0.91], [0.92, 1.7], [0.38, 2.65], [0.78, 3.7],
+  [0.08, 4.08], [0.55, 5.3], [0.96, 6.42], [0.23, 7.05], [0.7, 8.5],
+  [0.16, 0.42], [0.94, 1.02], [0.55, 2.17], [0.02, 3.12], [0.85, 3.65],
+  [0.37, 4.73], [0.9, 5.88], [0.05, 6.34], [0.62, 7.68], [0.28, 9.05],
+];
 const ENTRANCES: readonly [number, number, number, number?][] = [
   [12, 0.08, 0.007, 0.5], [138, 0.05, -0.008], [264, 0.03, 0.006], [48, 0.06, -0.006],
   [176, 0.02, 0.007], [302, -0.03, -0.005], [86, 0.04, 0.006], [214, -0.02, -0.007],
@@ -67,6 +76,7 @@ export interface PhysicsSimulationOptions {
   pool?: PhysicsPiece[];
   launchRef?: { current: LaunchFace | null };
   colliderRef?: { current: HTMLElement | null };
+  onEntranceComplete: () => void;
   impactCallbackRef: { current: ((intensity: number) => void) | undefined };
   nextLaunchDirRef: { current: -1 | 1 };
   entranceDelayMs: number;
@@ -75,14 +85,14 @@ export interface PhysicsSimulationOptions {
 
 export function createPhysicsSimulation(
   Matter: typeof MatterNS,
-  { stage, pieces, pool, launchRef, colliderRef, impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime }: PhysicsSimulationOptions
+  { stage, pieces, pool, launchRef, colliderRef, onEntranceComplete, impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime }: PhysicsSimulationOptions
 ): () => void {
   const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector } = Matter;
   const avatarPool = pool?.length ? pool : pieces;
   const baseIds = new Set(pieces.map((p) => p.id));
   const extraPool = avatarPool.filter((i) => !baseIds.has(i.id));
-  const mobileFillSource = extraPool.length ? extraPool : avatarPool;
-  const baseElements = Array.from(stage.querySelectorAll<HTMLButtonElement>(".field-piece:not(.is-spawned):not(.is-mobile-fill)"));
+  const fillSource = extraPool.length ? extraPool : avatarPool;
+  const baseElements = Array.from(stage.querySelectorAll<HTMLButtonElement>(".field-piece:not(.is-spawned):not(.is-fill)"));
   const baseImgs = baseElements.map((el) => el.querySelector("img") as HTMLImageElement);
   const baseTilts = baseElements.map((el) => ((Number.parseFloat(getComputedStyle(el).getPropertyValue("--tilt")) || 0) * Math.PI) / 180);
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -110,6 +120,7 @@ export function createPhysicsSimulation(
   let stageRect = stage.getBoundingClientRect();
   let frame = 0, last = 0, remainder = 0, lastImpactAt = 0, activeSquashes = 0, generation = 0, animatedCount = 0;
   let mobileBatchScheduled = false, arranged = false;
+  let entering = true, actionsBottom = 0, headlineBottom = 0;
 
   const upgradeQueue: Prop[] = [];
   let upgradeHead = 0;
@@ -214,10 +225,19 @@ export function createPhysicsSimulation(
 
   const draw = (force = false) => {
     let anyAwake = false;
+    let entranceClear = true;
     for (let i = 0; i < props.length; i++) {
       const prop = props[i];
       const sleeping = prop.body.isSleeping;
       if (!sleeping) anyAwake = true;
+      if (entering && !prop.spawned && !sleeping && drag?.prop !== prop && prop.body.bounds.min.y < actionsBottom) {
+        entranceClear = false;
+      }
+      if (prop.element.style.visibility === "hidden") {
+        if (!sleeping && prop.body.position.y < actionsBottom + prop.radius * 1.4) continue;
+        prop.element.style.visibility = "";
+        if (!motion.matches) prop.img.animate([{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { duration: 140, easing: "ease-out" });
+      }
       const shouldMove = !sleeping || drag?.prop === prop;
       const transitioned = shouldMove !== prop.moving;
       if (transitioned) {
@@ -231,8 +251,29 @@ export function createPhysicsSimulation(
       if (sleeping && !shouldMove && !force && !transitioned) continue;
       syncTransform(prop, force);
     }
+    if (entering && entranceClear) {
+      entering = false;
+      onEntranceComplete();
+    }
     if (!anyAwake && isMobile && !mobileBatchScheduled && !motion.matches) scheduleMobileAnimations();
     return anyAwake;
+  };
+
+  const guideOpeningDrop = () => {
+    for (const prop of props) {
+      if (prop.drift === undefined) continue;
+      const { body } = prop;
+      const progress = (body.position.y - headlineBottom) / Math.max(1, actionsBottom - headlineBottom);
+      if (drag?.prop === prop || body.velocity.y < 0 || body.bounds.max.y >= floor) {
+        prop.drift = undefined;
+      } else if (progress > 0 || body.velocity.y > 18) {
+        // Limit the speed of the later drops and curve past the headline.
+        const t = clamp(progress, 0, 1);
+        const x = t ? prop.drift * t * t * (3 - 2 * t) : body.velocity.x;
+        Body.setVelocity(body, { x, y: Math.min(18, body.velocity.y) });
+        if (t === 1) prop.drift = undefined;
+      }
+    }
   };
 
   const tick = (now: number) => {
@@ -241,6 +282,7 @@ export function createPhysicsSimulation(
     last = now;
     let substeps = 0;
     while (remainder + 0.6 >= STEP && substeps < 2) {
+      if (entering && !isMobile) guideOpeningDrop();
       Engine.update(engine, STEP);
       remainder = Math.max(0, remainder - STEP);
       substeps++;
@@ -302,7 +344,7 @@ export function createPhysicsSimulation(
     for (let i = 0; i < props.length; i++) {
       const p = props[i];
       p.impactAnimation?.cancel();
-      if (p.spawned || p.mobileFill) { clearPropTimers(p); p.element.remove(); }
+      if (p.spawned || p.fill) { clearPropTimers(p); p.element.remove(); }
     }
   };
 
@@ -346,7 +388,7 @@ export function createPhysicsSimulation(
     return chosen;
   };
 
-  const createDynamicEl = (piece: PhysicsPiece, size: number, kind: "spawned" | "mobile-fill", animated = false) => {
+  const createDynamicEl = (piece: PhysicsPiece, size: number, kind: "spawned" | "fill", animated = false) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `field-piece is-${kind}`;
@@ -425,6 +467,7 @@ export function createPhysicsSimulation(
 
   const buildHeroColliders = (bounds: DOMRect): MatterNS.Body[] => {
     const target = colliderRef?.current;
+    actionsBottom = target ? target.getBoundingClientRect().bottom - bounds.top : height / 2;
     if (!target || !width || !height || width <= MOBILE_BP) return [];
     const els = getComputedStyle(target).flexDirection === "column"
       ? Array.from(target.querySelectorAll<HTMLElement>("[data-collider-pill]"))
@@ -536,19 +579,25 @@ export function createPhysicsSimulation(
     const avgSize = metrics.length ? metrics.reduce((s, m) => s + m.width, 0) / metrics.length : 44;
 
     let extraCount = 0;
-    if (isMobile && avgSize > 0 && mobileFillSource.length) {
+    if (avgSize > 0 && fillSource.length) {
       const tr = colliderRef?.current?.getBoundingClientRect();
       const bottomSpace = Math.max(0, floor - (tr && tr.height > 0 ? tr.bottom - stageRect.top : height * 0.56));
       const targetDepth = Math.max(0, bottomSpace - clamp(bottomSpace * 0.24, 48, 72));
-      extraCount = clamp(Math.round((Math.max(120, width - sideGap * 2) * targetDepth) / (avgSize * avgSize * 0.98)) - baseElements.length, 0, 36);
+      extraCount = clamp(Math.round((Math.max(120, width - sideGap * 2) * targetDepth) / (avgSize * avgSize * 0.98)) - baseElements.length, 0, isMobile ? 36 : 16);
     }
 
     heroColliders = buildHeroColliders(stageRect);
     const usableW = Math.max(120, width - sideGap * 2);
+    // Keep whole faces in the gutters, including their rotated corners.
+    const headline = stage.parentElement?.querySelector(".wf-headline")?.getBoundingClientRect();
+    headlineBottom = headline ? headline.bottom - stageRect.top : actionsBottom;
+    const gutter = (usableW - Math.max(headline?.width ?? width, colliderRef?.current?.offsetWidth ?? 0)) / 2 - 20;
+    const spacing = Math.max(avgSize, ...metrics.map(m => m.width)) * 1.1;
+    const dropAtSides = !isMobile && gutter >= spacing;
     const fillCols = clamp(Math.floor((usableW - avgSize * 0.6) / (avgSize * 1.24)) + 1, 4, 7);
     const fillRowStep = Math.max(82, avgSize * 1.9);
     const fillStart = 340 + avgSize * 1.85;
-    const wallPad = Math.max(740, (extraCount ? fillStart + Math.floor((extraCount - 1) / fillCols) * fillRowStep + 40 : 340) + 320);
+    const wallPad = Math.max(740, spacing * 21, (extraCount ? fillStart + Math.floor((extraCount - 1) / fillCols) * fillRowStep + 40 : 340) + 320);
     const wallY = height / 2 - (wallPad - 140) / 2;
     const border = { isStatic: true, friction: 0.5, restitution: 0.55 };
     const walls = [
@@ -566,7 +615,7 @@ export function createPhysicsSimulation(
       const isBlock = element.dataset.shape === "block";
       const body = createBody(isBlock, x, y, size, drop && isBlock ? tilt * (tiltScale ?? 0.12) : tilt, 0.55, 0.43, 0.98, 7, 2.65);
       if (drop) {
-        Body.setVelocity(body, { x: drift * Math.min(1, width / 720), y: 1.75 });
+        Body.setVelocity(body, { x: drift * (dropAtSides ? 6 : Math.min(1, width / 720)), y: 1.75 });
         Body.setAngularVelocity(body, spin * (isBlock ? 0.12 : 0.63));
       } else if (!isMobile) {
         Body.setPosition(body, { x, y: floor - (body.bounds.max.y - body.position.y) });
@@ -583,13 +632,13 @@ export function createPhysicsSimulation(
     if (extraCount > 0) {
       const frag = document.createDocumentFragment();
       for (let k = 0; k < extraCount; k++) {
-        const piece = mobileFillSource[k % mobileFillSource.length];
-        const size = Math.round(avgSize * MOBILE_VARIATIONS[k % MOBILE_VARIATIONS.length]);
+        const piece = fillSource[k % fillSource.length];
+        const size = Math.round(avgSize * FILL_VARIATIONS[k % FILL_VARIATIONS.length]);
         const r = size / 2;
-        const { button: element, img } = createDynamicEl(piece, size, "mobile-fill", false);
+        const { button: element, img } = createDynamicEl(piece, size, "fill", false);
         frag.append(element);
         const isBlock = piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/");
-        const tilt = (MOBILE_TILTS[k % MOBILE_TILTS.length] * Math.PI) / 180;
+        const tilt = (FILL_TILTS[k % FILL_TILTS.length] * Math.PI) / 180;
         const row = Math.floor(k / fillCols), col = k % fillCols;
         const colCount = Math.min(fillCols, extraCount - row * fillCols);
         const baseT = colCount <= 1 ? 0.5 : col / (colCount - 1);
@@ -602,13 +651,30 @@ export function createPhysicsSimulation(
           Body.setVelocity(body, { x: ((width / 2 - x) / width) * 0.14, y: 1.75 });
           Body.setAngularVelocity(body, (k % 2 ? -1 : 1) * 0.0065 * (isBlock ? 0.12 : 0.63));
         }
-        fillProps.push(registerProp({ piece, element, img, body, offsetX: r, offsetY: r, radius: r, offscreen: drop, moving: false, animated: false, mobileFill: true }));
+        fillProps.push(registerProp({ piece, element, img, body, offsetX: r, offsetY: r, radius: r, offscreen: drop, moving: false, animated: false, fill: true }));
       }
       stage.append(frag);
     }
 
     props = [...baseProps, ...fillProps];
-    if (!drop && isMobile) {
+    if (drop && dropAtSides) {
+      // Alternate the sides of the second wave so it doesn't mirror the first.
+      props.forEach((prop, i) => {
+        const extra = i - baseProps.length;
+        const index = extra < 0 ? i : Math.floor(extra / 2) + (extra % 2) * 10;
+        const [position, delay] = SIDE_DROPS[index];
+        const fromLeft = extra < 0 ? index < 10 : extra % 2 === 1;
+        const distance = sideGap + spacing / 2 + position * (gutter - spacing);
+        Body.setPosition(prop.body, {
+          x: fromLeft ? distance : width - distance,
+          y: -spacing * (0.7 + delay + (extra < 0 ? 0 : 9.8)),
+        });
+        prop.drift = (fromLeft ? 1 : -1) * position * clamp(width / 150, 5, 13);
+      });
+    }
+    for (const prop of props) prop.element.style.visibility = drop && !dropAtSides ? "hidden" : "";
+
+    if (!drop && (isMobile || extraCount > 0)) {
       const stepX = Math.max(32, avgSize * 0.96);
       const perRow = Math.max(4, Math.floor(usableW / stepX));
       const stepY = Math.max(28, avgSize * 0.86);

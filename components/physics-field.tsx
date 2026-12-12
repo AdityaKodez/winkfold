@@ -7,13 +7,14 @@ import "./physics-field.css";
 export type { LaunchFace };
 
 const PhysicsField = memo(function PhysicsField({
-  pieces, pool, launchRef, colliderRef, onColliderImpact, entranceDelayMs = 380,
+  pieces, pool, launchRef, colliderRef, onColliderImpact, onEntranceComplete, entranceDelayMs = 380,
 }: {
   pieces: PhysicsPiece[];
   pool?: PhysicsPiece[];
   launchRef?: { current: LaunchFace | null };
   colliderRef?: { current: HTMLElement | null };
   onColliderImpact?: (intensity: number) => void;
+  onEntranceComplete: () => void;
   entranceDelayMs?: number;
 }) {
   const field = useRef<HTMLDivElement>(null);
@@ -33,14 +34,19 @@ const PhysicsField = memo(function PhysicsField({
       .then(({ default: Matter }) => {
         if (disposed) return;
         teardown = createPhysicsSimulation(Matter, {
-          stage, pieces, pool, launchRef, colliderRef,
+          stage, pieces, pool, launchRef, colliderRef, onEntranceComplete,
           impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
         });
       })
-      .catch(() => { if (!disposed) stage.dataset.ready = ""; });
+      .catch((error) => {
+        if (disposed) return;
+        console.error("Unable to start avatar physics", error);
+        stage.dataset.ready = "";
+        onEntranceComplete();
+      });
 
     return () => { disposed = true; teardown?.(); };
-  }, [pieces, pool, launchRef, colliderRef, entranceDelayMs]);
+  }, [pieces, pool, launchRef, colliderRef, onEntranceComplete, entranceDelayMs]);
 
   return (
     <div className="physics-field" ref={field} role="group" aria-label="Draggable avatars">
