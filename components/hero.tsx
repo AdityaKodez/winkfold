@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
+import BridgeWalker from "./bridge-walker";
 import InstallCommand from "./install-command";
 import PhysicsField, { type LaunchFace } from "./physics-field";
 import { SponsorSlot } from "./sponsor-pill";
@@ -34,6 +35,8 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
 
   const [faceState, setFaceState] = useState<{ index: number; departing: Avatar | null; entrance: "initial" | "swap" | "pop" }>({ index: 0, departing: null, entrance: "initial" });
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
+  const [copiedAt, setCopiedAt] = useState(-Infinity);
+  const handleCopied = useCallback(() => setCopiedAt(performance.now()), []);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceTagOpen, setFaceTagOpen] = useState(false);
   const [faceTagMounted, setFaceTagMounted] = useState(false);
@@ -260,8 +263,9 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                   </svg>
                 </span>
 
-                <InstallCommand packageName={packageName} onHoverChange={handleCommandHover} />
+                <InstallCommand packageName={packageName} onHoverChange={handleCommandHover} onCopied={handleCopied} />
               </nav>
+              <BridgeWalker actionsRef={actionsRef} reducedMotion={reducedMotion} hovered={hoveredPill === "command"} copiedAt={copiedAt} />
             </div>
           </BlurReveal>
         </div>

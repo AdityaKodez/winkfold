@@ -5,7 +5,11 @@ import { copyText } from "@/lib/clipboard";
 import { triggerGitHubStarNudge } from "@/lib/github";
 import { CopyIcon } from "./icons";
 
-export default memo(function InstallCommand({ packageName, onHoverChange }: { packageName: string; onHoverChange?: (hovering: boolean) => void }) {
+export default memo(function InstallCommand({ packageName, onHoverChange, onCopied }: {
+  packageName: string;
+  onHoverChange?: (hovering: boolean) => void;
+  onCopied?: () => void;
+}) {
   const command = `npm i ${packageName}`;
   const code = useRef<HTMLElement>(null);
   const reset = useRef<number | undefined>(undefined);
@@ -20,7 +24,10 @@ export default memo(function InstallCommand({ packageName, onHoverChange }: { pa
     try { await copyText(command); result = "copied"; } catch {}
     if (id !== attempt.current) return;
     if (result === "error" && code.current) window.getSelection()?.selectAllChildren(code.current);
-    if (result === "copied") triggerGitHubStarNudge();
+    if (result === "copied") {
+      onCopied?.();
+      triggerGitHubStarNudge();
+    }
     setStatus(result);
     window.clearTimeout(reset.current);
     reset.current = window.setTimeout(() => setStatus("idle"), result === "copied" ? 1600 : 4000);

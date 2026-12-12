@@ -188,7 +188,7 @@ html.dark .wf-hero {
     radial-gradient(ellipse 29% 35% at 82% 46%, var(--mist-core), transparent 100%);
 }
 .wf-hero-sponsor { max-width: 100%; margin-bottom: 18px; }
-.wf-actions-wrap { max-width: 100%; margin-top: 24px; }
+.wf-actions-wrap { max-width: 100%; margin-top: 48px; }
 .wf-actions {
   --goo-left: var(--goo-left-base);
   --goo-right: var(--goo-right-base);
@@ -266,7 +266,11 @@ html.dark .wf-hero {
   opacity: 1; transform: translateY(0) scale(1);
   transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
-.wf-actions-impact { display: inline-flex; justify-content: center; max-width: 100%; will-change: transform; }
+.wf-actions-impact { position: relative; display: inline-flex; justify-content: center; max-width: 100%; will-change: transform; }
+.wf-bridge-walker {
+  position: absolute; top: 0; left: 50%; width: 64px; height: 88px;
+  margin: -64px 0 0 -32px; pointer-events: none;
+}
 @media (hover: hover) and (pointer: fine) { .wf-command:hover .wf-copy-badge { background: var(--copy-badge-hover); } }
 .wf-library-link:active .wf-pill-content, .wf-command:active .wf-pill-content { transform: scale(0.97); transition-duration: 90ms; }
 @media (max-height: 600px) {
@@ -275,14 +279,14 @@ html.dark .wf-hero {
   .wf-hero-sponsor { margin-bottom: 12px; }
   .wf-headline { font-size: clamp(1.85rem, min(5.4vw, 9.5dvh), 3.75rem); }
   .wf-description { margin-top: 10px; }
-  .wf-actions-wrap { margin-top: 16px; }
+  .wf-actions-wrap { margin-top: 42px; }
 }
 @media (max-width: 650px) {
   .wf-center { margin-block-end: clamp(24px, 11dvh, 104px); }
   .wf-headline { font-size: clamp(1.65rem, min(8.4vw, 8.5dvh), 3rem); }
   .wf-face-tag { font-size: 0.6875rem; padding: 4px 9px; bottom: calc(100% + 10px); }
   .wf-description { margin-top: 14px; }
-  .wf-actions-wrap { margin-top: 20px; width: 100%; }
+  .wf-actions-wrap { margin-top: 44px; width: 100%; }
   .wf-hero-sponsor { margin-bottom: 14px; }
   .wf-actions-impact { width: 100%; }
   .wf-actions { flex-direction: column; min-width: 0; max-width: 100%; }
