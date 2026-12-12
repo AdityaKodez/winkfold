@@ -5,7 +5,6 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
-import ThreadPreview, { type PreviewDrop } from "./thread-preview";
 import InstallCommand from "./install-command";
 import PhysicsField, { type LaunchFace } from "./physics-field";
 import { SponsorSlot } from "./sponsor-pill";
@@ -24,8 +23,6 @@ const getPackLabel = (avatar: Avatar) => {
 export default function Hero({ faces, pieces, packageName, titleSponsor }: { faces: Avatar[]; pieces: Avatar[]; packageName: string; titleSponsor: TitleSponsor | null }) {
   const uid = useId().replace(/:/g, "");
   const reducedMotion = useReducedMotion();
-  const dropRef = useRef<PreviewDrop | null>(null);
-  const handleDrop = useCallback<PreviewDrop>((piece, event) => dropRef.current?.(piece, event), []);
   const launchRef = useRef<LaunchFace | null>(null);
   const actionsRef = useRef<HTMLElement>(null);
   const faceBtnRef = useRef<HTMLButtonElement>(null);
@@ -267,11 +264,10 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
               </nav>
             </div>
           </BlurReveal>
-          <ThreadPreview dropRef={dropRef} faces={faces} />
         </div>
       </div>
 
-      <PhysicsField onDrop={handleDrop} pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} entranceDelayMs={380} />
+      <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} entranceDelayMs={380} />
     </main>
   );
 }

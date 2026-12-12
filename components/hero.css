@@ -267,52 +267,6 @@ html.dark .wf-hero {
 .wf-actions-impact { display: inline-flex; justify-content: center; max-width: 100%; will-change: transform; }
 @media (hover: hover) and (pointer: fine) { .wf-command:hover .wf-copy-badge { background: var(--copy-badge-hover); } }
 .wf-library-link:active .wf-pill-content, .wf-command:active .wf-pill-content { transform: scale(0.97); transition-duration: 90ms; }
-.wf-thread { margin-top: 12px; pointer-events: auto; }
-.wf-thread button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 32px; border: 0;
-  background: transparent; color: var(--muted-ink); border-radius: 999px; font: 550 0.75rem var(--font-sans);
-  cursor: pointer; transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
-}
-.wf-thread .wf-thread-trigger { gap: 8px; padding: 6px 12px; min-width: 150px; }
-.wf-thread button:hover, .wf-hero:has([data-grabbed]) .wf-thread-trigger { color: var(--ink); background: var(--goo-right-base); }
-.wf-thread-drop, .wf-hero:has([data-grabbed]) .wf-thread-hint { display: none; }
-.wf-hero:has([data-grabbed]) .wf-thread-drop { display: inline; }
-.wf-thread-stack { display: flex; }
-.wf-thread-initial {
-  display: grid; place-items: center; position: relative; border-radius: 50%; width: 32px; height: 32px;
-  background: #ffdb9c; color: #663c17; font: 650 0.75rem var(--font-display);
-}
-.wf-thread-stack .wf-thread-initial { width: 21px; height: 21px; font-size: 0.5625rem; box-shadow: 0 0 0 2px var(--paper); }
-.wf-thread-stack .wf-thread-initial + .wf-thread-initial { margin-left: -4px; }
-.wf-thread-stack :nth-child(2), .wf-thread-comment:nth-child(3) .wf-thread-initial { background: #cbdcff; color: #294081; }
-.wf-thread-stack :nth-child(3), .wf-thread-comment:nth-child(4) .wf-thread-initial { background: #e9d6ff; color: #603478; }
-.wf-thread-panel {
-  width: min(300px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 10px 14px 14px;
-  border: 1px solid var(--face-tag-border); border-radius: 20px; background: var(--paper); color: var(--ink);
-  box-shadow: var(--face-tag-shadow); text-align: left; font: 500 0.8125rem/1.4 var(--font-sans); pointer-events: auto;
-}
-@media (min-height: 760px) {
-  .wf-thread-panel { margin: auto auto 3dvh; }
-}
-.wf-thread-head, .wf-thread-comment { display: flex; align-items: center; gap: 10px; }
-.wf-thread-head { gap: 2px; font: 700 0.9375rem var(--font-display); }
-.wf-thread-switch { margin-left: auto; padding-inline: 9px; }
-.wf-thread-close { width: 32px; margin-right: -5px; }
-.wf-thread-comment { margin-top: 10px; color: var(--muted-ink); }
-.wf-thread-comment strong { display: block; color: var(--ink); font-weight: 600; }
-.wf-thread-comment picture { position: absolute; inset: 0; background: var(--paper); }
-.wf-thread-comment img { display: block; }
-@media (prefers-reduced-motion: no-preference) {
-  .wf-thread-panel:popover-open { animation: wf-blur-reveal 200ms var(--ease-out) both; }
-  .wf-thread-comment picture { animation: wf-thread-swap 320ms 420ms var(--ease-spring-soft) backwards; }
-  .wf-thread-comment:nth-child(3) picture { animation-delay: 580ms; }
-  .wf-thread-comment:nth-child(4) picture { animation-delay: 740ms; }
-}
-@keyframes wf-thread-swap {
-  from { opacity: 0; transform: translateY(3px) scale(0.65) rotate(-10deg); }
-  to { opacity: 1; transform: none; }
-}
-@media (max-height: 480px) { .wf-thread { margin-top: 2px; } }
 @media (max-height: 600px) {
   .wf-overlay { padding-block: 58px 20px; }
   .wf-center { margin-block-end: clamp(16px, 10dvh, 72px); }
