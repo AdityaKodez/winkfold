@@ -195,12 +195,13 @@ const LibraryPackSection = memo(function LibraryPackSection({
 });
 
 const ShapeMatrixSection = memo(function ShapeMatrixSection({
-  itemsByPack, colors, onInspect,
+  colors, onInspect,
 }: {
-  itemsByPack: Record<AvatarPack, readonly LibraryAvatarItem[]>;
   colors?: PaletteName;
   onInspect: (target: InspectorTarget) => void;
 }) {
+  const { rawName } = useLibraryPlaygroundSession();
+  const seedName = rawName.trim() || FALLBACK_NAME;
   return (
     <section className="wf-docs-section" aria-labelledby="shapes">
       <h2 id="shapes" className="wf-docs-section-title">Shapes</h2>
@@ -211,7 +212,7 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
         </div>
         <div className="wf-lib-matrix-rows" role="rowgroup">
           {PACKS.map((pack) => {
-            const sample = itemsByPack[pack.id].find((e) => e.id === pack.sampleId) ?? itemsByPack[pack.id][0];
+            const { id, slug, name } = resolveAvatar({ name: seedName, variant: pack.id });
             return (
               <div key={pack.id} className="wf-lib-matrix-row" role="row">
                 <div className="wf-lib-matrix-label" role="rowheader">
@@ -223,12 +224,12 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
                       <button
                         type="button"
                         className="wf-lib-avatar-trigger wf-lib-matrix-trigger"
-                        aria-label={`Open ${sample?.name ?? pack.label} (${option.label}) details`}
-                        onClick={() => sample && onInspect({ ...sample, shapeOverride: option.id })}
+                        aria-label={`Open ${name} (${option.label}) details`}
+                        onClick={() => onInspect({ id, slug, name, pack: pack.id, seedName, shapeOverride: option.id })}
                       >
                         <Avatar
-                          avatar={pack.sampleId}
-                          name={sample?.name}
+                          avatar={id}
+                          name={seedName}
                           embedStyles={false}
                           shape={option.id}
                           colors={colors}
@@ -534,7 +535,7 @@ export default function LibraryShowcase({
           onInspect={openInspector}
           packSponsors={packSponsors}
         />
-        <ShapeMatrixSection itemsByPack={itemsByPack} colors={activeColors} onInspect={openInspector} />
+        <ShapeMatrixSection colors={activeColors} onInspect={openInspector} />
 
         {PACKS.map((pack) => {
           const prefix = `${pack.id}/`;
@@ -637,7 +638,7 @@ export default function LibraryShowcase({
         </div>
       </div>
 
-      {hasOpenedInspector && <AvatarInspector target={inspected} shape={shape} palette={palette} onClose={closeInspector} />}
+      {hasOpenedInspector && <AvatarInspector items={inspected ? itemsByPack[inspected.pack] : []} target={inspected} shape={shape} palette={palette} onClose={closeInspector} />}
       <span className="wf-docs-sr" aria-live="polite">{copiedId ? "Avatar JSX copied to clipboard" : ""}</span>
     </>
   );

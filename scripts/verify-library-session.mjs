@@ -406,6 +406,9 @@ try {
       "configured Library state before navigating to Docs"
     );
 
+    const matrixIds = await session.evalJson(`[...document.querySelectorAll(".wf-lib-matrix svg[data-wf-pack='profiles']")].map(svg => svg.dataset.wfId)`);
+    assert.deepEqual(matrixIds, Array(4).fill(expectedAvatar.id));
+
     const urlBeforeNav = await session.evalJson("window.location.href");
     assert.equal(new URL(urlBeforeNav).pathname, "/library");
     assert.equal(new URL(urlBeforeNav).search, "");
@@ -426,6 +429,16 @@ try {
 
     const docsUrl = await session.evalJson("window.location.href");
     assert.ok(!docsUrl.includes(configuredName), "Name must not appear in Docs URL");
+
+    await session.waitFor(
+      `document.querySelector("#wf-docs-name-input")?.value === ${JSON.stringify(configuredName)}
+        && document.querySelector('.wf-docs-try-pick[aria-pressed="true"] svg')?.dataset.wfId === "${expectedAvatar.id}"
+        && document.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape === "circle"`,
+      "Docs to inherit the name, pack and shape"
+    );
+    const docsImage = new URL(await session.evalJson(`document.querySelector(".wf-docs-live-img").src`));
+    assert.equal(docsImage.searchParams.get("avatar"), expectedAvatar.id);
+    assert.ok(!docsImage.searchParams.has("name"), "Live Docs image requests should not expose typed names");
 
     // 4. Use browser Back to return to Library
     const history = await browser.cdp.send("Page.getNavigationHistory", {}, session.sessionId);
@@ -702,6 +715,50 @@ try {
     assert.equal(originalPngRes.status, 200);
     assert.notEqual(vividPngRes.headers.get("etag"), originalPngRes.headers.get("etag"));
     await Promise.all([vividPngRes.arrayBuffer(), originalPngRes.arrayBuffer()]);
+
+    await featureSession.evalJson(`document.querySelector('[aria-label="Use 24px in snippet"]').click()`);
+    await featureSession.evalJson(`document.querySelector('.wf-inspector-tools button[aria-pressed]').click()`);
+    await featureSession.evalJson(`document.querySelector('[aria-label="Next avatar"]').click()`);
+    await featureSession.waitFor(
+      `document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 2`,
+      "pinned and selected previews to appear side by side"
+    );
+    const selectedId = await featureSession.evalJson(`document.querySelector('.wf-inspector-browse [aria-current] svg').dataset.wfId`);
+    assert.match(selectedId, /^bloom\//);
+    assert.notEqual(selectedId, "bloom/chuckle");
+    const browsedCode = await featureSession.evalJson(`document.querySelector(".wf-inspector-code").textContent`);
+    assert.ok(browsedCode.includes(`<winkfold-avatar avatar="${selectedId}"`));
+    assert.ok(browsedCode.includes('colors="vivid"') && browsedCode.includes('size="24"'));
+    await browser.cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 }, featureSession.sessionId);
+    await featureSession.waitFor(
+      `document.querySelector(".wf-inspector-title")?.textContent === "Chuckle"
+        && document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 1`,
+      "ArrowLeft to return to the pinned avatar"
+    );
+
+    // A horizontal gesture over the preview should browse without dismissing the drawer.
+    const mobileSession = featureSession.sessionId;
+    await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+    }, mobileSession);
+    await browser.cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true }, mobileSession);
+    await featureSession.waitFor(`Boolean(document.querySelector('.wf-inspector-panel[data-drawer="true"]'))`, "mobile drawer");
+    const swipeY = await featureSession.evalJson(`(async () => {
+      const panel = document.querySelector(".wf-inspector-panel");
+      await Promise.all(panel.getAnimations().map((a) => a.finished));
+      const rect = panel.querySelector(".wf-inspector-hero-wrap").getBoundingClientRect();
+      return Math.round(rect.top + rect.height / 2);
+    })()`);
+    for (const x of [300, 245, 180, 100, null]) {
+      await browser.cdp.send("Input.dispatchTouchEvent", {
+        type: x === 300 ? "touchStart" : x === null ? "touchEnd" : "touchMove",
+        touchPoints: x === null ? [] : [{ x, y: swipeY }],
+      }, mobileSession);
+    }
+    await featureSession.waitFor(
+      `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === "${selectedId}"`,
+      "mobile swipe to advance to the same neighbor"
+    );
 
     // Close inspector with Escape
     await browser.cdp.send(

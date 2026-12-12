@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
-import { toJsxAttr } from "@/lib/avatar-api";
+import { PALETTES, resolveAvatar } from "@winkfold/avatars/core";
+import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
+import { buildAvatarHref, toJsxAttr } from "@/lib/avatar-api";
 import { useCopied } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
@@ -12,7 +14,20 @@ import { SponsorSlot } from "./sponsor-pill";
 const subscribe = () => () => {};
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"] as const;
-const PLAYGROUND_FALLBACK_NAME = "Maria Mitchell";
+const SIZES = [24, 32, 40, 56, 80] as const;
+const SHAPES = ["auto", "circle", "squircle", "square"] as const;
+
+function useIdentity() {
+  const { rawName, pack } = useLibraryPlaygroundSession();
+  const { shape, palette } = useLibraryDisplaySession();
+  const name = rawName.trim() || FALLBACK_NAME;
+  const colors = palette === "default" ? undefined : palette;
+  const props = { name, variant: pack, shape, colors };
+  const attrs = `name=${toJsxAttr(name)} variant="${pack}"`
+    + (shape === "auto" ? "" : ` shape="${shape}"`)
+    + (colors ? ` colors="${colors}"` : "");
+  return { rawName, props, attrs };
+}
 
 export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
   return (
@@ -31,10 +46,7 @@ export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
 }
 
 export function NamePlayground() {
-  const [rawName, setRawName] = useState(PLAYGROUND_FALLBACK_NAME);
-  const [variant, setVariant] = useState<(typeof PLAYGROUND_VARIANTS)[number]>("blocks");
-  const name = rawName.trim() || PLAYGROUND_FALLBACK_NAME;
-
+  const { rawName, props, attrs } = useIdentity();
   return (
     <div className="wf-docs-try">
       <div className="wf-docs-try-input-wrap">
@@ -44,12 +56,12 @@ export function NamePlayground() {
           type="text"
           className="wf-docs-try-input"
           value={rawName}
-          onChange={(e) => setRawName(e.target.value)}
+          onChange={(e) => updateLibrarySession({ rawName: e.target.value })}
           placeholder="Type a name…"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          maxLength={48}
+          maxLength={MAX_NAME_LENGTH}
         />
       </div>
 
@@ -59,18 +71,18 @@ export function NamePlayground() {
             key={option}
             type="button"
             className="wf-docs-preview-item wf-docs-try-pick"
-            aria-pressed={variant === option}
-            onClick={() => setVariant(option)}
+            aria-pressed={props.variant === option}
+            onClick={() => updateLibrarySession({ pack: option })}
           >
             <span className="wf-docs-try-avatar">
-              <Avatar name={name} variant={option} size={56} interactive embedStyles={false} />
+              <Avatar {...props} variant={option} size={56} interactive embedStyles={false} role="presentation" tabIndex={-1} />
             </span>
             <span className="wf-docs-caption">{option}</span>
           </button>
         ))}
       </div>
 
-      <CodeBlock language="tsx" code={`import Avatar from "@winkfold/avatars";\n\n<Avatar name=${toJsxAttr(name)} variant="${variant}" interactive />`} compact />
+      <CodeBlock language="tsx" code={`import Avatar from "@winkfold/avatars";\n\n<Avatar ${attrs} interactive />`} compact />
     </div>
   );
 }
@@ -177,7 +189,8 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
   );
 }
 
-export function InteractivePreview() {
+function InteractivePreview() {
+  const { props } = useIdentity();
   const [reactionIndex, setReactionIndex] = useState(-1);
   const [tick, setTick] = useState(0);
   const activeReaction = reactionIndex >= 0 ? REACTIONS[reactionIndex] : null;
@@ -185,7 +198,7 @@ export function InteractivePreview() {
   return (
     <div className="wf-docs-preview-row">
       <div className="wf-docs-preview-item">
-        <Avatar avatar="blocks/bright-eyed" size={56} interactive embedStyles={false} title="Eye-tracking block" />
+        <Avatar {...props} variant="blocks" size={56} interactive embedStyles={false} title="Eye-tracking block" />
         <span className="wf-docs-caption">eye tracking</span>
       </div>
       <div className="wf-docs-preview-item">
@@ -196,34 +209,92 @@ export function InteractivePreview() {
           aria-label="Trigger profile avatar reaction"
           title="Click to trigger reaction"
         >
-          <Avatar key={tick} avatar="profiles/blue-boater" size={56} shape="circle" interactive embedStyles={false} reaction={activeReaction} />
+          <Avatar key={tick} {...props} variant="profiles" size={56} role="presentation" tabIndex={-1} interactive embedStyles={false} reaction={activeReaction} />
         </button>
         <span className="wf-docs-caption">{activeReaction ? `click · ${activeReaction}` : "click to react"}</span>
       </div>
       <div className="wf-docs-preview-item">
-        <Avatar avatar="doodles/starry-grin" size={56} interactive embedStyles={false} title="Tilt and pop doodle" />
+        <Avatar {...props} variant="doodles" size={56} interactive embedStyles={false} title="Tilt and pop doodle" />
         <span className="wf-docs-caption">tilt &amp; pop</span>
       </div>
       <div className="wf-docs-preview-item">
-        <Avatar avatar="stamps/wink" size={56} interactive embedStyles={false} title="Ink press and gaze stamp" />
+        <Avatar {...props} variant="stamps" size={56} interactive embedStyles={false} title="Ink press and gaze stamp" />
         <span className="wf-docs-caption">press &amp; gaze</span>
       </div>
     </div>
   );
 }
 
-export function UrlApiExample() {
-  const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
-  const queryPath = "/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=64";
-  const fullUrl = `${origin || "https://winkfold.akoder.xyz"}${queryPath}`;
+type ExampleKind = "usage" | "name" | "variant" | "size" | "shape" | "colors" | "motion" | "interactive";
+
+export function IdentityExample({ kind }: { kind: ExampleKind }) {
+  const { props, attrs } = useIdentity();
+  const palettes = [...new Set([props.colors ?? "vivid", "editorial", "ocean", "mono", "vivid"] as const)].slice(0, 4);
+  const examples = {
+    variant: PLAYGROUND_VARIANTS.map((variant) => ({ label: variant, override: { variant } })),
+    shape: SHAPES.map((shape) => ({ label: shape, override: { shape } })),
+    size: SIZES.map((size) => ({ label: size, override: { size } })),
+    colors: palettes.map((colors) => ({ label: colors, override: { colors, size: 48 } })),
+  };
+  const extra = kind === "size" ? " size={80}" : kind === "motion" ? ' motion="hover"' : kind === "interactive" ? " interactive" : "";
+  const code = kind === "usage"
+    ? `import Avatar from "@winkfold/avatars";\n\nexport function UserAvatar() {\n  return <Avatar ${attrs} size={56} interactive />;\n}`
+    : `<Avatar ${attrs}${kind === "colors" && !props.colors ? ' colors="vivid"' : ""}${extra} />`;
 
   return (
     <>
-      <CodeBlock language="html" code={`<img src="${fullUrl}" width="64" height="64" alt="Maria Mitchell" />`} />
+      <CodeBlock language="tsx" code={code} compact={kind !== "usage"} />
+      {kind === "usage" || kind === "name" ? (
+        <div className="wf-docs-preview"><Avatar {...props} size={kind === "usage" ? 56 : 52} interactive={kind === "usage"} title embedStyles={false} /></div>
+      ) : kind === "motion" ? (
+        <div className="wf-docs-preview-row">
+          <div className="wf-docs-preview-item"><Avatar {...props} size={56} motion="hover" title embedStyles={false} /><span className="wf-docs-caption">hover to play</span></div>
+        </div>
+      ) : kind === "interactive" ? <InteractivePreview /> : (
+        <div className={`wf-docs-preview-row${kind === "size" ? " wf-docs-preview-row-baseline" : ""}`}>
+          {examples[kind].map(({ label, override }) => (
+            <div key={label} className="wf-docs-preview-item">
+              <Avatar {...props} size={52} {...override} motion="hover" embedStyles={false} title={`${props.name} (${label})`} />
+              <span className="wf-docs-caption" data-active={label === 40 ? "true" : undefined}>{label}</span>
+              {"colors" in override && (
+                <span className="wf-docs-swatches" aria-hidden="true">
+                  {PALETTES[override.colors].slice(0, 5).map((hex) => <span key={hex} className="wf-docs-swatch" style={{ background: hex }} />)}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+// Resolve locally so a name or email is never sent by the live image preview.
+function useImageExample(size: number) {
+  const { props } = useIdentity();
+  const { id, color, name } = resolveAvatar(props);
+  const path = buildAvatarHref({ avatar: id, shape: props.shape, palette: props.colors, size, color });
+  return { path, name, props };
+}
+
+export function UrlApiLink() {
+  const { path } = useImageExample(96);
+  return <a href={path} className="wf-docs-link">/api/avatar</a>;
+}
+
+export function UrlApiExample() {
+  const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
+  const { path, name, props } = useImageExample(64);
+  const fullUrl = `${origin || "https://winkfold.akoder.xyz"}${path}`;
+  const options = JSON.stringify({ ...props, size: 96 }, null, 2);
+  return (
+    <>
+      <CodeBlock language="html" code={`<img src="${fullUrl}" width="64" height="64" alt="${name}" />`} />
       <div className="wf-docs-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={queryPath} alt="Maria Mitchell" width={56} height={56} className="wf-docs-live-img" />
+        <img src={path} alt={name} width={56} height={56} className="wf-docs-live-img" />
       </div>
+      <CodeBlock language="ts" code={`import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg(${options});`} />
     </>
   );
 }

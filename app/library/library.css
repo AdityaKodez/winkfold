@@ -439,9 +439,8 @@ html.dark .wf-inspector-panel {
   --dlg-copy-ok: #6ee7a8;
   --dlg-shadow: inset 0 0 0 1px var(--dlg-tray-ring), inset 0 1px 0 rgb(255 255 255 / 0.07), 0 32px 84px rgb(0 0 0 / 0.8), 0 8px 24px rgb(0 0 0 / 0.52);
 }
-.wf-inspector-panel:focus, .wf-inspector-panel:focus-visible, .wf-inspector-panel :is(button, a, svg, pre):focus, .wf-inspector-panel :is(button, a, svg, pre):focus-visible {
-  outline: none;
-}
+.wf-inspector-panel:focus { outline: none; }
+.wf-inspector-panel :is(button, a, svg, pre):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .wf-inspector-panel[data-drawer="true"] {
   width: 100%; max-width: 100%; max-height: 88dvh; margin: 0; padding: 5px 5px 0; border-radius: 26px 26px 0 0;
   box-shadow: inset 0 0 0 1px var(--dlg-tray-ring), 0 -16px 48px rgb(0 0 0 / 0.24); touch-action: pan-y;
@@ -472,7 +471,8 @@ html.dark .wf-inspector-panel[data-drawer="true"] { box-shadow: inset 0 0 0 1px 
 .wf-inspector-stage[data-surface="light"] { background: #f7f6f3; color: #252324; --dlg-stage-fg: #252324; --dlg-stage-muted: #78736c; }
 .wf-inspector-stage[data-surface="dark"] { background: #141418; color: #f4f3ef; --dlg-stage-fg: #f4f3ef; --dlg-stage-muted: #8a8a93; }
 .wf-inspector-hero-wrap {
-  position: relative; flex: 1 1 auto; width: 100%; display: grid; place-items: center; min-height: 168px;
+  position: relative; flex: 1 1 auto; width: 100%; display: flex; align-items: center; justify-content: center;
+  gap: 16px; min-height: 144px; touch-action: pan-y;
 }
 .wf-inspector-hero-glow {
   position: absolute; width: 164px; height: 164px; border-radius: 9999px;
@@ -482,6 +482,32 @@ html.dark .wf-inspector-panel[data-drawer="true"] { box-shadow: inset 0 0 0 1px 
 .wf-inspector-hero {
   position: relative; z-index: 1; display: grid; place-items: center;
   animation: wf-hero-swap 180ms var(--ease-out) both;
+}
+.wf-inspector-compare-label {
+  margin-top: 6px; font: 600 0.75rem var(--font-display); color: var(--dlg-stage-fg);
+}
+.wf-inspector-browse, .wf-inspector-tools {
+  display: flex; justify-content: center; align-items: center; position: relative; gap: 2px;
+  color: var(--dlg-stage-fg); font: 600 0.75rem var(--font-display);
+}
+.wf-inspector-browse { width: 100%; margin-top: 6px; }
+.wf-inspector-tools { gap: 4px; margin-top: 4px; }
+.wf-inspector-browse button, .wf-inspector-tools button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0;
+  border-radius: 10px; background: transparent; cursor: pointer; color: inherit; height: 32px;
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.wf-inspector-browse button { width: 32px; min-width: 26px; }
+.wf-inspector-browse button:first-child svg { transform: rotate(180deg); }
+.wf-inspector-tools button { padding: 0 9px; border-radius: 999px; }
+.wf-inspector-browse button[aria-current], .wf-inspector-tools button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wf-inspector-browse button:hover, .wf-inspector-tools button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+}
+.wf-inspector-panel :is(.wf-inspector-browse, .wf-inspector-tools) button:focus-visible {
+  outline: 2px solid currentColor; outline-offset: 1px;
 }
 .wf-inspector-sizes {
   position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: 14px;
@@ -716,7 +742,10 @@ html.dark .wf-inspector-secondary-row {
     -webkit-overflow-scrolling: touch;
   }
   .wf-inspector-stage { padding: 14px 16px 14px; border-right: 0; border-bottom: 1px solid var(--dlg-divider); gap: 6px; }
-  .wf-inspector-hero-wrap { min-height: 102px; }
+  .wf-inspector-hero-wrap { min-height: 108px; }
+  .wf-inspector-browse button { width: 40px; height: 40px; }
+  .wf-inspector-tools button { height: 36px; }
+  .wf-inspector-tools, .wf-inspector-browse { margin-top: 0; }
   .wf-inspector-hero-glow { width: 124px; height: 124px; }
   .wf-inspector-sizes { gap: 14px; padding-top: 2px; }
   .wf-inspector-main { padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: visible; gap: 12px; }
