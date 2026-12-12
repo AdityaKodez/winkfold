@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light; scrollbar-gutter: stable; scrollbar-width: thin;
+  color-scheme: light;
   --paper: #ffffff;
   --ink: #252324;
   --muted-ink: #6b6763;
@@ -24,7 +24,8 @@ html.dark {
   --piece-shadow: drop-shadow(0 4px 4px rgb(0 0 0 / 0.38));
   --piece-shadow-grabbed: drop-shadow(0 10px 14px rgb(0 0 0 / 0.52));
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
 body {
   margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;

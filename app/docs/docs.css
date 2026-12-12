@@ -1,4 +1,3 @@
-:root:has(.wf-docs) { scrollbar-color: color-mix(in srgb, var(--ink) 50%, var(--paper)) transparent; }
 @media (prefers-reduced-motion: no-preference) { :root:has(.wf-docs) { scroll-behavior: smooth; } }
 .wf-docs {
   --docs-surface: #f4f4f3;
