@@ -35,8 +35,7 @@ const HOME_JSON_LD = {
   ],
 };
 
-const faces = catalog.map(({ id, name, src, still, pack }) => ({ id, name, src, still, pack }));
-const byId = new Map(faces.map((face) => [face.id, face]));
+const byId = new Map(catalog.map((face) => [face.id, face]));
 const face = (id: string) => {
   const asset = byId.get(id);
   if (!asset) throw new Error(`Unknown hero avatar: ${id}`);
@@ -60,18 +59,25 @@ const pieces = [
   "blocks/wink-swagger",
 ].map(face);
 
-const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"].map((pack) => faces.filter((a) => a.pack === pack));
+const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"].map((pack) => catalog.filter((a) => a.pack === pack));
 const mixed = Array.from({ length: Math.max(...packs.map((p) => p.length)) }, (_, i) =>
   packs.flatMap((p) => (p[i] ? [p[i]] : []))
 ).flat();
 const lineup = [...openingFaces, ...mixed.filter((a) => !openingSet.has(a))];
+// Each piece is already in the lineup. Send each name and asset identifier once.
+const faces = lineup.map(({ pack, slug, name }) => [pack, slug, name] as const);
+const pieceIndices = pieces.map((piece) => {
+  const index = lineup.indexOf(piece);
+  if (index === -1) throw new Error(`Missing hero piece in lineup: ${piece.id}`);
+  return index;
+});
 
 export default async function Home() {
   const { titleSponsor } = await getLiveSponsors();
   return (
     <>
       <JsonLd data={HOME_JSON_LD} />
-      <Hero faces={lineup} pieces={pieces} packageName={packageName} titleSponsor={titleSponsor} />
+      <Hero lineup={faces} pieceIndices={pieceIndices} packageName={packageName} titleSponsor={titleSponsor} />
     </>
   );
 }

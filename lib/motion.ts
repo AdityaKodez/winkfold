@@ -1,21 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { copyText } from "./clipboard";
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export function useMediaQuery(query: string): boolean {
+  const media = useMemo(() => typeof window === "undefined" ? null : window.matchMedia(query), [query]);
   return useSyncExternalStore(
     useCallback(
       (cb: () => void) => {
-        const media = window.matchMedia(query);
-        media.addEventListener("change", cb);
-        return () => media.removeEventListener("change", cb);
+        media?.addEventListener("change", cb);
+        return () => media?.removeEventListener("change", cb);
       },
-      [query]
+      [media]
     ),
-    () => window.matchMedia(query).matches,
+    () => media?.matches ?? false,
     () => false
   );
 }

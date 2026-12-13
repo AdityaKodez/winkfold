@@ -4,7 +4,7 @@ import type { AvatarPack } from "@winkfold/avatars/core";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
-import { CopyImportRow, DocsToc, IdentityExample, NamePlayground, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
+import { CopyImportRow, DocsToc, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
 import GardenIllustration from "@/components/garden-illustration";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
@@ -32,21 +32,6 @@ export const metadata: Metadata = {
     description: DOCS_DESCRIPTION,
   },
 };
-
-const MIGRATION_SNIPPET = `// Before: import Avatar from "boring-avatars";
-import Avatar from "@winkfold/avatars";
-
-export function UserAvatar({ name }: { name: string }) {
-  return (
-    <Avatar
-      name={name}
-      size={40}
-      variant="blocks" // "all" | "doodles" | "blocks" | "profiles" | "bloom"
-      colors="boring"  // classic palette or custom hex array
-      square={false}   // maps to shape="circle"
-    />
-  );
-}`;
 
 const STRICT_CSP_SNIPPET = `import "@winkfold/avatars/styles.css";
 import { WinkfoldProvider, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
@@ -156,53 +141,24 @@ export default async function DocsPage() {
           <IdentityExample kind="usage" />
         </section>
 
-        <section className="wf-docs-section" aria-labelledby="migration">
+        <section className="wf-docs-section wf-docs-migration" aria-labelledby="migration">
           <div className="wf-docs-section-header">
             <h2 id="migration" className="wf-docs-section-title">Migrating from boring-avatars</h2>
             <p className="wf-docs-lead">
-              Swap the import, keep your existing <code>name</code>/<code>size</code>/<code>colors</code>/<code>square</code> props, and remap <code>boring-avatars</code> <code>variant</code> names (<code>beam</code>, <code>marble</code>, etc.) to <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, or <code>bloom</code>. Pass <code>colors=&quot;boring&quot;</code> for the classic palette, or see{" "}
+              Swap the import and pick a pack. See{" "}
               <a href="https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md" target="_blank" rel="noreferrer" className="wf-docs-link">MIGRATION.md</a>{" "}
-              for <code>v1</code> → <code>v2</code> notes.
+              for <code>v1</code>&nbsp;→&nbsp;<code>v2</code> notes.
             </p>
           </div>
-          <CodeBlock language="tsx" code={MIGRATION_SNIPPET} />
-          <div className="wf-docs-table-wrap">
-            <table className="wf-docs-table">
-              <thead>
-                <tr>
-                  <th scope="col">boring-avatars</th>
-                  <th scope="col">@winkfold/avatars</th>
-                  <th scope="col">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>name</code>, <code>size</code>, <code>colors</code>, <code>title</code></td>
-                  <td><code>name</code>, <code>size</code>, <code>colors</code>, <code>title</code></td>
-                  <td>Drop-in compatible (plus named <code>PALETTES</code>).</td>
-                </tr>
-                <tr>
-                  <td><code>variant</code> (<code>beam</code>, <code>marble</code>, …)</td>
-                  <td><code>all</code>, <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code></td>
-                  <td>Defaults to <code>&quot;all&quot;</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>square</code></td>
-                  <td><code>square</code> or <code>shape</code></td>
-                  <td><code>square</code> maps to <code>square</code>/<code>circle</code>; <code>shape</code> adds <code>squircle</code>.</td>
-                </tr>
-                <tr>
-                  <td>—</td>
-                  <td><code>avatar</code>, <code>motion</code>, <code>interactive</code>, <code>src</code></td>
-                  <td>Character pinning, animations, eye-tracking, and photo fallback.</td>
-                </tr>
-                <tr>
-                  <td>—</td>
-                  <td><code>embedStyles</code>, <code>nonce</code>, <code>WinkfoldProvider</code></td>
-                  <td>Strict-CSP zero-inline-style mode and nonce propagation.</td>
-                </tr>
-              </tbody>
-            </table>
+          <MigrationExample />
+          <div className="wf-docs-section-header">
+            <h3 className="wf-docs-prop-title">Winkfold only</h3>
+            <p className="wf-docs-lead">
+              Pin a character with <code>avatar</code>, control animation with <code>motion</code>, or enable eye tracking with <code>interactive</code>. Pass a photo to <code>src</code> and the SVG appears if the photo fails to load.
+            </p>
+            <p className="wf-docs-lead">
+              For strict CSP, use <code>WinkfoldProvider</code> to pass a <code>nonce</code> or load the stylesheet separately with <code>embedStyles={"{false}"}</code>.
+            </p>
           </div>
           <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
@@ -238,6 +194,12 @@ export default async function DocsPage() {
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Colors</h3></div>
               <p className="wf-docs-lead">Pass a preset from <code>PALETTES</code> or any array of hex colors to recolor avatars deterministically.</p>
               <IdentityExample kind="colors" />
+            </div>
+
+            <div className="wf-docs-prop" id="season">
+              <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
+              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original.</p>
+              <SeasonExample />
             </div>
 
             <div className="wf-docs-prop">
@@ -297,7 +259,7 @@ export default async function DocsPage() {
         <section className="wf-docs-section" aria-labelledby="server-api">
           <div className="wf-docs-section-header">
             <h2 id="server-api" className="wf-docs-section-title">URL API &amp; Core</h2>
-            <p className="wf-docs-lead">Embed via <code>/api/avatar</code> (add <code>&amp;format=png</code> for emails and OG cards) or generate SVG strings outside React.</p>
+            <p className="wf-docs-lead">Embed via <code>/api/avatar</code> (add <code>&amp;format=png</code> for emails and OG cards) or generate SVG strings outside React. Use <code>&amp;season=auto</code> for the current season at request time. Downloaded files keep that artwork.</p>
           </div>
           <UrlApiExample />
         </section>

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Avatar from "@winkfold/avatars";
-import { PALETTES, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
+import { ALL_AVATARS, PALETTES, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
 import { copyText } from "@/lib/clipboard";
@@ -30,13 +30,19 @@ import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
+const PlaygroundAvatar = memo(Avatar);
 
-export interface LibraryAvatarItem {
+interface LibraryAvatarItem {
   readonly id: string;
   readonly slug: string;
   readonly pack: AvatarPack;
   readonly name: string;
 }
+
+// The renderer already has the ordered catalog. Avoid a second copy in the page payload.
+const itemsByPack: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [] };
+for (const item of ALL_AVATARS) itemsByPack[item.pack].push(item);
+const totalCount = ALL_AVATARS.length;
 
 const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; readonly title: string; readonly tooltip: string }[] = [
   { id: "auto", label: "auto", title: "Auto", tooltip: "Auto (native silhouettes)" },
@@ -84,7 +90,6 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
   onInspect: (target: InspectorTarget) => void;
   onCopy: (id: string, snippet: string) => void;
 }) {
-  const snippet = buildAvatarSnippet(item.id, item.name, shape, palette);
   const svgHref = buildAvatarHref({ avatar: item.id, shape, palette, download: true, name: item.name });
 
   return (
@@ -121,7 +126,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
           type="button"
           className="wf-lib-mini-link"
           data-copied={isCopied ? "true" : undefined}
-          onClick={() => onCopy(item.id, snippet)}
+          onClick={() => onCopy(item.id, buildAvatarSnippet(item.id, item.name, shape, palette))}
           title={isCopied ? "Copied JSX" : `Copy JSX for ${item.name}`}
           aria-label={`Copy JSX for ${item.name}`}
         >
@@ -202,7 +207,8 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
 }) {
   const { rawName } = useLibraryPlaygroundSession();
   const seedName = rawName.trim() || FALLBACK_NAME;
-  return (
+  // The session also changes on pack selection, but the matrix always shows every pack.
+  return useMemo(() => (
     <section className="wf-docs-section" aria-labelledby="shapes">
       <h2 id="shapes" className="wf-docs-section-title">Shapes</h2>
       <div className="wf-lib-matrix" role="table" aria-label="Shape adaptation across packs">
@@ -249,7 +255,7 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
         </div>
       </div>
     </section>
-  );
+  ), [seedName, colors, onInspect]);
 });
 
 const LibraryNamePlayground = memo(function LibraryNamePlayground({
@@ -343,7 +349,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                     onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName });
                   }}
                 >
-                  <Avatar name={activeName} variant={pack.id} embedStyles={false} shape={shape} colors={activeColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
+                  <PlaygroundAvatar name={activeName} variant={pack.id} embedStyles={false} shape={shape} colors={activeColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
                 </button>
                 <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => updateLibrarySession({ pack: pack.id })}>
                   <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
@@ -404,10 +410,8 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
 });
 
 export default function LibraryShowcase({
-  itemsByPack, totalCount, toc, titleSponsor, packSponsors,
+  toc, titleSponsor, packSponsors,
 }: {
-  itemsByPack: Record<AvatarPack, readonly LibraryAvatarItem[]>;
-  totalCount: number;
   toc: ReactNode;
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;

@@ -35,7 +35,7 @@ npm install ${packageName}
 - Bloom (${countByPack.bloom ?? 0}): hand-painted gradient characters (opt-in) — \`@winkfold/avatars/bloom\`
 
 ## Migrating from boring-avatars
-Swap the import from \`boring-avatars\` to \`@winkfold/avatars\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom"\` or pin a character with \`avatar="blocks/sunny-grin"\`.
+Swap the import from \`boring-avatars\` to \`@winkfold/avatars\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\` or pin a character with \`avatar="blocks/sunny-grin"\`.
 
 ## Subpath Exports
 - \`@winkfold/avatars\`: React \`Avatar\`, \`AvatarGroup\`, \`WinkfoldProvider\`, \`PALETTES\`, core helpers
@@ -48,6 +48,7 @@ Swap the import from \`boring-avatars\` to \`@winkfold/avatars\`. Existing props
 Import \`@winkfold/avatars/styles.css\` and set \`embedStyles={false}\` (or wrap your app in \`<WinkfoldProvider embedStyles={false}>\`) to emit zero inline \`<style>\` tags, including on interactive \`AvatarGroup\` / \`BlocksAvatarGroup\`. Alternatively pass \`nonce={cspNonce}\` on components or \`<WinkfoldProvider nonce={cspNonce}>\`.
 
 ## Hosted Image API
+- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork.
 - SVG / PNG endpoint: https://winkfold.akoder.xyz/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96
 - Add \`&format=png\` for rasterized PNG output (emails, Open Graph cards, Markdown)
 - Catalog JSON: https://winkfold.akoder.xyz/api/avatars

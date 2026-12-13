@@ -1,6 +1,7 @@
 "use client";
 
 import type MatterNS from "matter-js";
+import { createSnowBank } from "./snow-bank";
 
 export type PhysicsPiece = { id: string; name: string; src: string; still: string };
 export type LaunchFace = (piece: PhysicsPiece, source: HTMLButtonElement) => void;
@@ -19,6 +20,7 @@ type Prop = {
   offscreen: boolean;
   moving: boolean;
   animated: boolean;
+  pendingReveal?: boolean;
   drift?: number;
   impactAnimation?: Animation;
   spawned?: boolean;
@@ -111,6 +113,7 @@ export function createPhysicsSimulation(
   const bodyToProp = new Map<number, Prop>();
   const elementToProp = new WeakMap<Element, Prop>();
   let heroColliders: MatterNS.Body[] = [];
+  let snowBanks: ReturnType<typeof createSnowBank>[] = [];
   let drag: { joint: MatterNS.Constraint; id: number; prop: Prop; captureTarget: Element } | null = null;
   let brush: DragBrush | null = null;
   const recentQueue: string[] = [];
@@ -121,6 +124,11 @@ export function createPhysicsSimulation(
   let frame = 0, last = 0, remainder = 0, lastImpactAt = 0, activeSquashes = 0, generation = 0, animatedCount = 0;
   let mobileBatchScheduled = false, arranged = false;
   let entering = true, actionsBottom = 0, headlineBottom = 0;
+  const floorAt = (x: number) => {
+    let y = floor;
+    for (const bank of snowBanks) y -= bank.elevation(x);
+    return y;
+  };
 
   const upgradeQueue: Prop[] = [];
   let upgradeHead = 0;
@@ -128,11 +136,11 @@ export function createPhysicsSimulation(
   let upgradeTimer: number | undefined, settleFallbackTimer: number | undefined;
   let entranceTimer: number | undefined, resizeDebounceTimer: number | undefined;
 
-  const hasAwakeBodies = () => {
+  const hasMotion = () => {
     for (let i = 0; i < props.length; i++) {
       if (!props[i].body.isSleeping) return true;
     }
-    return false;
+    return snowBanks.some(bank => bank.active);
   };
 
   const resetUpgradeQueue = () => {
@@ -225,48 +233,51 @@ export function createPhysicsSimulation(
 
   const draw = (force = false) => {
     let anyAwake = false;
-    let entranceClear = true;
+    let entranceClear = entering;
     for (let i = 0; i < props.length; i++) {
       const prop = props[i];
       const sleeping = prop.body.isSleeping;
       if (!sleeping) anyAwake = true;
-      if (entering && !prop.spawned && !sleeping && drag?.prop !== prop && prop.body.bounds.min.y < actionsBottom) {
+      if (entranceClear && !sleeping && !prop.spawned && drag?.prop !== prop && prop.body.bounds.min.y < actionsBottom) {
         entranceClear = false;
       }
-      if (prop.element.style.visibility === "hidden") {
+      if (prop.pendingReveal) {
         if (!sleeping && prop.body.position.y < actionsBottom + prop.radius * 1.4) continue;
+        prop.pendingReveal = false;
         prop.element.style.visibility = "";
         if (!motion.matches) prop.img.animate([{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { duration: 140, easing: "ease-out" });
       }
       const shouldMove = !sleeping || drag?.prop === prop;
-      const transitioned = shouldMove !== prop.moving;
-      if (transitioned) {
+      if (shouldMove !== prop.moving) {
         prop.moving = shouldMove;
         if (shouldMove) prop.element.dataset.moving = "";
         else {
           prop.element.removeAttribute("data-moving");
           if (!isMobile && !prop.animated && !prop.exiting) enqueueAnimate(prop);
         }
-      }
-      if (sleeping && !shouldMove && !force && !transitioned) continue;
+      } else if (!shouldMove && !force) continue;
       syncTransform(prop, force);
     }
-    if (entering && entranceClear) {
+    if (entranceClear) {
       entering = false;
       onEntranceComplete();
     }
     if (!anyAwake && isMobile && !mobileBatchScheduled && !motion.matches) scheduleMobileAnimations();
-    return anyAwake;
+    for (const bank of snowBanks) bank.draw();
+    return anyAwake || snowBanks.some(bank => bank.active);
   };
 
   const guideOpeningDrop = () => {
+    const travel = Math.max(1, actionsBottom - headlineBottom);
     for (const prop of props) {
       if (prop.drift === undefined) continue;
       const { body } = prop;
-      const progress = (body.position.y - headlineBottom) / Math.max(1, actionsBottom - headlineBottom);
       if (drag?.prop === prop || body.velocity.y < 0 || body.bounds.max.y >= floor) {
         prop.drift = undefined;
-      } else if (progress > 0 || body.velocity.y > 18) {
+        continue;
+      }
+      const progress = (body.position.y - headlineBottom) / travel;
+      if (progress > 0 || body.velocity.y > 18) {
         // Limit the speed of the later drops and curve past the headline.
         const t = clamp(progress, 0, 1);
         const x = t ? prop.drift * t * t * (3 - 2 * t) : body.velocity.x;
@@ -283,17 +294,23 @@ export function createPhysicsSimulation(
     let substeps = 0;
     while (remainder + 0.6 >= STEP && substeps < 2) {
       if (entering && !isMobile) guideOpeningDrop();
+      for (const bank of snowBanks) bank.step();
+      const animateSnow = !motion.matches;
+      for (const prop of props) {
+        if (prop.body.isSleeping) continue;
+        for (const bank of snowBanks) bank.press(prop.body, prop.radius, animateSnow && drag?.prop !== prop);
+      }
       Engine.update(engine, STEP);
       remainder = Math.max(0, remainder - STEP);
       substeps++;
     }
     if (substeps === 2 && remainder > STEP) remainder = 0;
-    const anyAwake = substeps > 0 ? draw(false) : hasAwakeBodies();
+    const anyAwake = substeps > 0 ? draw(false) : hasMotion();
     if ((drag || anyAwake) && !document.hidden && isInView) frame = requestAnimationFrame(tick);
   };
 
   const wake = () => {
-    if (frame || document.hidden || !isInView || (!drag && !hasAwakeBodies())) return;
+    if (frame || document.hidden || !isInView || (!drag && !hasMotion())) return;
     last = performance.now();
     remainder = 0;
     frame = requestAnimationFrame(tick);
@@ -523,17 +540,24 @@ export function createPhysicsSimulation(
   };
 
   const handleCollision = (event: MatterNS.IEventCollision<MatterNS.Engine>) => {
-    if (motion.matches) return;
     let strongest = 0;
     for (let i = 0; i < event.pairs.length; i++) {
       const pair = event.pairs[i];
       const { bodyA, bodyB, normal } = pair.collision;
+      if (bodyA.label === "snow" || bodyB.label === "snow") {
+        // Matter normally takes the higher restitution, which would keep the hard floor bounce.
+        pair.restitution = 0.04;
+        continue;
+      }
+      if (motion.matches) continue;
       const closing = (bodyB.velocity.x - bodyA.velocity.x) * normal.x + (bodyB.velocity.y - bodyA.velocity.y) * normal.y;
       if (closing >= 7) { squashSticker(bodyA, normal, closing); squashSticker(bodyB, normal, closing); }
       if (heroColliders.length) strongest = Math.max(strongest, nudgeOffCollider(pair, false));
     }
-    const now = performance.now();
-    if (strongest > 0 && now - lastImpactAt >= 95) { lastImpactAt = now; impactCallbackRef.current?.(strongest); }
+    if (strongest > 0) {
+      const now = performance.now();
+      if (now - lastImpactAt >= 95) { lastImpactAt = now; impactCallbackRef.current?.(strongest); }
+    }
   };
 
   const handleActiveCollision = (event: MatterNS.IEventCollision<MatterNS.Engine>) => {
@@ -547,7 +571,7 @@ export function createPhysicsSimulation(
     const size = Math.round(baseSize * (0.84 + Math.random() * 0.3));
     const r = size / 2;
     const cx = clamp(pos.x + (Math.random() - 0.5) * 14, sideGap + r, width - sideGap - r);
-    let cy = clamp(pos.y + (Math.random() - 0.5) * 14, r, floor - r);
+    let cy = clamp(pos.y + (Math.random() - 0.5) * 14, r, floorAt(cx) - r);
     for (const c of heroColliders) {
       if (cx + r * 0.7 > c.bounds.min.x && cx - r * 0.7 < c.bounds.max.x && cy + r * 0.7 > c.bounds.min.y && cy - r * 0.7 < c.bounds.max.y) {
         cy = Math.max(r, c.bounds.min.y - r - 4);
@@ -574,6 +598,11 @@ export function createPhysicsSimulation(
     engine.positionIterations = isMobile || isLowPower ? 3 : 4;
     engine.velocityIterations = isMobile || isLowPower ? 2 : 3;
     stageRect = stage.getBoundingClientRect();
+
+    for (const bank of snowBanks) bank.reset();
+    const banks = stage.parentElement?.querySelectorAll<HTMLElement>(".wf-snow") ?? [];
+    snowBanks = Array.from(banks).filter(el => el.offsetHeight > 0)
+      .map(el => createSnowBank(Matter, el, width, floor, isMobile || isLowPower));
 
     const metrics = baseElements.map((el) => ({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth }));
     const avgSize = metrics.length ? metrics.reduce((s, m) => s + m.width, 0) / metrics.length : 44;
@@ -604,6 +633,7 @@ export function createPhysicsSimulation(
       Bodies.rectangle(sideGap - 70, wallY, 140, height + wallPad, border),
       Bodies.rectangle(width - sideGap + 70, wallY, 140, height + wallPad, border),
       Bodies.rectangle(width / 2, floor + 70, width + 280, 140, border),
+      ...snowBanks.map(bank => bank.body),
     ];
 
     const baseProps = baseElements.map((element, i) => {
@@ -618,7 +648,7 @@ export function createPhysicsSimulation(
         Body.setVelocity(body, { x: drift * (dropAtSides ? 6 : Math.min(1, width / 720)), y: 1.75 });
         Body.setAngularVelocity(body, spin * (isBlock ? 0.12 : 0.63));
       } else if (!isMobile) {
-        Body.setPosition(body, { x, y: floor - (body.bounds.max.y - body.position.y) });
+        Body.setPosition(body, { x, y: floorAt(x) - (body.bounds.max.y - body.position.y) });
         Sleeping.set(body, true);
       }
       const keepAnim = !drop && !motion.matches && !isMobile && img.getAttribute("src") === piece.src;
@@ -672,7 +702,10 @@ export function createPhysicsSimulation(
         prop.drift = (fromLeft ? 1 : -1) * position * clamp(width / 150, 5, 13);
       });
     }
-    for (const prop of props) prop.element.style.visibility = drop && !dropAtSides ? "hidden" : "";
+    for (const prop of props) {
+      prop.pendingReveal = drop && !dropAtSides;
+      prop.element.style.visibility = prop.pendingReveal ? "hidden" : "";
+    }
 
     if (!drop && (isMobile || extraCount > 0)) {
       const stepX = Math.max(32, avgSize * 0.96);
@@ -682,12 +715,18 @@ export function createPhysicsSimulation(
         const row = Math.floor(idx / perRow), col = idx % perRow;
         const rc = Math.min(perRow, props.length - row * perRow);
         const rawX = width / 2 - ((rc - 1) * stepX) / 2 + col * stepX + (row % 2 ? (rc < perRow ? 0 : stepX * 0.22) : -stepX * 0.12);
-        Body.setPosition(p.body, { x: clamp(rawX, sideGap + p.radius, width - sideGap - p.radius), y: floor - row * stepY - (p.body.bounds.max.y - p.body.position.y) });
+        const x = clamp(rawX, sideGap + p.radius, width - sideGap - p.radius);
+        Body.setPosition(p.body, { x, y: floorAt(x) - row * stepY - (p.body.bounds.max.y - p.body.position.y) });
         Sleeping.set(p.body, true);
       });
     }
 
     Composite.add(engine.world, [...walls, ...heroColliders, ...props.map((p) => p.body)]);
+    if (!drop) {
+      for (const bank of snowBanks) {
+        for (const prop of props) bank.press(prop.body, prop.radius, false);
+      }
+    }
     draw(true);
     stage.dataset.ready = "";
     wake();
@@ -753,7 +792,8 @@ export function createPhysicsSimulation(
     }
     if (drag?.id !== e.pointerId) return;
     const anchor = pointerPos(e), { radius } = drag.prop;
-    drag.joint.pointA = { x: clamp(anchor.x, sideGap + radius, width - sideGap - radius), y: clamp(anchor.y, radius, floor - radius) };
+    const x = clamp(anchor.x, sideGap + radius, width - sideGap - radius);
+    drag.joint.pointA = { x, y: clamp(anchor.y, radius, floorAt(x) - radius) };
     Sleeping.set(drag.prop.body, false);
     wake();
   };
@@ -850,6 +890,7 @@ export function createPhysicsSimulation(
     stage.removeEventListener("click", activate); document.removeEventListener("visibilitychange", visibility);
     window.removeEventListener("scroll", refreshStageRect, { capture: true });
     stopBrush(); releasePointer(); clearDynamicProps(); bodyToProp.clear();
+    for (const bank of snowBanks) bank.reset();
     cancelAnimationFrame(frame); Composite.clear(engine.world, false); Engine.clear(engine);
     delete stage.dataset.ready;
   };

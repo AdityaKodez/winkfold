@@ -1,7 +1,8 @@
 "use client";
 
 import IntentLink from "@/components/intent-link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
@@ -9,19 +10,30 @@ import BridgeWalker from "./bridge-walker";
 import InstallCommand from "./install-command";
 import PhysicsField, { type LaunchFace } from "./physics-field";
 import { SponsorSlot } from "./sponsor-pill";
+import snowLeft from "@/public/snow-left.webp";
+import snowRight from "@/public/snow-right.webp";
 import "./hero.css";
 
-type Avatar = { id: string; pack?: string; name: string; src: string; still: string };
+type LineupEntry = readonly [pack: string, slug: string, name: string];
+function heroAvatar([pack, slug, name]: LineupEntry) {
+  return {
+    id: `${pack}/${slug}`, pack, name,
+    src: `/art/${pack}/animated/${slug}.svg${process.env.WINKFOLD_ART_QUERY}`,
+    still: `/art/${pack}/still/${slug}.svg${process.env.WINKFOLD_ART_QUERY}`,
+  };
+}
+type Avatar = ReturnType<typeof heroAvatar>;
 const FACE_SPRING = { stiffness: 360, damping: 24, mass: 0.6 };
 const IMPACT_SPRING = { stiffness: 520, damping: 24, mass: 0.5 };
 const preloadedHeroUrls = new Set<string>();
 
-const getPackLabel = (avatar: Avatar) => {
-  const key = avatar.pack ?? avatar.id.split("/")[0] ?? "";
-  return key ? key[0].toUpperCase() + key.slice(1) : "Avatar";
-};
+const getPackLabel = ({ pack }: Avatar) => pack[0].toUpperCase() + pack.slice(1);
 
-export default function Hero({ faces, pieces, packageName, titleSponsor }: { faces: Avatar[]; pieces: Avatar[]; packageName: string; titleSponsor: TitleSponsor | null }) {
+export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }: {
+  lineup: LineupEntry[]; pieceIndices: number[]; packageName: string; titleSponsor: TitleSponsor | null;
+}) {
+  const faces = useMemo(() => lineup.map(heroAvatar), [lineup]);
+  const pieces = useMemo(() => pieceIndices.map((i) => faces[i]), [faces, pieceIndices]);
   const uid = useId().replace(/:/g, "");
   const reducedMotion = useReducedMotion();
   const launchRef = useRef<LaunchFace | null>(null);
@@ -124,7 +136,6 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
     <main className="wf-hero">
       <div className="wf-surface" aria-hidden="true">
         <div className="wf-dot-grid" />
-        <div className="wf-desk-shelf" />
       </div>
 
       <div className="wf-overlay">
@@ -211,7 +222,7 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
                       )}
                       <picture key={activeFace.id} className="wf-face-picture" data-entrance={faceState.entrance}>
                         <source media={REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
-                        <img src={activeFace.src} alt={`${activeFace.name} (${getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} />
+                        <img src={activeFace.src} alt={`${activeFace.name} (${getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} fetchPriority="high" />
                       </picture>
                     </button>
                   </span>
@@ -276,6 +287,12 @@ export default function Hero({ faces, pieces, packageName, titleSponsor }: { fac
       </div>
 
       <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={finishEntrance} entranceDelayMs={380} />
+      {["left", "right"].map(side => (
+        <div key={side} className="wf-snow" data-bank={side} aria-hidden="true">
+          <Image src={side === "left" ? snowLeft : snowRight} alt="" fill unoptimized />
+          <canvas />
+        </div>
+      ))}
     </main>
   );
 }

@@ -63,9 +63,30 @@ export function UserBadge({ photoUrl }: { photoUrl?: string }) {
 
 Use `<AvatarGroup names={users} avoidDuplicates />` to give matching visible faces and colors a deterministic alternative in the same variant. Photos and explicit avatar IDs stay fixed. Results depend on visible order and can repeat when choices run out. This also works on pack and server groups.
 
+## Seasonal editions
+
+<p align="center">
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=spring&amp;format=png&amp;size=128" alt="sprout in spring" width="64" height="64" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=summer&amp;format=png&amp;size=128" alt="sprout in summer" width="64" height="64" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=autumn&amp;format=png&amp;size=128" alt="sprout in autumn" width="64" height="64" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=winter&amp;format=png&amp;size=128" alt="sprout in winter" width="64" height="64" />
+</p>
+
+```tsx
+import Avatar, { AvatarGroup } from "@winkfold/avatars";
+
+<Avatar name="Aditya" variant="pixels" season="auto" />
+<Avatar avatar="stamps/wink" season="winter" />
+<AvatarGroup names={["Ada", "Grace", "Alan"]} variant="bloom" season="spring" />
+```
+
+The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all six packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
+
+React applies the current edition after hydration. The `useAvatarSeason("auto")` hook from `@winkfold/avatars` returns the active season for matching UI, starting with `undefined` during server rendering and hydration. Mounted React avatars and web components update while the page stays open. The `/server` and `/core` renderers resolve `auto` when they render. Cached pages and downloaded files keep that image until regenerated. Add `&season=auto` or a fixed season to `/api/avatar` and `/api/avatars/zip` to choose artwork at request time.
+
 ## Migrating from `boring-avatars`
 
-Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `profiles`, or `bloom`):
+Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, or `pixels`):
 
 ```diff
 - import Avatar from "boring-avatars";
@@ -83,7 +104,7 @@ Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `prof
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors="boring"` matches the default `boring-avatars` palette). |
-| `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
+| `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
 | `square` | `square` or `shape` | `square={true}` → `"square"`, `square={false}` → `"circle"`, omitted → `"auto"`. |
 | — | `avatar="blocks/sunny-grin"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |

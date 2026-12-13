@@ -43,6 +43,7 @@ export {
   ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, PIXELS_AVATARS, PROFILES_AVATARS, STAMPS_AVATARS,
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
 };
+export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type {
   AvatarBaseOptions, AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarStylesheetOptions,
   AvatarVariant, BlockAvatarId, BloomAvatarId, CompiledAvatar, DoodleAvatarId, PaletteName,

@@ -224,6 +224,15 @@ html.dark .wf-lib-action-btn, html.dark .wf-lib-action-group {
   min-width: 0;
 }
 .wf-lib-card-stage { display: grid; place-items: center; min-height: 60px; transition: transform 200ms var(--ease-out); }
+/* Only skip offscreen SVG work. Keep labels, links and grid tracks laid out,
+   and leave room for the press animation beyond the rounded button. */
+@supports (overflow-clip-margin: 24px) and (contain-intrinsic-size: 56px) {
+  .wf-lib-card-stage {
+    content-visibility: auto;
+    contain-intrinsic-size: 56px;
+    overflow-clip-margin: 24px;
+  }
+}
 .wf-lib-card-name {
   text-align: center; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere;
   transition: color 150ms var(--ease-out);
@@ -457,7 +466,7 @@ html.dark .wf-inspector-panel[data-drawer="true"] { box-shadow: inset 0 0 0 1px 
 .wf-inspector-drawer-handle-area:active { cursor: grabbing; }
 .wf-inspector-drawer-handle { width: 38px; height: 4px; border-radius: 9999px; background: var(--dlg-handle); }
 .wf-inspector-layout {
-  display: grid; grid-template-columns: minmax(236px, 36%) minmax(0, 1fr); flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: minmax(254px, 36%) minmax(0, 1fr); flex: 1 1 auto; min-height: 0;
   overflow: hidden; border-radius: 20px; background: var(--dlg-bg);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px var(--dlg-card-ring);
 }
@@ -468,8 +477,8 @@ html.dark .wf-inspector-panel[data-drawer="true"] { box-shadow: inset 0 0 0 1px 
   border-right: 1px solid var(--dlg-divider);
   transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
 }
-.wf-inspector-stage[data-surface="light"] { background: #f7f6f3; color: #252324; --dlg-stage-fg: #252324; --dlg-stage-muted: #78736c; }
-.wf-inspector-stage[data-surface="dark"] { background: #141418; color: #f4f3ef; --dlg-stage-fg: #f4f3ef; --dlg-stage-muted: #8a8a93; }
+.wf-inspector-stage[data-surface="light"] { --dlg-stage-bg: #f7f6f3; --dlg-stage-fg: #252324; --dlg-stage-muted: #78736c; }
+.wf-inspector-stage[data-surface="dark"] { --dlg-stage-bg: #141418; --dlg-stage-fg: #f4f3ef; --dlg-stage-muted: #8a8a93; }
 .wf-inspector-hero-wrap {
   position: relative; flex: 1 1 auto; width: 100%; display: flex; align-items: center; justify-content: center;
   gap: 16px; min-height: 144px; touch-action: pan-y;
@@ -501,7 +510,7 @@ button.wf-inspector-compare-label:hover {
   --slot: 32px; display: grid; grid-template-columns: repeat(7, minmax(26px, var(--slot)));
   width: 100%; margin-top: 6px;
 }
-.wf-inspector-tools { gap: 4px; margin-top: 4px; }
+.wf-inspector-tools { margin-top: 4px; }
 .wf-inspector-browse button, .wf-inspector-tools button {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0;
   border-radius: 10px; background: transparent; cursor: pointer; color: inherit; height: 32px;
@@ -522,14 +531,14 @@ button.wf-inspector-compare-label:hover {
   content: ""; pointer-events: none; border-radius: 10px; z-index: 1;
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
-.wf-inspector-tools button { padding: 0 9px; border-radius: 999px; }
+.wf-inspector-tools button { padding: 0 7px; border-radius: 999px; }
 .wf-inspector-tools button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-inspector-browse button:hover, .wf-inspector-tools button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 }
-.wf-inspector-panel .wf-inspector-stage :is(button, svg):focus-visible {
+.wf-inspector-panel .wf-inspector-stage :is(button, svg, input):focus-visible {
   outline: 2px solid var(--dlg-stage-fg); outline-offset: 1px;
 }
 .wf-inspector-sizes {
@@ -630,6 +639,52 @@ button.wf-inspector-compare-label:hover {
   width: 10px; height: 10px; border-radius: 9999px; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
 }
 .wf-inspector-color-dot-bloom { background: conic-gradient(from 45deg, #f97316, #ec4899, #8b5cf6, #38bdf8, #f97316); }
+.wf-inspector-tools .wf-inspector-season-trigger[aria-expanded="true"] {
+  padding-inline: 10px; background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.wf-inspector-auto-season {
+  display: inline-flex; align-items: center; gap: 7px; margin-right: 14px; min-height: 32px; cursor: pointer;
+}
+.wf-inspector-auto-season input {
+  appearance: none; margin: 0; width: 28px; height: 16px; padding: 2px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--dlg-stage-fg) 28%, transparent); cursor: pointer;
+}
+.wf-inspector-auto-season input::before {
+  content: ""; display: block; width: 12px; height: 12px; border-radius: 50%; background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+.wf-inspector-auto-season input:checked { background: var(--dlg-stage-fg); }
+.wf-inspector-auto-season input:checked::before { transform: translateX(12px); background: var(--dlg-stage-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-inspector-auto-season input { transition: background-color 160ms var(--ease-out); }
+  .wf-inspector-auto-season input::before { transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+  .wf-inspector-seasons { animation: wf-size-swap 200ms var(--ease-out); }
+}
+.wf-inspector-seasons {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
+  width: min(calc(100% + 16px), 340px);
+  /* Match the tallest size sample, its label, gap and padding. */
+  min-height: calc(48px + 0.75rem + 23px);
+}
+.wf-inspector-seasons label {
+  position: relative; display: grid; justify-items: center; gap: 4px; border-radius: 10px;
+  font: 600 0.6875rem/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--dlg-stage-muted);
+}
+.wf-inspector-seasons input {
+  appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0;
+  border-radius: inherit; cursor: pointer; background: transparent; -webkit-tap-highlight-color: transparent;
+}
+.wf-inspector-season-preview {
+  display: grid; place-items: center; width: 40px; height: 40px; pointer-events: none; border-radius: 11px;
+}
+.wf-inspector-seasons label:has(:checked, [aria-current]) { color: var(--dlg-stage-fg); font-weight: 700; }
+.wf-inspector-seasons input:is(:checked, [aria-current]) + .wf-inspector-season-preview {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wf-inspector-seasons label:hover { color: var(--dlg-stage-fg); }
+  .wf-inspector-seasons label:hover .wf-inspector-season-preview { background: color-mix(in srgb, currentColor 8%, transparent); }
+}
 .wf-inspector-actions { display: grid; gap: 8px; }
 .wf-inspector-primary-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 40px; padding: 0 20px;
@@ -778,6 +833,8 @@ html.dark .wf-inspector-secondary-row {
   .wf-inspector-main { padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: visible; gap: 12px; }
   .wf-inspector-head { padding-right: 0; }
   .wf-inspector-title { font-size: 1.3125rem; }
+  .wf-inspector-seasons { min-height: calc(48px + 0.75rem + 17px); }
+  .wf-inspector-seasons label { font-size: 0.75rem; }
   .wf-inspector-tabs { width: 100%; justify-content: space-between; }
   .wf-inspector-tab { flex: 1 0 auto; padding: 0 10px; }
   .wf-inspector-code { min-height: 96px; max-height: 144px; }

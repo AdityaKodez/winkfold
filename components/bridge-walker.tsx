@@ -4,6 +4,7 @@ const SCALE = 0.64;
 const INK = "#231f23";
 const PAPER = "#fffdf5";
 const GOLD = "#ffcf42";
+const WOOL = "#ee394b";
 type Point = [number, number];
 type Expression = "smile" | "blink" | "gasp" | "wince" | "wink";
 type Pose = {
@@ -15,10 +16,19 @@ type Pose = {
   feet: [Point, Point];
   face: Expression;
 };
+type Choreography = {
+  stacked: boolean;
+  start: number;
+  edge: number;
+  gap: number;
+  floor: number;
+  finish: number;
+  keys: Pose[];
+};
 
 // The stage follows the two pill edges in CSS pixels. Limb coordinates are
 // local to the hips, so a hand can stay on the rim through the pull-up.
-function choreography(docs: DOMRect, command: DOMRect) {
+function choreography(docs: DOMRect, command: DOMRect, previous?: Choreography): Choreography {
   const stacked = command.top > docs.bottom;
   const origin = stacked ? docs.left + docs.width / 2 : (docs.left + command.right) / 2;
   const start = docs.left - origin + 32;
@@ -27,6 +37,10 @@ function choreography(docs: DOMRect, command: DOMRect) {
   const floor = command.top - docs.top;
   const drop = stacked ? floor : 11;
   const finish = command.right - origin - 22;
+  // Re-entering the viewport reattaches the resize observer, even after a pure scroll.
+  if (previous && previous.stacked === stacked && previous.start === start && previous.edge === edge
+    && previous.gap === gap && previous.floor === floor && previous.finish === finish) return previous;
+
   const keys: Pose[] = [];
   let action: Pose["action"] = "climb";
   const key = (at: number, x: number, y: number, tilt: number, left: Point, right: Point,
@@ -115,14 +129,26 @@ function choreography(docs: DOMRect, command: DOMRect) {
   key(sit + 435, finish, floor - 1, -7, [-13, 0], [13, 0], [-10, 9], [10, 9]);
   key(sit + 620, finish, floor - 2, -4, [-13, 1], [13, 1], [-6, 17], [7, 15]);
   key(sit + 830, finish, floor - 2, -7, [-14, 1], [14, 1], [-9, 9], [5, 19], "wink");
-  return keys;
+  return { stacked, start, edge, gap, floor, finish, keys };
 }
 
 const CHEER_MS = 1100;
 
-function draw(ctx: CanvasRenderingContext2D, keys: Pose[], time: number, gaze = 0, sinceCopy = Infinity, still = false) {
-  const index = keys.findIndex((pose) => pose.at > time);
-  const a = keys[index < 0 ? keys.length - 1 : index - 1];
+// Only literal artwork is shared. Moving limbs use frame-local paths.
+const artwork = new Map<string, Path2D>();
+function fixedPath(data: string) {
+  let path = artwork.get(data);
+  if (!path) {
+    path = new Path2D(data);
+    artwork.set(data, path);
+  }
+  return path;
+}
+
+function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, time: number, gaze = 0, sinceCopy = Infinity, still = false) {
+  const last = keys[keys.length - 1];
+  const index = time >= last.at ? -1 : keys.findIndex((pose) => pose.at > time);
+  const a = index < 0 ? last : keys[index - 1];
   const b = index < 0 ? a : keys[index];
   const t = a === b ? 0 : (time - a.at) / (b.at - a.at);
   const mix = (x: number, y: number) => x + (y - x) * t;
@@ -137,7 +163,12 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], time: number, gaze = 
   const looking = a.action === "cross";
   const { face } = a;
   const canvas = ctx.canvas;
-  canvas.style.transform = `translate3d(${x}px, ${y - 8 * lift}px, 0)`;
+  const top = y - 8 * lift;
+  if (lastPosition[0] !== x || lastPosition[1] !== top) {
+    canvas.style.transform = `translate3d(${x}px, ${top}px, 0)`;
+    lastPosition[0] = x;
+    lastPosition[1] = top;
+  }
   ctx.resetTransform();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
@@ -146,8 +177,8 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], time: number, gaze = 
   ctx.scale(SCALE, SCALE);
   ctx.lineJoin = ctx.lineCap = "round";
 
-  function ink(path: string, color: string, weight = 2.3) {
-    const shape = new Path2D(path);
+  function ink(path: string | Path2D, color: string, weight = 2.3) {
+    const shape = typeof path === "string" ? fixedPath(path) : path;
     ctx.strokeStyle = INK;
     ctx.lineWidth = weight;
     if (color) {
@@ -158,10 +189,11 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], time: number, gaze = 
   }
 
   function limb(path: string) {
-    ink(path, "", 7.5);
+    const shape = new Path2D(path);
+    ink(shape, "", 7.5);
     ctx.strokeStyle = GOLD;
     ctx.lineWidth = 3.5;
-    ctx.stroke(new Path2D(path));
+    ctx.stroke(shape);
   }
 
   function oval(x: number, y: number, w: number, h: number, color = INK) {
@@ -204,6 +236,18 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], time: number, gaze = 
   }
   const fallen = a.action === "fall" && feet.every(([, fy]) => fy < 8);
   if (!fallen) feet.forEach(leg);
+
+  // The fringed end trails behind the arm and settles when the walker sits.
+  const settle = sitting ? 1 : b.action === "sit" ? t : 0;
+  const flutter = still ? 0 : Math.sin(time / 125) * (0.12 - 0.095 * settle);
+  ctx.save();
+  ctx.translate(-9, -15);
+  ctx.rotate(-0.28 * settle + flutter + 0.32 * lift);
+  ink("M0 0C-10 4 -14 -5 -26 0L-24 9C-14 4 -8 14 1 8Z", WOOL, 2);
+  ink("M-25 1L-29 2M-24.5 4.5L-28 6M-24 8L-27 9.5", "", 2.2);
+  ctx.fillStyle = PAPER;
+  ctx.fill(fixedPath("M-22 -.2L-20 6.5L-17 6.6L-19 -.6ZM-15 -.2L-13 7.2L-11 7.8L-13 .4Z"));
+  ctx.restore();
 
   hands.forEach(([hx, hy], i) => {
     const side = i ? 1 : -1;
@@ -255,6 +299,19 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], time: number, gaze = 
     else ink("M-4 4C-2 8 2 8 4 4", "", 2.5);
   }
   ctx.restore();
+
+  // Wrap the ribbed collar over the chin, below the mouth even when looking down.
+  ctx.save();
+  ctx.translate(0, gaze);
+  ctx.rotate(tilt * Math.PI / 540);
+  ink("M-14 -16Q-13 -19 -9 -17Q1 -14 11 -17Q15 -18 14 -12Q14 -9 9 -9Q0 -7 -12 -10Q-16 -11 -14 -16Z", WOOL, 2);
+  ctx.strokeStyle = "#aa203d";
+  ctx.lineWidth = 1.8;
+  ctx.stroke(fixedPath("M-12 -12Q0 -8 12 -12"));
+  ctx.strokeStyle = "#ff8b83";
+  ctx.lineWidth = 1.3;
+  ctx.stroke(fixedPath("M-11 -15L-10 -13M-7 -14L-6 -12M-3 -13L-2 -11M1 -13L2 -11M5 -13L6 -11M9 -14L10 -12"));
+  ctx.restore();
   ctx.restore();
 
   // The mitts stay in front of the lip while the body climbs out from behind it.
@@ -296,6 +353,8 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
     let elapsed = -240;
     let seatedFor: number | undefined;
     let gaze = 0;
+    let walk: Choreography | undefined;
+    const lastPosition: Point = [NaN, NaN];
     const stop = () => {
       refresh.current = null;
       cancelAnimationFrame(frame);
@@ -303,7 +362,8 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
     };
     const observer = new ResizeObserver(() => {
       stop();
-      const keys = choreography(pills[0].getBoundingClientRect(), pills[1].getBoundingClientRect());
+      walk = choreography(pills[0].getBoundingClientRect(), pills[1].getBoundingClientRect(), walk);
+      const { keys } = walk;
       const end = keys[keys.length - 1].at;
       let previous = performance.now();
       let lastDraw = -Infinity;
@@ -324,7 +384,7 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
           const time = seatedFor === undefined ? elapsed : end + seatedFor;
           const target = reaction.current.hovered && !happy ? 1 : 0;
           gaze += (target - gaze) * (reducedMotion ? 1 : 1 - Math.exp((lastDraw - now) / 75));
-          draw(ctx, keys, reducedMotion ? end : time, gaze, sinceCopy, reducedMotion);
+          draw(ctx, keys, lastPosition, reducedMotion ? end : time, gaze, sinceCopy, reducedMotion);
           lastDraw = now;
         }
         if (!reducedMotion) frame = requestAnimationFrame(paint);

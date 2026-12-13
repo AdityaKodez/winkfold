@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { cp, mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,6 +35,19 @@ execFileSync(
 // 4. Mirror raw assets into public/art for static playground demos
 await mkdir(output, { recursive: true });
 await cp(assets, output, { recursive: true });
+
+// A single content key lets returning visitors reuse both editions of each face.
+const catalog = JSON.parse(await readFile(path.join(packageDirectory, "catalog.json"), "utf8"));
+const artHash = createHash("sha256");
+const filesToHash = catalog.flatMap(({ pack, slug, src, still, id }) => {
+  if (id !== `${pack}/${slug}` || src !== `/art/${pack}/animated/${slug}.svg` || still !== `/art/${pack}/still/${slug}.svg`) {
+    throw new Error(`Unexpected hero asset paths for ${id}`);
+  }
+  return [src, still];
+});
+const contents = await Promise.all(filesToHash.map(file => readFile(path.join(rootDirectory, "public", file))));
+contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
+await writeFile(path.join(output, "version.txt"), artHash.digest("hex").slice(0, 16));
 
 // 5. Pack the full library (dist + types + styles + catalog) into public/downloads
 await mkdir(downloads, { recursive: true });

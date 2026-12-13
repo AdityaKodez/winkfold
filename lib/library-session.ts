@@ -44,7 +44,7 @@ const DEFAULT_DISPLAY: LibraryDisplayState = {
 };
 
 const sessionListeners = new Set<() => void>();
-let cachedRaw: string | null = null;
+let initialized = false;
 let cachedState: LibrarySessionState = DEFAULT_SESSION;
 let cachedPlayground: LibraryPlaygroundState = DEFAULT_PLAYGROUND;
 let cachedDisplay: LibraryDisplayState = DEFAULT_DISPLAY;
@@ -89,25 +89,18 @@ function sanitizeSession(raw: unknown): LibrarySessionState {
 
 function getSession(): LibrarySessionState {
   if (typeof window === "undefined") return DEFAULT_SESSION;
+  // All edits go through updateLibrarySession. React may read each subscriber's
+  // snapshot several times during a single keystroke.
+  if (initialized) return cachedState;
   try {
     const raw = window.sessionStorage.getItem(LIBRARY_SESSION_KEY);
-    if (raw === null) {
-      cachedRaw = null;
-      cachedState = memoryFallback ?? DEFAULT_SESSION;
-      syncDerivedSnapshots(cachedState);
-      return cachedState;
-    }
-    if (raw === cachedRaw) return cachedState;
-    cachedRaw = raw;
-    cachedState = sanitizeSession(JSON.parse(raw));
-    memoryFallback = null;
-    syncDerivedSnapshots(cachedState);
-    return cachedState;
+    cachedState = memoryFallback ?? (raw === null ? DEFAULT_SESSION : sanitizeSession(JSON.parse(raw)));
   } catch {
-    const fallback = memoryFallback ?? DEFAULT_SESSION;
-    syncDerivedSnapshots(fallback);
-    return fallback;
+    cachedState = memoryFallback ?? DEFAULT_SESSION;
   }
+  initialized = true;
+  syncDerivedSnapshots(cachedState);
+  return cachedState;
 }
 
 export function updateLibrarySession(patch: Partial<LibrarySessionState>) {
@@ -115,26 +108,39 @@ export function updateLibrarySession(patch: Partial<LibrarySessionState>) {
   try {
     if (next === DEFAULT_SESSION) {
       window.sessionStorage.removeItem(LIBRARY_SESSION_KEY);
-      cachedRaw = null;
-      cachedState = DEFAULT_SESSION;
     } else {
-      const serialized = JSON.stringify(next);
-      window.sessionStorage.setItem(LIBRARY_SESSION_KEY, serialized);
-      cachedRaw = serialized;
-      cachedState = next;
+      window.sessionStorage.setItem(LIBRARY_SESSION_KEY, JSON.stringify(next));
     }
     memoryFallback = null;
   } catch {
     memoryFallback = next;
-    cachedState = next;
   }
+  cachedState = next;
   syncDerivedSnapshots(cachedState);
   for (const listener of sessionListeners) listener();
 }
 
+function refreshSession(event: StorageEvent | PageTransitionEvent) {
+  if ("key" in event && event.key !== null && event.key !== LIBRARY_SESSION_KEY) return;
+  if ("persisted" in event && !event.persisted) return;
+  initialized = false;
+  for (const listener of sessionListeners) listener();
+}
+
 const subscribeSession = (listener: () => void) => {
+  if (!sessionListeners.size) {
+    window.addEventListener("storage", refreshSession);
+    window.addEventListener("pageshow", refreshSession);
+  }
   sessionListeners.add(listener);
-  return () => { sessionListeners.delete(listener); };
+  return () => {
+    sessionListeners.delete(listener);
+    if (!sessionListeners.size) {
+      initialized = false;
+      window.removeEventListener("storage", refreshSession);
+      window.removeEventListener("pageshow", refreshSession);
+    }
+  };
 };
 
 const getPlaygroundSnapshot = () => {

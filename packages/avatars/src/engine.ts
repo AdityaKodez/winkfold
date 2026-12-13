@@ -1,3 +1,5 @@
+import { seasonalArt } from "./seasons/art.js";
+import { resolveSeason, type AvatarSeason, type Season } from "./seasons/calendar.js";
 import { PROFILES_BASE_RULES } from "./generated/profile-reactions.js";
 import type {
   AvatarId,
@@ -26,6 +28,8 @@ export interface AvatarBaseOptions {
   size?: number | string;
   colors?: readonly string[] | PaletteName;
   shape?: AvatarShape;
+  /** Opt in to the current UTC season or pin a specific edition. */
+  season?: AvatarSeason;
   square?: boolean;
   motion?: AvatarMotion;
   interactive?: boolean;
@@ -47,6 +51,7 @@ export interface ResolvedAvatar {
   readonly name: string;
   readonly seed: string;
   readonly shape: AvatarShape;
+  readonly season?: Season;
   readonly color: string;
   readonly inkColor?: string;
   readonly backdropColor?: string;
@@ -259,7 +264,7 @@ export function groupAvatarOverrides(
 
 export function resolveFromPool(
   pool: readonly CompiledAvatar[],
-  options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "shape" | "square" | "background"> = {}
+  options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "season" | "shape" | "square" | "background"> = {}
 ): ResolvedAvatar {
   if (!pool.length) throw new Error("Winkfold avatar pool is empty.");
   const index = getPoolIndex(pool);
@@ -282,6 +287,8 @@ export function resolveFromPool(
   const palette = resolvePalette(options.colors);
   const paletteColor = sanitizeCssColor(palette ? palette[hashSeed(`${seed}::wf-color`) % palette.length] : undefined);
   const backdropColor = sanitizeCssColor(options.background);
+  const season = resolveSeason(options.season);
+  if (season) item = seasonalArt(item, season, Boolean(paletteColor));
 
   let color = paletteColor ?? item.defaultBg;
   let inkColor = item.defaultInk;
@@ -293,7 +300,7 @@ export function resolveFromPool(
   } else if (item.pack === "bloom") {
     inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk) : undefined;
   } else if (item.pack === "stamps") {
-    inkColor = pickStampInk(color);
+    inkColor = season && !paletteColor ? item.defaultInk : pickStampInk(color);
   } else if (item.pack === "pixels") {
     inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk ?? "#221E28") : (item.defaultInk ?? "#221E28");
   }
@@ -303,7 +310,7 @@ export function resolveFromPool(
     : item.pack === "bloom" ? "10 10 108 108"
     : item.viewBox;
 
-  return { id: item.id, slug: item.slug, pack: item.pack, name: item.name, seed, shape, color, inkColor, backdropColor, viewBox, item };
+  return { id: item.id, slug: item.slug, pack: item.pack, name: item.name, seed, shape, color, inkColor, backdropColor, viewBox, item, ...(season && { season }) };
 }
 
 const PACK_BASE_RULES: Record<AvatarPack, string> = {
@@ -464,33 +471,29 @@ const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
   square24: buildStampBoxPath(0, true),
 };
 
-const STAMP_HALFTONE_ROWS: readonly { y: number; r: number; xs: readonly number[]; idx: 0 | 1 | 2 }[] = [
-  { y: 94, r: 1.5, xs: [94, 104], idx: 0 },
-  { y: 102, r: 2, xs: [79, 89, 99, 109], idx: 1 },
-  { y: 110, r: 2.5, xs: [74, 84, 94, 104], idx: 2 },
-];
+// Only the last full-size print per stamp is retained, even with custom palettes.
+const stampHalftones = new WeakMap<CompiledAvatar, { color: string; shape: AvatarShape; markup: string }>();
 
-function buildStampHalftone(bgColor: string, shape: AvatarShape, isSmall: boolean): string {
-  if (isSmall) return "";
-  const { shadeFill, peakAlpha } = solveStampHalftone(bgColor);
-  let markup = "";
-  for (const row of STAMP_HALFTONE_ROWS) {
-    const alpha = peakAlpha[row.idx];
-    if (alpha <= 0) continue;
-    let d = "";
-    for (const cx of row.xs) {
-      if (shape !== "auto" && row.y >= 110 && cx <= 90) continue;
-      const ok = shape === "circle" ? Math.hypot(cx - 64, row.y - 64) + row.r <= 59 && row.y <= 112
-        : shape === "squircle" ? cx + row.r <= 116 && row.y + row.r <= 114
-        : shape === "square" ? cx + row.r <= 122 && row.y + row.r <= 114
-        : cx + row.r <= 114 && row.y + row.r <= 114;
-      if (!ok) continue;
-      const x0 = +(cx - row.r).toFixed(1), d2 = +(row.r * 2).toFixed(1);
-      d += `M${x0} ${row.y}a${row.r} ${row.r} 0 1 0 ${d2} 0a${row.r} ${row.r} 0 1 0 ${-d2} 0`;
-    }
-    if (d) markup += `<path d="${d}" opacity="${alpha}"/>`;
-  }
-  return markup ? `<g data-part="halftone" fill="${shadeFill}" opacity="0.6">${markup}</g>` : "";
+function stampRow(alpha: number, y: number, r: number, xs: number[]): string {
+  if (alpha <= 0) return "";
+  let d = "";
+  for (const x of xs) d += `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  return `<path d="${d}" opacity="${alpha}"/>`;
+}
+
+function buildStampHalftone({ item, color, shape }: ResolvedAvatar): string {
+  const cached = stampHalftones.get(item);
+  if (cached && cached.color === color && cached.shape === shape) return cached.markup;
+
+  const { shadeFill, peakAlpha } = solveStampHalftone(color);
+  // Framing drops the two lower-left dots. The circle also trims the right edge.
+  const circle = shape === "circle";
+  const rows = stampRow(peakAlpha[0], 94, 1.5, [94, 104])
+    + stampRow(peakAlpha[1], 102, 2, circle ? [79, 89, 99] : [79, 89, 99, 109])
+    + stampRow(peakAlpha[2], 110, 2.5, shape === "auto" ? [74, 84, 94, 104] : circle ? [94] : [94, 104]);
+  const markup = rows ? `<g data-part="halftone" fill="${shadeFill}" opacity="0.6">${rows}</g>` : "";
+  stampHalftones.set(item, { color, shape, markup });
+  return markup;
 }
 
 function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): void {
@@ -516,7 +519,7 @@ function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): 
 
 interface CompiledTemplate { parts: string[]; tokens: number[] }
 interface BodyVariants {
-  base: CompiledTemplate;
+  base?: CompiledTemplate;
   framedCircle?: CompiledTemplate;
   framedBox?: CompiledTemplate;
   bloomRecolored?: CompiledTemplate;
@@ -548,24 +551,23 @@ function recolorBloomStops(markup: string): string {
   });
 }
 
-function getBodyVariants(item: CompiledAvatar): BodyVariants {
-  let v = bodyTemplateCache.get(item);
-  if (v) return v;
-  const base = compileTemplate(item.body);
-  let framedCircle: CompiledTemplate | undefined;
-  let framedBox: CompiledTemplate | undefined;
-  let bloomRecolored: CompiledTemplate | undefined;
-  if (item.pack === "profiles" && (item.hideHeadwearOnFramed || item.framedHair)) {
-    const circleSrc = item.hideHeadwearOnFramed ? item.body.replace(/<g data-layer="headwear">[\s\S]*?<\/g>/, "") : item.body;
-    if (item.hideHeadwearOnFramed) framedCircle = compileTemplate(circleSrc);
-    const boxSrc = item.framedHair ? circleSrc.replace(/<g data-layer="hair">[\s\S]*?<\/g>/, `<g data-layer="hair">${item.framedHair}</g>`) : circleSrc;
-    framedBox = boxSrc === circleSrc ? framedCircle : compileTemplate(boxSrc);
-  } else if (item.pack === "bloom") {
-    bloomRecolored = compileTemplate(recolorBloomStops(item.body));
+function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
+  let variants = bodyTemplateCache.get(item);
+  if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
+  if (item.pack === "bloom" && inkColor) {
+    return variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body));
   }
-  v = { base, framedCircle, framedBox, bloomRecolored };
-  bodyTemplateCache.set(item, v);
-  return v;
+  const framed = item.pack === "profiles" && shape !== "auto";
+  const hair = framed && isBoxFramed && item.framedHair;
+  if (hair || (framed && item.hideHeadwearOnFramed)) {
+    const key = hair ? "framedBox" : "framedCircle";
+    if (variants[key]) return variants[key];
+    let body = item.body;
+    if (item.hideHeadwearOnFramed) body = body.replace(/<g data-layer="headwear">[\s\S]*?<\/g>/, "");
+    if (hair) body = body.replace(/<g data-layer="hair">[\s\S]*?<\/g>/, `<g data-layer="hair">${hair}</g>`);
+    return variants[key] = compileTemplate(body);
+  }
+  return variants.base ??= compileTemplate(item.body);
 }
 
 function renderTemplate(tpl: CompiledTemplate, values: readonly string[]): string {
@@ -658,22 +660,25 @@ export function buildAvatarSvg(
   embedStyles = true
 ): BuiltAvatarSvg {
   const resolved = resolveFromPool(pool, options);
-  const { item, shape, color, inkColor, backdropColor } = resolved;
+  const { item, shape, color, inkColor, backdropColor, season } = resolved;
   const motion: AvatarMotion = options.motion ?? "auto";
   const interactive = Boolean(options.interactive);
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
   const isBoxFramed = shape === "squircle" || shape === "square";
 
-  const uniqueToken = options.idPrefix
+  const baseToken = options.idPrefix
     ? options.idPrefix.replace(ID_UNSAFE_RE, "")
     : `wf-${hashSeed(`${item.id}:${resolved.seed}:${shape}:${color}`).toString(36)}`;
+  const uniqueToken = season ? `${baseToken}-${season}` : baseToken;
   const frameClipId = `${uniqueToken}-frame`;
 
   const blobMarkup = item.pack === "doodles" && shape === "auto" && item.blobPath
     ? `<path fill="${color}" d="${item.blobPath}"/>`
     : "";
 
-  const isStampSmall = item.pack === "stamps" && typeof options.size === "number" && options.size <= 28;
+  let framedFill = isBoxFramed && item.framedFill ? item.framedFill : "";
+  let stampHalftone = "";
+  let stampContour = "";
   let clipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
   if (item.pack === "profiles" && shape !== "auto") {
     if (item.clipTopY !== undefined) {
@@ -685,35 +690,31 @@ export function buildAvatarSvg(
       : shape === "squircle" ? '<rect x="10" y="10" width="108" height="108" rx="26"/>'
       : shape === "square" ? '<rect x="10" y="10" width="108" height="108"/>'
       : (item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>');
-  } else if (item.pack === "stamps") {
-    const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
-    clipShape = `<path id="${uniqueToken}-s" d="${STAMP_PATHS[pathKey]}"/>`;
   } else if (item.pack === "pixels") {
     const [bx, by, bw, bh, cx, cy, r] = item.pixelHead ?? [24, 32, 112, 112, 80, 88, 56];
+    framedFill = isBoxFramed
+      ? `<rect x="${bx}" y="${by + bh - 8}" width="${bw}" height="8" fill="#000000" fill-opacity="0.14"/>`
+      : (item.framedFill ?? "");
     clipShape = shape === "circle" ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
       : shape === "squircle" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="28"/>`
       : shape === "square" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`
       : (item.defaultClip ?? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`);
-  }
-
-  let stampHalftone = "";
-  let stampContour = "";
-  if (item.pack === "stamps") {
-    stampHalftone = buildStampHalftone(color, shape, isStampSmall);
-    const bgLum = relativeLuminance(color);
-    if (bgLum !== null && (bgLum > 0.78 || bgLum < 0.04)) {
-      stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="${inkColor ?? item.defaultInk ?? "#141418"}" stroke-opacity="0.22" stroke-width="${isStampSmall ? 5 : 2}"/>`;
+  } else if (item.pack === "stamps") {
+    const isStampSmall = typeof options.size === "number" && options.size <= 28;
+    const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
+    clipShape = `<path id="${uniqueToken}-s" d="${STAMP_PATHS[pathKey]}"/>`;
+    if (season) {
+      stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="#222248" stroke-opacity="0.25" stroke-width="${isStampSmall ? 3 : 1.6}"/>`;
+    } else {
+      if (!isStampSmall) stampHalftone = buildStampHalftone(resolved);
+      const bgLum = relativeLuminance(color);
+      if (bgLum !== null && (bgLum > 0.78 || bgLum < 0.04)) {
+        stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="${inkColor ?? item.defaultInk ?? "#141418"}" stroke-opacity="0.22" stroke-width="${isStampSmall ? 5 : 2}"/>`;
+      }
     }
   }
 
-  const variants = getBodyVariants(item);
-  const tpl = item.pack === "profiles" && shape !== "auto"
-    ? (isBoxFramed ? variants.framedBox ?? variants.base : variants.framedCircle ?? variants.base)
-    : item.pack === "bloom" && inkColor && variants.bloomRecolored
-      ? variants.bloomRecolored
-      : variants.base;
-
-  const body = renderTemplate(tpl, [
+  const body = renderTemplate(getBodyTemplate(resolved, isBoxFramed), [
     blobMarkup,
     color,
     color,
@@ -722,11 +723,7 @@ export function buildAvatarSvg(
     `${uniqueToken}-head`,
     clipShape,
     uniqueToken,
-    item.pack === "pixels"
-      ? (isBoxFramed
-        ? (() => { const [bx, by, bw, bh] = item.pixelHead ?? [24, 32, 112, 112]; return `<rect x="${bx}" y="${by + bh - 8}" width="${bw}" height="8" fill="#000000" fill-opacity="0.14"/>`; })()
-        : (item.framedFill ?? ""))
-      : (isBoxFramed && item.framedFill ? item.framedFill : ""),
+    framedFill,
     stampHalftone,
     stampContour,
   ]);
@@ -774,9 +771,10 @@ export function buildAvatarSvg(
     "data-wf-pack": item.pack,
     "data-wf-motion": motion,
     "data-wf-shape": shape,
-    ...(interactive ? { "data-wf-interactive": "true" } : {}),
-    ...(reaction ? { "data-pa-reaction": reaction } : {}),
   };
+  if (season) dataAttributes["data-wf-season"] = season;
+  if (interactive) dataAttributes["data-wf-interactive"] = "true";
+  if (reaction) dataAttributes["data-pa-reaction"] = reaction;
 
   const titleText = typeof options.title === "string"
     ? options.title.trim() || undefined
@@ -795,11 +793,12 @@ export function buildAvatarSvg(
 
 export function serializeBuiltSvg(built: BuiltAvatarSvg, size: number | string = 40, nonce?: string): string {
   const sizeAttr = typeof size === "number" ? String(size) : escapeXml(String(size));
-  const titleAttr = built.titleText ? ` role="img" aria-label="${escapeXml(built.titleText)}"` : ' aria-hidden="true"';
+  const title = built.titleText ? escapeXml(built.titleText) : "";
+  const titleAttr = title ? ` role="img" aria-label="${title}"` : ' aria-hidden="true"';
   const classAttr = built.rootClass ? ` class="${built.rootClass}"` : "";
   let dataStr = "";
   for (const [k, v] of Object.entries(built.dataAttributes)) dataStr += ` ${k}="${escapeXml(v)}"`;
-  const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
+  const titleTag = title ? `<title>${title}</title>` : "";
   const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
   const styleTag = built.css ? `<style${nonceAttr}>${built.css}</style>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${built.viewBox}" width="${sizeAttr}" height="${sizeAttr}" fill="none"${titleAttr}${classAttr}${dataStr}>${titleTag}${styleTag}${built.innerMarkup}</svg>`;

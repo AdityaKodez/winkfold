@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
-import { PALETTES, resolveAvatar } from "@winkfold/avatars/core";
+import { PALETTES, SEASONS, resolveAvatar, type AvatarSeason } from "@winkfold/avatars/core";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
 import { useCopied } from "@/lib/motion";
@@ -16,6 +16,12 @@ const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"] as const;
 const SIZES = [24, 32, 40, 56, 80] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
+const EXAMPLES = {
+  variant: PLAYGROUND_VARIANTS.map((variant) => ({ label: variant, override: { variant } })),
+  shape: SHAPES.map((shape) => ({ label: shape, override: { shape } })),
+  size: SIZES.map((size) => ({ label: size, override: { size } })),
+};
+const SEASON_OPTIONS = ["auto", ...SEASONS] as const;
 
 function useIdentity() {
   const { rawName, pack } = useLibraryPlaygroundSession();
@@ -84,6 +90,79 @@ export function NamePlayground() {
 
       <CodeBlock language="tsx" code={`import Avatar from "@winkfold/avatars";\n\n<Avatar ${attrs} interactive />`} compact />
     </div>
+  );
+}
+
+export function MigrationExample() {
+  const [pack, setPack] = useState<(typeof PLAYGROUND_VARIANTS)[number]>("blocks");
+  const code = `import Avatar from "@winkfold/avatars";
+
+export function UserAvatar({ name }: { name: string }) {
+  return (
+    <Avatar name={name} size={40} variant="${pack}"
+      colors="boring" square={false} />
+  );
+}`;
+
+  return (
+    <>
+      <table className="wf-docs-comparison" aria-label="Avatar prop migration">
+        <thead>
+          <tr>
+            <th scope="col">
+              boring-avatars
+              <svg viewBox="0 0 46 20" fill="none" aria-hidden="true" className="wf-docs-try-arrow">
+                <path d="M2 14Q19 4 43 10M36 3l7.5 7-9 5.5" />
+              </svg>
+            </th>
+            <th scope="col">@winkfold/avatars</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>name, size, colors, title</code></th>
+            <td>
+              Keep all four props.
+              <p>Use <code>colors=&quot;boring&quot;</code> for the original palette or choose a preset from <code>PALETTES</code>.</p>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>variant</code><p>beam, marble</p></th>
+            <td>
+              <code aria-live="polite">variant=&quot;{pack}&quot;</code> <span className="wf-docs-prop-default">default &quot;all&quot;</span>
+              <div className="wf-docs-migration-packs" role="group" aria-label="Migration example pack">
+                {PLAYGROUND_VARIANTS.map((option) => (
+                  <button key={option} type="button" className="wf-docs-preview-item wf-docs-try-pick" aria-pressed={pack === option} onClick={() => setPack(option)}>
+                    <Avatar name="Alex" variant={option} size={32} motion="hover" embedStyles={false} role="presentation" />
+                    <span className="wf-docs-caption">{option}</span>
+                  </button>
+                ))}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">
+              <code>square</code>
+              <p><code>true</code> → square<br /><code>false</code> → circle</p>
+            </th>
+            <td>
+              <code>square</code> or <code>shape</code>
+              <div className="wf-docs-migration-shapes">
+                {SHAPES.filter((shape) => shape !== "auto").map((shape) => (
+                  <span key={shape}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <rect x="1.5" y="1.5" width="13" height="13" rx={shape === "circle" ? 6.5 : shape === "squircle" ? 3.12 : 0} fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    </svg>
+                    {shape}
+                  </span>
+                ))}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <CodeBlock language="tsx" code={code} />
+    </>
   );
 }
 
@@ -189,8 +268,7 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
   );
 }
 
-function InteractivePreview() {
-  const { props } = useIdentity();
+function InteractivePreview({ props }: Pick<ReturnType<typeof useIdentity>, "props">) {
   const [reactionIndex, setReactionIndex] = useState(-1);
   const [tick, setTick] = useState(0);
   const activeReaction = reactionIndex >= 0 ? REACTIONS[reactionIndex] : null;
@@ -225,17 +303,33 @@ function InteractivePreview() {
   );
 }
 
+export function SeasonExample() {
+  const { props, attrs } = useIdentity();
+  const [season, setSeason] = useState<AvatarSeason>("auto");
+  return (
+    <>
+      <CodeBlock language="tsx" code={`<Avatar ${attrs} season="${season}" />`} compact />
+      <div className="wf-docs-preview-row wf-docs-seasons" role="group" aria-label="Avatar season">
+        {SEASON_OPTIONS.map(option => (
+          <button key={option} type="button" className="wf-docs-preview-item wf-docs-try-pick"
+            aria-pressed={season === option} onClick={() => setSeason(option)}>
+            <Avatar {...props} season={option} size={48} motion="hover" embedStyles={false} role="presentation" />
+            <span className="wf-docs-caption">{option}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 type ExampleKind = "usage" | "name" | "variant" | "size" | "shape" | "colors" | "motion" | "interactive";
 
 export function IdentityExample({ kind }: { kind: ExampleKind }) {
   const { props, attrs } = useIdentity();
-  const palettes = [...new Set([props.colors ?? "vivid", "editorial", "ocean", "mono", "vivid"] as const)].slice(0, 4);
-  const examples = {
-    variant: PLAYGROUND_VARIANTS.map((variant) => ({ label: variant, override: { variant } })),
-    shape: SHAPES.map((shape) => ({ label: shape, override: { shape } })),
-    size: SIZES.map((size) => ({ label: size, override: { size } })),
-    colors: palettes.map((colors) => ({ label: colors, override: { colors, size: 48 } })),
-  };
+  const examples = kind === "colors"
+    ? [...new Set([props.colors ?? "vivid", "editorial", "ocean", "mono", "vivid"] as const)].slice(0, 4)
+        .map((colors) => ({ label: colors, override: { colors, size: 48 } }))
+    : kind === "variant" || kind === "shape" || kind === "size" ? EXAMPLES[kind] : [];
   const extra = kind === "size" ? " size={80}" : kind === "motion" ? ' motion="hover"' : kind === "interactive" ? " interactive" : "";
   const code = kind === "usage"
     ? `import Avatar from "@winkfold/avatars";\n\nexport function UserAvatar() {\n  return <Avatar ${attrs} size={56} interactive />;\n}`
@@ -250,9 +344,9 @@ export function IdentityExample({ kind }: { kind: ExampleKind }) {
         <div className="wf-docs-preview-row">
           <div className="wf-docs-preview-item"><Avatar {...props} size={56} motion="hover" title embedStyles={false} /><span className="wf-docs-caption">hover to play</span></div>
         </div>
-      ) : kind === "interactive" ? <InteractivePreview /> : (
+      ) : kind === "interactive" ? <InteractivePreview props={props} /> : (
         <div className={`wf-docs-preview-row${kind === "size" ? " wf-docs-preview-row-baseline" : ""}`}>
-          {examples[kind].map(({ label, override }) => (
+          {examples.map(({ label, override }) => (
             <div key={label} className="wf-docs-preview-item">
               <Avatar {...props} size={52} {...override} motion="hover" embedStyles={false} title={`${props.name} (${label})`} />
               <span className="wf-docs-caption" data-active={label === 40 ? "true" : undefined}>{label}</span>

@@ -19,6 +19,7 @@ export interface StaticAvatarGroupItem {
   variant?: AvatarVariant;
   avatar?: AvatarId | (string & {});
   colors?: readonly string[] | PaletteName;
+  season?: AvatarBaseOptions["season"];
   title?: boolean | string;
   src?: string | null;
   alt?: string;
@@ -33,6 +34,7 @@ export interface StaticAvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   overlap?: number;
   variant?: AvatarVariant;
   colors?: readonly string[] | PaletteName;
+  season?: AvatarBaseOptions["season"];
   shape?: AvatarShape;
   motion?: AvatarMotion;
   background?: string;
@@ -49,7 +51,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
 ) {
   function WinkfoldServerAvatar(props: P) {
     const {
-      name, variant, avatar, size = 40, colors, shape, square,
+      name, variant, avatar, size = 40, colors, shape, square, season,
       motion = "auto", reaction, background, title = false, embedStyles = true,
       nonce, src, alt, imgProps, className, style, ...svgProps
     } = props as StaticAvatarProps;
@@ -71,7 +73,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
     const activeReaction = reaction ?? null;
     const built = buildAvatarSvg(
       pool,
-      { name, variant, avatar, size, colors, shape, square, motion, interactive: false, reaction: activeReaction, background, title, idPrefix: `wfs${reactId}` },
+      { name, variant, avatar, size, colors, shape, square, season, motion, interactive: false, reaction: activeReaction, background, title, idPrefix: `wfs${reactId}` },
       profileReactionCss,
       embedStyles
     );
@@ -110,7 +112,7 @@ export function createStaticAvatarGroupComponent(
   displayName = "AvatarGroup"
 ) {
   function StaticAvatarGroup({
-    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, shape = "circle",
+    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, season, shape = "circle",
     motion = "hover", background, embedStyles = true, nonce, ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2, className, style, ...rest
   }: StaticAvatarGroupProps) {
@@ -130,6 +132,7 @@ export function createStaticAvatarGroupComponent(
               variant={item.variant ?? variant}
               avatar={overrides?.[index] ?? item.avatar}
               colors={item.colors ?? colors}
+              season={item.season ?? season}
               size={size}
               shape={shape}
               motion={motion}

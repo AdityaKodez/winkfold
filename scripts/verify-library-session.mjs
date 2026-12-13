@@ -6,7 +6,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAvatar } from "@winkfold/avatars/core";
+import { ALL_AVATARS, resolveAvatar, resolveSeason } from "@winkfold/avatars/core";
 
 const ROOT_DIR = fileURLToPath(new URL("..", import.meta.url));
 const NEXT_BIN = path.join(ROOT_DIR, "node_modules", "next", "dist", "bin", "next");
@@ -344,6 +344,18 @@ try {
     serverHandle = startNextServer(port);
     baseUrl = `http://127.0.0.1:${port}`;
     await waitForHttp(`${baseUrl}/library`, 30_000);
+
+    const html = await (await fetch(baseUrl)).text();
+    const asset = html.match(/<img [^>]*?src="(\/art\/[^"]+\.svg\?v=[\da-f]{16})"/)?.[1];
+    assert.ok(asset, "The hero must use a content-versioned SVG");
+    const art = await fetch(new URL(asset, baseUrl));
+    assert.equal(art.status, 200);
+    assert.match(art.headers.get("cache-control") ?? "", /immutable/);
+    const original = await fetch(new URL(asset.split("?")[0], baseUrl));
+    assert.doesNotMatch(original.headers.get("cache-control") ?? "", /immutable/);
+    assert.equal(await art.text(), await original.text());
+    const outdated = await fetch(new URL(asset + "0", baseUrl));
+    assert.doesNotMatch(outdated.headers.get("cache-control") ?? "", /immutable/);
   }
 
   browser = await launchBrowser();
@@ -366,6 +378,8 @@ try {
     assert.equal(initial.inputValue, "Maria Mitchell");
     assert.equal(initial.activePackLabel, "Blocks");
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
+    const cards = await session.evalJson(`[...document.querySelectorAll("[data-avatar-card]")].map(card => card.dataset.avatarCard)`);
+    assert.deepEqual(cards, ALL_AVATARS.map(item => item.id), "Library must preserve every avatar in catalog order");
 
     // 2. Configure a name containing an apostrophe with Profiles and Circle using real user interactions
     await session.evalJson(`(() => {
@@ -455,6 +469,20 @@ try {
     assert.ok((await session.evalJson(`document.querySelector('[aria-labelledby="server-api"] .wf-code-body').textContent`))
       .includes(`alt="${configuredHtmlName}"`));
     assert.ok(!docsImage.searchParams.has("name"), "Live Docs image requests should not expose typed names");
+
+    await session.waitFor(
+      `document.querySelector('#season .wf-docs-seasons button svg')?.dataset.wfSeason === "${resolveSeason("auto")}"`,
+      "Automatic edition after hydration"
+    );
+    const editions = await session.evalJson(`[...document.querySelectorAll('#season .wf-docs-seasons button svg[data-wf-id]')]
+      .map(svg => [svg.dataset.wfId, svg.dataset.wfSeason])`);
+    assert.deepEqual(editions, [resolveSeason("auto"), "spring", "summer", "autumn", "winter"]
+      .map(season => [expectedAvatar.id, season]));
+    await session.evalJson(`document.querySelector('#season .wf-docs-seasons button:last-child').click()`);
+    await session.waitFor(
+      `document.querySelector('#season .wf-code-body')?.textContent.includes('season="winter"')`,
+      "Pinned season in the copyable example"
+    );
 
     // 4. Use browser Back to return to Library
     const history = await browser.cdp.send("Page.getNavigationHistory", {}, session.sessionId);
@@ -580,6 +608,28 @@ try {
     assert.ok(svgBody.includes(`data-wf-shape="${configuredShape}"`));
     assert.ok(svgBody.includes('<circle cx="60" cy="60" r="52"/>'));
 
+    // A restored page needs the current session even if its module stayed in memory.
+    await session.evalJson(`(() => {
+      sessionStorage.setItem("winkfold:library:v1", JSON.stringify({ rawName: "Restored", shape: "square" }));
+      dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    })()`);
+    await session.waitFor(
+      `document.querySelector("#wf-lib-name-input").value === "Restored"
+        && document.querySelector("[role='radio'][aria-label='Square']").ariaChecked === "true"`,
+      "restored playground and display settings"
+    );
+
+    // Simulate a blocked write with a stale but readable session still on disk.
+    await session.evalJson(`(() => {
+      Storage.prototype.setItem = () => { throw new DOMException("Storage full", "QuotaExceededError"); };
+      document.querySelector("[role='radio'][aria-label='Circle']").click();
+    })()`);
+    await session.waitFor(
+      `document.querySelector("[role='radio'][aria-label='Circle']").ariaChecked === "true"
+        && document.querySelector("#wf-lib-name-input").value === "Restored"`,
+      "in-memory edits after a failed storage write"
+    );
+
     assert.deepEqual(session.errors, [], `Unexpected console/page errors: ${session.errors.join("; ")}`);
   } finally {
     await session.dispose();
@@ -613,6 +663,27 @@ try {
   assert.ok(pngRes.headers.get("etag"), "Expected ETag header on PNG response");
   const pngBytes = new Uint8Array(await pngRes.arrayBuffer());
   assert.deepEqual([...pngBytes.slice(0, 4)], [137, 80, 78, 71], "Invalid PNG header magic bytes");
+
+  const sproutUrl = `${baseUrl}/api/avatar?avatar=pixels/sprout&season=`;
+  const automatic = await fetch(sproutUrl + "auto");
+  assert.match(automatic.headers.get("cache-control"), /no-cache/);
+  assert.match(await automatic.text(), new RegExp(`data-wf-season="${resolveSeason("auto")}"`));
+  const pinned = await fetch(sproutUrl + "winter");
+  assert.match(pinned.headers.get("cache-control"), /immutable/);
+  assert.match(await pinned.text(), /data-wf-season="winter"/);
+  const spring = await fetch(sproutUrl + "spring");
+  assert.notEqual(spring.headers.get("etag"), pinned.headers.get("etag"));
+  assert.match(await spring.text(), /data-wf-season="spring"/);
+  assert.equal((await fetch(sproutUrl + "other")).status, 400);
+  const summerPng = await fetch(sproutUrl + "summer&format=png");
+  const winterPng = await fetch(sproutUrl + "winter&format=png");
+  assert.equal(summerPng.status, 200);
+  assert.equal(winterPng.status, 200);
+  assert.notEqual(summerPng.headers.get("etag"), winterPng.headers.get("etag"));
+  const seasonalZip = await fetch(`${baseUrl}/api/avatars/zip?pack=stamps&season=auto`);
+  assert.equal(seasonalZip.status, 200);
+  assert.match(seasonalZip.headers.get("cache-control"), /no-cache/);
+  assert.ok(seasonalZip.headers.get("content-disposition").includes(`stamps-${resolveSeason("auto")}.zip`));
 
   const zipRes = await fetch(`${baseUrl}/api/avatars/zip?pack=blocks&shape=circle&palette=vivid`);
   assert.equal(zipRes.status, 200);
@@ -732,6 +803,58 @@ try {
     assert.notEqual(vividPngRes.headers.get("etag"), originalPngRes.headers.get("etag"));
     await Promise.all([vividPngRes.arrayBuffer(), originalPngRes.arrayBuffer()]);
 
+    const selectSeason = async (value) => {
+      const radio = `document.querySelector('.wf-inspector-seasons input[value="${value}"]')`;
+      await featureSession.evalJson(`${radio}.click()`);
+      await featureSession.waitFor(`${radio}.checked`, `select ${value} in the inspector`);
+    };
+    const selectedEdition = `document.querySelector('.wf-inspector-hero svg[data-wf-interactive]').dataset.wfSeason`;
+    const inspectorCode = `document.querySelector(".wf-inspector-code").textContent`;
+    const toggleSeasons = async () => {
+      await featureSession.evalJson(`document.querySelector(".wf-inspector-season-trigger").click()`);
+    };
+    const autoSeason = `document.querySelector('.wf-inspector-tools [role="switch"]')`;
+    assert.equal(await featureSession.evalJson(`document.querySelectorAll(".wf-inspector-seasons").length`), 0);
+    await toggleSeasons();
+    assert.deepEqual(await featureSession.evalJson(`[...document.querySelectorAll(".wf-inspector-seasons input")].map(input => input.value)`),
+      ["original", "spring", "summer", "autumn", "winter"]);
+    assert.equal(await featureSession.evalJson(`${autoSeason}.checked`), false);
+    assert.equal(await featureSession.evalJson(`document.querySelector(".wf-inspector-seasons :checked").value`), "original");
+    assert.ok(!new URL(bloomPngHref).searchParams.has("season"));
+    await selectSeason("spring");
+    await toggleSeasons();
+    const springPreview = await featureSession.evalJson(`({
+      id: document.querySelector('.wf-inspector-hero svg[data-wf-interactive]').dataset.wfId,
+      stage: [...document.querySelectorAll('.wf-inspector-stage svg[data-wf-id]')].every(svg => svg.dataset.wfSeason === "spring"),
+      downloads: [...document.querySelectorAll('.wf-inspector-actions a[download]')].map(a => new URL(a.href).searchParams.get('season')),
+    })`);
+    assert.deepEqual(springPreview, { id: "bloom/chuckle", stage: true, downloads: ["spring", "spring"] });
+    const seasonalPng = await fetch(await featureSession.evalJson(`document.querySelector('.wf-inspector-actions a[href*="format=png"]').href`));
+    assert.equal(seasonalPng.status, 200);
+    assert.notEqual(seasonalPng.headers.get("etag"), vividPngRes.headers.get("etag"));
+    await seasonalPng.arrayBuffer();
+
+    const liveSeason = resolveSeason("auto");
+    await toggleSeasons();
+    await featureSession.evalJson(`${autoSeason}.click()`);
+    await featureSession.waitFor(`${autoSeason}.checked && ${selectedEdition} === "${liveSeason}"`, "Auto to preview the current season");
+    assert.equal(await featureSession.evalJson(`document.querySelector('.wf-inspector-seasons [aria-current]').value`), liveSeason);
+    for (const tab of ["React", "RSC", "JS", "URL", "HTML"]) {
+      await featureSession.evalJson(`[...document.querySelectorAll(".wf-inspector-tab")].find(el => el.textContent === "${tab}").click()`);
+      const snippet = await featureSession.evalJson(inspectorCode);
+      if (tab === "URL") assert.equal(snippet.match(/season=auto/g)?.length, 2);
+      else assert.ok(snippet.includes(tab === "JS" ? 'season: "auto"' : 'season="auto"'), `${tab} should preserve Auto`);
+    }
+    await featureSession.evalJson(`${autoSeason}.click()`);
+    assert.equal(await featureSession.evalJson(`document.querySelector(".wf-inspector-seasons :checked").value`), liveSeason);
+    assert.ok((await featureSession.evalJson(inspectorCode)).includes(`season="${liveSeason}"`));
+    await featureSession.evalJson(`${autoSeason}.click()`);
+    await selectSeason("original");
+    assert.equal(await featureSession.evalJson(`${autoSeason}.checked`), false);
+    assert.equal(await featureSession.evalJson(`!${selectedEdition} && !${inspectorCode}.includes('season=')`), true);
+    assert.equal(await featureSession.evalJson(`document.querySelector('.wf-inspector-actions a[href*="format=png"]').href`), bloomPngHref);
+    await selectSeason("winter");
+    await toggleSeasons();
     await featureSession.evalJson(`document.querySelector('[aria-label="Use 24px in snippet"]').click()`);
     await featureSession.evalJson(`document.querySelector('.wf-inspector-tools button[aria-pressed]').click()`);
     // Resolve a delayed clipboard write only after the user has browsed away.
@@ -844,6 +967,7 @@ try {
       selected: document.querySelector(".wf-inspector-hero svg[data-wf-interactive]")?.dataset.wfId,
     })`);
     assert.deepEqual(comparison, { pinned: nextBloomId, selected: "blocks/bright-eyed" });
+    assert.deepEqual(await featureSession.evalJson(`[...document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]")].map(svg => svg.dataset.wfSeason)`), ["winter", "winter"]);
     await featureSession.evalJson(`document.querySelector("button.wf-inspector-compare-label").click()`);
     await featureSession.waitFor(`document.querySelectorAll(".wf-inspector-hero").length === 1`, "remove the comparison pin");
     await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
@@ -858,6 +982,16 @@ try {
     }, mobileSession);
     await browser.cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true }, mobileSession);
     await featureSession.waitFor(`Boolean(document.querySelector('.wf-inspector-panel[data-drawer="true"]'))`, "mobile drawer");
+    await toggleSeasons();
+    await selectSeason("autumn");
+    await featureSession.evalJson(`document.querySelector(".wf-inspector-seasons :checked").focus()`);
+    await browser.cdp.send("Input.dispatchKeyEvent", {
+      type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27,
+    }, mobileSession);
+    await featureSession.waitFor(
+      `document.activeElement.matches('.wf-inspector-season-trigger[aria-expanded="false"]') && Boolean(document.querySelector('.wf-inspector-sizes'))`,
+      "Escape to return to sizes and focus the seasons button"
+    );
     const swipeY = await featureSession.evalJson(`(async () => {
       const panel = document.querySelector(".wf-inspector-panel");
       await Promise.all(panel.getAnimations().map((a) => a.finished));
@@ -874,6 +1008,9 @@ try {
       `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === "${nextBloomId}"`,
       "mobile swipe to advance to the same neighbor"
     );
+
+    assert.equal(await featureSession.evalJson(selectedEdition), "autumn");
+    assert.ok((await featureSession.evalJson(inspectorCode)).includes('season="autumn"'));
 
     // Close inspector with Escape
     await browser.cdp.send(

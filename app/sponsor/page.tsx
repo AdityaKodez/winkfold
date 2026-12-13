@@ -39,7 +39,7 @@ const ALL_IDS: readonly SponsorPlacementId[] = [titlePlacement.id, ...packPlacem
 const PACK_SAMPLES = packPlacements.map((pack) => {
   const sample = catalog.find((i) => i.id === pack.sampleId);
   if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
-  return { ...pack, still: sample.still };
+  return { ...pack, still: sample.still + process.env.WINKFOLD_ART_QUERY };
 });
 
 const productAccessHref = `mailto:${contactEmail}?subject=${encodeURIComponent("Product access for Aditya")}&body=${encodeURIComponent(
@@ -141,7 +141,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             {PACK_SAMPLES.map((pack) => {
               const active = isSponsorActive(packSponsors[pack.id]) ? packSponsors[pack.id] : undefined;
               const state = states[pack.id];
-              const illustration = <span className="wf-sponsor-pack"><Image src={pack.still} alt="" width={24} height={24} />{pack.label}</span>;
+              const illustration = <span className="wf-sponsor-pack"><Image src={pack.still} alt="" width={24} height={24} unoptimized />{pack.label}</span>;
               return (
                 <li key={pack.id}>
                   {active ? (

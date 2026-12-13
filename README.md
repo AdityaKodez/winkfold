@@ -21,7 +21,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **86 handcrafted characters** across four packs (**Doodles**, **Blocks**, **Profiles**, and **Bloom**), all rendered as crisp inline SVG.
+- **118 handcrafted characters** across six packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, and **Pixels**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -88,10 +88,35 @@ When `src` is provided, `<Avatar />` renders the user's photo and falls back aut
 | **Blocks** | 26 | Bold geometric characters | Cursor eye-tracking & click pop | `@winkfold/avatars/blocks` |
 | **Profiles** | 32 | Illustrated portraits | Hover, click & keyboard reactions (`delight`, `curious`, `sleepy`) | `@winkfold/avatars/profiles` |
 | **Bloom** | 8 | Hand-painted gradient characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/bloom` |
+| **Stamps** | 16 | Perforated postage stamps | Gaze tracking and ink press | `@winkfold/avatars/stamps` |
+| **Pixels** | 16 | Pixel sprites | Tracking and click pop | `@winkfold/avatars/pixels` |
 
 > `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
 
 ---
+
+## Seasonal editions
+
+<p align="center">
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=spring&amp;format=png&amp;size=128" alt="sprout in spring" width="64" height="64" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=summer&amp;format=png&amp;size=128" alt="sprout in summer" width="64" height="64" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=autumn&amp;format=png&amp;size=128" alt="sprout in autumn" width="64" height="64" />
+  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=winter&amp;format=png&amp;size=128" alt="sprout in winter" width="64" height="64" />
+</p>
+
+```tsx
+import Avatar, { AvatarGroup } from "@winkfold/avatars";
+
+<Avatar name="Aditya" variant="pixels" season="auto" />
+<Avatar avatar="stamps/wink" season="winter" />
+<AvatarGroup names={["Ada", "Grace", "Alan"]} variant="bloom" season="spring" />
+```
+
+Open any avatar in the [Library](https://winkfold.akoder.xyz/library) to compare all four seasons. Select **Auto** for a live snippet or **Original** to clear the setting. SVG and PNG downloads capture the selected look.
+
+The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all six packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
+
+React applies the current edition after hydration. The `useAvatarSeason("auto")` hook from `@winkfold/avatars` returns the active season for matching UI, starting with `undefined` during server rendering and hydration. Mounted React avatars and web components update while the page stays open. The `/server` and `/core` renderers resolve `auto` when they render. Cached pages and downloaded files keep that image until regenerated. Add `&season=auto` or a fixed season to `/api/avatar` and `/api/avatars/zip` to choose artwork at request time.
 
 ## Usage Across Environments
 
@@ -191,11 +216,13 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/blocks` | `BlocksAvatar`, `BlocksAvatarGroup`, `renderBlocksSvg`, `renderBlocksDataUri`, `resolveBlocksAvatar` |
 | `@winkfold/avatars/profiles` | `ProfilesAvatar`, `ProfilesAvatarGroup`, `renderProfilesSvg`, `renderProfilesDataUri`, `resolveProfilesAvatar` |
 | `@winkfold/avatars/bloom` | `BloomAvatar`, `BloomAvatarGroup`, `renderBloomSvg`, `renderBloomDataUri`, `resolveBloomAvatar` |
+| `@winkfold/avatars/stamps` | `StampsAvatar`, `StampsAvatarGroup`, `renderStampsSvg`, `renderStampsDataUri`, `resolveStampsAvatar` |
+| `@winkfold/avatars/pixels` | `PixelsAvatar`, `PixelsAvatarGroup`, `renderPixelsSvg`, `renderPixelsDataUri`, `resolvePixelsAvatar` |
 | `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 86 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 118 avatars |
 
 ---
 
@@ -208,12 +235,13 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
-| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | `"all"` | Selects a character pack. |
+| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels"` | `"all"` | Selects a character pack. |
 | `avatar` | `AvatarId \| string` | — | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
 | `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
 | `shape` | `"auto" \| "circle" \| "squircle" \| "square"` | `"auto"` | Framing shape applied consistently across packs. |
 | `square` | `boolean` | — | `boring-avatars` compatibility alias (`true` → `"square"`, `false` → `"circle"`). |
+| `season` | `AvatarSeason` | Omitted | Use `auto` or pin `spring`, `summer`, `autumn` or `winter`. |
 | `motion` | `"auto" \| "hover" \| "always" \| "off"` | `"auto"` | Animation mode. `"auto"` respects `prefers-reduced-motion`. |
 | `interactive` | `boolean` | `false` | Enables eye-tracking, face tilt, click/keyboard reactions, and focus styles. |
 | `reaction` | `"delight" \| "curious" \| "sleepy" \| null` | — | Controlled reaction state for `profiles` avatars. |
@@ -231,12 +259,13 @@ All standard `<svg>` props are forwarded to the root SVG element.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `title`, `src`, `alt`). |
+| `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `season`, `title`, `src`, `alt`). |
 | `max` | `number` | `5` | Maximum visible avatars before collapsing the rest into a `+N` badge. |
 | `size` | `number` | `36` | Diameter of each avatar in pixels. |
 | `avoidDuplicates` | `boolean` | `false` | Try other faces in the same variant when visible members share a face and color. Pinned IDs and photos stay fixed. Results depend on visible order and may repeat when choices run out. |
 | `overlap` | `number` | `20%` of `size` | Negative overlap spacing in pixels. |
 | `shape` | `AvatarShape` | `"circle"` | Shared framing shape for the stack. |
+| `season` | `AvatarSeason` | Omitted | Shared edition. A member can override it with its own `season`. |
 | `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
 | `interactive` | `boolean` | `false` | Enables avatar interactions and turns the `+N` badge into an accessible overflow popover. |
 | `embedStyles` | `boolean \| "inline"` | `true` | Controls style injection for both the group container and child avatars. Set `false` with `/styles.css` for strict CSP. |
@@ -255,7 +284,7 @@ Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
 
 ## Migrating from `boring-avatars`
 
-Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, or `all`):
+Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, or `all`):
 
 ```diff
 - import Avatar from "boring-avatars";
@@ -273,7 +302,7 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
-| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
+| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
 | — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
@@ -314,7 +343,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 />
 ```
 
-**Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
+**Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `season`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
 
 The full avatar catalog is also exposed as JSON at `GET https://winkfold.akoder.xyz/api/avatars`.
 

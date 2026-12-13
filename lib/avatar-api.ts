@@ -1,9 +1,19 @@
-import { PALETTES, type AvatarMotion, type AvatarPack, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
+import { PALETTES, SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
 
 export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]);
 export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
+
+export function parseSeasonParam(value: string | null) {
+  const key = value?.trim().toLowerCase();
+  const season = key === "auto" ? resolveSeason("auto") : SEASONS.find(s => s === key);
+  if (key && !season) return null;
+  return {
+    season,
+    cacheControl: key === "auto" ? "public, no-cache" : "public, max-age=31536000, immutable",
+  };
+}
 
 export const escapeHtmlAttr = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -36,6 +46,7 @@ export function parseColorsParam(colorsParam: string | null, paletteParam: strin
 export function buildAvatarHref({
   avatar,
   shape = "auto",
+  season,
   palette = "default",
   format = "svg",
   size,
@@ -45,6 +56,7 @@ export function buildAvatarHref({
 }: {
   avatar: string;
   shape?: AvatarShape;
+  season?: AvatarSeason;
   palette?: PaletteName | "default";
   format?: "svg" | "png";
   size?: number;
@@ -59,6 +71,7 @@ export function buildAvatarHref({
     ...(download ? { download: "1" } : {}),
   });
   if (shape !== "auto") params.set("shape", shape);
+  if (season) params.set("season", season);
   if (palette !== "default") {
     if (color) params.set("colors", color);
     else {

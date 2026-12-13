@@ -1,10 +1,24 @@
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+// Type generation can run before the app's prepare-art step.
+const versionFile = new URL("./public/art/version.txt", import.meta.url);
+const artVersion = existsSync(versionFile) ? readFileSync(versionFile, "utf8").trim() : "";
 
 const nextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   serverExternalPackages: ["@resvg/resvg-js"],
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
+  env: { WINKFOLD_ART_QUERY: artVersion ? `?v=${artVersion}` : "" },
+  async headers() {
+    if (!artVersion) return [];
+    return [{
+      source: "/art/:pack/:edition/:slug.svg",
+      has: [{ type: "query", key: "v", value: artVersion }],
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }];
+  },
   async redirects() {
     return [{ source: "/react", destination: "/docs", permanent: true }];
   },

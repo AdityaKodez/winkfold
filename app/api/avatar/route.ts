@@ -20,6 +20,7 @@ import {
   matchesIfNoneMatch,
   parseBoolParam,
   parseColorsParam,
+  parseSeasonParam,
   parseSizeParam,
 } from "@/lib/avatar-api";
 import { LruCache } from "@/lib/lru-cache";
@@ -65,6 +66,9 @@ function getOrBuildPng(
 
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
+  const edition = parseSeasonParam(params.get("season"));
+  if (!edition) return new Response("Invalid season", { status: 400 });
+  const { season, cacheControl } = edition;
   const format = params.get("format")?.trim().toLowerCase() === "png" ? "png" : "svg";
   const name = params.get("name")?.slice(0, 120) || "Winkfold";
   const variant: AvatarVariant = parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
@@ -85,21 +89,25 @@ export function GET(request: NextRequest) {
     : rawTitle.slice(0, 120);
   const download = parseBoolParam(params.get("download")) === true;
 
-  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, colors, shape, square, background });
+  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, season, colors, shape, square, background });
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
-  const baseCacheKey = `${resolved.id}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
+  const baseCacheKey = `${resolved.id}|${season ?? ""}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
   const svgCacheKey = `${baseCacheKey}|${resolved.seed.replaceAll("%", "%25").replaceAll("|", "%7C")}`;
-  const options = { name, variant, avatar: resolved.id, colors, shape: resolved.shape, background, motion, reaction, title };
+  // Use the small stamp cutout on seasonal exports while preserving existing image URLs.
+  const options = {
+    name, variant, avatar: resolved.id, colors, shape: resolved.shape, background, motion, reaction, title,
+    ...(season && { season, size }),
+  };
 
   const headers: Record<string, string> = {
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Cache-Control": cacheControl,
     "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
   };
   if (download) {
     const safeSlug = resolved.slug.replace(/[^a-z0-9_-]/gi, "") || "avatar";
     const shapeSuffix = resolved.shape !== "auto" ? `-${resolved.shape}` : "";
-    headers["Content-Disposition"] = `attachment; filename="winkfold-${resolved.pack}-${safeSlug}${shapeSuffix}.${format}"`;
+    headers["Content-Disposition"] = `attachment; filename="winkfold-${resolved.pack}-${safeSlug}${shapeSuffix}${season ? `-${season}` : ""}.${format}"`;
   }
 
   let body: BodyInit;

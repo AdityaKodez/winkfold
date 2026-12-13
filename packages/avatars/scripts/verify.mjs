@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import {
   ALL_AVATARS,
+  SEASONS,
+  resolveSeason,
   buildAvatarStylesheet,
   hashSeed,
   pickContrastInk,
@@ -15,6 +17,7 @@ import {
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
+import { currentSeason } from "../dist/seasons/calendar.js";
 import ServerAvatar, {
   AvatarGroup as ServerAvatarGroup,
   BlocksAvatar as ServerBlocksAvatar,
@@ -81,6 +84,63 @@ for (const item of ALL_AVATARS) {
     }
   }
 }
+
+// Seasonal artwork is an opt-in layer over the same name and ID selection.
+for (const [month, season] of [[2, "spring"], [5, "summer"], [8, "autumn"], [11, "winter"]]) {
+  const boundary = Date.UTC(2028, month, 1);
+  assert.equal(currentSeason(new Date(boundary)), season);
+  assert.equal(currentSeason(new Date(boundary - 1)), SEASONS[(SEASONS.indexOf(season) + 3) % 4]);
+}
+assert.equal(resolveSeason("auto"), currentSeason());
+assert.equal(resolveSeason(), undefined);
+assert.throws(() => renderAvatarSvg({ season: "invalid" }), RangeError);
+
+for (const item of ALL_AVATARS) {
+  for (const shape of ["auto", "circle", "squircle", "square"]) {
+    const opts = { avatar: item.id, shape, idPrefix: "test", motion: "off", size: 32 };
+    const original = renderAvatarSvg(opts);
+    const bodies = new Set();
+    for (const season of SEASONS) {
+      const svg = renderAvatarSvg({ ...opts, season });
+      assert.ok(svg.includes(`data-wf-id="${item.id}"`) && svg.includes(`data-wf-season="${season}"`));
+      assert.ok(!unresolvedTokenRe.test(svg) && !svg.includes("<style"));
+      // Ignore generated IDs and metadata when comparing actual drawings.
+      bodies.add(svg.slice(svg.indexOf(">") + 1).replaceAll("test-" + season, "test"));
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+      assert.equal(new Set(ids).size, ids.length);
+      for (const [, ref] of svg.matchAll(/(?:href="#|url\(#)([\w-]+)/g)) {
+        assert.ok(ids.includes(ref), `Unknown SVG reference ${ref} in ${item.id}`);
+      }
+    }
+    assert.equal(bodies.size, 4, `Indistinct seasonal drawing for ${item.id} / ${shape}`);
+    assert.ok(!bodies.has(original.slice(original.indexOf(">") + 1)));
+    assert.equal(renderAvatarSvg(opts), original, "An edition must never modify the original");
+  }
+}
+for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]) {
+  const opts = { name: "Aditya", variant, colors: "ocean" };
+  const base = resolveAvatar(opts);
+  for (const season of ["auto", ...SEASONS]) {
+    const themed = resolveAvatar({ ...opts, season });
+    assert.equal(themed.id, base.id);
+    assert.equal(themed.color, base.color);
+  }
+}
+const winterSprout = { avatar: "pixels/sprout", season: "winter" };
+assert.equal(renderPixelsSvg(winterSprout), renderAvatarSvg(winterSprout));
+for (const component of [Avatar, PixelsAvatar, ServerAvatar, ServerPixelsAvatar]) {
+  const html = renderToStaticMarkup(React.createElement(component, winterSprout));
+  assert.match(html, /data-wf-season="winter"/);
+  assert.doesNotMatch(html, / season=/);
+}
+for (const component of [AvatarGroup, ServerAvatarGroup]) {
+  const group = renderToStaticMarkup(React.createElement(component, {
+    names: ["Ada", { name: "Grace", season: "summer" }], season: "spring", avoidDuplicates: true,
+  }));
+  assert.deepEqual([...group.matchAll(/data-wf-season="(\w+)"/g)].map(match => match[1]), ["spring", "summer"]);
+}
+assert.ok(renderToStaticMarkup(React.createElement(ServerAvatar, { season: "auto" }))
+  .includes(`data-wf-season="${currentSeason()}"`));
 
 // Framed Tabby renders full-bleed with redrawn square/squircle stripes and tucked inner ear.
 const tabbyOptions = { avatar: "profiles/tabby-cat", motion: "off" };
@@ -541,6 +601,11 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
   assert.equal(light.getShadow(), null, "embed-styles=false must not attach a ShadowRoot");
   assert.ok(light.el.innerHTML.includes("<svg "), "embed-styles=false must render SVG in light DOM");
   assert.ok(!light.el.innerHTML.includes("<style"), "embed-styles=false must emit zero <style> tags");
+
+  const seasonal = makeElement({ avatar: "pixels/sprout", season: "spring" });
+  seasonal.el.connectedCallback();
+  assert.match(seasonal.getShadow().innerHTML, /data-wf-season="spring"/);
+  seasonal.el.disconnectedCallback();
 
   // Nonce CSP mode: browser hides content attribute (""), preserved on IDL el.nonce
   const nonced = makeElement({ name: "Ada", variant: "blocks", nonce: "" }, "csp-web-nonce");

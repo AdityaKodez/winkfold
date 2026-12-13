@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
-import type { AvatarPack } from "@winkfold/avatars/core";
 import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
 import GardenIllustration from "@/components/garden-illustration";
-import LibraryShowcase, { type LibraryAvatarItem } from "@/components/library-showcase";
+import LibraryShowcase from "@/components/library-showcase";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "@winkfold/avatars/styles.css";
 import "../docs/docs.css";
@@ -39,14 +38,6 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "stamps", label: "Stamps" }, { id: "pixels", label: "Pixels" },
 ];
 
-const ITEMS_BY_PACK: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [] };
-for (const e of catalog) {
-  if (e.pack in ITEMS_BY_PACK) {
-    const pack = e.pack as AvatarPack;
-    ITEMS_BY_PACK[pack].push({ id: e.id, slug: e.id.split("/")[1] ?? e.id, pack, name: e.name });
-  }
-}
-
 const CROPS = [
   { id: "climbing-peas", x: 61, y: 62, rootX: 61 }, { id: "pea-pods", x: 136, y: 91, rootX: 123 },
   { id: "alpine-strawberries", x: 232, y: 104, rootX: 220 }, { id: "strawberry-runner", x: 316, y: 115, rootX: 295 },
@@ -58,7 +49,7 @@ export default async function LibraryPage() {
   const { titleSponsor, packSponsors } = await getLiveSponsors();
   return (
     <main className="wf-docs wf-lib-page">
-      <LibraryShowcase itemsByPack={ITEMS_BY_PACK} totalCount={catalog.length} toc={<DocsToc items={TOC_ITEMS} />} titleSponsor={titleSponsor} packSponsors={packSponsors} />
+      <LibraryShowcase toc={<DocsToc items={TOC_ITEMS} />} titleSponsor={titleSponsor} packSponsors={packSponsors} />
       <GardenIllustration source="/library-kitchen-garden.svg" viewBox="0 0 600 154" plants={CROPS} foreground="runners-and-snail" />
     </main>
   );

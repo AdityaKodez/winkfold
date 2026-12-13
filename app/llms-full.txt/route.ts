@@ -32,6 +32,8 @@ Requires Node.js >= 18. \`react >= 18\` is an optional peer dependency.
 - **Blocks** (${countByPack.blocks ?? 0} characters, \`@winkfold/avatars/blocks\`): Bold geometric characters with cursor eye-tracking & click pop.
 - **Profiles** (${countByPack.profiles ?? 0} characters, \`@winkfold/avatars/profiles\`): Illustrated portraits with click, hover & keyboard reactions (\`delight\`, \`curious\`, \`sleepy\`).
 - **Bloom** (${countByPack.bloom ?? 0} characters, \`@winkfold/avatars/bloom\`): Hand-painted gradient characters (opt-in; not included in \`variant="all"\`).
+- **Stamps** (${countByPack.stamps ?? 0} characters, \`@winkfold/avatars/stamps\`): Perforated stamps with press reactions.
+- **Pixels** (${countByPack.pixels ?? 0} characters, \`@winkfold/avatars/pixels\`): Pixel sprites with interactive tracking.
 
 ## React Quick Start
 \`\`\`tsx
@@ -43,12 +45,13 @@ import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
 
 ## <Avatar /> Props
 - \`name?: string\` (default \`"Winkfold"\`): Deterministic seed.
-- \`variant?: "all" | "doodles" | "blocks" | "profiles" | "bloom"\` (default \`"all"\`).
+- \`variant?: "all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\` (default \`"all"\`).
 - \`avatar?: AvatarId | string\`: Pin a specific character by ID (e.g. \`"blocks/sunny-grin"\`) or slug.
 - \`size?: number | string\` (default \`40\`).
 - \`colors?: readonly string[] | PaletteName\`: Hex/CSS array or preset (\`sunny\`, \`vivid\`, \`pastel\`, \`editorial\`, \`ocean\`, \`candy\`, \`earth\`, \`mono\`, \`boring\`).
 - \`shape?: "auto" | "circle" | "squircle" | "square"\` (default \`"auto"\`).
 - \`square?: boolean\`: \`boring-avatars\` alias (\`true\` -> \`"square"\`, \`false\` -> \`"circle"\`).
+- \`season?: "auto" | "spring" | "summer" | "autumn" | "winter"\` preserves identity. Omit for original art. Auto switches March 1, June 1, September 1 and December 1 at midnight UTC. Server and file output captures the season at render time.
 - \`motion?: "auto" | "hover" | "always" | "off"\` (default \`"auto"\`, respects \`prefers-reduced-motion\`).
 - \`interactive?: boolean\` (default \`false\`): Cursor eye-tracking, reactions, tilt, and keyboard focus.
 - \`reaction?: "delight" | "curious" | "sleepy" | null\` & \`onReaction\`: Controlled reactions for \`profiles\`.
@@ -59,9 +62,9 @@ import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
 - \`nonce?: string\`: CSP nonce applied to injected \`<style>\` tags.
 
 ## <AvatarGroup /> Props
-- \`names\`: Array of strings or \`{ name, variant?, avatar?, colors?, title?, src?, alt? }\`.
+- \`names\`: Array of strings or \`{ name, variant?, avatar?, colors?, season?, title?, src?, alt? }\`.
 - \`max?: number\` (default \`5\`), \`size?: number\` (default \`36\`), \`overlap?: number\` (default 20%).
-- \`shape\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
+- \`shape\`, \`season\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
 
 ## React Server Components (0 KB Client JS) & Strict CSP
 \`\`\`tsx
@@ -85,12 +88,12 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
   <Avatar size={40} name="Maria Mitchell" variant="blocks" colors="boring" />
 \`\`\`
 - Drop-in props: \`name\`, \`size\`, \`colors\`, \`square\`, \`title\`.
-- \`variant\` maps from boring-avatars names to \`"all" | "doodles" | "blocks" | "profiles" | "bloom"\`.
+- \`variant\` maps from boring-avatars names to \`"all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\`.
 - Full guide: https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md
 
 ## Hosted Image API
 - Endpoint: \`GET https://winkfold.akoder.xyz/api/avatar\`
-- Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
+- Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
 - Catalog JSON: \`GET https://winkfold.akoder.xyz/api/avatars\`
 `;
 

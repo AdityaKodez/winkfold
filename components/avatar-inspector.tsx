@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
-import Avatar from "@winkfold/avatars";
-import { PALETTES, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import Avatar, { useAvatarSeason } from "@winkfold/avatars";
+import { PALETTES, SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type PaletteName, type ProfileReaction, type Season } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { copyText } from "@/lib/clipboard";
 import type { CodeLanguage } from "@/lib/highlight";
@@ -23,7 +23,9 @@ type ExportTab = "react" | "rsc" | "html" | "js" | "url";
 type SurfaceMode = "auto" | "light" | "dark";
 type CopySlot = "svg" | "snippet" | "id" | "color";
 
+const InspectorAvatar = memo(Avatar);
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
+const SEASON_OPTIONS = [undefined, ...SEASONS] as const;
 const PREVIEW_SIZES = [16, 24, 32, 48] as const;
 type PreviewSize = (typeof PREVIEW_SIZES)[number];
 
@@ -50,35 +52,38 @@ function buildSnippet(
   tab: ExportTab,
   shape: AvatarShape,
   palette: PaletteName | "default",
-  size: number
+  size: number,
+  season?: AvatarSeason
 ): string {
   const pal = palette === "default" ? undefined : palette;
   const seed = target.seedName ?? target.name;
   const nameJsx = pal ? ` name={${JSON.stringify(seed)}}` : "";
   const shapeAttr = shape !== "auto" ? ` shape="${shape}"` : "";
+  const seasonAttr = season ? ` season="${season}"` : "";
   const palJsx = pal ? ` colors={PALETTES.${pal}}` : "";
   const comp = SUBPATH_EXPORT[target.pack];
   const palImport = pal ? ", PALETTES" : "";
 
-  if (tab === "react") return `import { ${comp}${palImport} } from "@winkfold/avatars/${target.pack}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${palJsx} size={${size}} interactive />`;
-  if (tab === "rsc") return `import { ${comp}${palImport} } from "@winkfold/avatars/server";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${palJsx} size={${size}} />`;
+  if (tab === "react") return `import { ${comp}${palImport} } from "@winkfold/avatars/${target.pack}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} interactive />`;
+  if (tab === "rsc") return `import { ${comp}${palImport} } from "@winkfold/avatars/server";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} />`;
   if (tab === "html") {
     const nameHtml = pal ? ` name="${escapeHtmlAttr(seed)}"` : "";
-    return `<script type="module">\n  import "@winkfold/avatars/web/register";\n</script>\n\n<winkfold-avatar avatar="${target.id}"${nameHtml}${shapeAttr}${pal ? ` colors="${pal}"` : ""} size="${size}" interactive></winkfold-avatar>`;
+    return `<script type="module">\n  import "@winkfold/avatars/web/register";\n</script>\n\n<winkfold-avatar avatar="${target.id}"${nameHtml}${shapeAttr}${seasonAttr}${pal ? ` colors="${pal}"` : ""} size="${size}" interactive></winkfold-avatar>`;
   }
   if (tab === "js") {
-    const opts = [`avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, pal && `colors: "${pal}"`, `size: ${size}`].filter(Boolean).join(", ");
+    const opts = [`avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, season && `season: "${season}"`, pal && `colors: "${pal}"`, `size: ${size}`].filter(Boolean).join(", ");
     return `import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg({ ${opts} });`;
   }
   const origin = typeof window !== "undefined" ? window.location.origin : "https://winkfold.akoder.xyz";
   const nameParam = target.seedName ?? (pal ? target.name : undefined);
-  const svgUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, format: "svg", size: 128, name: nameParam });
-  const pngUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, format: "png", size: 128, name: nameParam });
+  const svgUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, season, format: "svg", size: 128, name: nameParam });
+  const pngUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, season, format: "png", size: 128, name: nameParam });
   return `<!-- SVG -->\n<img src="${svgUrl}" width="${size}" height="${size}" alt="${target.name}" />\n\n<!-- PNG -->\n<img src="${pngUrl}" width="${size}" height="${size}" alt="${target.name}" />`;
 }
 
 function InspectorStage({
-  target, seed, effectiveShape, palette, colors, accentHex, surface, reaction, reactionTick,
+  target, seed, effectiveShape, palette, colors, season, accentHex, surface, reaction, reactionTick,
+  seasonsOpen, autoSeason, onSeasonChange,
   isMobile, selectedSize, onSelectedSizeChange, onPointerDown, pinned, onUnpin, onStep, children,
 }: {
   target: InspectorTarget;
@@ -86,6 +91,10 @@ function InspectorStage({
   effectiveShape: AvatarShape;
   palette: PaletteName | "default";
   colors?: PaletteName;
+  season?: Season;
+  seasonsOpen: boolean;
+  autoSeason: boolean;
+  onSeasonChange: (season?: AvatarSeason) => void;
   accentHex: string;
   surface: SurfaceMode;
   reaction: ProfileReaction | null;
@@ -107,7 +116,7 @@ function InspectorStage({
       data-surface={surface}
       style={{ "--wf-inspector-accent": accentHex } as CSSProperties}
       onPointerDown={(e) => {
-        if (e.target instanceof Element && e.target.closest("button, a, svg, .wf-inspector-hero-wrap")) return;
+        if (e.target instanceof Element && e.target.closest("button, a, svg, label, .wf-inspector-hero-wrap")) return;
         onPointerDown(e);
       }}
     >
@@ -130,21 +139,22 @@ function InspectorStage({
         <span className="wf-inspector-hero-glow" aria-hidden="true" />
         {compare && (
           <div className="wf-inspector-hero" title={`Pinned · ${pinned.name}`}>
-            <Avatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
-              colors={colors} embedStyles={false} size={80} title={`Pinned ${pinned.name}`} />
+            <InspectorAvatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
+              colors={colors} season={season} embedStyles={false} size={80} title={`Pinned ${pinned.name}`} />
             <button type="button" className="wf-inspector-compare-label" aria-label={`Unpin ${pinned.name}`} onClick={onUnpin}>
               Pinned <span aria-hidden="true">×</span>
             </button>
           </div>
         )}
         <div key={`${target.id}-${effectiveShape}-${palette}`} className="wf-inspector-hero">
-          <Avatar
+          <InspectorAvatar
             key={`${target.id}-${reactionTick}`}
             name={seed}
             avatar={target.id}
             embedStyles={false}
             shape={effectiveShape}
             colors={colors}
+            season={season}
             size={compare ? 80 : isMobile ? 88 : 112}
             motion="auto"
             interactive
@@ -156,28 +166,55 @@ function InspectorStage({
       </div>
       {children}
 
-      <div className="wf-inspector-sizes" role="group" aria-label="Preview sizes">
-        {PREVIEW_SIZES.map((px) => {
-          const isSelected = selectedSize === px;
-          return (
-            <button
-              key={px}
-              type="button"
-              className="wf-inspector-size-item"
-              data-active={isSelected ? "true" : undefined}
-              aria-pressed={isSelected}
-              aria-label={`Use ${px}px in snippet`}
-              title={`Set snippet size to ${px}px`}
-              onClick={() => onSelectedSizeChange(px)}
-            >
-              <span key={target.id} className="wf-inspector-size-avatar">
-                <Avatar name={seed} avatar={target.id} embedStyles={false} shape={effectiveShape} colors={colors} size={px} motion="hover" role="presentation" tabIndex={-1} />
-              </span>
-              <span className="wf-inspector-size-label">{px}</span>
-            </button>
-          );
-        })}
-      </div>
+      {seasonsOpen ? (
+        <div className="wf-inspector-seasons" role="radiogroup" aria-label="Avatar season">
+          {SEASON_OPTIONS.map((option) => {
+            const label = option ?? "original";
+            return (
+              <label key={label}>
+                <input
+                  type="radio"
+                  name="avatar-season"
+                  value={label}
+                  checked={!autoSeason && season === option}
+                  aria-current={autoSeason && season === option ? "true" : undefined}
+                  onChange={() => onSeasonChange(option)}
+                />
+                <span className="wf-inspector-season-preview" aria-hidden="true">
+                  <InspectorAvatar
+                    avatar={target.id} name={seed} shape={effectiveShape} colors={colors} season={option}
+                    size={30} motion="off" embedStyles={false} role="presentation"
+                  />
+                </span>
+                {label[0].toUpperCase() + label.slice(1)}
+              </label>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="wf-inspector-sizes" role="group" aria-label="Preview sizes">
+          {PREVIEW_SIZES.map((px) => {
+            const isSelected = selectedSize === px;
+            return (
+              <button
+                key={px}
+                type="button"
+                className="wf-inspector-size-item"
+                data-active={isSelected ? "true" : undefined}
+                aria-pressed={isSelected}
+                aria-label={`Use ${px}px in snippet`}
+                title={`Set snippet size to ${px}px`}
+                onClick={() => onSelectedSizeChange(px)}
+              >
+                <span key={target.id} className="wf-inspector-size-avatar">
+                  <InspectorAvatar name={seed} avatar={target.id} embedStyles={false} shape={effectiveShape} colors={colors} season={season} size={px} motion="hover" role="presentation" tabIndex={-1} />
+                </span>
+                <span className="wf-inspector-size-label">{px}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -241,17 +278,17 @@ function InspectorHeader({
   );
 }
 
-function InspectorExport({
-  tab, onTabChange, selectedSize, snippet, copiedSlot, reducedMotion, onClearSnippetCopy, onCopySnippet,
+const InspectorExport = memo(function InspectorExport({
+  tab, onTabChange, selectedSize, snippet, copied, reducedMotion, onClearSnippetCopy, onCopy,
 }: {
   tab: ExportTab;
   onTabChange: (tab: ExportTab) => void;
   selectedSize: PreviewSize;
   snippet: string;
-  copiedSlot: CopySlot | null;
+  copied: boolean;
   reducedMotion: boolean;
   onClearSnippetCopy: () => void;
-  onCopySnippet: () => void;
+  onCopy: (slot: CopySlot, value: string) => void;
 }) {
   const activeTabRef = useFlipIndicator(tab, reducedMotion);
   const activeTabMeta = EXPORT_TABS.find((i) => i.id === tab) ?? EXPORT_TABS[0];
@@ -278,7 +315,7 @@ function InspectorExport({
         })}
       </div>
 
-      <div className="wf-code-tray wf-inspector-code-tray" data-copied={copiedSlot === "snippet" ? "true" : undefined}>
+      <div className="wf-code-tray wf-inspector-code-tray" data-copied={copied ? "true" : undefined}>
         <div className="wf-code-header">
           <div className="wf-code-lang">
             <LanguageLogo language={activeTabMeta.language} />
@@ -289,9 +326,9 @@ function InspectorExport({
           <button
             type="button"
             className="wf-code-copy"
-            onClick={onCopySnippet}
-            aria-label={copiedSlot === "snippet" ? "Copied to clipboard" : `Copy ${activeTabMeta.label} snippet`}
-            title={copiedSlot === "snippet" ? "Copied" : "Copy code"}
+            onClick={() => void onCopy("snippet", snippet)}
+            aria-label={copied ? "Copied to clipboard" : `Copy ${activeTabMeta.label} snippet`}
+            title={copied ? "Copied" : "Copy code"}
           >
             <span className="wf-code-copy-icon" aria-hidden="true">
               <CopyIcon sheetsClass="wf-code-copy-sheets" checkClass="wf-code-copy-check" />
@@ -306,9 +343,9 @@ function InspectorExport({
       </div>
     </div>
   );
-}
+});
 
-function InspectorDetails({
+const InspectorDetails = memo(function InspectorDetails({
   pack, effectiveShape, palette, usesPaintedPalette, surface, onSurfaceChange, reaction, onSelectReaction,
 }: {
   pack: AvatarPack;
@@ -376,10 +413,17 @@ function InspectorDetails({
       </div>
     </div>
   );
+});
+
+function findTabStop(controls: NodeListOf<HTMLElement>, edge: "first" | "last") {
+  for (let i = 0; i < controls.length; i++) {
+    const element = controls[edge === "first" ? i : controls.length - 1 - i];
+    if (!element.closest("[inert]") && element.getClientRects().length) return element;
+  }
 }
 
 function AvatarInspectorDialog({
-  target: initial, items, pinned, onPin, shape, palette, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
+  target: initial, items, pinned, onPin, shape, palette, season, onSeasonChange, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
 }: {
   target: InspectorTarget;
   items: readonly InspectorTarget[];
@@ -387,6 +431,8 @@ function AvatarInspectorDialog({
   onPin: (target: InspectorTarget | null) => void;
   shape: AvatarShape;
   palette: PaletteName | "default";
+  season?: AvatarSeason;
+  onSeasonChange: (season?: AvatarSeason) => void;
   tab: ExportTab;
   onTabChange: (tab: ExportTab) => void;
   selectedSize: PreviewSize;
@@ -405,6 +451,8 @@ function AvatarInspectorDialog({
   const reducedMotion = useReducedMotion();
   const [reaction, setReaction] = useState<ProfileReaction | null>(null);
   const [reactionTick, setReactionTick] = useState(0);
+  const [seasonsOpen, setSeasonsOpen] = useState(false);
+  const seasonsButtonRef = useRef<HTMLButtonElement>(null);
   const [copiedSlot, setCopiedSlot] = useState<CopySlot | null>(null);
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
@@ -417,11 +465,11 @@ function AvatarInspectorDialog({
   const activePointerIdRef = useRef<number | null>(null);
 
   const isPinned = pinned?.id === target.id;
-  const clearCopy = () => {
+  const clearCopy = useCallback(() => {
     copyRequest.current++;
     window.clearTimeout(copyTimerRef.current);
     setCopiedSlot(null);
-  };
+  }, []);
 
   const step = (delta: number) => {
     if (closingRef.current || !delta) return;
@@ -435,18 +483,24 @@ function AvatarInspectorDialog({
     setReaction(null);
   };
   const replay = () => setReactionTick((tick) => tick + 1);
+  const selectReaction = useCallback((item: ProfileReaction) => {
+    setReaction(item);
+    setReactionTick((n) => n + 1);
+  }, []);
 
   const effectiveShape = target.shapeOverride ?? shape;
   const colors = palette === "default" ? undefined : palette;
   const seed = target.seedName ?? target.name;
 
+  const edition = useAvatarSeason(season);
+  const changeSeason = (value?: AvatarSeason) => { clearCopy(); onSeasonChange(value); };
   const resolved = useMemo(
-    () => resolveAvatar({ name: seed, avatar: target.id, shape: effectiveShape, colors }),
-    [seed, target.id, effectiveShape, colors]
+    () => resolveAvatar({ name: seed, avatar: target.id, shape: effectiveShape, colors, season: edition }),
+    [seed, target.id, effectiveShape, colors, edition]
   );
   const snippet = useMemo(
-    () => buildSnippet(target, tab, effectiveShape, palette, selectedSize),
-    [target, tab, effectiveShape, palette, selectedSize]
+    () => buildSnippet(target, tab, effectiveShape, palette, selectedSize, season),
+    [target, tab, effectiveShape, palette, selectedSize, season]
   );
 
   const isMobileRef = useRef(isMobile);
@@ -489,17 +543,29 @@ function AvatarInspectorDialog({
   useEffect(() => {
     const opener = document.activeElement;
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); requestClose({ instant: true }); } };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKey);
     return () => {
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = prevOverflow;
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
-      document.removeEventListener("keydown", onKey);
     };
-  }, [requestClose]);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      if (seasonsOpen) {
+        setSeasonsOpen(false);
+        seasonsButtonRef.current?.focus({ preventScroll: true });
+      } else {
+        requestClose({ instant: true });
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [requestClose, seasonsOpen]);
 
   useEffect(() => () => {
     dragCleanupRef.current?.();
@@ -524,10 +590,10 @@ function AvatarInspectorDialog({
 
   const handleCopySvg = useCallback(() => {
     const rawSvg = renderAvatarSvg({
-      name: seed, avatar: target.id, shape: effectiveShape, colors, size: 128, motion: "auto", title: target.name,
+      name: seed, avatar: target.id, shape: effectiveShape, colors, season, size: 128, motion: "auto", title: target.name,
     });
     void copyValue("svg", rawSvg);
-  }, [seed, target.id, target.name, effectiveShape, colors, copyValue]);
+  }, [seed, target.id, target.name, effectiveShape, colors, season, copyValue]);
 
   const startDrawerDrag = useCallback((e: ReactPointerEvent) => {
     if (!isMobile || reducedMotion || closingRef.current || !panelRef.current) return;
@@ -651,8 +717,8 @@ function AvatarInspectorDialog({
   const accentHex = resolved.color.toUpperCase();
   const usesPaintedPalette = target.pack === "bloom" && palette === "default";
   const dlName = target.seedName ?? (palette !== "default" ? target.name : undefined);
-  const svgDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, format: "svg", size: 128, download: true, name: dlName });
-  const pngDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, format: "png", size: 256, download: true, name: dlName });
+  const svgDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, season, format: "svg", size: 128, download: true, name: dlName });
+  const pngDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, season, format: "png", size: 256, download: true, name: dlName });
   const githubHref = `https://github.com/adityakodez/winkfold/blob/main/packages/avatars/assets/${target.pack}/animated/${target.slug}.svg`;
 
   return (
@@ -675,16 +741,15 @@ function AvatarInspectorDialog({
         aria-labelledby="wf-inspector-title"
         onKeyDown={(e) => {
           if (e.key === "Tab") {
-            const controls = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(
+            const controls = e.currentTarget.querySelectorAll<HTMLElement>(
               'button:not(:disabled), a[href], [tabindex="0"]'
-            )).filter((element) => !element.closest("[inert]") && element.getClientRects().length);
-            const first = controls[0], last = controls[controls.length - 1];
-            if (e.shiftKey && (e.target === first || e.target === e.currentTarget)) {
+            );
+            if (e.shiftKey && (e.target === e.currentTarget || e.target === findTabStop(controls, "first"))) {
               e.preventDefault();
-              last?.focus();
-            } else if (!e.shiftKey && e.target === last) {
+              findTabStop(controls, "last")?.focus();
+            } else if (!e.shiftKey && e.target === findTabStop(controls, "last")) {
               e.preventDefault();
-              first?.focus();
+              findTabStop(controls, "first")?.focus();
             }
             return;
           }
@@ -713,6 +778,10 @@ function AvatarInspectorDialog({
             effectiveShape={effectiveShape}
             palette={palette}
             colors={colors}
+            season={edition}
+            seasonsOpen={seasonsOpen}
+            autoSeason={season === "auto"}
+            onSeasonChange={changeSeason}
             accentHex={accentHex}
             surface={surface}
             reaction={reaction}
@@ -738,7 +807,7 @@ function AvatarInspectorDialog({
                     <button key={position + delta} type="button" aria-label={`Show ${item.name}`} title={item.name}
                       inert={Math.abs(delta) > 2} style={{ "--offset": delta } as CSSProperties}
                       aria-current={delta === 0 ? "true" : undefined} onClick={() => step(delta)}>
-                      <Avatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors}
+                      <InspectorAvatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors} season={edition}
                         shape={effectiveShape} size={22} motion="off" embedStyles={false} role="presentation" />
                     </button>
                   );
@@ -747,18 +816,50 @@ function AvatarInspectorDialog({
               <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><ChevronIcon /></button>
             </div>
             <div className="wf-inspector-tools">
-              <button type="button" title="Replay (Space)" onClick={replay}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2.5 2v4h4M2.7 6A5.5 5.5 0 1 1 3 10.5" />
-                </svg>
-                Replay
-              </button>
-              <button type="button" aria-pressed={isPinned} onClick={() => onPin(isPinned ? null : target)}
-                title={isPinned ? `Unpin ${target.name}` : pinned ? `Replace ${pinned.name} with ${target.name}` : "Pin this face to compare as you browse"}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill={isPinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 2h6l-1 5 2.5 2v1h-9V9L6 7zM8 10v4" />
-                </svg>
-                {isPinned ? "Unpin" : "Pin"}
+              {seasonsOpen ? (
+                <label className="wf-inspector-auto-season" title="Follow the seasons automatically. Downloads keep the current look.">
+                  <input type="checkbox" role="switch" checked={season === "auto"}
+                    onChange={(e) => changeSeason(e.target.checked ? "auto" : edition)} />
+                  Auto season
+                </label>
+              ) : (
+                <>
+                  <button type="button" title="Replay (Space)" onClick={replay}>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2.5 2v4h4M2.7 6A5.5 5.5 0 1 1 3 10.5" />
+                    </svg>
+                    Replay
+                  </button>
+                  <button type="button" aria-pressed={isPinned} onClick={() => onPin(isPinned ? null : target)}
+                    title={isPinned ? `Unpin ${target.name}` : pinned ? `Replace ${pinned.name} with ${target.name}` : "Pin this face to compare as you browse"}>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill={isPinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 2h6l-1 5 2.5 2v1h-9V9L6 7zM8 10v4" />
+                    </svg>
+                    {isPinned ? "Unpin" : "Pin"}
+                  </button>
+                </>
+              )}
+              <button type="button" className="wf-inspector-season-trigger" ref={seasonsButtonRef}
+                aria-expanded={seasonsOpen} onClick={() => setSeasonsOpen((open) => !open)}
+                title={seasonsOpen ? "Back to preview sizes" : `Seasons · ${season ?? "original"}`}>
+                {seasonsOpen ? (
+                  <>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="m3 8 3.4 3.4L13 4.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Done
+                  </>
+                ) : (
+                  <>
+                    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M9 9H6a5 5 0 0 1-5-5V1h3a5 5 0 0 1 5 5z" fill="#F494B7" />
+                      <path d="M11 9V6a5 5 0 0 1 5-5h3v3a5 5 0 0 1-5 5z" fill="#63CAB4" />
+                      <path d="M11 11h3a5 5 0 0 1 5 5v3h-3a5 5 0 0 1-5-5z" fill="#FFA454" />
+                      <path d="M9 11v3a5 5 0 0 1-5 5H1v-3a5 5 0 0 1 5-5z" fill="#7ABFE9" />
+                    </svg>
+                    {edition ? edition[0].toUpperCase() + edition.slice(1) : "Seasons"}
+                  </>
+                )}
               </button>
             </div>
           </InspectorStage>
@@ -807,10 +908,10 @@ function AvatarInspectorDialog({
               onTabChange={onTabChange}
               selectedSize={selectedSize}
               snippet={snippet}
-              copiedSlot={copiedSlot}
+              copied={copiedSlot === "snippet"}
               reducedMotion={reducedMotion}
               onClearSnippetCopy={clearCopy}
-              onCopySnippet={() => void copyValue("snippet", snippet)}
+              onCopy={copyValue}
             />
 
             <InspectorDetails
@@ -821,7 +922,7 @@ function AvatarInspectorDialog({
               surface={surface}
               onSurfaceChange={onSurfaceChange}
               reaction={reaction}
-              onSelectReaction={(item) => { setReaction(item); setReactionTick((n) => n + 1); }}
+              onSelectReaction={selectReaction}
             />
           </div>
         </div>
@@ -844,6 +945,7 @@ export default function AvatarInspector({
   const [pinned, setPinned] = useState<InspectorTarget | null>(null);
   const [tab, setTab] = useState<ExportTab>("react");
   const [selectedSize, setSelectedSize] = useState<PreviewSize>(48);
+  const [season, setSeason] = useState<AvatarSeason>();
   const [surface, setSurface] = useState<SurfaceMode>("auto");
 
   if (!target) return null;
@@ -858,6 +960,8 @@ export default function AvatarInspector({
       palette={palette}
       tab={tab}
       onTabChange={setTab}
+      season={season}
+      onSeasonChange={setSeason}
       selectedSize={selectedSize}
       onSelectedSizeChange={setSelectedSize}
       surface={surface}

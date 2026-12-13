@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ImgHTMLAttributes,
   type KeyboardEvent,
@@ -30,9 +31,24 @@ import {
   resolveShape,
   type AvatarBaseOptions,
 } from "../engine.js";
+import { currentSeason, type AvatarSeason } from "../seasons/calendar.js";
+import { subscribeSeason } from "../seasons/clock.js";
 import { useWinkfoldConfig } from "./config.js";
 import { BASE_AVATAR_STYLE, buildAvatarImageProps, resolveSvgA11yProps } from "./shared.js";
 import { useDeduplicatedAvatarStyle, useStyleHydration } from "./style-registry.js";
+
+const noSeason = () => undefined;
+const noSubscription = () => () => {};
+
+export function useAvatarSeason(season?: AvatarSeason) {
+  // The server and initial hydration use identical artwork, even on cached pages.
+  const liveSeason = useSyncExternalStore(
+    season === "auto" ? subscribeSeason : noSubscription,
+    season === "auto" ? currentSeason : noSeason,
+    noSeason
+  );
+  return season === "auto" ? liveSeason : season;
+}
 
 export interface AvatarProps
   extends Omit<SVGProps<SVGSVGElement>, "name" | "color" | "children" | "title" | "width" | "height">,
@@ -176,7 +192,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 ) {
   const AvatarComponent = forwardRef<SVGSVGElement, P>(function WinkfoldAvatar(props, forwardedRef) {
     const {
-      name, variant, avatar, size = 40, colors, shape, square,
+      name, variant, avatar, size = 40, colors, shape, square, season,
       motion = "auto", interactive = false, reaction, background, title = false,
       embedStyles, nonce, src, alt, imgProps, onImageError, onReaction,
       className, style, onPointerMove, onPointerEnter, onPointerLeave,
@@ -193,6 +209,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
     const showImage = Boolean(src) && failedSrc !== src;
+    const edition = useAvatarSeason(showImage ? undefined : season);
     const isControlledReaction = reaction !== undefined;
     const wantsCss = resolvedEmbedStyles !== false;
 
@@ -203,14 +220,14 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
           : buildAvatarSvg(
               pool,
               {
-                name, variant, avatar, size, colors, shape, square, motion, interactive,
+                name, variant, avatar, size, colors, shape, square, motion, interactive, season: edition,
                 reaction: interactive || Boolean(reaction) ? "delight" : null,
                 background, title, idPrefix: `wf${reactId}`,
               },
               profileReactionCss,
               wantsCss
             ),
-      [showImage, name, variant, avatar, size, colors, shape, square, motion, interactive, reaction, background, title, wantsCss, reactId]
+      [showImage, name, variant, avatar, size, colors, shape, square, edition, motion, interactive, reaction, background, title, wantsCss, reactId]
     );
 
     const pack = built?.resolved.pack ?? null;

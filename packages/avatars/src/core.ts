@@ -9,6 +9,7 @@ import {
 } from "./engine.js";
 import { PALETTES, normalizeColor, pickContrastInk, pickStampInk, relativeLuminance, resolvePalette, tintColor, type PaletteName } from "./palettes.js";
 import type { CompiledAvatar } from "./generated/types.js";
+export { SEASONS, resolveSeason, type AvatarSeason, type Season } from "./seasons/calendar.js";
 
 export type {
   AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarVariant, BlockAvatarId,
@@ -22,7 +23,7 @@ export {
   resolvePalette, resolveShape, serializeBuiltSvg, tintColor, toSvgDataUri,
 };
 
-export const resolveAvatar = (options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "shape" | "square" | "background"> = {}): ResolvedAvatar =>
+export const resolveAvatar = (options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "season" | "shape" | "square" | "background"> = {}): ResolvedAvatar =>
   resolveFromPool(ALL_AVATARS, options);
 
 export const renderAvatarSvg = (options: RenderAvatarSvgOptions = {}): string =>

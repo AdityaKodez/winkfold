@@ -1,3 +1,5 @@
+import { SEASONS, type AvatarSeason } from "./seasons/calendar.js";
+import { subscribeSeason } from "./seasons/clock.js";
 import { ALL_AVATARS, PROFILES_REACTION_CSS } from "./generated/index.js";
 import {
   REACTION_CYCLE,
@@ -14,6 +16,7 @@ import {
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type { AvatarMotion, AvatarShape, AvatarVariant, ProfileReaction } from "./generated/types.js";
 
+const VALID_SEASONS = new Set<AvatarSeason>(["auto", ...SEASONS]);
 const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]);
 const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "hover", "always", "off"]);
@@ -160,7 +163,7 @@ function renderIntoContainer(
   const embedStyles = options.embedStyles ?? true;
   const nonceAttr = options.nonce ? ` nonce="${escapeXml(options.nonce)}"` : "";
 
-  const renderSvg = () => {
+  const drawSvg = () => {
     const motion: AvatarMotion = options.motion ?? "auto";
     const built = buildAvatarSvg(
       ALL_AVATARS,
@@ -186,6 +189,16 @@ function renderIntoContainer(
     root.innerHTML = `${hostCss}<svg xmlns="http://www.w3.org/2000/svg" viewBox="${built.viewBox}" width="${escapeXml(String(size))}" height="${escapeXml(String(size))}" fill="none" ${built.rootClass ? `class="${escapeXml(built.rootClass)}"` : ""} ${a11yAttrs} ${attrs}>${titleTag}${styleTag}${built.innerMarkup}</svg>`;
     const svg = root.querySelector("svg");
     return svg ? attachAvatarInteractions(svg, built.resolved.pack, interactive, Boolean(options.reaction), onReaction) : () => {};
+  };
+
+  const renderSvg = () => {
+    let detach = drawSvg();
+    if (options.season !== "auto") return detach;
+    const unsubscribe = subscribeSeason(() => {
+      detach();
+      detach = drawSvg();
+    });
+    return () => { unsubscribe(); detach(); };
   };
 
   if (options.src) {
@@ -221,7 +234,7 @@ const BaseHTMLElement = typeof HTMLElement !== "undefined" ? HTMLElement : (clas
 
 export class WinkfoldAvatarElement extends BaseHTMLElement {
   static observedAttributes = [
-    "name", "variant", "avatar", "size", "colors", "shape", "square",
+    "name", "variant", "avatar", "size", "colors", "season", "shape", "square",
     "motion", "interactive", "reaction", "background", "title", "src", "alt",
     "embed-styles", "nonce",
   ] as const;
@@ -244,6 +257,7 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
       avatar: this.getAttribute("avatar") ?? undefined,
       size: parseSizeAttr(this.getAttribute("size")),
       colors: parseColorsAttr(this.getAttribute("colors")),
+      season: parseEnum(this.getAttribute("season"), VALID_SEASONS),
       shape: parseEnum(this.getAttribute("shape"), VALID_SHAPES),
       square: parseBoolAttr(this.getAttribute("square")),
       motion: parseEnum(this.getAttribute("motion"), VALID_MOTIONS) ?? "auto",
@@ -298,4 +312,4 @@ export function mountAvatar(target: HTMLElement, initialOptions: WebAvatarOption
 }
 
 export { PALETTES };
-export type { AvatarMotion, AvatarShape, AvatarVariant, PaletteName, ProfileReaction };
+export type { AvatarMotion, AvatarSeason, AvatarShape, AvatarVariant, PaletteName, ProfileReaction };

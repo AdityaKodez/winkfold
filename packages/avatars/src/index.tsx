@@ -16,11 +16,13 @@ import {
 export const Avatar = createAvatarComponent(ALL_AVATARS, "Avatar", PROFILES_REACTION_CSS);
 export const AvatarGroup = createAvatarGroupComponent(ALL_AVATARS, Avatar);
 export default Avatar;
+export { useAvatarSeason } from "./react/avatar-renderer.js";
 
 export {
   ALL_AVATARS, PALETTES, WinkfoldProvider, buildAvatarStylesheet, hashSeed,
   renderAvatarDataUri, renderAvatarSvg, resolveAvatar, useWinkfoldConfig,
 };
+export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type {
   AvatarBaseOptions, AvatarGroupItem, AvatarGroupProps, AvatarId, AvatarMotion, AvatarPack,
   AvatarProps, AvatarShape, AvatarStylesheetOptions, AvatarVariant, BlockAvatarId, BloomAvatarId,
