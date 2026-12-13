@@ -220,7 +220,7 @@ async function launchBrowser() {
   };
 }
 
-async function openSessionPage(cdp, url) {
+async function openSessionPage(cdp, url, readySelector = "#wf-lib-name-input") {
   const { browserContextId } = await cdp.send("Target.createBrowserContext");
   const { targetId } = await cdp.send("Target.createTarget", {
     url: "about:blank",
@@ -276,8 +276,8 @@ async function openSessionPage(cdp, url) {
 
   await cdp.send("Page.navigate", { url }, sessionId);
   await waitFor(
-    `document.readyState === "complete" && Boolean(document.querySelector("#wf-lib-name-input"))`,
-    "Library page to load"
+    `document.readyState === "complete" && Boolean(document.querySelector(${JSON.stringify(readySelector)}))`,
+    `${url} to load`
   );
 
   return {
@@ -359,6 +359,21 @@ try {
   }
 
   browser = await launchBrowser();
+
+  // A direct visit must fit the whole stage before any client-side navigation.
+  const home = await openSessionPage(browser.cdp, `${baseUrl}/`, ".wf-hero");
+  try {
+    const layout = await home.evalJson(`({
+      heroTop: document.querySelector(".wf-hero").getBoundingClientRect().top,
+      visibleBanks: [...document.querySelectorAll(".wf-snow")].filter(bank => {
+        const rect = bank.getBoundingClientRect();
+        return rect.height > 0 && rect.top < innerHeight && rect.bottom <= innerHeight + 2;
+      }).length,
+    })`);
+    assert.deepEqual(layout, { heroTop: 0, visibleBanks: 2 }, "The navbar must not push the snow below the viewport");
+  } finally {
+    await home.dispose();
+  }
 
   // 1. Fresh session starts with existing defaults
   const session = await openSessionPage(browser.cdp, `${baseUrl}/library`);
