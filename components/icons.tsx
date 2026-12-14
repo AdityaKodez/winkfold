@@ -23,7 +23,7 @@ export function ExternalArrow({ className, strokeWidth = 1.45 }: { className: st
   );
 }
 
-export function animateDownload(event: MouseEvent<HTMLAnchorElement>) {
+export function animateDownload(event: MouseEvent<HTMLAnchorElement>, delay = 0) {
   if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
   const icon = event.currentTarget.querySelector("svg");
   if (!icon) return;
@@ -33,12 +33,12 @@ export function animateDownload(event: MouseEvent<HTMLAnchorElement>) {
     { transform: "translateY(-2px)", offset: 0.23 },
     { transform: "translateY(2.5px)", offset: 0.55 },
     { transform: "none" },
-  ], { duration: 340, easing: "ease-in-out" });
+  ], { duration: 340, delay, easing: "ease-in-out" });
   icon.lastElementChild?.animate([
     { transform: "none" },
     { transform: "translateY(1px) scaleX(1.14) scaleY(.68)" },
     { transform: "none" },
-  ], { duration: 240, delay: 100, easing: "ease-out" });
+  ], { duration: 240, delay: delay + 100, easing: "ease-out" });
 }
 
 export function DownloadIcon({ size }: { size?: number }) {

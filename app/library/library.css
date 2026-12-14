@@ -796,6 +796,91 @@ button.wf-inspector-compare-label:hover {
   .wf-inspector-seasons label:hover .wf-inspector-season-preview { background: color-mix(in srgb, currentColor 8%, transparent); }
 }
 .wf-inspector-actions { display: grid; gap: 8px; }
+.wf-download { position: absolute; z-index: 5; pointer-events: none; user-select: none; }
+/* The sheet travels between the two sides of the folder. */
+.wf-download-folder {
+  position: absolute; left: -17px; top: -11px; width: 34px; height: 22px;
+  background: linear-gradient(#f7b735, #ce7a13); border-radius: 2px 4px 5px 5px;
+  box-shadow: inset 0 0 0 1px #d28c23, 0 2px 4px rgb(67 41 7 / .22);
+  transform-origin: center bottom; animation: wf-download-catch 960ms both;
+}
+.wf-download-folder:not(.wf-download-cover)::before {
+  content: ""; position: absolute; top: -4px; left: 0; width: 15px; height: 5px;
+  background: #f7b735; border-radius: 3px 5px 0 0; box-shadow: inset 1px 1px #d28c23;
+}
+.wf-download-cover {
+  top: -7px; height: 18px; border-radius: 3px 3px 5px 5px;
+  display: grid; place-items: center; color: #422b20;
+  background: linear-gradient(#ffe79a, #ffcb46 52%, #f5af27);
+  box-shadow: inset 0 1px 1px #fff7bc, inset 0 -1px 1px #db9023, 0 -1px 2px rgb(106 58 4 / .16);
+  --open: perspective(70px) rotateX(-32deg);
+}
+.wf-download-eyes { transform-origin: 11px 5px; animation: wf-download-glance 960ms both; }
+@keyframes wf-download-glance {
+  0%, 50% { transform: translate(-1.5px, -1px); }
+  67% { transform: translate(0, -1px); }
+  75%, 80% { transform: scale(1.3, .22); }
+  87%, 100% { transform: none; }
+}
+.wf-download-flight { position: absolute; animation: wf-download-flight 660ms cubic-bezier(.4, 0, .52, 1) both; }
+.wf-download-paper {
+  position: absolute; left: -30px; top: -37px; width: 60px; height: 74px;
+  display: grid; place-content: center; justify-items: center; gap: 4px; padding-top: 8px;
+  filter: drop-shadow(0 1px 1px rgb(45 34 19 / .24)) drop-shadow(0 6px 7px rgb(45 34 19 / .18));
+  animation: wf-download-arc 750ms both;
+}
+.wf-download-paper::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 6px;
+  background: linear-gradient(150deg, #fff, #fffdf6 60%, #f8efdb);
+  box-shadow: inset 0 0 0 1px #e3d8c5, inset 0 -3px #eee2cb, inset 0 -4px white;
+  clip-path: polygon(0 0, 41px 0, 100% 19px, 100% 100%, 0 100%);
+  animation: wf-download-sheet 220ms var(--ease-out) both;
+}
+/* Rotate the upper triangle about the diagonal cut in the sheet. */
+.wf-download-paper::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 19px; height: 19px;
+  background: linear-gradient(45deg, #b9a98c 46%, #ded1b9 56%, #fff7e5);
+  box-shadow: inset -1px 1px #d1c2a5; border-top-right-radius: 5px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%); transform-origin: top left;
+  animation: wf-download-fold 280ms 95ms ease-in-out both;
+}
+.wf-download-paper > svg { animation: wf-download-print 280ms cubic-bezier(.3, .08, .16, 1) both; }
+.wf-download-paper > span {
+  font: 700 10px/14px ui-monospace, monospace; color: #645744; letter-spacing: .07em;
+  padding: 0 5px; background: #efe8d9; border-radius: 4px; box-shadow: inset 0 1px 1px #ded6c6;
+  animation: wf-fade-in 120ms 150ms both;
+}
+@keyframes wf-download-catch {
+  0%, 28%, 100% { transform: translateX(11px) scale(0); }
+  48% { transform: scale(1.08) var(--open, rotateX(0deg)); }
+  59%, 74% { transform: scale(1) var(--open, rotateX(0deg)); }
+  79% { transform: translateY(1px) scale(1.08, .81); }
+  86% { transform: scale(.98, 1.04); animation-timing-function: ease-in; }
+}
+@keyframes wf-download-flight {
+  from { transform: translate(var(--from-x), var(--from-y)); }
+  to { transform: translate(0, 0); }
+}
+@keyframes wf-download-arc {
+  0% { transform: translateY(0) rotate(0) scale(1); animation-timing-function: ease-out; }
+  39% { transform: translateY(calc(-1 * var(--lift))) rotate(-12deg) scale(1); animation-timing-function: cubic-bezier(.42, 0, .73, .56); }
+  74% { transform: translateY(-55px) rotate(7deg) scale(.75); animation-timing-function: cubic-bezier(.42, .18, .68, .42); }
+  96% { opacity: 1; }
+  100% { transform: translateY(2px) rotate(0) scale(.24); opacity: 0; }
+}
+@keyframes wf-download-print {
+  from { transform: translateY(5px) scale(var(--face-scale)); }
+  to { transform: none; }
+}
+@keyframes wf-download-sheet {
+  from { opacity: 0; transform: perspective(160px) rotateY(-80deg) scale(.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wf-download-fold {
+  from { opacity: 0; transform: perspective(160px) rotate3d(1, 1, 0, 0deg); }
+  18% { opacity: 1; }
+  to { opacity: 1; transform: perspective(160px) rotate3d(1, 1, 0, -180deg); }
+}
 @media (prefers-reduced-motion: no-preference) {
   @supports (mask-composite: exclude) and (offset-path: inset(1px round 999px)) {
     .wf-inspector-rim {

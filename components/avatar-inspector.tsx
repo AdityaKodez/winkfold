@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars";
 import { SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
@@ -466,6 +466,7 @@ function AvatarInspectorDialog({
   const [seasonsOpen, setSeasonsOpen] = useState(false);
   const seasonsButtonRef = useRef<HTMLButtonElement>(null);
   const [copiedSlot, setCopiedSlot] = useState<CopySlot | null>(null);
+  const [downloadPaper, setDownloadPaper] = useState<ReactNode>(null);
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
   const backdropRef = useRef<HTMLDivElement | null>(null);
@@ -641,6 +642,59 @@ function AvatarInspectorDialog({
     });
     void copyValue("svg", rawSvg);
   }, [seed, target.id, target.name, effectiveShape, colors, season, copyValue]);
+
+  function handleDownload(event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (reducedMotion || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const panel = panelRef.current;
+    const face = panel?.querySelector(".wf-inspector-hero:not(.wf-inspector-pinned) > svg")?.getBoundingClientRect();
+    const arrow = event.currentTarget.querySelector("svg");
+    if (!panel || !face || !arrow) return animateDownload(event);
+
+    const bounds = panel.getBoundingClientRect();
+    const icon = arrow.getBoundingClientRect();
+    // Leave room for the open folder beside the format label.
+    const x = icon.left + icon.width / 2 - 11;
+    const y = icon.top + icon.height / 2;
+    const faceY = face.top + face.height / 2;
+    // On short screens the drawer can scroll the preview out of view.
+    if (faceY < bounds.top || faceY > bounds.bottom) return animateDownload(event);
+
+    // Snapshot the selection so browsing mid-flight cannot change the exported face.
+    setDownloadPaper(
+      <span key={event.timeStamp} aria-hidden="true" className="wf-download"
+        style={{
+          left: x - bounds.left, top: y - bounds.top,
+          "--from-x": `${face.left + face.width / 2 - x}px`,
+          "--from-y": `${faceY - y}px`,
+          "--lift": `${Math.min(78, (faceY - bounds.top) * 0.44)}px`,
+          "--face-scale": face.width / 36,
+        } as CSSProperties}
+      >
+        <span className="wf-download-folder" />
+        <span className="wf-download-flight">
+          <span className="wf-download-paper">
+            <InspectorAvatar avatar={target.id} name={seed} shape={effectiveShape} colors={colors} season={edition}
+              size={36} motion="off" embedStyles={false} role="presentation" />
+            <span>{event.currentTarget.textContent}</span>
+          </span>
+        </span>
+        <span className="wf-download-folder wf-download-cover"
+          onAnimationEnd={e => { if (e.target === e.currentTarget) setDownloadPaper(null); }}
+        >
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="#422b20">
+            <g className="wf-download-eyes">
+              <ellipse cx="5" cy="5" rx="1.45" ry="2.25" />
+              <ellipse cx="17" cy="5" rx="1.45" ry="2.25" />
+            </g>
+            <path d="M9 7.5Q11 10.5 13 7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </span>
+      </span>
+    );
+    animateDownload(event, 745);
+    arrow.animate([{ opacity: 1 }, { opacity: 0, offset: .14 }, { opacity: 0, offset: .86 }, { opacity: 1 }],
+      { duration: 665, delay: 280 });
+  }
 
   const startDrawerDrag = useCallback((e: ReactPointerEvent) => {
     if (!isMobile || reducedMotion || closingRef.current || !panelRef.current) return;
@@ -940,8 +994,8 @@ function AvatarInspectorDialog({
                 </span>
               </button>
               <div className="wf-inspector-secondary-row">
-                <a href={svgDownloadHref} download onClick={animateDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>SVG</span></a>
-                <a href={pngDownloadHref} download onClick={animateDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>PNG</span></a>
+                <a href={svgDownloadHref} download onClick={handleDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>SVG</span></a>
+                <a href={pngDownloadHref} download onClick={handleDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>PNG</span></a>
                 <a href={githubHref} target="_blank" rel="noopener noreferrer" className="wf-inspector-action-icon-btn" title="View source SVG on GitHub" aria-label="View source SVG on GitHub">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path fillRule="evenodd" clipRule="evenodd" d="M8 1.25a6.75 6.75 0 0 0-2.134 13.154c.338.062.462-.146.462-.325 0-.16-.006-.585-.01-1.148-1.878.408-2.275-.905-2.275-.905-.307-.78-.75-.988-.75-.988-.613-.419.046-.41.046-.41.678.047 1.035.696 1.035.696.603 1.033 1.582.735 1.968.562.061-.437.236-.735.43-.904-1.5-.17-3.076-.75-3.076-3.337 0-.737.263-1.34.695-1.812-.07-.17-.302-.858.066-1.788 0 0 .567-.182 1.857.692a6.47 6.47 0 0 1 3.38 0c1.29-.874 1.856-.692 1.856-.692.369.93.137 1.618.067 1.788.433.472.694 1.075.694 1.812 0 2.594-1.579 3.165-3.084 3.332.243.209.459.621.459 1.251 0 .904-.008 1.633-.008 1.855 0 .18.122.39.465.324A6.75 6.75 0 0 0 8 1.25Z" />
@@ -973,6 +1027,7 @@ function AvatarInspectorDialog({
             />
           </div>
         </div>
+        {downloadPaper}
       </div>
     </div>
   );
