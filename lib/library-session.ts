@@ -1,9 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PALETTES, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
-
-export type PaletteSelection = "default" | PaletteName;
+import type { AvatarPack, AvatarShape } from "@winkfold/avatars/core";
+import { isLibraryPalette, type PaletteSelection } from "./library-palettes";
 
 export interface LibrarySessionState {
   readonly rawName: string;
@@ -52,7 +51,7 @@ let memoryFallback: LibrarySessionState | null = null;
 
 export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom" || v === "stamps" || v === "pixels";
 export const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
-export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || (typeof v === "string" && Object.prototype.hasOwnProperty.call(PALETTES, v));
+export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || isLibraryPalette(v);
 
 function syncDerivedSnapshots(state: LibrarySessionState) {
   if (cachedPlayground.rawName !== state.rawName || cachedPlayground.pack !== state.pack) {

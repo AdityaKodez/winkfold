@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Avatar from "@winkfold/avatars";
-import { ALL_AVATARS, PALETTES, resolveAvatar, type AvatarPack, type AvatarShape, type PaletteName } from "@winkfold/avatars/core";
+import { ALL_AVATARS, resolveAvatar, type AvatarPack, type AvatarShape } from "@winkfold/avatars/core";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
 import { copyText } from "@/lib/clipboard";
@@ -18,14 +18,14 @@ import {
   updateLibrarySession,
   useLibraryDisplaySession,
   useLibraryPlaygroundSession,
-  type PaletteSelection,
 } from "@/lib/library-session";
-import { useCopied } from "@/lib/motion";
+import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
+import { useCopied, useReducedMotion } from "@/lib/motion";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget } from "./avatar-inspector";
 import CodeBlock from "./code-block";
 import { TryNameLabel } from "./docs-demos";
-import { DownloadIcon } from "./icons";
+import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 
@@ -51,9 +51,10 @@ const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; reado
   { id: "square", label: "square", title: "Square", tooltip: "Square" },
 ];
 
+const VISIBLE_PALETTES = ["sunny", "vivid", "pastel", "editorial", "ocean", "tonal", "balanced", "vibrant", "mono"] as const;
 const PALETTE_OPTIONS: readonly { readonly id: PaletteSelection; readonly label: string; readonly swatches: readonly string[] }[] = [
   { id: "default", label: "default", swatches: ["#F2B562", "#108DFB", "#EE774D", "#f7c5ad"] },
-  ...(Object.keys(PALETTES) as PaletteName[]).map((name) => ({ id: name, label: name, swatches: PALETTES[name].slice(0, 4) })),
+  ...VISIBLE_PALETTES.map((name) => ({ id: name, label: name, swatches: LIBRARY_PALETTES[name].slice(0, 4) })),
 ];
 
 const SAMPLE_NAMES = [
@@ -64,7 +65,7 @@ const SAMPLE_NAMES = [
 function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, palette: PaletteSelection): string {
   const parts = [`avatar="${avatarId}"`];
   if (shape !== "auto") parts.push(`shape="${shape}"`);
-  if (palette !== "default") parts.push(`name=${toJsxAttr(name)}`, `colors={PALETTES.${palette}}`);
+  if (palette !== "default") parts.push(`name=${toJsxAttr(name)}`, `colors={${paletteExpression(palette)}}`);
   parts.push("interactive");
   return `<Avatar ${parts.join(" ")} />`;
 }
@@ -111,7 +112,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
           avatar={item.id}
           embedStyles={false}
           shape={shape}
-          colors={palette === "default" ? undefined : palette}
+          colors={paletteColors(palette)}
           size={56}
           motion="hover"
           interactive
@@ -173,6 +174,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
         <a
           href={buildZipHref(pack.id, shape, palette)}
           download
+          onClick={animateDownload}
           className="wf-lib-zip-btn"
           title={`Download ${pack.label} pack (${items.length} SVGs · ${shape})`}
           aria-label={`Download ${pack.label} pack as ZIP (${items.length} SVGs, ${shape} shape)`}
@@ -202,7 +204,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
 const ShapeMatrixSection = memo(function ShapeMatrixSection({
   colors, onInspect,
 }: {
-  colors?: PaletteName;
+  colors: ReturnType<typeof paletteColors>;
   onInspect: (target: InspectorTarget) => void;
 }) {
   const { rawName } = useLibraryPlaygroundSession();
@@ -268,9 +270,10 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
 }) {
   const { rawName, pack: selectedPack } = useLibraryPlaygroundSession();
   const sampleIndexRef = useRef(0);
+  const reducedMotion = useReducedMotion();
   const { copied: shared, copy: copyShare } = useCopied();
   const activeName = rawName.trim() || FALLBACK_NAME;
-  const activeColors = palette === "default" ? undefined : palette;
+  const activeColors = paletteColors(palette);
 
   const matchedByPack = useMemo(() => {
     const map = {} as Record<AvatarPack, ReturnType<typeof resolveAvatar>>;
@@ -280,7 +283,19 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
     return map;
   }, [activeName, shape, activeColors]);
 
-  function handleShuffleName() {
+  function handleShuffleName(button: HTMLButtonElement) {
+    if (!reducedMotion) {
+      button.querySelectorAll("path").forEach((path, index) => {
+        path.getAnimations().forEach(animation => animation.cancel());
+        const direction = index === 0 ? 1 : -1;
+        path.animate([
+          { transform: "none" },
+          { transform: `translateY(${-direction * 2}px) rotate(${direction * 12}deg)`, offset: 0.24 },
+          { transform: `translateY(${direction * 2}px) rotate(${-direction * 36}deg)`, offset: 0.58 },
+          { transform: "none" },
+        ], { duration: 320, easing: "ease-in-out" });
+      });
+    }
     const idx = SAMPLE_NAMES.indexOf(activeName as (typeof SAMPLE_NAMES)[number]);
     const next = ((idx >= 0 ? idx : sampleIndexRef.current) + 1) % SAMPLE_NAMES.length;
     sampleIndexRef.current = next;
@@ -301,7 +316,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
   const playgroundCode = [
     `<Avatar name=${toJsxAttr(activeName)} variant="${selectedPack}"`,
     shape !== "auto" ? ` shape="${shape}"` : "",
-    palette !== "default" ? ` colors={PALETTES.${palette}}` : "",
+    palette !== "default" ? ` colors={${paletteExpression(palette)}}` : "",
     " interactive />",
   ].join("");
 
@@ -324,9 +339,10 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
               spellCheck={false}
               maxLength={MAX_NAME_LENGTH}
             />
-            <button type="button" className="wf-lib-shuffle-btn" onClick={handleShuffleName} title="Try another sample name" aria-label="Try another sample name">
+            <button type="button" className="wf-lib-shuffle-btn" onClick={event => handleShuffleName(event.currentTarget)} title="Try another sample name" aria-label="Try another sample name">
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <path d="M2.75 5.25h2.1c1.2 0 2.05.6 2.85 1.85l2.6 3.8c.8 1.25 1.65 1.85 2.85 1.85h2.1M13 3.25l2.25 2L13 7.25M13 10.75l2.25 2L13 14.75M2.75 12.75h2.1c.95 0 1.7-.4 2.35-1.15M10.8 6.4c.65-.75 1.4-1.15 2.35-1.15h2.1" />
+                <path d="M2.75 5.25h2.1c1.2 0 2.05.6 2.85 1.85l2.6 3.8c.8 1.25 1.65 1.85 2.85 1.85h2.1M13 10.75l2.25 2L13 14.75" />
+                <path d="M2.75 12.75h2.1c.95 0 1.7-.4 2.35-1.15M10.8 6.4c.65-.75 1.4-1.15 2.35-1.15h2.1M13 3.25l2.25 2L13 7.25" />
               </svg>
               <span>Shuffle</span>
             </button>
@@ -376,6 +392,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
             <a
               href={buildAvatarHref({ avatar: selectedMatch.id, shape, palette, download: true, color: selectedMatch.color })}
               download
+              onClick={animateDownload}
               className="wf-lib-action-card"
               title={`Download ${selectedMatch.name} animated SVG`}
             >
@@ -495,8 +512,8 @@ export default function LibraryShowcase({
 
   const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === shape));
   const activeShapeMeta = SHAPES[activeShapeIndex];
-  const activePaletteMeta = PALETTE_OPTIONS.find((o) => o.id === palette) ?? PALETTE_OPTIONS[0];
-  const activeColors = palette === "default" ? undefined : palette;
+  const activePaletteMeta = palette === "default" ? PALETTE_OPTIONS[0] : { id: palette, label: palette, swatches: LIBRARY_PALETTES[palette] };
+  const activeColors = paletteColors(palette);
 
   return (
     <>

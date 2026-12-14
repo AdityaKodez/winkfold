@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import Avatar, { type ProfileReaction } from "@winkfold/avatars";
 import { PALETTES, SEASONS, resolveAvatar, type AvatarSeason } from "@winkfold/avatars/core";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
+import { paletteColors } from "@/lib/library-palettes";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
 import { useCopied } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
@@ -27,12 +28,12 @@ function useIdentity() {
   const { rawName, pack } = useLibraryPlaygroundSession();
   const { shape, palette } = useLibraryDisplaySession();
   const name = rawName.trim() || FALLBACK_NAME;
-  const colors = palette === "default" ? undefined : palette;
+  const colors = paletteColors(palette);
   const props = { name, variant: pack, shape, colors };
   const attrs = `name=${toJsxAttr(name)} variant="${pack}"`
     + (shape === "auto" ? "" : ` shape="${shape}"`)
-    + (colors ? ` colors="${colors}"` : "");
-  return { rawName, props, attrs };
+    + (typeof colors === "object" ? ` colors={${JSON.stringify(colors)}}` : colors ? ` colors="${colors}"` : "");
+  return { rawName, props, attrs, palette };
 }
 
 export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
@@ -325,10 +326,10 @@ export function SeasonExample() {
 type ExampleKind = "usage" | "name" | "variant" | "size" | "shape" | "colors" | "motion" | "interactive";
 
 export function IdentityExample({ kind }: { kind: ExampleKind }) {
-  const { props, attrs } = useIdentity();
+  const { props, attrs, palette } = useIdentity();
   const examples = kind === "colors"
     ? [...new Set([props.colors ?? "vivid", "editorial", "ocean", "mono", "vivid"] as const)].slice(0, 4)
-        .map((colors) => ({ label: colors, override: { colors, size: 48 } }))
+        .map((colors) => ({ label: typeof colors === "string" ? colors : palette, override: { colors, size: 48 } }))
     : kind === "variant" || kind === "shape" || kind === "size" ? EXAMPLES[kind] : [];
   const extra = kind === "size" ? " size={80}" : kind === "motion" ? ' motion="hover"' : kind === "interactive" ? " interactive" : "";
   const code = kind === "usage"
@@ -352,7 +353,9 @@ export function IdentityExample({ kind }: { kind: ExampleKind }) {
               <span className="wf-docs-caption" data-active={label === 40 ? "true" : undefined}>{label}</span>
               {"colors" in override && (
                 <span className="wf-docs-swatches" aria-hidden="true">
-                  {PALETTES[override.colors].slice(0, 5).map((hex) => <span key={hex} className="wf-docs-swatch" style={{ background: hex }} />)}
+                  {(typeof override.colors === "string" ? PALETTES[override.colors] : override.colors).slice(0, 5).map((hex, index) => (
+                    <span key={index} className="wf-docs-swatch" style={{ background: hex }} />
+                  ))}
                 </span>
               )}
             </div>
@@ -365,9 +368,9 @@ export function IdentityExample({ kind }: { kind: ExampleKind }) {
 
 // Resolve locally so a name or email is never sent by the live image preview.
 function useImageExample(size: number) {
-  const { props } = useIdentity();
+  const { props, palette } = useIdentity();
   const { id, color } = resolveAvatar(props);
-  const path = buildAvatarHref({ avatar: id, shape: props.shape, palette: props.colors, size, color });
+  const path = buildAvatarHref({ avatar: id, shape: props.shape, palette, size, color });
   return { path, props };
 }
 

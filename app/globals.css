@@ -34,3 +34,22 @@ html:has(.wf-hero), body:has(.wf-hero) { height: 100%; overflow: hidden; overscr
 button { font: inherit; }
 :is(button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 ::selection { background: var(--selection-bg); color: var(--selection-fg); }
+
+/* The check only draws once the clipboard write succeeds. */
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-copied="true"], [data-status="copied"]) svg.wf-sheets {
+    transition-delay: 75ms;
+  }
+  :is([data-copied="true"], [data-status="copied"]) .wf-sheets rect {
+    animation: wf-sheet-front 210ms var(--ease-out) both;
+  }
+  :is([data-copied="true"], [data-status="copied"]) .wf-sheets path {
+    animation: wf-sheet-back 210ms var(--ease-out) both;
+  }
+  :is([data-copied="true"], [data-status="copied"]) .wf-tick path {
+    stroke-dasharray: 1; animation: wf-draw-tick 190ms 115ms var(--ease-out) both;
+  }
+}
+@keyframes wf-sheet-front { to { transform: translate(1.8px, 1.8px); } }
+@keyframes wf-sheet-back { to { transform: translate(-1.5px, -1.5px); } }
+@keyframes wf-draw-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -1,12 +1,15 @@
+import type { MouseEvent } from "react";
+import { REDUCED_MOTION_QUERY } from "@/lib/motion";
+
 export function CopyIcon({ sheetsClass, checkClass }: { sheetsClass: string; checkClass: string }) {
   return (
     <>
-      <svg className={sheetsClass} viewBox="0 0 18 18" fill="none">
+      <svg className={`wf-sheets ${sheetsClass}`} viewBox="0 0 18 18" fill="none">
         <rect x="6" y="6" width="9" height="9" rx="1.75" />
         <path d="M11.5 3.75A1.75 1.75 0 0 0 9.75 2H4a2 2 0 0 0-2 2v5.75a1.75 1.75 0 0 0 1.75 1.75" />
       </svg>
-      <svg className={checkClass} viewBox="0 0 18 18" fill="none">
-        <path d="m4 9.25 3.25 3.25L14 5.75" />
+      <svg className={`wf-tick ${checkClass}`} viewBox="0 0 18 18" fill="none">
+        <path pathLength="1" d="m4 9.25 3.25 3.25L14 5.75" />
       </svg>
     </>
   );
@@ -20,10 +23,30 @@ export function ExternalArrow({ className, strokeWidth = 1.45 }: { className: st
   );
 }
 
+export function animateDownload(event: MouseEvent<HTMLAnchorElement>) {
+  if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
+  const icon = event.currentTarget.querySelector("svg");
+  if (!icon) return;
+  icon.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+  icon.firstElementChild?.animate([
+    { transform: "none" },
+    { transform: "translateY(-2px)", offset: 0.23 },
+    { transform: "translateY(2.5px)", offset: 0.55 },
+    { transform: "none" },
+  ], { duration: 340, easing: "ease-in-out" });
+  icon.lastElementChild?.animate([
+    { transform: "none" },
+    { transform: "translateY(1px) scaleX(1.14) scaleY(.68)" },
+    { transform: "none" },
+  ], { duration: 240, delay: 100, easing: "ease-out" });
+}
+
 export function DownloadIcon({ size }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 2.5v7.25M5 7.25 8 10.25l3-3M2.75 11.75v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1" stroke={size ? "currentColor" : undefined} strokeWidth={size ? "1.5" : undefined} strokeLinecap={size ? "round" : undefined} strokeLinejoin={size ? "round" : undefined} />
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" overflow="visible"
+      stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 2.5v7.25M5 7.25 8 10.25l3-3" />
+      <path transform-origin="8 13" d="M2.75 11.75v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1" />
     </svg>
   );
 }

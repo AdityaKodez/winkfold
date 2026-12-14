@@ -1,4 +1,5 @@
-import { PALETTES, SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
+import { SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
+import { isLibraryPalette, paletteColors, type LibraryPalette, type PaletteSelection } from "./library-palettes";
 
 export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]);
 export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
@@ -34,10 +35,10 @@ export function parseSizeParam(value: string | null, fallback: number, min: numb
 
 export function parseColorsParam(colorsParam: string | null, paletteParam: string | null): {
   colors?: readonly string[] | PaletteName;
-  presetName?: PaletteName;
+  presetName?: LibraryPalette;
 } {
   const key = (paletteParam ?? colorsParam)?.trim().toLowerCase();
-  if (key && Object.prototype.hasOwnProperty.call(PALETTES, key)) return { colors: key as PaletteName, presetName: key as PaletteName };
+  if (isLibraryPalette(key)) return { colors: paletteColors(key), presetName: key };
   if (!colorsParam) return {};
   const list = colorsParam.split(",").map((p) => p.trim()).filter(Boolean).slice(0, 12);
   return list.length ? { colors: list } : {};
@@ -57,7 +58,7 @@ export function buildAvatarHref({
   avatar: string;
   shape?: AvatarShape;
   season?: AvatarSeason;
-  palette?: PaletteName | "default";
+  palette?: PaletteSelection;
   format?: "svg" | "png";
   size?: number;
   download?: boolean;
@@ -94,7 +95,7 @@ export function matchesIfNoneMatch(header: string | null, etag: string): boolean
   return false;
 }
 
-export function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape, palette: PaletteName | "default"): string {
+export function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape, palette: PaletteSelection): string {
   const params = new URLSearchParams({ pack });
   if (shape !== "auto") params.set("shape", shape);
   if (palette !== "default") params.set("palette", palette);

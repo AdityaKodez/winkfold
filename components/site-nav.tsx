@@ -263,12 +263,39 @@ function GitHubStarControl({
   );
 }
 
+// Matching cubic segments let the sun's right edge fold into the crescent.
+const SUN = "M9 5.9C10.7 5.9 12.1 7.3 12.1 9C12.1 10.7 10.7 12.1 9 12.1C7.3 12.1 5.9 10.7 5.9 9C5.9 7.3 7.3 5.9 9 5.9Z";
+const MOON = "M8.6 3C7.2 7.6 10.9 11.4 15 10.2C14.5 13.1 12 15.1 9 15.1C5.6 15.1 2.9 12.4 2.9 9C2.9 5.8 5.4 3.2 8.6 3Z";
+
 function ThemeToggleButton() {
   const { resolvedTheme, setTheme } = useTheme();
+  const icon = useRef<SVGSVGElement>(null);
+  const reducedMotion = useReducedMotion();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const isDark = mounted && resolvedTheme === "dark";
   const themeLabel = mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle color theme";
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const toggleTheme = () => {
+    setTheme(isDark ? "light" : "dark");
+    if (icon.current && !reducedMotion) {
+      const [disc, rays] = icon.current.querySelectorAll("path");
+      const running = [...disc.getAnimations(), ...rays.getAnimations()];
+      if (running.length) {
+        running.forEach(animation => animation.reverse());
+        return;
+      }
+      const direction = isDark ? "reverse" : "normal";
+      // Theme changes disable CSS transitions across the page, including the navbar.
+      if (CSS.supports("d", `path("${SUN}")`)) {
+        disc.animate([{ d: `path("${SUN}")` }, { d: `path("${MOON}")` }],
+          { duration: 310, direction, easing: "ease-in-out" });
+      }
+      rays.animate([
+        { transform: "none", opacity: 1 },
+        { transform: "rotate(-26deg) scale(.5)", opacity: 0, offset: 0.52 },
+        { transform: "rotate(-26deg) scale(.5)", opacity: 0 },
+      ], { duration: 310, direction, easing: "ease-in-out" });
+    }
+  };
 
   const handleThemeShortcut = useEffectEvent((e: KeyboardEvent) => {
     if (e.key.toLowerCase() !== "d" || e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -294,15 +321,11 @@ function ThemeToggleButton() {
       title={`${themeLabel} (D)`}
     >
       {mounted ? (
-        <span className="wf-nav-theme-icons" aria-hidden="true">
-          <svg className="wf-nav-theme-sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round">
-            <path d="M12 9c0 1.8-1.2 3.1-3 3.1-1.7 0-3.1-1.2-3.1-3S7.1 6 9 6c1.7 0 3 1.3 3 3Z" />
-            <path d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1" />
-          </svg>
-          <svg className="wf-nav-theme-moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round">
-            <path d="M14.7 10.5c-1.1 3.3-4.1 5-7.2 4.1C4.3 13.7 2.7 10.5 3.7 7.5c.7-2.2 2.5-3.6 4.6-4-1 3.7 2 7.6 6.4 7Z" />
-          </svg>
-        </span>
+        <svg ref={icon} className="wf-nav-theme-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"
+          fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+          <path d={isDark ? MOON : SUN} />
+          <path opacity={isDark ? 0 : 1} transform-origin="9 9" d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1" />
+        </svg>
       ) : (
         <span className="wf-nav-theme-dot" aria-hidden="true" />
       )}

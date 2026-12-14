@@ -2,13 +2,14 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars";
-import { PALETTES, SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type PaletteName, type ProfileReaction, type Season } from "@winkfold/avatars/core";
+import { SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
+import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
 import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
-import { CopyIcon, DownloadIcon } from "./icons";
+import { animateDownload, CopyIcon, DownloadIcon } from "./icons";
 
 export interface InspectorTarget {
   readonly id: string;
@@ -47,22 +48,34 @@ function ChevronIcon({ rotated = false }: { rotated?: boolean }) {
   );
 }
 
+function BrowseArrow() {
+  return (
+    <svg className="wf-inspector-arrow" width="28" height="24" viewBox="0 0 28 24" fill="none"
+      stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <g>
+        <path d="M7 12h14" />
+        <path d="m15.5 6.5 5.5 5.5-5.5 5.5" />
+      </g>
+    </svg>
+  );
+}
+
 function buildSnippet(
   target: InspectorTarget,
   tab: ExportTab,
   shape: AvatarShape,
-  palette: PaletteName | "default",
+  palette: PaletteSelection,
   size: number,
   season?: AvatarSeason
 ): string {
-  const pal = palette === "default" ? undefined : palette;
+  const pal = paletteColors(palette);
   const seed = target.seedName ?? target.name;
   const nameJsx = pal ? ` name={${JSON.stringify(seed)}}` : "";
   const shapeAttr = shape !== "auto" ? ` shape="${shape}"` : "";
   const seasonAttr = season ? ` season="${season}"` : "";
-  const palJsx = pal ? ` colors={PALETTES.${pal}}` : "";
+  const palJsx = palette !== "default" ? ` colors={${paletteExpression(palette)}}` : "";
   const comp = SUBPATH_EXPORT[target.pack];
-  const palImport = pal ? ", PALETTES" : "";
+  const palImport = typeof pal === "string" ? ", PALETTES" : "";
 
   if (tab === "react") return `import { ${comp}${palImport} } from "@winkfold/avatars/${target.pack}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} interactive />`;
   if (tab === "rsc") return `import { ${comp}${palImport} } from "@winkfold/avatars/server";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} />`;
@@ -71,7 +84,7 @@ function buildSnippet(
     return `<script type="module">\n  import "@winkfold/avatars/web/register";\n</script>\n\n<winkfold-avatar avatar="${target.id}"${nameHtml}${shapeAttr}${seasonAttr}${pal ? ` colors="${pal}"` : ""} size="${size}" interactive></winkfold-avatar>`;
   }
   if (tab === "js") {
-    const opts = [`avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, season && `season: "${season}"`, pal && `colors: "${pal}"`, `size: ${size}`].filter(Boolean).join(", ");
+    const opts = [`avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, season && `season: "${season}"`, pal && `colors: ${JSON.stringify(pal)}`, `size: ${size}`].filter(Boolean).join(", ");
     return `import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg({ ${opts} });`;
   }
   const origin = typeof window !== "undefined" ? window.location.origin : "https://winkfold.akoder.xyz";
@@ -82,15 +95,14 @@ function buildSnippet(
 }
 
 function InspectorStage({
-  target, seed, effectiveShape, palette, colors, season, accentHex, surface, reaction, reactionTick,
+  target, seed, effectiveShape, colors, season, accentHex, surface, reaction, reactionTick,
   seasonsOpen, autoSeason, onSeasonChange,
   isMobile, selectedSize, onSelectedSizeChange, onPointerDown, pinned, onUnpin, onStep, children,
 }: {
   target: InspectorTarget;
   seed: string;
   effectiveShape: AvatarShape;
-  palette: PaletteName | "default";
-  colors?: PaletteName;
+  colors: ReturnType<typeof paletteColors>;
   season?: Season;
   seasonsOpen: boolean;
   autoSeason: boolean;
@@ -138,7 +150,7 @@ function InspectorStage({
       >
         <span className="wf-inspector-hero-glow" aria-hidden="true" />
         {compare && (
-          <div className="wf-inspector-hero" title={`Pinned · ${pinned.name}`}>
+          <div className="wf-inspector-hero wf-inspector-pinned" title={`Pinned · ${pinned.name}`}>
             <InspectorAvatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
               colors={colors} season={season} embedStyles={false} size={80} title={`Pinned ${pinned.name}`} />
             <button type="button" className="wf-inspector-compare-label" aria-label={`Unpin ${pinned.name}`} onClick={onUnpin}>
@@ -146,7 +158,7 @@ function InspectorStage({
             </button>
           </div>
         )}
-        <div key={`${target.id}-${effectiveShape}-${palette}`} className="wf-inspector-hero">
+        <div key={`${target.id}-${effectiveShape}-${colors}`} className="wf-inspector-hero">
           <InspectorAvatar
             key={`${target.id}-${reactionTick}`}
             name={seed}
@@ -350,7 +362,7 @@ const InspectorDetails = memo(function InspectorDetails({
 }: {
   pack: AvatarPack;
   effectiveShape: AvatarShape;
-  palette: PaletteName | "default";
+  palette: PaletteSelection;
   usesPaintedPalette: boolean;
   surface: SurfaceMode;
   onSurfaceChange: (surface: SurfaceMode) => void;
@@ -404,7 +416,7 @@ const InspectorDetails = memo(function InspectorDetails({
               <span aria-hidden="true" className="wf-inspector-sep">·</span>
               <span>{effectiveShape}</span>
               <span aria-hidden="true" className="wf-inspector-sep">·</span>
-              <span>{palette !== "default" ? `${palette} (${PALETTES[palette].length})` : usesPaintedPalette ? "painted" : "default palette"}</span>
+              <span>{palette !== "default" ? `${palette} (${LIBRARY_PALETTES[palette].length})` : usesPaintedPalette ? "painted" : "default palette"}</span>
               <span aria-hidden="true" className="wf-inspector-sep">·</span>
               <span>animated svg</span>
             </div>
@@ -430,7 +442,7 @@ function AvatarInspectorDialog({
   pinned: InspectorTarget | null;
   onPin: (target: InspectorTarget | null) => void;
   shape: AvatarShape;
-  palette: PaletteName | "default";
+  palette: PaletteSelection;
   season?: AvatarSeason;
   onSeasonChange: (season?: AvatarSeason) => void;
   tab: ExportTab;
@@ -465,6 +477,30 @@ function AvatarInspectorDialog({
   const activePointerIdRef = useRef<number | null>(null);
 
   const isPinned = pinned?.id === target.id;
+  function changePin(next: InspectorTarget | null) {
+    const panel = panelRef.current;
+    if (panel && !reducedMotion) {
+      const pin = panel.querySelector(".wf-inspector-pin svg");
+      pin?.getAnimations().forEach(animation => animation.cancel());
+      pin?.animate([
+        { transform: "rotate(-12deg)" },
+        { transform: "translateY(-3px) rotate(-22deg)", offset: 0.32 },
+        { transform: "translateY(1px) scale(.87)", offset: 0.68 },
+        { transform: "none" },
+      ], { duration: 300, direction: next ? "normal" : "reverse", easing: "ease-in-out" });
+
+      // Removing the comparison recenters the selected avatar and restores its full size.
+      if (pinned && !isPinned) {
+        const selected = panel.querySelector(".wf-inspector-hero:not(.wf-inspector-pinned)");
+        selected?.animate([
+          { transform: `translate(48px, -12px) scale(${80 / (isMobile ? 88 : 112)})` },
+          { transform: "translateX(-2px) scale(1.02)", offset: 0.76 },
+          { transform: "none" },
+        ], { duration: 280, easing: "ease-out" });
+      }
+    }
+    onPin(next);
+  }
   const clearCopy = useCallback(() => {
     copyRequest.current++;
     window.clearTimeout(copyTimerRef.current);
@@ -478,6 +514,17 @@ function AvatarInspectorDialog({
     if (panel && document.activeElement?.closest(".wf-inspector-hero-wrap, .wf-inspector-strip")) {
       panel.focus({ preventScroll: true });
     }
+    if (panel && !reducedMotion) {
+      const side = delta < 0 ? "first-child" : "last-child";
+      const arrow = panel.querySelector(`.wf-inspector-browse > button:${side} .wf-inspector-arrow g`);
+      arrow?.getAnimations().forEach(animation => animation.cancel());
+      arrow?.animate([
+        { transform: "none" },
+        { transform: "translateX(-1px) scaleX(0.78)", offset: 0.22 },
+        { transform: "translateX(1px) scaleX(1.14)", offset: 0.56 },
+        { transform: "none" },
+      ], { duration: 280, easing: "ease-in-out" });
+    }
     setPosition((current) => current + delta);
     clearCopy();
     setReaction(null);
@@ -489,7 +536,7 @@ function AvatarInspectorDialog({
   }, []);
 
   const effectiveShape = target.shapeOverride ?? shape;
-  const colors = palette === "default" ? undefined : palette;
+  const colors = paletteColors(palette);
   const seed = target.seedName ?? target.name;
 
   const edition = useAvatarSeason(season);
@@ -776,7 +823,6 @@ function AvatarInspectorDialog({
             target={target}
             seed={seed}
             effectiveShape={effectiveShape}
-            palette={palette}
             colors={colors}
             season={edition}
             seasonsOpen={seasonsOpen}
@@ -793,12 +839,12 @@ function AvatarInspectorDialog({
             pinned={pinned}
             onUnpin={() => {
               panelRef.current?.focus({ preventScroll: true });
-              onPin(null);
+              changePin(null);
             }}
             onStep={step}
           >
             <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_LABELS[target.pack]}`}>
-              <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><ChevronIcon /></button>
+              <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><BrowseArrow /></button>
               <div className="wf-inspector-strip">
                 {/* Two offscreen slots on either side cover the longest thumbnail jump. */}
                 {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((delta) => {
@@ -813,7 +859,7 @@ function AvatarInspectorDialog({
                   );
                 })}
               </div>
-              <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><ChevronIcon /></button>
+              <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><BrowseArrow /></button>
             </div>
             <div className="wf-inspector-tools">
               {seasonsOpen ? (
@@ -830,7 +876,7 @@ function AvatarInspectorDialog({
                     </svg>
                     Replay
                   </button>
-                  <button type="button" aria-pressed={isPinned} onClick={() => onPin(isPinned ? null : target)}
+                  <button type="button" className="wf-inspector-pin" aria-pressed={isPinned} onClick={() => changePin(isPinned ? null : target)}
                     title={isPinned ? `Unpin ${target.name}` : pinned ? `Replace ${pinned.name} with ${target.name}` : "Pin this face to compare as you browse"}>
                     <svg viewBox="0 0 16 16" width="14" height="14" fill={isPinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 2h6l-1 5 2.5 2v1h-9V9L6 7zM8 10v4" />
@@ -883,6 +929,7 @@ function AvatarInspectorDialog({
 
             <div className="wf-inspector-actions">
               <button type="button" className="wf-inspector-primary-btn" data-copied={copiedSlot === "svg" ? "true" : undefined} onClick={handleCopySvg}>
+                {copiedSlot === "svg" && <span className="wf-inspector-rim" aria-hidden="true" />}
                 <span className="wf-inspector-btn-inner">
                   <span className="wf-inspector-copy-icon wf-inspector-primary-copy-icon" aria-hidden="true">
                     <CopyIcon sheetsClass="wf-inspector-copy-sheets" checkClass="wf-inspector-copy-check" />
@@ -893,8 +940,8 @@ function AvatarInspectorDialog({
                 </span>
               </button>
               <div className="wf-inspector-secondary-row">
-                <a href={svgDownloadHref} download className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>SVG</span></a>
-                <a href={pngDownloadHref} download className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>PNG</span></a>
+                <a href={svgDownloadHref} download onClick={animateDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>SVG</span></a>
+                <a href={pngDownloadHref} download onClick={animateDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>PNG</span></a>
                 <a href={githubHref} target="_blank" rel="noopener noreferrer" className="wf-inspector-action-icon-btn" title="View source SVG on GitHub" aria-label="View source SVG on GitHub">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path fillRule="evenodd" clipRule="evenodd" d="M8 1.25a6.75 6.75 0 0 0-2.134 13.154c.338.062.462-.146.462-.325 0-.16-.006-.585-.01-1.148-1.878.408-2.275-.905-2.275-.905-.307-.78-.75-.988-.75-.988-.613-.419.046-.41.046-.41.678.047 1.035.696 1.035.696.603 1.033 1.582.735 1.968.562.061-.437.236-.735.43-.904-1.5-.17-3.076-.75-3.076-3.337 0-.737.263-1.34.695-1.812-.07-.17-.302-.858.066-1.788 0 0 .567-.182 1.857.692a6.47 6.47 0 0 1 3.38 0c1.29-.874 1.856-.692 1.856-.692.369.93.137 1.618.067 1.788.433.472.694 1.075.694 1.812 0 2.594-1.579 3.165-3.084 3.332.243.209.459.621.459 1.251 0 .904-.008 1.633-.008 1.855 0 .18.122.39.465.324A6.75 6.75 0 0 0 8 1.25Z" />
@@ -938,7 +985,7 @@ export default function AvatarInspector({
   target: InspectorTarget | null;
   items: readonly InspectorTarget[];
   shape: AvatarShape;
-  palette: PaletteName | "default";
+  palette: PaletteSelection;
   onClose: () => void;
 }) {
   const isMobile = useMediaQuery("(max-width: 720px)");

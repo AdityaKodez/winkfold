@@ -710,6 +710,19 @@ try {
 
   const featureSession = await openSessionPage(browser.cdp, `${baseUrl}/library?pack=bloom`);
   try {
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
+    }, featureSession.sessionId);
+    const feedback = await featureSession.evalJson(`(() => {
+      const shuffle = document.querySelector(".wf-lib-shuffle-btn");
+      const zip = document.querySelector(".wf-lib-zip-btn");
+      zip.addEventListener("click", event => event.preventDefault(), { once: true });
+      shuffle.click();
+      shuffle.click();
+      zip.click();
+      return [shuffle, zip].map(button => [...button.querySelectorAll("path")].map(path => path.getAnimations().length));
+    })()`);
+    assert.deepEqual(feedback, [[1, 1], [1, 1]], "Each shuffle and download path moves once, even on repeat");
     const bloomCardSelector = '[data-avatar-card="bloom/chuckle"]';
     const bloomCard = `document.querySelector(${JSON.stringify(bloomCardSelector)})`;
     const bloomFill = `${bloomCard}?.querySelector('svg rect[fill^="#"]')?.getAttribute('fill')`;
@@ -727,6 +740,29 @@ try {
       `Boolean(document.querySelector(".wf-lib-palette-popover"))`,
       "Dock palette popover to open"
     );
+
+    const presetNames = await featureSession.evalJson(
+      `[...document.querySelectorAll(".wf-lib-palette-option")].map(button => button.textContent.trim())`
+    );
+    assert.equal(presetNames.length, 10);
+    for (const preset of ["tonal", "balanced", "vibrant"]) {
+      const index = presetNames.indexOf(preset);
+      assert.ok(index >= 0, `Missing ${preset} preset`);
+      await featureSession.evalJson(`document.querySelectorAll(".wf-lib-palette-option")[${index}].click()`);
+      await featureSession.waitFor(
+        `document.querySelector(".wf-lib-palette-trigger-label").textContent.trim() === "${preset}"`,
+        `${preset} selected`
+      );
+      const code = await featureSession.evalJson(`document.querySelector(".wf-lib-snippet-code code").textContent`);
+      const colors = JSON.parse(code.match(/colors=\{(\[.*?\])\}/)?.[1] ?? "null");
+      assert.equal(new Set(colors).size, 6, "The snippet must work without new npm preset names");
+      const expected = resolveAvatar({ avatar: "bloom/chuckle", name: "Chuckle", colors }).color;
+      assert.equal(await featureSession.evalJson(bloomFill), expected);
+      const svgUrl = await featureSession.evalJson(`${bloomCard}.querySelector("a[download]").href`);
+      assert.equal(new URL(svgUrl).searchParams.get("palette"), preset);
+      const svg = await fetch(svgUrl);
+      assert.ok(svg.ok && (await svg.text()).includes(`fill="${expected}"`), `${preset} SVG matches the preview`);
+    }
 
     await featureSession.evalJson(`(() => {
       const vividBtn = [...document.querySelectorAll(".wf-lib-palette-option")]
@@ -871,7 +907,15 @@ try {
     await selectSeason("winter");
     await toggleSeasons();
     await featureSession.evalJson(`document.querySelector('[aria-label="Use 24px in snippet"]').click()`);
-    await featureSession.evalJson(`document.querySelector('.wf-inspector-tools button[aria-pressed]').click()`);
+    const pinFeedback = await featureSession.evalJson(`(async () => {
+      const button = document.querySelector(".wf-inspector-pin");
+      const width = button.offsetWidth;
+      button.click();
+      const moving = button.querySelector("svg").getAnimations().length > 0;
+      await new Promise(requestAnimationFrame);
+      return [moving, button.ariaPressed, button.offsetWidth === width];
+    })()`);
+    assert.deepEqual(pinFeedback, [true, "true", true], "Pin feedback keeps the target stable");
     // Resolve a delayed clipboard write only after the user has browsed away.
     await featureSession.evalJson(`(() => {
       window.pendingCopies = [];
@@ -881,23 +925,22 @@ try {
       });
       document.querySelector(".wf-inspector-primary-btn").click();
     })()`);
-    await browser.cdp.send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
-    }, featureSession.sessionId);
     const stripMotion = await featureSession.evalJson(`(async () => {
       const strip = document.querySelector(".wf-inspector-strip");
       const faces = strip.querySelectorAll("button:not([inert])");
       const next = faces[3];
       await Promise.all(document.querySelector(".wf-inspector-panel").getAnimations().map(a => a.finished));
       const center = faces[2].getBoundingClientRect().left;
-      document.querySelector('[aria-label="Next avatar"]').click();
+      const arrow = document.querySelector('[aria-label="Next avatar"]');
+      arrow.click();
+      const arrowMoves = arrow.querySelector('g').getAnimations().length === 1;
       await new Promise(requestAnimationFrame);
       const slide = next.getAnimations().find(a => a.transitionProperty === "transform");
       await slide?.finished;
       const centered = Math.abs(next.getBoundingClientRect().left - center) < 1;
-      return [faces.length, next.matches("[aria-current]"), Boolean(slide), centered];
+      return [faces.length, next.matches("[aria-current]"), Boolean(slide), centered, arrowMoves];
     })()`);
-    assert.deepEqual(stripMotion, [5, true, true, true], "The next thumbnail should slide into selection");
+    assert.deepEqual(stripMotion, [5, true, true, true, true], "The arrow and thumbnail should move together");
     await featureSession.waitFor(
       `document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 2`,
       "pinned and selected previews to appear side by side"
@@ -915,17 +958,24 @@ try {
       await tick();
       const stale = svg.dataset.copied === "true";
       svg.click();
+      const pendingRim = Boolean(svg.querySelector(".wf-inspector-rim"));
       id.click();
       const [older, newer] = window.pendingCopies;
       newer.resolve();
       await tick();
       older.reject(new Error("Delayed write failed"));
       await tick();
+      const idCopied = id.dataset.copied === "true";
+      svg.click();
+      window.pendingCopies.pop().resolve();
+      await tick();
+      const rim = document.querySelector(".wf-inspector-rim");
+      const rimOnSvg = rim?.parentElement === svg && document.querySelectorAll(".wf-inspector-rim").length === 1;
       delete navigator.clipboard;
       delete window.pendingCopies;
-      return [stale, id.dataset.copied === "true"];
+      return [stale, idCopied, pendingRim, rimOnSvg];
     })()`);
-    assert.deepEqual(copyState, [false, true], "Only the latest copy may change feedback");
+    assert.deepEqual(copyState, [false, true, false, true], "Only a completed, current SVG copy gets a rim sweep");
 
     const browsedCode = await featureSession.evalJson(`document.querySelector(".wf-inspector-code").textContent`);
     assert.ok(browsedCode.includes(`<winkfold-avatar avatar="${nextBloomId}"`));
@@ -953,6 +1003,10 @@ try {
     await browser.cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     }, featureSession.sessionId);
+    await featureSession.waitFor(
+      `getComputedStyle(document.querySelector(".wf-inspector-pin svg")).transitionDuration === "0s"`,
+      "reduced motion styles"
+    );
     const styles = await featureSession.evalJson(`(() => {
       const primary = document.querySelector(".wf-inspector-primary-btn");
       primary.focus();
@@ -965,6 +1019,12 @@ try {
     })()`);
     assert.equal(styles.outline, styles.foreground);
     assert.ok(styles.transitions.every(properties => !properties.includes("box-shadow") && !properties.includes("transform")));
+    const reducedShuffle = await featureSession.evalJson(`(() => {
+      const shuffle = document.querySelector(".wf-lib-shuffle-btn");
+      shuffle.click();
+      return shuffle.querySelector("svg").getAnimations({ subtree: true }).length;
+    })()`);
+    assert.equal(reducedShuffle, 0, "Shuffle should respect reduced motion");
     await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, featureSession.sessionId);
 
     // Open a different pack before the old close timer fires.
