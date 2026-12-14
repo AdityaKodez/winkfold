@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import IntentLink from "@/components/intent-link";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEventHandler, type ReactNode } from "react";
 import Avatar from "@winkfold/avatars";
 import { ALL_AVATARS, resolveAvatar, type AvatarPack, type AvatarShape } from "@winkfold/avatars/core";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
@@ -52,7 +52,7 @@ const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; reado
 const VISIBLE_PALETTES = ["sunny", "vivid", "pastel", "editorial", "ocean", "tonal", "balanced", "vibrant", "mono"] as const;
 const PALETTE_OPTIONS: readonly { readonly id: PaletteSelection; readonly label: string; readonly swatches: readonly string[] }[] = [
   { id: "default", label: "default", swatches: ["#F2B562", "#108DFB", "#EE774D", "#f7c5ad"] },
-  ...VISIBLE_PALETTES.map((name) => ({ id: name, label: name, swatches: LIBRARY_PALETTES[name].slice(0, 4) })),
+  ...VISIBLE_PALETTES.map((name) => ({ id: name, label: name, swatches: LIBRARY_PALETTES[name] })),
 ];
 
 const SAMPLE_NAMES = [
@@ -68,16 +68,39 @@ function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, 
   return `<Avatar ${parts.join(" ")} />`;
 }
 
-function ShapeGlyph({ shape }: { shape: AvatarShape }) {
+function ShapeGlyph({ shape, active }: { shape: AvatarShape; active: boolean }) {
   return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="wf-lib-shape-glyph">
-      {shape === "circle" ? <circle cx="8" cy="8" r="5.75" />
-        : shape === "squircle" ? <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="3.75" />
-        : shape === "square" ? <rect x="2.5" y="2.5" width="11" height="11" rx="0.75" />
-        : <path d="M8 1.75c1.9 0 2.5 1.35 3.9 2.35 1.4 1 2.45 1.65 2.35 3.9-.1 2.25-1.4 2.65-2.35 3.9-.95 1.25-1.8 2.35-3.9 2.35s-2.95-1.1-3.9-2.35C3.15 10.65 1.85 10.25 1.75 8c-.1-2.25.95-2.9 2.35-3.9 1.4-1 2-2.35 3.9-2.35Z" />}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="wf-lib-shape-glyph">
+      <g className="wf-lib-shape-outline">
+        {shape === "auto" ? <path d="M8.1 3.6a4.65 4.65 0 0 1 7.8 0 4.65 4.65 0 0 1 5 5.9 4.65 4.65 0 0 1-1.7 7.6 4.65 4.65 0 0 1-7.2 3.4 4.65 4.65 0 0 1-7.2-3.4 4.65 4.65 0 0 1-1.7-7.6 4.65 4.65 0 0 1 5-5.9Z" />
+          : shape === "circle" ? <circle cx="12" cy="12" r="9.6" />
+          : <rect x="3" y="3" width="18" height="18" rx={shape === "squircle" ? 5.8 : 1.1} />}
+      </g>
+      <path d="M8.4 10v2" strokeWidth="2.1" />
+      {active ? <path d="m16.8 9.6-2.7 1.6 2.6 1.1" /> : <path d="M15.6 10v2" strokeWidth="2.1" />}
+      <path d="M10 14.6q2 2 4 0" />
     </svg>
   );
 }
+
+function PaletteSwatches({ colors }: { colors: readonly string[] }) {
+  return (
+    <span className="wf-lib-palette-swatches" aria-hidden="true">
+      {colors.slice(0, 4).map((hex) => <span key={hex} style={{ background: hex }} />)}
+    </span>
+  );
+}
+
+const handleDockArrows: KeyboardEventHandler<HTMLDivElement> = (event) => {
+  const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
+    : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+  if (!step || !(event.target instanceof HTMLButtonElement)) return;
+  event.preventDefault();
+  const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+  const next = options[(options.indexOf(event.target) + step + options.length) % options.length];
+  next.focus();
+  next.click();
+};
 
 const LibraryAvatarCard = memo(function LibraryAvatarCard({
   item, shape, palette, isCopied, onInspect, onCopy,
@@ -438,6 +461,7 @@ export default function LibraryShowcase({
   const [palettePhase, setPalettePhase] = useState<"closed" | "open" | "closing">("closed");
   const paletteOpen = palettePhase === "open";
   const dockRef = useRef<HTMLDivElement | null>(null);
+  const paletteTriggerRef = useRef<HTMLButtonElement | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
   const paletteCloseTimerRef = useRef<number | undefined>(undefined);
 
@@ -463,14 +487,20 @@ export default function LibraryShowcase({
 
   useEffect(() => {
     if (!paletteOpen) return;
-    const onPointer = (e: PointerEvent) => {
+    const onOutside = (e: PointerEvent | FocusEvent) => {
       if (!(e.target instanceof Node && dockRef.current?.contains(e.target))) closePalette();
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closePalette(true); };
-    document.addEventListener("pointerdown", onPointer, true);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      closePalette(true);
+      paletteTriggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onOutside, true);
+    document.addEventListener("focusin", onOutside);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("pointerdown", onOutside, true);
+      document.removeEventListener("focusin", onOutside);
       document.removeEventListener("keydown", onKey);
     };
   }, [paletteOpen, closePalette]);
@@ -494,8 +524,8 @@ export default function LibraryShowcase({
   const closeInspector = useCallback(() => setInspected(null), []);
 
   const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === shape));
-  const activeShapeMeta = SHAPES[activeShapeIndex];
-  const activePaletteMeta = palette === "default" ? PALETTE_OPTIONS[0] : { id: palette, label: palette, swatches: LIBRARY_PALETTES[palette] };
+  const activePaletteIndex = PALETTE_OPTIONS.findIndex((option) => option.id === palette);
+  const swatches = palette === "default" ? PALETTE_OPTIONS[0].swatches : LIBRARY_PALETTES[palette];
   const activeColors = paletteColors(palette);
 
   return (
@@ -561,87 +591,80 @@ export default function LibraryShowcase({
 
       <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
 
-      <div className="wf-lib-shape-dock-wrap">
-        <div ref={dockRef} className="wf-lib-dock-anchor">
-          {palettePhase !== "closed" && (
-            <div className="wf-lib-palette-popover" data-closing={palettePhase === "closing" ? "true" : undefined} role="radiogroup" aria-label="Color palette">
-              <div className="wf-lib-palette-popover-card">
-                <div className="wf-lib-palette-grid">
-                  {PALETTE_OPTIONS.map((option) => {
-                    const active = palette === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        className="wf-lib-palette-option"
-                        data-active={active ? "true" : undefined}
-                        onClick={() => updateLibrarySession({ palette: option.id })}
-                      >
-                        <span className="wf-lib-palette-swatches" aria-hidden="true">
-                          {option.swatches.map((hex) => <span key={hex} style={{ background: hex }} />)}
-                        </span>
-                        <span className="wf-lib-palette-option-label">{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="wf-lib-shape-dock">
-            <div className="wf-lib-dock-segment wf-lib-dock-segment-shape">
-              <span className="wf-lib-shape-dock-label" aria-hidden="true">
-                <span key={activeShapeMeta.id} className="wf-lib-shape-dock-label-text">{activeShapeMeta.title}</span>
-              </span>
-              <div className="wf-lib-shape-switch" role="radiogroup" aria-label="Avatar shape" style={{ "--shape-idx": activeShapeIndex } as CSSProperties}>
-                <span className="wf-lib-shape-pill-bg" aria-hidden="true" />
-                {SHAPES.map((option) => {
-                  const active = shape === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      aria-label={option.tooltip}
-                      title={option.tooltip}
-                      className="wf-lib-shape-pill"
-                      data-active={active ? "true" : undefined}
-                      onClick={() => updateLibrarySession({ shape: option.id })}
-                    >
-                      <span className="wf-lib-shape-pill-content"><ShapeGlyph shape={option.id} /></span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="wf-lib-dock-segment">
-              <button
-                type="button"
-                className="wf-lib-palette-trigger"
-                aria-expanded={paletteOpen}
-                aria-haspopup="true"
-                aria-label={`Color palette: ${activePaletteMeta.label}`}
-                title="Switch color palette"
-                data-open={paletteOpen ? "true" : undefined}
-                onClick={() => (paletteOpen ? closePalette() : openPalette())}
-              >
-                <span className="wf-lib-palette-dots" aria-hidden="true">
-                  {activePaletteMeta.swatches.slice(0, 3).map((hex) => <span key={hex} style={{ background: hex }} />)}
-                </span>
-                <span className="wf-lib-palette-trigger-label">
-                  <span key={activePaletteMeta.id} className="wf-lib-shape-dock-label-text">{activePaletteMeta.label}</span>
-                </span>
-                <svg className="wf-lib-palette-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3 7.5 6 4.5 9 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
+      <div ref={dockRef} className="wf-lib-shape-dock-wrap">
+        <div className="wf-lib-shape-dock">
+          <div
+            className="wf-lib-shape-switch"
+            role="radiogroup"
+            aria-label="Avatar shape"
+            onKeyDown={handleDockArrows}
+            style={{ "--shape-idx": activeShapeIndex } as CSSProperties}
+          >
+            <span className="wf-lib-shape-pill-bg" aria-hidden="true" />
+            {SHAPES.map((option) => {
+              const active = shape === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={option.tooltip}
+                  title={option.tooltip}
+                  tabIndex={active ? 0 : -1}
+                  className="wf-lib-shape-pill"
+                  onClick={() => updateLibrarySession({ shape: option.id })}
+                >
+                  <ShapeGlyph shape={option.id} active={active} />
+                  {option.title}
+                </button>
+              );
+            })}
           </div>
+          <button
+            ref={paletteTriggerRef}
+            type="button"
+            className="wf-lib-palette-trigger"
+            aria-expanded={paletteOpen}
+            aria-label={`Color palette: ${palette}`}
+            title="Switch color palette"
+            onClick={() => (paletteOpen ? closePalette() : openPalette())}
+          >
+            <PaletteSwatches colors={swatches} />
+            <span className="wf-lib-palette-trigger-label">
+              <span key={palette}>{palette}</span>
+              <svg className="wf-lib-palette-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 7.5 6 4.5 9 7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </button>
         </div>
+
+        {palettePhase !== "closed" && (
+          <div
+            className="wf-lib-palette-popover"
+            data-closing={palettePhase === "closing" ? "true" : undefined}
+            inert={!paletteOpen}
+            role="radiogroup"
+            aria-label="Color palette"
+            onKeyDown={handleDockArrows}
+          >
+            {PALETTE_OPTIONS.map((option, index) => (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={palette === option.id}
+                tabIndex={index === Math.max(0, activePaletteIndex) ? 0 : -1}
+                className="wf-lib-palette-option"
+                onClick={() => updateLibrarySession({ palette: option.id })}
+              >
+                <PaletteSwatches colors={option.swatches} />
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {inspectorSession > 0 && (

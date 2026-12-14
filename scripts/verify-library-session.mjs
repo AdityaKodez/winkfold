@@ -631,7 +631,7 @@ try {
         visibleAvatarHasCircleClip: Boolean(activeSvg?.querySelector("clipPath circle")),
         gridAvatarShape: gridProfileSvg?.getAttribute("data-wf-shape"),
         checkedShape: document.querySelector("[role='radio'][aria-checked='true']")?.getAttribute("aria-label"),
-        shapeDockLabel: document.querySelector(".wf-lib-shape-dock-label-text")?.textContent?.trim(),
+        shapeDockLabel: document.querySelector('.wf-lib-shape-pill[aria-checked="true"]')?.textContent?.trim(),
         displayedJsx: document.querySelector(".wf-lib-snippet-code code")?.textContent?.trim(),
         copiedJsx: copiedText,
         copiedState: document.querySelector(".wf-lib-snippet-code .wf-code-tray")?.getAttribute("data-copied"),
@@ -1185,9 +1185,24 @@ try {
       "Default palette to restore Bloom artwork"
     );
 
+    // The dock keeps one tab stop per group, including after wrapping around.
+    await featureSession.evalJson(`document.querySelector('.wf-lib-palette-option[tabindex="0"]').focus()`);
+    await arrow("ArrowLeft");
+    await featureSession.waitFor(
+      `document.activeElement.matches('.wf-lib-palette-option[aria-checked="true"]') && document.activeElement.textContent.trim() === "mono"`,
+      "ArrowLeft to wrap from default to mono"
+    );
+    await arrow("ArrowRight");
+    await featureSession.waitFor(`${bloomFill} === ${JSON.stringify(defaultBloomFill)}`, "ArrowRight to restore default");
+    await browser.cdp.send("Input.dispatchKeyEvent", {
+      type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27,
+    }, featureSession.sessionId);
+    await featureSession.waitFor(
+      `!document.querySelector(".wf-lib-palette-popover") && document.activeElement.matches(".wf-lib-palette-trigger")`,
+      "Escape to close the palette and return focus"
+    );
+
     // Pull a carrot above the fixed dock and follow its surprise into the inspector.
-    await featureSession.evalJson(`document.querySelector(".wf-lib-palette-trigger").click()`);
-    await featureSession.waitFor(`!document.querySelector(".wf-lib-palette-popover")`, "palette to close");
     await featureSession.evalJson(`window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })`);
     const carrot = await featureSession.waitFor(`(() => {
       const button = document.querySelectorAll(".wf-harvest-carrot")[1];
