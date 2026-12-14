@@ -3,6 +3,7 @@ import Avatar, { AvatarGroup } from "@winkfold/avatars";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
+import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
@@ -90,20 +91,32 @@ const PROP_MAP_ROWS = [
 
 const MIGRATION_FAQS = [
   {
-    q: "Is @winkfold/avatars a drop-in replacement for boring-avatars?",
-    a: "Yes. Existing name, size, colors, square, and title props work out of the box. Swap the import to @winkfold/avatars, map variant to a Winkfold pack such as blocks or pixels, and optionally pass colors=\"boring\" to preserve the classic palette.",
+    q: "Is Winkfold a drop-in replacement for boring-avatars?",
+    a: [
+      "Yes. Switch the import to `@winkfold/avatars` and set `variant` to a Winkfold pack like `blocks` or `pixels`.",
+      'Keep your `name`, `size`, `colors`, `square`, and `title` props. Use `colors="boring"` for the classic palette.',
+    ],
   },
   {
-    q: "Does Winkfold work in Next.js App Router React Server Components?",
-    a: "Yes. Importing from @winkfold/avatars/server renders inline SVGs entirely on the server with 0 KB of client JavaScript, and pairing it with @winkfold/avatars/styles.css and embedStyles={false} satisfies strict Content Security Policies.",
+    q: "Does Winkfold work in Next.js Server Components?",
+    a: [
+      "Yes. In the App Router, import from `@winkfold/avatars/server` to render inline SVGs on the server with 0 KB of client JavaScript.",
+      "For a strict Content Security Policy, import `@winkfold/avatars/styles.css` and set `embedStyles={false}`.",
+    ],
   },
   {
-    q: "How large is the bundle if I only want one avatar style?",
-    a: "Every pack ships as its own tree-shakeable subpath export: @winkfold/avatars/stamps is ~3 KB gzipped, pixels is ~7 KB, blocks is ~15 KB, profiles is ~30 KB, and doodles is ~34 KB.",
+    q: "How big is the bundle for a single pack?",
+    a: [
+      "Each pack has its own tree-shakeable import. For example, `@winkfold/avatars/stamps` is about 3 KB gzipped.",
+      "Other gzipped sizes are about 7 KB for `pixels`, 15 KB for `blocks`, 30 KB for `profiles`, and 34 KB for `doodles`.",
+    ],
   },
   {
-    q: "Can I generate deterministic avatars outside React or in emails?",
-    a: "Yes. Use the <winkfold-avatar> Web Component, the zero-React @winkfold/avatars/core helper, or the free hosted URL API at /api/avatar (with &format=png for emails and Open Graph cards).",
+    q: "Can I generate deterministic avatars without React?",
+    a: [
+      "Yes. Use the `<winkfold-avatar>` Web Component, generate SVG strings with `@winkfold/avatars/core`, or use the free `/api/avatar` endpoint.",
+      "Add `&format=png` to the URL for emails and Open Graph cards.",
+    ],
   },
 ] as const;
 
@@ -139,14 +152,7 @@ const PAGE_JSON_LD = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#software` },
     },
-    {
-      "@type": "FAQPage",
-      mainEntity: MIGRATION_FAQS.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    },
+    buildFaqJsonLd(MIGRATION_FAQS),
   ],
 };
 
@@ -298,14 +304,7 @@ export default function BoringAvatarsAlternativePage() {
 
         <section className="wf-docs-section" aria-labelledby="migration-faq">
           <h2 id="migration-faq" className="wf-docs-section-title">Frequently asked questions</h2>
-          <dl className="wf-docs-faq">
-            {MIGRATION_FAQS.map((item) => (
-              <div key={item.q} className="wf-docs-faq-item">
-                <dt>{item.q}</dt>
-                <dd>{item.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <DocsFaq items={MIGRATION_FAQS} />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="next-steps">

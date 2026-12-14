@@ -5,6 +5,7 @@ import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
 import { CopyImportRow, DocsToc, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
+import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
@@ -35,24 +36,38 @@ export const metadata: Metadata = buildPageMetadata({
 
 const DOCS_FAQS = [
   {
-    q: "How do I migrate from boring-avatars to Winkfold?",
-    a: "Uninstall boring-avatars, install @winkfold/avatars, and swap the import. Existing name, size, colors, square, and title props work out of the box, and colors=\"boring\" preserves the classic boring-avatars palette.",
+    q: "How do I switch from boring-avatars?",
+    a: [
+      "Uninstall `boring-avatars`, install `@winkfold/avatars`, then update your import.",
+      'Keep your `name`, `size`, `colors`, `square`, and `title` props. Use `colors="boring"` for the classic palette.',
+    ],
   },
   {
-    q: "Does Winkfold work with Next.js App Router and React Server Components?",
-    a: "Yes. Import from @winkfold/avatars/server to render inline SVGs on the server with 0 KB of client JavaScript.",
+    q: "Does Winkfold work with Next.js and React Server Components?",
+    a: [
+      "Yes. In the App Router, import from `@winkfold/avatars/server` to render inline SVGs on the server with 0 KB of client JavaScript.",
+    ],
   },
   {
-    q: "Can I use Winkfold under a strict Content Security Policy (CSP)?",
-    a: "Yes. Import the static @winkfold/avatars/styles.css stylesheet and pass embedStyles={false} (or wrap your app in <WinkfoldProvider embedStyles={false}>) to emit zero inline <style> tags, or pass a CSP nonce.",
+    q: "Can I use a strict Content Security Policy (CSP)?",
+    a: [
+      "Yes. Import `@winkfold/avatars/styles.css` and set `embedStyles={false}` on the avatar or on `WinkfoldProvider` to avoid inline `<style>` tags.",
+      "To keep inline styles, pass a CSP `nonce` instead.",
+    ],
   },
   {
-    q: "Can I use Winkfold outside React, such as in Vue, Svelte, Astro, or emails?",
-    a: "Yes. Use the <winkfold-avatar> Web Component from @winkfold/avatars/web/register, generate SVG strings with @winkfold/avatars/core, or embed images directly from /api/avatar (with &format=png for emails and Open Graph cards).",
+    q: "Can I use Winkfold without React?",
+    a: [
+      "For Vue, Svelte, or Astro, import `@winkfold/avatars/web/register` to use the `<winkfold-avatar>` Web Component.",
+      "For SVG strings, use `@winkfold/avatars/core`.",
+      "For images, use `/api/avatar`. Add `&format=png` for emails and Open Graph cards.",
+    ],
   },
   {
     q: "Is Winkfold free for commercial projects?",
-    a: `Yes. Both the @winkfold/avatars package and all ${catalog.length} handcrafted SVG avatars are MIT licensed with zero runtime dependencies.`,
+    a: [
+      `Yes. The MIT license covers the package and all ${catalog.length} handcrafted SVG avatars. The package has zero runtime dependencies.`,
+    ],
   },
 ] as const;
 
@@ -76,14 +91,7 @@ const DOCS_JSON_LD = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#software` },
     },
-    {
-      "@type": "FAQPage",
-      mainEntity: DOCS_FAQS.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    },
+    buildFaqJsonLd(DOCS_FAQS),
   ],
 };
 
@@ -323,14 +331,7 @@ export default async function DocsPage() {
 
         <section className="wf-docs-section" aria-labelledby="faq">
           <h2 id="faq" className="wf-docs-section-title">FAQ</h2>
-          <dl className="wf-docs-faq">
-            {DOCS_FAQS.map((item) => (
-              <div key={item.q} className="wf-docs-faq-item">
-                <dt>{item.q}</dt>
-                <dd>{item.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <DocsFaq items={DOCS_FAQS} />
         </section>
       </div>
       <GardenIllustration source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
