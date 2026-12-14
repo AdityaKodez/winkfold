@@ -1,4 +1,12 @@
 @media (prefers-reduced-motion: no-preference) { :root:has(.wf-docs) { scroll-behavior: smooth; } }
+/* Reserve the layout only where this tab differs from the server's preview. */
+.wf-docs:has(> script[data-restore]) :is(
+  .wf-docs-try-input, .wf-docs-try .wf-docs-try-avatar, .wf-docs-try .wf-docs-try-pick, .wf-docs-try > .wf-code-tray,
+  .wf-lib-snippet-row, .wf-lib-matrix-cells,
+  :is([aria-labelledby="usage"], [aria-labelledby="server-api"], .wf-docs-prop) > :is(.wf-code-tray, .wf-docs-preview, .wf-docs-preview-row)
+) { visibility: hidden; }
+.wf-docs:has(> script[data-restore="display"]) :is(.wf-lib-card-stage, a[download]) { visibility: hidden; }
+.wf-docs:has(> script[data-restore="display"]) .wf-lib-shape-dock-wrap { display: none; }
 .wf-docs {
   --docs-surface: #f4f4f3;
   --docs-inline-code-bg: rgb(37 35 36 / 0.06);

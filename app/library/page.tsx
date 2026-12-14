@@ -3,15 +3,15 @@ import catalog from "@winkfold/avatars/catalog";
 import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
+import LibrarySessionPage from "@/components/library-session-page";
 import { PACKS } from "@/lib/avatar-packs";
+import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "@winkfold/avatars/styles.css";
 import "../docs/docs.css";
 import "./library.css";
-
-export const revalidate = 300;
 
 const LIBRARY_TITLE = `SVG Avatar Library — ${catalog.length} Free Avatars`;
 const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} free animated and still Winkfold SVG avatars across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. Test names, compare shapes, and download ZIP packs.`;
@@ -72,12 +72,14 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "stamps", label: "Stamps" }, { id: "pixels", label: "Pixels" },
 ];
 
-export default async function LibraryPage() {
-  const { titleSponsor, packSponsors } = await getLiveSponsors();
+export default async function LibraryPage({ searchParams }: PageProps<"/library">) {
+  const [{ titleSponsor, packSponsors }, session] = await Promise.all([
+    getLiveSponsors(), getInitialLibrarySession(searchParams),
+  ]);
   return (
-    <main className="wf-docs wf-lib-page">
+    <LibrarySessionPage className="wf-docs wf-lib-page" {...session}>
       <JsonLd data={LIBRARY_JSON_LD} />
       <LibraryShowcase toc={<DocsToc items={TOC_ITEMS} />} titleSponsor={titleSponsor} packSponsors={packSponsors} />
-    </main>
+    </LibrarySessionPage>
   );
 }

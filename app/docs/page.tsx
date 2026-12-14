@@ -9,14 +9,15 @@ import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
+import LibrarySessionPage from "@/components/library-session-page";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
+import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
 
-export const revalidate = 300;
 const DOCS_TITLE = "Docs — React, Next.js RSC & Avatar API";
 const DOCS_DESCRIPTION = "Drop-in animated, interactive, deterministic SVG avatars for React, Next.js Server Components, Web Components, and strict CSP. A modern zero-dependency replacement for boring-avatars.";
 
@@ -160,9 +161,11 @@ const WILDFLOWERS = [
 ] as const;
 
 export default async function DocsPage() {
-  const { titleSponsor, packSponsors } = await getLiveSponsors();
+  const [{ titleSponsor, packSponsors }, session] = await Promise.all([
+    getLiveSponsors(), getInitialLibrarySession(),
+  ]);
   return (
-    <main className="wf-docs">
+    <LibrarySessionPage className="wf-docs" {...session}>
       <JsonLd data={DOCS_JSON_LD} />
       <header className="wf-docs-intro">
         <div className="wf-docs-title-group">
@@ -335,6 +338,6 @@ export default async function DocsPage() {
         </section>
       </div>
       <GardenIllustration source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
-    </main>
+    </LibrarySessionPage>
   );
 }

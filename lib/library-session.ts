@@ -1,72 +1,18 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import type { AvatarPack, AvatarShape } from "@winkfold/avatars/core";
-import { isLibraryPalette, type PaletteSelection } from "./library-palettes";
+import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from "react";
+import {
+  DEFAULT_SESSION, LIBRARY_PREFERENCES_COOKIE, LIBRARY_SESSION_KEY, MAX_NAME_LENGTH,
+  isPack, isPalette, isShape, preferenceKey, type LibrarySessionState,
+} from "./library-preferences";
 
-export interface LibrarySessionState {
-  readonly rawName: string;
-  readonly pack: AvatarPack;
-  readonly shape: AvatarShape;
-  readonly palette: PaletteSelection;
-}
-
-export interface LibraryPlaygroundState {
-  readonly rawName: string;
-  readonly pack: AvatarPack;
-}
-
-export interface LibraryDisplayState {
-  readonly shape: AvatarShape;
-  readonly palette: PaletteSelection;
-}
-
-export const FALLBACK_NAME = "Maria Mitchell";
-export const MAX_NAME_LENGTH = 64;
-const LIBRARY_SESSION_KEY = "winkfold:library:v1";
-
-export const DEFAULT_SESSION: LibrarySessionState = {
-  rawName: FALLBACK_NAME,
-  pack: "blocks",
-  shape: "auto",
-  palette: "default",
-};
-
-const DEFAULT_PLAYGROUND: LibraryPlaygroundState = {
-  rawName: DEFAULT_SESSION.rawName,
-  pack: DEFAULT_SESSION.pack,
-};
-
-const DEFAULT_DISPLAY: LibraryDisplayState = {
-  shape: DEFAULT_SESSION.shape,
-  palette: DEFAULT_SESSION.palette,
-};
+export { DEFAULT_SESSION, FALLBACK_NAME, MAX_NAME_LENGTH } from "./library-preferences";
+export const InitialLibrarySession = createContext(DEFAULT_SESSION);
 
 const sessionListeners = new Set<() => void>();
 let initialized = false;
 let cachedState: LibrarySessionState = DEFAULT_SESSION;
-let cachedPlayground: LibraryPlaygroundState = DEFAULT_PLAYGROUND;
-let cachedDisplay: LibraryDisplayState = DEFAULT_DISPLAY;
 let memoryFallback: LibrarySessionState | null = null;
-
-export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom" || v === "stamps" || v === "pixels";
-export const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
-export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || isLibraryPalette(v);
-
-function syncDerivedSnapshots(state: LibrarySessionState) {
-  if (cachedPlayground.rawName !== state.rawName || cachedPlayground.pack !== state.pack) {
-    cachedPlayground =
-      state.rawName === DEFAULT_PLAYGROUND.rawName && state.pack === DEFAULT_PLAYGROUND.pack
-        ? DEFAULT_PLAYGROUND
-        : { rawName: state.rawName, pack: state.pack };
-  }
-  if (cachedDisplay.shape !== state.shape || cachedDisplay.palette !== state.palette) {
-    cachedDisplay =
-      state.shape === DEFAULT_DISPLAY.shape && state.palette === DEFAULT_DISPLAY.palette
-        ? DEFAULT_DISPLAY
-        : { shape: state.shape, palette: state.palette };
-  }
-}
 
 function sanitizeSession(raw: unknown): LibrarySessionState {
   if (typeof raw !== "object" || raw === null) return DEFAULT_SESSION;
@@ -98,8 +44,17 @@ function getSession(): LibrarySessionState {
     cachedState = memoryFallback ?? DEFAULT_SESSION;
   }
   initialized = true;
-  syncDerivedSnapshots(cachedState);
   return cachedState;
+}
+
+function savePreferences(state: LibrarySessionState) {
+  const key = preferenceKey(state);
+  const value = key === preferenceKey(DEFAULT_SESSION) ? "; Max-Age=0" : key;
+  try {
+    document.cookie = `${LIBRARY_PREFERENCES_COOKIE}=${value}; Path=/; SameSite=Lax`;
+  } catch {
+    // Cookies can be blocked independently of the tab's session storage.
+  }
 }
 
 export function updateLibrarySession(patch: Partial<LibrarySessionState>) {
@@ -114,8 +69,10 @@ export function updateLibrarySession(patch: Partial<LibrarySessionState>) {
   } catch {
     memoryFallback = next;
   }
+  if (patch.shape !== undefined || patch.palette !== undefined || patch.pack !== undefined) {
+    savePreferences(next);
+  }
   cachedState = next;
-  syncDerivedSnapshots(cachedState);
   for (const listener of sessionListeners) listener();
 }
 
@@ -142,22 +99,28 @@ const subscribeSession = (listener: () => void) => {
   };
 };
 
-const getPlaygroundSnapshot = () => {
-  getSession();
-  return cachedPlayground;
-};
-const getServerPlaygroundSnapshot = () => DEFAULT_PLAYGROUND;
-
-const getDisplaySnapshot = () => {
-  getSession();
-  return cachedDisplay;
-};
-const getServerDisplaySnapshot = () => DEFAULT_DISPLAY;
-
-export function useLibraryPlaygroundSession(): LibraryPlaygroundState {
-  return useSyncExternalStore(subscribeSession, getPlaygroundSnapshot, getServerPlaygroundSnapshot);
+export function useRestoreLibrarySession(initial: LibrarySessionState, query: Partial<LibrarySessionState>) {
+  useLayoutEffect(() => {
+    if (window.location.search && Object.keys(query).length) {
+      updateLibrarySession(query);
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
+    // Existing tabs may predate the cookie or have a different selection from another tab.
+    const current = getSession();
+    if (preferenceKey(current) !== preferenceKey(initial)) savePreferences(current);
+  }, [initial, query]);
 }
 
-export function useLibraryDisplaySession(): LibraryDisplayState {
-  return useSyncExternalStore(subscribeSession, getDisplaySnapshot, getServerDisplaySnapshot);
+// Primitive snapshots compare equal across hydration. Name edits don't re-render the grid.
+function useSessionField<K extends keyof LibrarySessionState>(key: K) {
+  const initial = useContext(InitialLibrarySession);
+  return useSyncExternalStore(subscribeSession, () => getSession()[key], () => initial[key]);
+}
+
+export function useLibraryPlaygroundSession() {
+  return { rawName: useSessionField("rawName"), pack: useSessionField("pack") };
+}
+
+export function useLibraryDisplaySession() {
+  return { shape: useSessionField("shape"), palette: useSessionField("palette") };
 }

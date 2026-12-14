@@ -292,6 +292,40 @@ async function openSessionPage(cdp, url, readySelector = "#wf-lib-name-input") {
   };
 }
 
+async function checkSquareRefresh(cdp, session) {
+  const { sessionId } = session;
+  // Start sampling before any app code runs, including on a cold reload.
+  const scriptToEvaluateOnLoad = `
+    window.visibleShapes = new Set();
+    requestAnimationFrame(function sample() {
+      const avatar = document.querySelector(".wf-lib-name-slot svg[data-wf-shape]");
+      const selected = document.querySelector('.wf-lib-shape-pill[aria-checked="true"]');
+      if (avatar?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(avatar.dataset.wfShape);
+      if (selected?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(selected.ariaLabel.toLowerCase());
+      if (!window.stopSampling) requestAnimationFrame(sample);
+    });
+  `;
+  const loaded = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      unsubscribe();
+      reject(new Error("Timed out reloading Library"));
+    }, 30_000);
+    const unsubscribe = cdp.onEvent((event) => {
+      if (event.sessionId !== sessionId || event.method !== "Page.loadEventFired") return;
+      clearTimeout(timeout);
+      unsubscribe();
+      resolve();
+    });
+  });
+  await Promise.all([loaded, cdp.send("Page.reload", { ignoreCache: true, scriptToEvaluateOnLoad }, sessionId)]);
+  await session.waitFor(
+    `window.visibleShapes?.has("square") && !document.querySelector("main > script:not([type])")`,
+    "Square to be visible after reload"
+  );
+  const shapes = await session.evalJson(`(window.stopSampling = true, [...visibleShapes])`);
+  assert.deepEqual(shapes, ["square"], "A refresh must never paint a different shape");
+}
+
 function stopChild(child) {
   return new Promise((resolve) => {
     const finish = () => {
@@ -395,6 +429,41 @@ try {
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
     const cards = await session.evalJson(`[...document.querySelectorAll("[data-avatar-card]")].map(card => card.dataset.avatarCard)`);
     assert.deepEqual(cards, ALL_AVATARS.map(item => item.id), "Library must preserve every avatar in catalog order");
+
+    // Inspect the actual HTML sent to this browser, before React can correct a wrong shape.
+    await session.evalJson(`document.querySelector('[role="radio"][aria-label="Square"]').click()`);
+    await session.waitFor(
+      `document.querySelector('.wf-lib-name-slot svg')?.dataset.wfShape === "square"`,
+      "Square selection"
+    );
+    const firstRender = await session.evalJson(`(async () => {
+      async function readPage(path) {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error(path + " returned " + response.status);
+        return new DOMParser().parseFromString(await response.text(), "text/html");
+      }
+      const library = await readPage("/library");
+      const docs = await readPage("/docs");
+      const shared = await readPage("/library?shape=squircle");
+      return {
+        dock: library.querySelector('.wf-lib-shape-pill[aria-checked="true"]')?.ariaLabel,
+        preview: library.querySelector(".wf-lib-name-slot svg")?.dataset.wfShape,
+        grid: [...new Set([...library.querySelectorAll("[data-avatar-card] svg[data-wf-id]")].map(svg => svg.dataset.wfShape))],
+        download: library.querySelector(".wf-lib-snippet-row a[download]")?.getAttribute("href"),
+        docs: docs.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape,
+        shared: shared.querySelector(".wf-lib-name-slot svg")?.dataset.wfShape,
+      };
+    })()`);
+    assert.equal(firstRender.dock, "Square");
+    assert.equal(firstRender.preview, "square");
+    assert.deepEqual(firstRender.grid, ["square"]);
+    assert.match(firstRender.download, /[?&]shape=square(?:&|$)/);
+    assert.equal(firstRender.docs, "square");
+    assert.equal(firstRender.shared, "squircle", "A shared link overrides the saved shape");
+    await checkSquareRefresh(browser.cdp, session);
+    // Simulate a tab that predates the cookie or another tab changing its preference.
+    await session.evalJson(`document.cookie = ["wf_library", "; Path=/; Max-Age=0"].join("=")`);
+    await checkSquareRefresh(browser.cdp, session);
 
     // 2. Configure a name containing an apostrophe with Profiles and Circle using real user interactions
     await session.evalJson(`(() => {
@@ -578,6 +647,8 @@ try {
     assert.equal(new URL(restored.url).hash, "");
     assert.ok(!restored.url.includes(configuredName), "Restored URL must not contain name");
     assert.ok(!restored.localStorageDump.includes(configuredName), "Name must not be stored in localStorage");
+    assert.ok(!(await session.evalJson("decodeURIComponent(document.cookie)")).includes(configuredName),
+      "Typed names must stay out of cookies");
 
     // Restored controls
     assert.equal(restored.inputValue, configuredName);

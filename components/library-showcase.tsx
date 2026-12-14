@@ -12,9 +12,6 @@ import {
   DEFAULT_SESSION,
   FALLBACK_NAME,
   MAX_NAME_LENGTH,
-  isPack,
-  isPalette,
-  isShape,
   updateLibrarySession,
   useLibraryDisplaySession,
   useLibraryPlaygroundSession,
@@ -457,21 +454,6 @@ export default function LibraryShowcase({
     }
     setPalettePhase((curr) => (curr === "open" ? "closing" : curr));
     paletteCloseTimerRef.current = window.setTimeout(() => setPalettePhase("closed"), 130);
-  }, []);
-
-  useEffect(() => {
-    if (!window.location.search) return;
-    const params = new URLSearchParams(window.location.search);
-    const patch: { rawName?: string; pack?: AvatarPack; shape?: AvatarShape; palette?: PaletteSelection } = {};
-    const qName = params.get("name"), qPack = params.get("pack"), qShape = params.get("shape"), qPalette = params.get("palette");
-    if (qName !== null) patch.rawName = qName.slice(0, MAX_NAME_LENGTH);
-    if (isPack(qPack)) patch.pack = qPack;
-    if (isShape(qShape)) patch.shape = qShape;
-    if (isPalette(qPalette)) patch.palette = qPalette;
-    if (Object.keys(patch).length) {
-      updateLibrarySession(patch);
-      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-    }
   }, []);
 
   useEffect(() => () => {
