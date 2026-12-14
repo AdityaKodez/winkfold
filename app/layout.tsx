@@ -6,7 +6,8 @@ import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
 import { getGitHubStars } from "@/lib/github";
-import { SITE_URL } from "@/lib/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { AUTHOR_NAME, AUTHOR_URL, SITE_NAME, SITE_URL, X_HANDLE } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,24 +35,57 @@ const quicksand = localFont({
 const SITE_TITLE = "Winkfold — Animated SVG Avatars for React, RSC & the Web";
 const SITE_DESCRIPTION = `${catalog.length} handcrafted animated SVG avatars across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. A zero-dependency boring-avatars replacement for React, Server Components, Web Components, and the free URL API.`;
 
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
+  creator: AUTHOR_NAME,
+  publisher: SITE_NAME,
+  category: "developer tools",
   title: {
     default: SITE_TITLE,
-    template: "%s · Winkfold",
+    template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  keywords: [
+    "animated svg avatars",
+    "react avatar library",
+    "boring-avatars alternative",
+    "deterministic svg avatars",
+    "nextjs server components avatars",
+    "free avatar url api",
+    "web component avatars",
+    "zero dependency avatars",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
   openGraph: {
     type: "website",
-    siteName: "Winkfold",
+    locale: "en_US",
+    siteName: SITE_NAME,
     url: SITE_URL,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
+    creator: X_HANDLE,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

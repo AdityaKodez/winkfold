@@ -1,5 +1,7 @@
 import catalog from "@winkfold/avatars/catalog";
 import { packageName } from "@/lib/avatar-package";
+import { PACKS } from "@/lib/avatar-packs";
+import { GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -8,17 +10,23 @@ const countByPack = catalog.reduce<Record<string, number>>((acc, item) => {
   return acc;
 }, {});
 
+const packLinks = PACKS.map(
+  (pack) => `- ${pack.label} (${countByPack[pack.id] ?? 0} ${pack.unit}): ${SITE_URL}/library/${pack.id}`
+).join("\n");
+
 const body = `# Winkfold (${packageName}) — Full Reference
 
 > Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web. Zero runtime dependencies, MIT-licensed code and original SVG artwork, and a modern replacement for boring-avatars.
 
 ## Overview
-- Website: https://winkfold.akoder.xyz
-- Docs: https://winkfold.akoder.xyz/docs
-- Library (${catalog.length} avatars): https://winkfold.akoder.xyz/library
-- Sponsor: https://winkfold.akoder.xyz/sponsor
-- GitHub: https://github.com/adityakodez/winkfold
-- npm: https://www.npmjs.com/package/${packageName}
+- Website: ${SITE_URL}
+- Docs: ${SITE_URL}/docs
+- boring-avatars Alternative: ${SITE_URL}/docs/boring-avatars-alternative
+- Library (${catalog.length} avatars): ${SITE_URL}/library
+${packLinks}
+- Sponsor: ${SITE_URL}/sponsor
+- GitHub: ${GITHUB_URL}
+- npm: ${NPM_URL}
 - License: MIT (both code and all ${catalog.length} bundled original SVG avatars)
 
 ## Installation

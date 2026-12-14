@@ -6,8 +6,12 @@ import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
 import { CopyImportRow, DocsToc, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
 import GardenIllustration from "@/components/garden-illustration";
+import IntentLink from "@/components/intent-link";
+import JsonLd from "@/components/json-ld";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { AUTHOR_NAME, AUTHOR_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
 
@@ -15,22 +19,72 @@ export const revalidate = 300;
 const DOCS_TITLE = "Docs — React, Next.js RSC & Avatar API";
 const DOCS_DESCRIPTION = "Drop-in animated, interactive, deterministic SVG avatars for React, Next.js Server Components, Web Components, and strict CSP. A modern zero-dependency replacement for boring-avatars.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: DOCS_TITLE,
   description: DOCS_DESCRIPTION,
-  alternates: { canonical: "/docs" },
-  openGraph: {
-    type: "website",
-    siteName: "Winkfold",
-    url: "/docs",
-    title: `${DOCS_TITLE} · Winkfold`,
-    description: DOCS_DESCRIPTION,
+  path: "/docs",
+  keywords: [
+    "winkfold avatars docs",
+    "react svg avatar component",
+    "nextjs server components avatar",
+    "strict csp avatars",
+    "free avatar url api",
+    "boring-avatars migration",
+  ],
+});
+
+const DOCS_FAQS = [
+  {
+    q: "How do I migrate from boring-avatars to Winkfold?",
+    a: "Uninstall boring-avatars, install @winkfold/avatars, and swap the import. Existing name, size, colors, square, and title props work out of the box, and colors=\"boring\" preserves the classic boring-avatars palette.",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${DOCS_TITLE} · Winkfold`,
-    description: DOCS_DESCRIPTION,
+  {
+    q: "Does Winkfold work with Next.js App Router and React Server Components?",
+    a: "Yes. Import from @winkfold/avatars/server to render inline SVGs on the server with 0 KB of client JavaScript.",
   },
+  {
+    q: "Can I use Winkfold under a strict Content Security Policy (CSP)?",
+    a: "Yes. Import the static @winkfold/avatars/styles.css stylesheet and pass embedStyles={false} (or wrap your app in <WinkfoldProvider embedStyles={false}>) to emit zero inline <style> tags, or pass a CSP nonce.",
+  },
+  {
+    q: "Can I use Winkfold outside React, such as in Vue, Svelte, Astro, or emails?",
+    a: "Yes. Use the <winkfold-avatar> Web Component from @winkfold/avatars/web/register, generate SVG strings with @winkfold/avatars/core, or embed images directly from /api/avatar (with &format=png for emails and Open Graph cards).",
+  },
+  {
+    q: "Is Winkfold free for commercial projects?",
+    a: `Yes. Both the @winkfold/avatars package and all ${catalog.length} handcrafted SVG avatars are MIT licensed with zero runtime dependencies.`,
+  },
+] as const;
+
+const DOCS_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Docs", path: "/docs" },
+    ]),
+    {
+      "@type": "TechArticle",
+      "@id": `${SITE_URL}/docs#article`,
+      headline: DOCS_TITLE,
+      description: DOCS_DESCRIPTION,
+      url: `${SITE_URL}/docs`,
+      dateModified: LAST_CONTENT_UPDATE,
+      image: `${SITE_URL}/opengraph-image.png`,
+      inLanguage: "en-US",
+      author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#software` },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: DOCS_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+  ],
 };
 
 const STRICT_CSP_SNIPPET = `import "@winkfold/avatars/styles.css";
@@ -70,8 +124,8 @@ const SUBPATH_PACKS = [
   { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: `${PACK_COUNTS.profiles} portraits`, meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
   { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: `${PACK_COUNTS.doodles} faces`, meta: "~34 KB gz", avatar: "doodles/starry-grin" },
   { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: `${PACK_COUNTS.bloom} gradient faces`, meta: "custom palettes", avatar: "bloom/chuckle" },
-  { id: "stamps", label: "Stamps", comp: "StampsAvatar", desc: "16 perforated stamps", meta: "~3 KB gz", avatar: "stamps/wink" },
-  { id: "pixels", label: "Pixels", comp: "PixelsAvatar", desc: "16 pixel sprites", meta: "~7 KB gz", avatar: "pixels/beret" },
+  { id: "stamps", label: "Stamps", comp: "StampsAvatar", desc: `${PACK_COUNTS.stamps} perforated stamps`, meta: "~3 KB gz", avatar: "stamps/wink" },
+  { id: "pixels", label: "Pixels", comp: "PixelsAvatar", desc: `${PACK_COUNTS.pixels} pixel sprites`, meta: "~7 KB gz", avatar: "pixels/beret" },
 ] as const satisfies readonly { id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string }[];
 
 const EXTRA_SUBPATHS = [
@@ -85,7 +139,7 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "installation", label: "Installation" }, { id: "usage", label: "Usage" },
   { id: "migration", label: "boring-avatars" }, { id: "props", label: "Props" },
   { id: "avatar-group", label: "AvatarGroup" }, { id: "subpaths", label: "Subpaths" },
-  { id: "server-api", label: "URL API" },
+  { id: "server-api", label: "URL API" }, { id: "faq", label: "FAQ" },
 ];
 
 const WILDFLOWERS = [
@@ -101,6 +155,7 @@ export default async function DocsPage() {
   const { titleSponsor, packSponsors } = await getLiveSponsors();
   return (
     <main className="wf-docs">
+      <JsonLd data={DOCS_JSON_LD} />
       <header className="wf-docs-intro">
         <div className="wf-docs-title-group">
           <h1 className="wf-docs-title">Docs</h1>
@@ -145,7 +200,9 @@ export default async function DocsPage() {
           <div className="wf-docs-section-header">
             <h2 id="migration" className="wf-docs-section-title">Migrating from boring-avatars</h2>
             <p className="wf-docs-lead">
-              Swap the import and pick a pack. See{" "}
+              Swap the import and pick a pack. Read the{" "}
+              <IntentLink href="/docs/boring-avatars-alternative" className="wf-docs-link">full boring-avatars comparison &amp; migration guide</IntentLink>{" "}
+              or see{" "}
               <a href="https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md" target="_blank" rel="noreferrer" className="wf-docs-link">MIGRATION.md</a>{" "}
               for <code>v1</code>&nbsp;→&nbsp;<code>v2</code> notes.
             </p>
@@ -262,6 +319,18 @@ export default async function DocsPage() {
             <p className="wf-docs-lead">Embed via <code>/api/avatar</code> (add <code>&amp;format=png</code> for emails and OG cards) or generate SVG strings outside React. Use <code>&amp;season=auto</code> for the current season at request time. Downloaded files keep that artwork.</p>
           </div>
           <UrlApiExample />
+        </section>
+
+        <section className="wf-docs-section" aria-labelledby="faq">
+          <h2 id="faq" className="wf-docs-section-title">FAQ</h2>
+          <dl className="wf-docs-faq">
+            {DOCS_FAQS.map((item) => (
+              <div key={item.q} className="wf-docs-faq-item">
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </div>
       <GardenIllustration source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />

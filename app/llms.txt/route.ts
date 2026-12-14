@@ -1,5 +1,7 @@
 import catalog from "@winkfold/avatars/catalog";
 import { packageName } from "@/lib/avatar-package";
+import { PACKS } from "@/lib/avatar-packs";
+import { GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -8,20 +10,26 @@ const countByPack = catalog.reduce<Record<string, number>>((acc, item) => {
   return acc;
 }, {});
 
+const packLines = PACKS.map(
+  (pack) =>
+    `- ${pack.label} (${countByPack[pack.id] ?? 0} ${pack.unit}): ${pack.shortSummary} — \`${packageName}/${pack.id}\` (${SITE_URL}/library/${pack.id})`
+).join("\n");
+
 const body = `# Winkfold (${packageName})
 
 > Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web. Zero runtime dependencies, MIT-licensed code and original SVG artwork, and a modern replacement for boring-avatars.
 
 ## Links
-- Site & Interactive Playground: https://winkfold.akoder.xyz
-- Documentation: https://winkfold.akoder.xyz/docs
-- Full LLM Reference: https://winkfold.akoder.xyz/llms-full.txt
-- Avatar Library (${catalog.length} characters): https://winkfold.akoder.xyz/library
-- Sponsor: https://winkfold.akoder.xyz/sponsor
-- GitHub Repository: https://github.com/adityakodez/winkfold
-- Migration Guide (boring-avatars & v1 -> v2): https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md
-- Changelog: https://github.com/adityakodez/winkfold/blob/main/CHANGELOG.md
-- npm Package: https://www.npmjs.com/package/${packageName}
+- Site & Interactive Playground: ${SITE_URL}
+- Documentation: ${SITE_URL}/docs
+- boring-avatars Alternative & Migration Guide: ${SITE_URL}/docs/boring-avatars-alternative
+- Full LLM Reference: ${SITE_URL}/llms-full.txt
+- Avatar Library (${catalog.length} characters): ${SITE_URL}/library
+- Sponsor: ${SITE_URL}/sponsor
+- GitHub Repository: ${GITHUB_URL}
+- Migration Guide (boring-avatars & v1 -> v2): ${GITHUB_URL}/blob/main/MIGRATION.md
+- Changelog: ${GITHUB_URL}/blob/main/CHANGELOG.md
+- npm Package: ${NPM_URL}
 
 ## Installation
 \`\`\`bash
@@ -29,29 +37,26 @@ npm install ${packageName}
 \`\`\`
 
 ## Avatar Packs (${catalog.length} total)
-- Doodles (${countByPack.doodles ?? 0}): playful hand-drawn expressions, face tilt & click pop — \`@winkfold/avatars/doodles\`
-- Blocks (${countByPack.blocks ?? 0}): bold geometric characters, cursor eye-tracking & click pop — \`@winkfold/avatars/blocks\`
-- Profiles (${countByPack.profiles ?? 0}): illustrated portraits, click/hover/keyboard reactions (delight, curious, sleepy) — \`@winkfold/avatars/profiles\`
-- Bloom (${countByPack.bloom ?? 0}): hand-painted gradient characters (opt-in) — \`@winkfold/avatars/bloom\`
+${packLines}
 
 ## Migrating from boring-avatars
-Swap the import from \`boring-avatars\` to \`@winkfold/avatars\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\` or pin a character with \`avatar="blocks/sunny-grin"\`.
+Swap the import from \`boring-avatars\` to \`${packageName}\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\` or pin a character with \`avatar="blocks/sunny-grin"\`.
 
 ## Subpath Exports
-- \`@winkfold/avatars\`: React \`Avatar\`, \`AvatarGroup\`, \`WinkfoldProvider\`, \`PALETTES\`, core helpers
-- \`@winkfold/avatars/server\`: True React Server Components with 0 KB client JS
-- \`@winkfold/avatars/web\` & \`@winkfold/avatars/web/register\`: \`<winkfold-avatar>\` custom element and \`mountAvatar()\`
-- \`@winkfold/avatars/core\`: Zero-React \`renderAvatarSvg\`, \`renderAvatarDataUri\`, \`buildAvatarStylesheet\`, \`resolveAvatar\`
-- \`@winkfold/avatars/styles.css\` & \`@winkfold/avatars/styles/<pack>.css\`: Prebuilt static stylesheets for strict CSP
+- \`${packageName}\`: React \`Avatar\`, \`AvatarGroup\`, \`WinkfoldProvider\`, \`PALETTES\`, core helpers
+- \`${packageName}/server\`: True React Server Components with 0 KB client JS
+- \`${packageName}/web\` & \`${packageName}/web/register\`: \`<winkfold-avatar>\` custom element and \`mountAvatar()\`
+- \`${packageName}/core\`: Zero-React \`renderAvatarSvg\`, \`renderAvatarDataUri\`, \`buildAvatarStylesheet\`, \`resolveAvatar\`
+- \`${packageName}/styles.css\` & \`${packageName}/styles/<pack>.css\`: Prebuilt static stylesheets for strict CSP
 
 ## Strict CSP
-Import \`@winkfold/avatars/styles.css\` and set \`embedStyles={false}\` (or wrap your app in \`<WinkfoldProvider embedStyles={false}>\`) to emit zero inline \`<style>\` tags, including on interactive \`AvatarGroup\` / \`BlocksAvatarGroup\`. Alternatively pass \`nonce={cspNonce}\` on components or \`<WinkfoldProvider nonce={cspNonce}>\`.
+Import \`${packageName}/styles.css\` and set \`embedStyles={false}\` (or wrap your app in \`<WinkfoldProvider embedStyles={false}>\`) to emit zero inline \`<style>\` tags, including on interactive \`AvatarGroup\` / \`BlocksAvatarGroup\`. Alternatively pass \`nonce={cspNonce}\` on components or \`<WinkfoldProvider nonce={cspNonce}>\`.
 
 ## Hosted Image API
 - Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork.
-- SVG / PNG endpoint: https://winkfold.akoder.xyz/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96
+- SVG / PNG endpoint: ${SITE_URL}/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96
 - Add \`&format=png\` for rasterized PNG output (emails, Open Graph cards, Markdown)
-- Catalog JSON: https://winkfold.akoder.xyz/api/avatars
+- Catalog JSON: ${SITE_URL}/api/avatars
 `;
 
 export function GET() {
