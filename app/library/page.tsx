@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
 import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
-import GardenIllustration from "@/components/garden-illustration";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import { PACKS } from "@/lib/avatar-packs";
@@ -73,20 +72,12 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "stamps", label: "Stamps" }, { id: "pixels", label: "Pixels" },
 ];
 
-const CROPS = [
-  { id: "climbing-peas", x: 61, y: 62, rootX: 61 }, { id: "pea-pods", x: 136, y: 91, rootX: 123 },
-  { id: "alpine-strawberries", x: 232, y: 104, rootX: 220 }, { id: "strawberry-runner", x: 316, y: 115, rootX: 295 },
-  { id: "young-carrot", x: 410, y: 119, rootX: 420 }, { id: "tall-carrot", x: 496, y: 81, rootX: 487 },
-  { id: "little-carrot", x: 558, y: 122, rootX: 545 },
-];
-
 export default async function LibraryPage() {
   const { titleSponsor, packSponsors } = await getLiveSponsors();
   return (
     <main className="wf-docs wf-lib-page">
       <JsonLd data={LIBRARY_JSON_LD} />
       <LibraryShowcase toc={<DocsToc items={TOC_ITEMS} />} titleSponsor={titleSponsor} packSponsors={packSponsors} />
-      <GardenIllustration source="/library-kitchen-garden.svg" viewBox="0 0 600 154" plants={CROPS} foreground="runners-and-snail" />
     </main>
   );
 }

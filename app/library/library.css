@@ -78,7 +78,69 @@ html.dark .wf-lib-shape-dock {
   flex: none; transition: stroke-width 150ms var(--ease-out);
 }
 .wf-lib-shape-pill[data-active="true"] .wf-lib-shape-glyph { stroke-width: 1.75; }
-.wf-lib-page .wf-docs-wildflowers { margin-top: clamp(44px, 6vw, 68px); }
+.wf-lib-page { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.wf-harvest { position: relative; margin-top: clamp(68px, 8vw, 88px); }
+.wf-harvest .wf-docs-wildflowers { margin-top: 0; }
+.wf-harvest::after {
+  content: ""; position: absolute; inset: auto -2% 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #83926a80 8% 94%, transparent);
+}
+.wf-harvest-hint {
+  position: absolute; right: 18%; bottom: 78%; width: clamp(78px, 18%, 94px); color: var(--muted-ink);
+  pointer-events: none; user-select: none; transition: opacity 140ms ease;
+}
+.wf-harvest:has([data-pulling]) .wf-harvest-hint, .wf-harvest[data-picked] .wf-harvest-hint { opacity: 0; }
+.wf-harvest-row {
+  position: absolute; inset: 0 0 0 62%; display: flex; align-items: flex-end;
+  clip-path: inset(-170px -12px 0 -44px); pointer-events: none;
+}
+.wf-harvest-carrot {
+  position: relative; flex: 1; padding: 0; border: 0; height: 48%; min-height: 44px; border-radius: 40% 40% 0 0;
+  background: transparent; cursor: grab; pointer-events: auto; touch-action: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+}
+.wf-harvest-carrot:nth-child(2) { height: 73%; }
+.wf-harvest-carrot:focus-visible { outline-offset: -2px; }
+.wf-harvest-carrot[data-pulling] { cursor: grabbing; z-index: 1; }
+.wf-harvest-carrot[data-picked] { z-index: 2; }
+.wf-harvest-root {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible;
+  transform-origin: 50% 100%; pointer-events: none;
+}
+.wf-harvest-prize {
+  position: absolute; display: grid; place-items: center; left: 50%; bottom: 0;
+  pointer-events: none; filter: var(--piece-shadow-grabbed);
+}
+.wf-harvest-prize::before, .wf-harvest-prize::after {
+  content: ""; position: absolute; background: #efae49; width: 11px; height: 15px;
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+.wf-harvest-prize::before { top: 0; left: -10px; }
+.wf-harvest-prize::after { bottom: 6px; right: -8px; width: 8px; height: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-harvest-root {
+    transform: translateY(var(--lift, 0px)) rotate(var(--lean, 0deg));
+    transition: transform 380ms cubic-bezier(.22, 1.65, .4, 1);
+  }
+  .wf-harvest-carrot:is(:hover, :focus-visible) { --lift: -5px; --lean: 4deg; }
+  .wf-harvest-carrot[data-pulling] .wf-harvest-root { transition: none; }
+  .wf-harvest-carrot[data-picked] .wf-harvest-root { animation: wf-uproot 920ms both; }
+  .wf-harvest-prize { animation: wf-harvest-pop 850ms 165ms both; }
+}
+@keyframes wf-uproot {
+  0% { transform: translateY(-18%) scaleY(1.06); animation-timing-function: var(--ease-out); }
+  24% { transform: translateY(-61%) rotate(-9deg); opacity: 1; }
+  39%, 79% { transform: translateY(-45%) scale(.16) rotate(12deg); opacity: 0; }
+  80% { transform: translateY(18%) scaleY(.7); opacity: 0; animation-timing-function: var(--ease-spring-soft); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes wf-harvest-pop {
+  0% { transform: translate(-50%, -45%) scale(.12) rotate(-12deg); opacity: 0; animation-timing-function: var(--ease-out); }
+  12% { opacity: 1; }
+  38% { transform: translate(-50%, -132%) scale(1.1) rotate(6deg); }
+  60% { transform: translate(-50%, -86%) scale(.96) rotate(-3deg); }
+  80%, 100% { transform: translate(-50%, -96%); opacity: 1; }
+}
 .wf-lib-name-input { padding-right: 92px; font-weight: 600; }
 .wf-lib-shuffle-btn {
   position: absolute; right: 0; bottom: 7px; display: inline-flex; align-items: center; gap: 5px; height: 28px;

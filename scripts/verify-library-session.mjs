@@ -1114,6 +1114,33 @@ try {
       "Default palette to restore Bloom artwork"
     );
 
+    // Pull a carrot above the fixed dock and follow its surprise into the inspector.
+    await featureSession.evalJson(`document.querySelector(".wf-lib-palette-trigger").click()`);
+    await featureSession.waitFor(`!document.querySelector(".wf-lib-palette-popover")`, "palette to close");
+    await featureSession.evalJson(`window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })`);
+    const carrot = await featureSession.waitFor(`(() => {
+      const button = document.querySelectorAll(".wf-harvest-carrot")[1];
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      return document.elementFromPoint(x, y) === button && { x, y };
+    })()`, "carrot to be reachable");
+    for (const dy of [0, 18, 60, null]) {
+      await browser.cdp.send("Input.dispatchTouchEvent", {
+        type: dy === 0 ? "touchStart" : dy === null ? "touchEnd" : "touchMove",
+        touchPoints: dy === null ? [] : [{ x: carrot.x, y: carrot.y - dy }],
+      }, mobileSession);
+    }
+    const picked = await featureSession.waitFor(
+      `document.querySelector(matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? ".wf-inspector-browse [aria-current] svg" : ".wf-harvest-prize [data-wf-id]")?.dataset.wfId`,
+      "carrot to reveal an avatar"
+    );
+    assert.ok(ALL_AVATARS.some(item => item.id === picked));
+    await featureSession.waitFor(
+      `document.querySelector(".wf-inspector-browse [aria-current] svg")?.dataset.wfId === ${JSON.stringify(picked)}`,
+      "harvested avatar to open in the inspector"
+    );
+
     assert.deepEqual(featureSession.errors, [], `Unexpected feature-session errors: ${featureSession.errors.join("; ")}`);
   } finally {
     await featureSession.dispose();

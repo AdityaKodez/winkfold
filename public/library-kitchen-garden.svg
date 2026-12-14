@@ -49,9 +49,9 @@
         <use href="#carrot-frond" color="#91AC70" transform="rotate(48) scale(.72 .65)"/>
         <use href="#carrot-frond" color="#83A563" transform="rotate(-9) scale(.79 .96)"/>
       </g>
-      <path fill="#ED9556" d="M-17 16C-17 1-14-10-3-11 9-15 18-6 18 6l-2 12Z"/>
-      <path fill="#F6AF67" d="M-14 11C-15-1-9-8-2-9l4 1C-5-4-7 3-7 12Z"/>
-      <path stroke="#C16E46" stroke-linecap="round" stroke-width="1.5" d="m4-4 8-1m-24 9 6 1"/>
+      <path fill="#ED9556" d="M-17 9C-17 1-14-10-3-11 9-15 18-6 18 6c0 13-10 42-17 48-3 3-5-1-7-5C-12 36-17 20-17 9Z"/>
+      <path fill="#F6AF67" d="M-14 11C-15-1-9-8-2-9l4 1C-8-3-9 13-5 38c-4-7-8-19-9-27Z"/>
+      <path stroke="#C16E46" stroke-linecap="round" stroke-width="1.5" d="m4-4 8-1m-24 9 6 1m13 8 7-1m-25 10 8 1m6 9 6-1m-14 9 4 1"/>
     </g>
   </defs>
 

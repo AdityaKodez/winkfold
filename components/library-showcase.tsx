@@ -25,6 +25,7 @@ import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sp
 import type { InspectorTarget } from "./avatar-inspector";
 import CodeBlock from "./code-block";
 import { TryNameLabel } from "./docs-demos";
+import HarvestGarden from "./harvest-garden";
 import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
@@ -575,6 +576,8 @@ export default function LibraryShowcase({
           );
         })}
       </div>
+
+      <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
 
       <div className="wf-lib-shape-dock-wrap">
         <div ref={dockRef} className="wf-lib-dock-anchor">
