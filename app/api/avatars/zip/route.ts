@@ -104,6 +104,7 @@ export function GET(request: NextRequest) {
     "Content-Length": String(archive.bytes.byteLength),
     "Cache-Control": cacheControl,
     "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow",
     ETag: archive.etag,
   };
 

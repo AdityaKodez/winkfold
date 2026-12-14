@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
 import Hero from "@/components/hero";
 import JsonLd from "@/components/json-ld";
-import { packageName } from "@/lib/avatar-package";
-import { SITE_URL } from "@/lib/site";
+import { packageName, packageVersion } from "@/lib/avatar-package";
+import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_NAME, SITE_URL, X_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 
 export const revalidate = 300;
@@ -15,22 +15,55 @@ const HOME_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#author`,
+      name: AUTHOR_NAME,
+      url: AUTHOR_URL,
+      sameAs: [AUTHOR_URL, X_URL],
+    },
+    {
       "@type": "WebSite",
-      name: "Winkfold",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
       url: SITE_URL,
       description: `${catalog.length} handcrafted, animated, interactive, deterministic SVG avatars for React, RSC, Web Components, and the web.`,
+      inLanguage: "en-US",
+      publisher: { "@id": `${SITE_URL}/#author` },
     },
     {
       "@type": "SoftwareApplication",
-      name: "Winkfold (@winkfold/avatars)",
-      alternateName: "@winkfold/avatars",
+      "@id": `${SITE_URL}/#software`,
+      name: `${SITE_NAME} (${packageName})`,
+      alternateName: packageName,
+      softwareVersion: packageVersion,
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       url: SITE_URL,
+      image: `${SITE_URL}/opengraph-image.png`,
+      downloadUrl: NPM_URL,
       license: "https://opensource.org/licenses/MIT",
-      codeRepository: "https://github.com/adityakodez/winkfold",
+      sameAs: [GITHUB_URL, NPM_URL],
+      featureList: [
+        `${catalog.length} handcrafted animated SVG avatars across 6 packs`,
+        "Drop-in replacement for boring-avatars",
+        "Zero runtime dependencies and MIT licensed",
+        "React Server Components with 0 KB client JS",
+        "Strict CSP support and custom Web Components",
+        "Free hosted SVG and PNG Avatar URL API",
+      ],
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      author: { "@type": "Person", name: "Aditya", url: "https://github.com/adityakodez" },
+      author: { "@id": `${SITE_URL}/#author` },
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": `${SITE_URL}/#source`,
+      name: packageName,
+      codeRepository: GITHUB_URL,
+      programmingLanguage: ["TypeScript", "JavaScript", "React", "SVG"],
+      runtimePlatform: "Web, Node.js, React 18+, Next.js App Router",
+      license: "https://opensource.org/licenses/MIT",
+      version: packageVersion,
+      author: { "@id": `${SITE_URL}/#author` },
     },
   ],
 };

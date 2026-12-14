@@ -159,7 +159,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
     <section className="wf-docs-section" aria-labelledby={pack.id}>
       <div className="wf-lib-pack-head">
         <div className="wf-lib-pack-title-row">
-          <h2 id={pack.id} className="wf-docs-section-title">{pack.label}</h2>
+          <h2 id={pack.id} className="wf-docs-section-title"><IntentLink href={`/library/${pack.id}`} className="wf-lib-pack-title-link">{pack.label}</IntentLink></h2>
           <span className="wf-docs-prop-default">{items.length} {pack.unit}</span>
           <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
           <SponsorSlot

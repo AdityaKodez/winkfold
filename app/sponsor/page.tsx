@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import IntentLink from "@/components/intent-link";
 import catalog from "@winkfold/avatars/catalog";
+import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
 import SponsorGardenFooter from "@/components/sponsor-garden-footer";
 import SponsorPill from "@/components/sponsor-pill";
 import WallOfFame from "@/components/wall-of-fame";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type SponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
@@ -15,24 +18,30 @@ import "./sponsor.css";
 const contactEmail = "adityakodez@gmail.com";
 const SPONSOR_DESCRIPTION = `Become Winkfold’s Title Sponsor for ${titlePlacement.price} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`;
 
-const SPONSOR_TITLE = "Sponsor Winkfold — Reach React & Next.js Builders";
+const SPONSOR_TITLE = "Sponsor — Reach React & Next.js Builders";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: SPONSOR_TITLE,
   description: SPONSOR_DESCRIPTION,
-  alternates: { canonical: "/sponsor" },
-  openGraph: {
-    type: "website",
-    siteName: "Winkfold",
-    url: "/sponsor",
-    title: `${SPONSOR_TITLE} · Winkfold`,
-    description: SPONSOR_DESCRIPTION,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SPONSOR_TITLE} · Winkfold`,
-    description: SPONSOR_DESCRIPTION,
-  },
+  path: "/sponsor",
+});
+
+const SPONSOR_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Sponsor", path: "/sponsor" },
+    ]),
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/sponsor#webpage`,
+      url: `${SITE_URL}/sponsor`,
+      name: `${SPONSOR_TITLE} · Winkfold`,
+      description: SPONSOR_DESCRIPTION,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+    },
+  ],
 };
 
 const ALL_IDS: readonly SponsorPlacementId[] = [titlePlacement.id, ...packPlacements.map((p) => p.id)];
@@ -79,6 +88,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
 
   return (
     <main className="wf-docs wf-sponsor">
+      <JsonLd data={SPONSOR_JSON_LD} />
       <header className="wf-docs-intro">
         <h1 className="wf-docs-title">Sponsor Winkfold</h1>
         <p className="wf-docs-summary">Support Winkfold and get your product in front of people browsing for avatars.</p>

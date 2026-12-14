@@ -1,17 +1,114 @@
 import type { AvatarPack } from "@winkfold/avatars/core";
 
-interface PackMeta {
+export interface PackMeta {
   readonly id: AvatarPack;
   readonly label: string;
   readonly unit: string;
   readonly sampleId: string;
+  readonly component: string;
+  readonly groupComponent: string;
+  readonly bundleSize: string;
+  readonly shortSummary: string;
+  readonly description: string;
+  readonly interaction: string;
+  readonly bestFor: string;
+  readonly seoTitle: string;
+  readonly seoKeywords: readonly string[];
 }
 
 export const PACKS: readonly PackMeta[] = [
-  { id: "doodles", label: "Doodles", unit: "faces", sampleId: "doodles/winking" },
-  { id: "blocks", label: "Blocks", unit: "blocks", sampleId: "blocks/bright-eyed" },
-  { id: "profiles", label: "Profiles", unit: "portraits", sampleId: "profiles/blue-boater" },
-  { id: "bloom", label: "Bloom", unit: "gradient faces", sampleId: "bloom/chuckle" },
-  { id: "stamps", label: "Stamps", unit: "stamps", sampleId: "stamps/wink" },
-  { id: "pixels", label: "Pixels", unit: "pixel sprites", sampleId: "pixels/beret" },
+  {
+    id: "doodles",
+    label: "Doodles",
+    unit: "faces",
+    sampleId: "doodles/winking",
+    component: "DoodlesAvatar",
+    groupComponent: "DoodlesAvatarGroup",
+    bundleSize: "~34 KB gz",
+    shortSummary: "Playful hand-drawn expressions with face tilt and click pop.",
+    description: "Hand-drawn expressive SVG faces with organic ink lines, subtle idle motion, cursor tilt, and click pop micro-interactions. Drop into React, Next.js Server Components, Web Components, or plain HTML.",
+    interaction: "Cursor face tilt and click pop",
+    bestFor: "Consumer apps, communities, comments, and playful onboarding",
+    seoTitle: "Doodles SVG Avatars — Hand-Drawn Animated Faces",
+    seoKeywords: ["doodle svg avatars", "hand drawn avatars", "animated doodle avatars react", "free svg avatar pack", "expressive user avatars"],
+  },
+  {
+    id: "blocks",
+    label: "Blocks",
+    unit: "blocks",
+    sampleId: "blocks/bright-eyed",
+    component: "BlocksAvatar",
+    groupComponent: "BlocksAvatarGroup",
+    bundleSize: "~15 KB gz",
+    shortSummary: "Bold geometric characters with cursor eye-tracking and click pop.",
+    description: "Bold geometric SVG characters built for SaaS workspaces, dashboards, and team stacks. Eyes subtly track the cursor when interactive is enabled, and every character adapts cleanly to circle, squircle, and square crops.",
+    interaction: "Cursor eye-tracking and click pop",
+    bestFor: "SaaS workspaces, dev tools, dashboards, and team avatar stacks",
+    seoTitle: "Blocks SVG Avatars — Geometric Eye-Tracking Avatars",
+    seoKeywords: ["geometric svg avatars", "cursor eye tracking avatars", "boring avatars beam alternative", "react team avatars", "deterministic svg avatars"],
+  },
+  {
+    id: "profiles",
+    label: "Profiles",
+    unit: "portraits",
+    sampleId: "profiles/blue-boater",
+    component: "ProfilesAvatar",
+    groupComponent: "ProfilesAvatarGroup",
+    bundleSize: "~30 KB gz",
+    shortSummary: "Illustrated portraits with delight, curious, and sleepy reactions.",
+    description: "Illustrated human and pet portrait SVG avatars with distinctive hairstyles, headwear, and glasses. Supports interactive hover, click, and keyboard reactions (delight, curious, sleepy) plus deterministic palette recoloring.",
+    interaction: "Hover, click, and keyboard reactions (delight, curious, sleepy)",
+    bestFor: "User profiles, chat apps, social feeds, and photo fallbacks",
+    seoTitle: "Profiles SVG Avatars — Illustrated Portrait Avatars",
+    seoKeywords: ["illustrated portrait svg avatars", "free user profile avatars svg", "react profile avatar fallback", "animated portrait avatars", "mit license avatars"],
+  },
+  {
+    id: "bloom",
+    label: "Bloom",
+    unit: "gradient faces",
+    sampleId: "bloom/chuckle",
+    component: "BloomAvatar",
+    groupComponent: "BloomAvatarGroup",
+    bundleSize: "custom palettes",
+    shortSummary: "Hand-painted gradient characters with custom palette support.",
+    description: "Soft hand-painted SVG gradient characters that recolor cleanly from any custom hex array or built-in Winkfold palette. Opt-in via variant=\"bloom\" or the dedicated @winkfold/avatars/bloom subpath.",
+    interaction: "Gentle idle motion, cursor tilt, and click pop",
+    bestFor: "Design tools, brand-matched apps, AI assistants, and soft UI themes",
+    seoTitle: "Bloom SVG Avatars — Animated Gradient Faces",
+    seoKeywords: ["gradient svg avatars", "boring avatars marble alternative", "colorful user avatars react", "custom palette svg avatars", "animated gradient avatars"],
+  },
+  {
+    id: "stamps",
+    label: "Stamps",
+    unit: "stamps",
+    sampleId: "stamps/wink",
+    component: "StampsAvatar",
+    groupComponent: "StampsAvatarGroup",
+    bundleSize: "~3 KB gz",
+    shortSummary: "Ultra-lightweight perforated stamps with ink-press beats and gaze.",
+    description: "Perforated postage-stamp SVG avatars at roughly 3 KB gzipped for the entire pack. Features crisp monochrome ink lines, cursor eye-tracking, and tactile ink-press click beats.",
+    interaction: "Cursor gaze and tactile ink-press click beat",
+    bestFor: "Editorial products, newsletters, minimal UIs, and tiny bundles",
+    seoTitle: "Stamps SVG Avatars — Lightweight Perforated Stamps",
+    seoKeywords: ["postage stamp svg avatars", "lightweight svg avatars react", "minimalist user avatars", "tiny bundle avatar library", "animated stamp icons"],
+  },
+  {
+    id: "pixels",
+    label: "Pixels",
+    unit: "pixel sprites",
+    sampleId: "pixels/beret",
+    component: "PixelsAvatar",
+    groupComponent: "PixelsAvatarGroup",
+    bundleSize: "~7 KB gz",
+    shortSummary: "Crisp 8-bit pixel art sprites with animation and interactive tilt.",
+    description: "Handcrafted 8-bit pixel art SVG sprites with hats, headphones, crowns, and cat ears—rendered as crisp resolution-independent vectors at ~7 KB gzipped with subtle animation and interactive tilt.",
+    interaction: "Crisp pixel animation and interactive tilt",
+    bestFor: "Gaming apps, developer communities, leaderboards, and retro UIs",
+    seoTitle: "Pixels SVG Avatars — Free 8-Bit Pixel Art Sprites",
+    seoKeywords: ["pixel art svg avatars", "8-bit avatars svg", "free pixel avatars react", "boring avatars pixel alternative", "animated pixel sprites svg"],
+  },
 ];
+
+export function findAvatarPack(id: string): PackMeta | undefined {
+  return PACKS.find((pack) => pack.id === id);
+}
