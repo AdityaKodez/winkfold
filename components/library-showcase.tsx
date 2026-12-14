@@ -11,7 +11,6 @@ import { copyText } from "@/lib/clipboard";
 import {
   DEFAULT_SESSION,
   FALLBACK_NAME,
-  getSession,
   MAX_NAME_LENGTH,
   updateLibrarySession,
   useLibraryDisplaySession,
@@ -283,19 +282,20 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
 });
 
 const LibraryNamePlayground = memo(function LibraryNamePlayground({
-  shape, palette, onInspect, packSponsors,
+  onInspect, packSponsors,
 }: {
-  shape: AvatarShape;
-  palette: PaletteSelection;
   onInspect: (target: InspectorTarget) => void;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const { rawName, previewName, pack: selectedPack } = useLibraryPlaygroundSession();
+  const { shape: previewShape, palette: previewPalette, selectedShape: shape, selectedPalette: palette } = useLibraryDisplaySession();
   const sampleIndexRef = useRef(0);
   const reducedMotion = useReducedMotion();
   const { copied: shared, copy: copyShare } = useCopied();
-  const activeName = previewName.trim() || FALLBACK_NAME;
+  const activeName = rawName.trim() || FALLBACK_NAME;
+  const previewSeed = previewName.trim() || FALLBACK_NAME;
   const activeColors = paletteColors(palette);
+  const previewColors = paletteColors(previewPalette);
 
   const matchedByPack = useMemo(() => {
     const map = {} as Record<AvatarPack, ReturnType<typeof resolveAvatar>>;
@@ -318,18 +318,16 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
         ], { duration: 320, easing: "ease-in-out" });
       });
     }
-    const idx = SAMPLE_NAMES.indexOf((rawName.trim() || FALLBACK_NAME) as (typeof SAMPLE_NAMES)[number]);
+    const idx = SAMPLE_NAMES.indexOf(activeName as (typeof SAMPLE_NAMES)[number]);
     const next = ((idx >= 0 ? idx : sampleIndexRef.current) + 1) % SAMPLE_NAMES.length;
     sampleIndexRef.current = next;
     updateLibrarySession({ rawName: SAMPLE_NAMES[next] });
   }
 
   function handleCopyShareLink() {
-    const { rawName, pack, shape, palette } = getSession();
-    const inputName = rawName.trim() || FALLBACK_NAME;
     const params = new URLSearchParams();
-    if (inputName !== FALLBACK_NAME) params.set("name", inputName);
-    if (pack !== DEFAULT_SESSION.pack) params.set("pack", pack);
+    if (activeName !== FALLBACK_NAME) params.set("name", activeName);
+    if (selectedPack !== DEFAULT_SESSION.pack) params.set("pack", selectedPack);
     if (shape !== DEFAULT_SESSION.shape) params.set("shape", shape);
     if (palette !== DEFAULT_SESSION.palette) params.set("palette", palette);
     const query = params.toString();
@@ -389,7 +387,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                     onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName });
                   }}
                 >
-                  <PlaygroundAvatar name={activeName} variant={pack.id} embedStyles={false} shape={shape} colors={activeColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
+                  <PlaygroundAvatar name={previewSeed} variant={pack.id} embedStyles={false} shape={previewShape} colors={previewColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
                 </button>
                 <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => updateLibrarySession({ pack: pack.id })}>
                   <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
@@ -548,7 +546,7 @@ export default function LibraryShowcase({
         </div>
         <p className="wf-docs-summary">
           Browse every avatar across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. Download{" "}
-          <a href={buildZipHref("all", shape, palette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
+          <a href={buildZipHref("all", selectedShape, selectedPalette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
           or jump to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>.
         </p>
         <div className="wf-docs-intro-sponsor">
@@ -567,8 +565,6 @@ export default function LibraryShowcase({
       <div className="wf-docs-sections">
         {toc}
         <LibraryNamePlayground
-          shape={shape}
-          palette={palette}
           onInspect={openInspector}
           packSponsors={packSponsors}
         />
@@ -675,8 +671,8 @@ export default function LibraryShowcase({
           session={inspectorSession}
           items={inspected ? itemsByPack[inspected.pack] : []}
           target={inspected}
-          shape={shape}
-          palette={palette}
+          shape={selectedShape}
+          palette={selectedPalette}
           onClose={closeInspector}
         />
       )}

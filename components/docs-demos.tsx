@@ -31,7 +31,7 @@ function useIdentity() {
   const name = previewName.trim() || FALLBACK_NAME;
   const colors = paletteColors(palette);
   const props = { name, variant: pack, shape, colors };
-  const attrs = `name=${toJsxAttr(name)} variant="${pack}"`
+  const attrs = `name=${toJsxAttr(rawName.trim() || FALLBACK_NAME)} variant="${pack}"`
     + (shape === "auto" ? "" : ` shape="${shape}"`)
     + (typeof colors === "object" ? ` colors={${JSON.stringify(colors)}}` : colors ? ` colors="${colors}"` : "");
   return { rawName, props, attrs, palette };

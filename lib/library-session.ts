@@ -32,7 +32,7 @@ function sanitizeSession(raw: unknown): LibrarySessionState {
   return { rawName, pack, shape, palette };
 }
 
-export function getSession(): LibrarySessionState {
+function getSession(): LibrarySessionState {
   if (typeof window === "undefined") return DEFAULT_SESSION;
   // All edits go through updateLibrarySession. React may read each subscriber's
   // snapshot several times during a single keystroke.
