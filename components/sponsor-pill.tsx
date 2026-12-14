@@ -21,8 +21,8 @@ function SponsorBadgeBody({
         <span className="wf-sponsor-banner-copy">
           {sponsor ? <span className="wf-sponsor-badge-name">{sponsor.name}</span> : <span className="wf-sponsor-badge-dotted">{placeholder}</span>}
           {tagline && <span className="wf-sponsor-banner-tagline">{tagline}</span>}
-          <ExternalArrow className="wf-sponsor-badge-arrow" />
         </span>
+        <ExternalArrow className="wf-sponsor-badge-arrow" />
       </>
     );
   }
