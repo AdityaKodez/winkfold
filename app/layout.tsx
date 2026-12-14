@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
+import TracwellAnalytics from "@/components/tracwell-analytics";
 import { getGitHubStars } from "@/lib/github";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, SITE_NAME, SITE_URL, X_HANDLE } from "@/lib/site";
@@ -112,6 +113,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {children}
         </ThemeProvider>
         <Analytics />
+        <TracwellAnalytics />
       </body>
     </html>
   );

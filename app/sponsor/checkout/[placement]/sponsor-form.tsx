@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import LinkArrow from "@/components/link-arrow";
 import { normalizeWebsiteUrl, SPONSOR_EMAIL_RE, type SponsorPlacementId } from "@/lib/sponsor-placements";
+import { trackEvent } from "@/lib/tracwell";
 
 type TextFieldName = "company" | "website" | "tagline" | "name" | "email";
 type FieldName = TextFieldName | "logo";
@@ -94,7 +95,11 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
         return;
       }
       const body: Record<string, unknown> = await response.json().catch(() => ({}));
-      if (typeof body.checkoutUrl === "string") { window.location.assign(body.checkoutUrl); return; }
+      if (typeof body.checkoutUrl === "string") {
+        trackEvent("sponsor_checkout_started", { placement });
+        window.location.assign(body.checkoutUrl);
+        return;
+      }
       showError("Checkout could not start. Please try again.");
     } catch { showError("Checkout could not start. Please try again."); }
     finally { setBusy(false); }

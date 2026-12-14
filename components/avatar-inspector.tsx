@@ -6,6 +6,7 @@ import { SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSe
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
+import { trackEvent } from "@/lib/tracwell";
 import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
@@ -630,11 +631,16 @@ function AvatarInspectorDialog({
       await copyText(value);
       if (request !== copyRequest.current) return;
       setCopiedSlot(slot);
+      trackEvent("avatar_copied", {
+        pack: target.pack,
+        avatar_id: target.id,
+        slot,
+      });
       copyTimerRef.current = window.setTimeout(() => setCopiedSlot(null), 1700);
     } catch {
       if (request === copyRequest.current) setCopiedSlot(null);
     }
-  }, []);
+  }, [target.id, target.pack]);
 
   const handleCopySvg = useCallback(() => {
     const rawSvg = renderAvatarSvg({
@@ -643,7 +649,12 @@ function AvatarInspectorDialog({
     void copyValue("svg", rawSvg);
   }, [seed, target.id, target.name, effectiveShape, colors, season, copyValue]);
 
-  function handleDownload(event: ReactMouseEvent<HTMLAnchorElement>) {
+  function handleDownload(format: "svg" | "png", event: ReactMouseEvent<HTMLAnchorElement>) {
+    trackEvent("avatar_downloaded", {
+      pack: target.pack,
+      avatar_id: target.id,
+      format,
+    });
     if (reducedMotion || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const panel = panelRef.current;
     const face = panel?.querySelector(".wf-inspector-hero:not(.wf-inspector-pinned) > svg")?.getBoundingClientRect();
@@ -994,8 +1005,8 @@ function AvatarInspectorDialog({
                 </span>
               </button>
               <div className="wf-inspector-secondary-row">
-                <a href={svgDownloadHref} download onClick={handleDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>SVG</span></a>
-                <a href={pngDownloadHref} download onClick={handleDownload} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>PNG</span></a>
+                <a href={svgDownloadHref} download onClick={(e) => handleDownload("svg", e)} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>SVG</span></a>
+                <a href={pngDownloadHref} download onClick={(e) => handleDownload("png", e)} className="wf-inspector-action-btn"><DownloadIcon size={15} /><span>PNG</span></a>
                 <a href={githubHref} target="_blank" rel="noopener noreferrer" className="wf-inspector-action-icon-btn" title="View source SVG on GitHub" aria-label="View source SVG on GitHub">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path fillRule="evenodd" clipRule="evenodd" d="M8 1.25a6.75 6.75 0 0 0-2.134 13.154c.338.062.462-.146.462-.325 0-.16-.006-.585-.01-1.148-1.878.408-2.275-.905-2.275-.905-.307-.78-.75-.988-.75-.988-.613-.419.046-.41.046-.41.678.047 1.035.696 1.035.696.603 1.033 1.582.735 1.968.562.061-.437.236-.735.43-.904-1.5-.17-3.076-.75-3.076-3.337 0-.737.263-1.34.695-1.812-.07-.17-.302-.858.066-1.788 0 0 .567-.182 1.857.692a6.47 6.47 0 0 1 3.38 0c1.29-.874 1.856-.692 1.856-.692.369.93.137 1.618.067 1.788.433.472.694 1.075.694 1.812 0 2.594-1.579 3.165-3.084 3.332.243.209.459.621.459 1.251 0 .904-.008 1.633-.008 1.855 0 .18.122.39.465.324A6.75 6.75 0 0 0 8 1.25Z" />

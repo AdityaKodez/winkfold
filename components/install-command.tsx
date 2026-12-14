@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { triggerGitHubStarNudge } from "@/lib/github";
+import { trackEvent } from "@/lib/tracwell";
 import { CopyIcon } from "./icons";
 
 export default memo(function InstallCommand({ packageName, onHoverChange, onCopied }: {
@@ -25,6 +26,7 @@ export default memo(function InstallCommand({ packageName, onHoverChange, onCopi
     if (id !== attempt.current) return;
     if (result === "error" && code.current) window.getSelection()?.selectAllChildren(code.current);
     if (result === "copied") {
+      trackEvent("install_command_copied", { package_name: packageName });
       onCopied?.();
       triggerGitHubStarNudge();
     }
