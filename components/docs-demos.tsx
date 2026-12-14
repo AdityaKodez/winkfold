@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import Avatar, { type ProfileReaction } from "@winkfold/avatars";
+import { memo, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import WinkfoldAvatar, { type ProfileReaction } from "@winkfold/avatars";
 import { PALETTES, SEASONS, resolveAvatar, type AvatarSeason } from "@winkfold/avatars/core";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
 import { paletteColors } from "@/lib/library-palettes";
@@ -13,6 +13,7 @@ import { CopyIcon } from "./icons";
 import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
+const Avatar = memo(WinkfoldAvatar);
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"] as const;
 const SIZES = [24, 32, 40, 56, 80] as const;
@@ -25,12 +26,12 @@ const EXAMPLES = {
 const SEASON_OPTIONS = ["auto", ...SEASONS] as const;
 
 function useIdentity() {
-  const { rawName, pack } = useLibraryPlaygroundSession();
+  const { rawName, previewName, pack } = useLibraryPlaygroundSession();
   const { shape, palette } = useLibraryDisplaySession();
-  const name = rawName.trim() || FALLBACK_NAME;
+  const name = previewName.trim() || FALLBACK_NAME;
   const colors = paletteColors(palette);
   const props = { name, variant: pack, shape, colors };
-  const attrs = `name=${toJsxAttr(name)} variant="${pack}"`
+  const attrs = `name=${toJsxAttr(rawName.trim() || FALLBACK_NAME)} variant="${pack}"`
     + (shape === "auto" ? "" : ` shape="${shape}"`)
     + (typeof colors === "object" ? ` colors={${JSON.stringify(colors)}}` : colors ? ` colors="${colors}"` : "");
   return { rawName, props, attrs, palette };

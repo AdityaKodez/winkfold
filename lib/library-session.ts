@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from "react";
+import { createContext, useContext, useDeferredValue, useLayoutEffect, useSyncExternalStore } from "react";
 import {
   DEFAULT_SESSION, LIBRARY_PREFERENCES_COOKIE, LIBRARY_SESSION_KEY, MAX_NAME_LENGTH,
   isPack, isPalette, isShape, preferenceKey, type LibrarySessionState,
@@ -111,16 +111,23 @@ export function useRestoreLibrarySession(initial: LibrarySessionState, query: Pa
   }, [initial, query]);
 }
 
-// Primitive snapshots compare equal across hydration. Name edits don't re-render the grid.
-function useSessionField<K extends keyof LibrarySessionState>(key: K) {
+function usePreviewField<K extends keyof LibrarySessionState>(key: K) {
   const initial = useContext(InitialLibrarySession);
-  return useSyncExternalStore(subscribeSession, () => getSession()[key], () => initial[key]);
+  const current = useSyncExternalStore(subscribeSession, () => getSession()[key], () => undefined);
+  const preview = useDeferredValue(current);
+  const value = current ?? initial[key];
+  return { value, preview: preview ?? value };
 }
 
 export function useLibraryPlaygroundSession() {
-  return { rawName: useSessionField("rawName"), pack: useSessionField("pack") };
+  const initial = useContext(InitialLibrarySession);
+  const name = usePreviewField("rawName");
+  const pack = useSyncExternalStore(subscribeSession, () => getSession().pack, () => initial.pack);
+  return { rawName: name.value, previewName: name.preview, pack };
 }
 
 export function useLibraryDisplaySession() {
-  return { shape: useSessionField("shape"), palette: useSessionField("palette") };
+  const shape = usePreviewField("shape");
+  const palette = usePreviewField("palette");
+  return { shape: shape.preview, palette: palette.preview, selectedShape: shape.value, selectedPalette: palette.value };
 }

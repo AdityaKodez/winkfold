@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 
 const rootDirectory = fileURLToPath(new URL("..", import.meta.url));
 const packageDirectory = path.join(rootDirectory, "packages", "avatars");
@@ -47,6 +48,15 @@ const filesToHash = catalog.flatMap(({ pack, slug, src, still, id }) => {
 });
 const contents = await Promise.all(filesToHash.map(file => readFile(path.join(rootDirectory, "public", file))));
 contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
+const { lineup, pieces } = heroLineup(catalog);
+const extras = lineup.filter(item => !pieces.includes(item));
+const art = new Map(filesToHash.map((file, i) => [file, contents[i].toString("utf8")]));
+for (const [edition, limit] of [["still", mobileFillLimit], ["animated", desktopFillLimit]]) {
+  const field = [...pieces, ...extras.slice(0, limit)];
+  const bundle = JSON.stringify(Object.fromEntries(field.map(item => [item.id, art.get(edition === "still" ? item.still : item.src)])));
+  artHash.update(bundle);
+  await writeFile(path.join(output, `field-${edition}.json`), bundle);
+}
 await writeFile(path.join(output, "version.txt"), artHash.digest("hex").slice(0, 16));
 
 // 5. Pack the full library (dist + types + styles + catalog) into public/downloads
