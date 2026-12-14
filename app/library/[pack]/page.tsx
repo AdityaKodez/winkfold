@@ -50,7 +50,7 @@ const CROPS = [
   { id: "climbing-peas", x: 61, y: 62, rootX: 61 }, { id: "pea-pods", x: 136, y: 91, rootX: 123 },
   { id: "alpine-strawberries", x: 232, y: 104, rootX: 220 }, { id: "strawberry-runner", x: 316, y: 115, rootX: 295 },
   { id: "young-carrot", x: 410, y: 119, rootX: 420 }, { id: "tall-carrot", x: 496, y: 81, rootX: 487 },
-  { id: "little-carrot", x: 558, y: 122, rootX: 545 },
+  { id: "little-carrot", x: 558, y: 122, rootX: 552 },
 ];
 
 export default async function PackLibraryPage({

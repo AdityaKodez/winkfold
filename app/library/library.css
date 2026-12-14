@@ -79,14 +79,14 @@ html.dark .wf-lib-shape-dock {
 }
 .wf-lib-shape-pill[data-active="true"] .wf-lib-shape-glyph { stroke-width: 1.75; }
 .wf-lib-page { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-.wf-harvest { position: relative; margin-top: clamp(68px, 8vw, 88px); }
+.wf-harvest { position: relative; margin-top: clamp(48px, 6vw, 64px); }
 .wf-harvest .wf-docs-wildflowers { margin-top: 0; }
 .wf-harvest::after {
-  content: ""; position: absolute; inset: auto -2% 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #83926a80 8% 94%, transparent);
+  content: ""; position: absolute; inset: auto 0 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #83926a80 8% 92%, transparent);
 }
 .wf-harvest-hint {
-  position: absolute; right: 18%; bottom: 78%; width: clamp(78px, 18%, 94px); color: var(--muted-ink);
+  position: absolute; right: 18%; bottom: 76%; width: clamp(70px, 18%, 94px); color: var(--muted-ink);
   pointer-events: none; user-select: none; transition: opacity 140ms ease;
 }
 .wf-harvest:has([data-pulling]) .wf-harvest-hint, .wf-harvest[data-picked] .wf-harvest-hint { opacity: 0; }
@@ -100,7 +100,10 @@ html.dark .wf-lib-shape-dock {
   -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
 }
 .wf-harvest-carrot:nth-child(2) { height: 73%; }
-.wf-harvest-carrot:focus-visible { outline-offset: -2px; }
+.wf-harvest-carrot:focus-visible { outline: none; }
+.wf-harvest-carrot:focus-visible:not([data-pulling], [data-picked])::after {
+  content: ""; position: absolute; inset: auto 20% 0; height: 3px; border-radius: 3px; background: var(--ink);
+}
 .wf-harvest-carrot[data-pulling] { cursor: grabbing; z-index: 1; }
 .wf-harvest-carrot[data-picked] { z-index: 2; }
 .wf-harvest-root {

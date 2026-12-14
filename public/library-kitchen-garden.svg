@@ -55,7 +55,7 @@
     </g>
   </defs>
 
-  <g id="climbing-peas" transform="translate(-25 8)">
+  <g id="climbing-peas" transform="translate(-25 5)">
     <path stroke="#53805B" stroke-linecap="round" stroke-width="3.1" d="M86 149c-21-19-27-34-19-51 7-15 29-20 29-37 0-14-16-18-14-30 1-8 10-12 16-10"/>
     <path stroke="#669561" stroke-width="1.8" stroke-linecap="round" d="M66 103c-10-4-16-15-13-23m34-6c14 1 24-6 24-13M84 38c-11-3-16-12-13-17 2-4 8-4 8 0 0 3-4 4-5 1m23 0c8 1 12-8 9-12-2-4-7-2-7 1 0 2 3 3 4 1"/>
     <use href="#pea-leaves" transform="translate(68 104) rotate(-27) scale(.93)"/>
@@ -77,45 +77,45 @@
   </g>
   <g id="alpine-strawberries" transform="translate(-12 7)">
     <g stroke="#51806A" stroke-linecap="round">
-      <path stroke-width="2.8" d="M232 150q-4-25-26-43m27 43q8-38-1-61m1 60c8-27 23-35 34-37"/>
-      <path stroke-width="2" d="M230 136c-17-24-40-35-45-19m48 24c-1-32 17-63 27-64"/>
+      <path stroke-width="2.8" d="M232 150q-4-32-26-54m27 54q8-38-1-69m1 68c8-27 18-38 29-40"/>
+      <path stroke-width="2" d="M230 136c-15-24-37-38-43-24m46 29c-1-32 21-70 36-72"/>
     </g>
-    <use href="#strawberry-fan" transform="translate(205 109) rotate(-33) scale(.89)"/>
-    <use href="#strawberry-fan" transform="translate(233 93) rotate(8) scale(.97)"/>
-    <use href="#strawberry-fan" transform="translate(264 114) rotate(45) scale(.68)"/>
-    <use href="#berry" color="#DF6455" transform="translate(186 119) rotate(22) scale(.7)"/>
-    <use href="#strawberry-blossom" transform="translate(260 76) rotate(-17) scale(.81)"/>
+    <use href="#strawberry-fan" transform="translate(206 97) rotate(-18) scale(.78)"/>
+    <use href="#strawberry-fan" transform="translate(232 83) rotate(6) scale(.91)"/>
+    <use href="#strawberry-fan" transform="translate(262 109) rotate(25) scale(.56)"/>
+    <use href="#berry" color="#DF6455" transform="translate(187 114) rotate(22) scale(.7)"/>
+    <use href="#strawberry-blossom" transform="translate(269 69) rotate(-17) scale(.81)"/>
   </g>
   <g id="strawberry-runner" transform="translate(5 7)">
     <g stroke="#517D65" stroke-linecap="round">
-      <path stroke-width="2.8" d="M290 149c1-18 9-37 22-47m-22 47c-2-21-8-32-17-39"/>
-      <path stroke-width="2.1" d="M292 144c5-35 28-51 40-42m-39 42c17-21 43-34 51-18m-57 10c-14-17-25-16-31-8"/>
+      <path stroke-width="2.8" d="M290 149c1-22 9-43 22-60m-22 60c-2-24-5-39-9-50"/>
+      <path stroke-width="2.1" d="M292 144c5-35 27-60 40-47m-39 47c7-19 17-29 25-23m-31 15c-14-17-25-16-31-8"/>
     </g>
-    <use href="#strawberry-fan" transform="translate(276 113) rotate(-28) scale(.65)"/>
-    <use href="#strawberry-fan" transform="translate(311 102) rotate(24) scale(.85)"/>
-    <use href="#berry" color="#E57068" transform="translate(332 104) rotate(-20) scale(.86)"/>
-    <use href="#berry" color="#F19A86" transform="translate(343 126) rotate(-24) scale(.48)"/>
+    <use href="#strawberry-fan" transform="translate(281 99) rotate(10) scale(.56)"/>
+    <use href="#strawberry-fan" transform="translate(312 90) rotate(16) scale(.85)"/>
+    <use href="#berry" color="#E57068" transform="translate(332 98) rotate(-16) scale(.86)"/>
+    <use href="#berry" color="#F19A86" transform="translate(318 122) rotate(12) scale(.48)"/>
     <use href="#strawberry-blossom" transform="translate(256 128) rotate(19) scale(.59)"/>
   </g>
   <g id="young-carrot">
-    <use href="#carrot" transform="translate(420 154) rotate(-20) scale(.86 .82)"/>
+    <use href="#carrot" transform="translate(420 151) rotate(-10) scale(.86 .95)"/>
   </g>
   <g id="tall-carrot">
-    <use href="#carrot" transform="translate(487 152) rotate(6) scale(1.13 1.36)"/>
+    <use href="#carrot" transform="translate(487 151) rotate(2) scale(1.08 1.36)"/>
   </g>
   <g id="little-carrot">
-    <use href="#carrot" transform="translate(545 155) rotate(23) scale(.79 .75)"/>
+    <use href="#carrot" transform="translate(552 151) rotate(10) scale(.8 .85)"/>
   </g>
 
   <g id="runners-and-snail">
     <!-- Strawberry runners take root in the gaps between the taller plants. -->
     <g stroke="#71947A" stroke-width="1.8" stroke-linecap="round">
       <path d="M218 157c-15-13-26-14-38-12-14 3-24 4-38 2-8-1-15 2-20 8m58-10c-5 1-9 5-10 10"/>
-      <path d="M295 156c16-12 32-9 45-7s25-2 34-9c8-6 20-4 26 2m-27-2c3 5 5 9 5 16"/>
+      <path d="M295 156c16-12 32-9 45-7s22-2 30-9c7-6 14-7 20-2m-20 2c3 5 5 9 5 16"/>
     </g>
-    <use href="#strawberry-fan" transform="translate(177 146) rotate(-52) scale(.48)"/>
-    <use href="#strawberry-fan" transform="translate(374 141) rotate(3) scale(.49)"/>
-    <use href="#strawberry-blossom" transform="translate(400 142) rotate(17) scale(.43)"/>
+    <use href="#strawberry-fan" transform="translate(153 148) rotate(-15) scale(.39)"/>
+    <use href="#strawberry-fan" transform="translate(370 141) rotate(3) scale(.42)"/>
+    <use href="#strawberry-blossom" transform="translate(390 138) rotate(17) scale(.43)"/>
     <g transform="translate(349 151) scale(.85)">
       <path fill="#95A372" d="M-18 2c3-3 11-2 16-4 4-2 4-7 7-9 3-2 7-1 8 1 2 4-2 7-5 9C3 3-12 4-18 2Z"/>
       <g stroke="#758565" stroke-width="1.25" stroke-linecap="round">
