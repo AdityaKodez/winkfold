@@ -13,11 +13,11 @@ const nextConfig = {
   env: { WINKFOLD_ART_QUERY: artVersion ? `?v=${artVersion}` : "" },
   async headers() {
     if (!artVersion) return [];
-    return [{
-      source: "/art/:pack/:edition/:slug.svg",
+    return ["/art/:pack/:edition/:slug.svg", "/art/field-:edition.json"].map(source => ({
+      source,
       has: [{ type: "query", key: "v", value: artVersion }],
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-    }];
+    }));
   },
   async redirects() {
     return [{ source: "/react", destination: "/docs", permanent: true }];

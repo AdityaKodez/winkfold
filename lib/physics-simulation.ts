@@ -1,6 +1,7 @@
 "use client";
 
 import type MatterNS from "matter-js";
+import { desktopFillLimit, mobileFillLimit } from "./hero-lineup";
 import { createSnowBank } from "./snow-bank";
 
 export type PhysicsPiece = { id: string; name: string; src: string; still: string };
@@ -58,9 +59,10 @@ const ARROW_VELOCITY: Record<string, [number, number]> = {
   ArrowLeft: [-12, -9], ArrowRight: [12, -9], ArrowUp: [0, -18], ArrowDown: [0, 10],
 };
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
-const decodedUrls = new Set<string>();
+export const stillBundle = `/art/field-still.json${process.env.WINKFOLD_ART_QUERY}`;
+const animatedBundle = `/art/field-animated.json${process.env.WINKFOLD_ART_QUERY}`;
 
-function preloadAndDecode(url: string): Promise<void> {
+function preloadAndDecode(url: string, decodedUrls: Set<string>): Promise<void> {
   if (decodedUrls.has(url)) return Promise.resolve();
   return new Promise((resolve) => {
     const img = new window.Image();
@@ -123,6 +125,34 @@ export function createPhysicsSimulation(
   let stageRect = stage.getBoundingClientRect();
   let frame = 0, last = 0, remainder = 0, lastImpactAt = 0, activeSquashes = 0, generation = 0, animatedCount = 0;
   let mobileBatchScheduled = false, arranged = false;
+  const controller = new AbortController();
+  const decodedUrls = new Set<string>();
+  const stills = new Map<string, string>();
+  const animations = new Map<string, string>();
+  const stillUrl = (piece: PhysicsPiece) => stills.get(piece.id) ?? piece.still;
+  const animatedUrl = (piece: PhysicsPiece) => animations.get(piece.id) ?? piece.src;
+
+  async function warmFieldArt(url: string, images: Map<string, string>) {
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) return;
+      const bundle: Record<string, string> = await response.json();
+      if (controller.signal.aborted) return;
+      for (const [id, svg] of Object.entries(bundle)) {
+        images.set(id, URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })));
+      }
+    } catch {
+      return;
+    }
+  }
+
+  if (!motion.matches) {
+    void warmFieldArt(stillBundle, stills).then(() => {
+      if (arranged || controller.signal.aborted) return;
+      baseImgs.forEach((img, index) => { img.src = stillUrl(pieces[index]); });
+    });
+    if (stage.clientWidth > MOBILE_BP) void warmFieldArt(animatedBundle, animations);
+  }
   let entering = true, actionsBottom = 0, headlineBottom = 0;
   const floorAt = (x: number) => {
     let y = floor;
@@ -160,9 +190,10 @@ export function createPhysicsSimulation(
     prop.animated = true;
     animatedCount++;
     const gen = generation;
-    preloadAndDecode(prop.piece.src).then(() => {
-      if (gen === generation && !motion.matches && !prop.exiting && prop.img.getAttribute("src") !== prop.piece.src) {
-        prop.img.src = prop.piece.src;
+    const url = animatedUrl(prop.piece);
+    preloadAndDecode(url, decodedUrls).then(() => {
+      if (gen === generation && !motion.matches && !prop.exiting && prop.img.getAttribute("src") !== url) {
+        prop.img.src = url;
       }
     });
   };
@@ -418,7 +449,7 @@ export function createPhysicsSimulation(
     source.srcset = piece.still;
     const img = document.createElement("img");
     img.decoding = "async";
-    img.src = !motion.matches && animated ? piece.src : piece.still;
+    img.src = !motion.matches && animated ? piece.src : stillUrl(piece);
     img.alt = "";
     img.draggable = false;
     picture.append(source, img);
@@ -612,7 +643,7 @@ export function createPhysicsSimulation(
       const tr = colliderRef?.current?.getBoundingClientRect();
       const bottomSpace = Math.max(0, floor - (tr && tr.height > 0 ? tr.bottom - stageRect.top : height * 0.56));
       const targetDepth = Math.max(0, bottomSpace - clamp(bottomSpace * 0.24, 48, 72));
-      extraCount = clamp(Math.round((Math.max(120, width - sideGap * 2) * targetDepth) / (avgSize * avgSize * 0.98)) - baseElements.length, 0, isMobile ? 36 : 16);
+      extraCount = clamp(Math.round((Math.max(120, width - sideGap * 2) * targetDepth) / (avgSize * avgSize * 0.98)) - baseElements.length, 0, isMobile ? mobileFillLimit : desktopFillLimit);
     }
 
     heroColliders = buildHeroColliders(stageRect);
@@ -651,8 +682,10 @@ export function createPhysicsSimulation(
         Body.setPosition(body, { x, y: floorAt(x) - (body.bounds.max.y - body.position.y) });
         Sleeping.set(body, true);
       }
-      const keepAnim = !drop && !motion.matches && !isMobile && img.getAttribute("src") === piece.src;
-      if (!keepAnim && img.getAttribute("src") !== piece.still) img.src = piece.still;
+      const current = img.getAttribute("src");
+      const keepAnim = !drop && !motion.matches && !isMobile && (current === piece.src || current === animatedUrl(piece));
+      const still = stillUrl(piece);
+      if (!keepAnim && current !== still) img.src = still;
       if (keepAnim) animatedCount++;
       element.removeAttribute("data-moving");
       return registerProp({ piece, element, img, body, offsetX: m.left + r, offsetY: m.top + r, radius: r, offscreen: drop, moving: false, animated: keepAnim });
@@ -877,6 +910,9 @@ export function createPhysicsSimulation(
 
   return () => {
     generation++;
+    controller.abort();
+    for (const url of stills.values()) URL.revokeObjectURL(url);
+    for (const url of animations.values()) URL.revokeObjectURL(url);
     if (launchRef?.current === launchFace) launchRef.current = null;
     window.clearTimeout(entranceTimer); window.clearTimeout(colliderSettleTimer); window.clearTimeout(resizeDebounceTimer);
     clearTimers();

@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
-import { createPhysicsSimulation, type LaunchFace, type PhysicsPiece } from "@/lib/physics-simulation";
+import { createPhysicsSimulation, stillBundle, type LaunchFace, type PhysicsPiece } from "@/lib/physics-simulation";
 import "./physics-field.css";
 
 export type { LaunchFace };
@@ -41,6 +41,9 @@ const PhysicsField = memo(function PhysicsField({
       .catch((error) => {
         if (disposed) return;
         console.error("Unable to start avatar physics", error);
+        stage.querySelectorAll<HTMLImageElement>(".field-piece img").forEach((img, i) => {
+          if (pieces[i]) img.src = pieces[i].still;
+        });
         stage.dataset.ready = "";
         onEntranceComplete();
       });
@@ -50,11 +53,12 @@ const PhysicsField = memo(function PhysicsField({
 
   return (
     <div className="physics-field" ref={field} role="group" aria-label="Draggable avatars">
+      <link rel="preload" as="fetch" crossOrigin="anonymous" href={stillBundle} media="(prefers-reduced-motion: no-preference)" />
       {pieces.map((piece, index) => (
         <button key={piece.id} type="button" className={`field-piece slot-${index}`} data-shape={piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/") ? "block" : "round"} aria-label={`Toss ${piece.name}`}>
           <picture>
             <source media="(prefers-reduced-motion: reduce)" srcSet={piece.still} />
-            <img src={piece.still} alt="" draggable={false} decoding="async" />
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="" draggable={false} decoding="async" />
           </picture>
         </button>
       ))}

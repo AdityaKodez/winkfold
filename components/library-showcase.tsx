@@ -11,6 +11,7 @@ import { copyText } from "@/lib/clipboard";
 import {
   DEFAULT_SESSION,
   FALLBACK_NAME,
+  getSession,
   MAX_NAME_LENGTH,
   updateLibrarySession,
   useLibraryDisplaySession,
@@ -228,8 +229,8 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
   colors: ReturnType<typeof paletteColors>;
   onInspect: (target: InspectorTarget) => void;
 }) {
-  const { rawName } = useLibraryPlaygroundSession();
-  const seedName = rawName.trim() || FALLBACK_NAME;
+  const { previewName } = useLibraryPlaygroundSession();
+  const seedName = previewName.trim() || FALLBACK_NAME;
   // The session also changes on pack selection, but the matrix always shows every pack.
   return useMemo(() => (
     <section className="wf-docs-section" aria-labelledby="shapes">
@@ -289,11 +290,11 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
   onInspect: (target: InspectorTarget) => void;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
-  const { rawName, pack: selectedPack } = useLibraryPlaygroundSession();
+  const { rawName, previewName, pack: selectedPack } = useLibraryPlaygroundSession();
   const sampleIndexRef = useRef(0);
   const reducedMotion = useReducedMotion();
   const { copied: shared, copy: copyShare } = useCopied();
-  const activeName = rawName.trim() || FALLBACK_NAME;
+  const activeName = previewName.trim() || FALLBACK_NAME;
   const activeColors = paletteColors(palette);
 
   const matchedByPack = useMemo(() => {
@@ -317,16 +318,18 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
         ], { duration: 320, easing: "ease-in-out" });
       });
     }
-    const idx = SAMPLE_NAMES.indexOf(activeName as (typeof SAMPLE_NAMES)[number]);
+    const idx = SAMPLE_NAMES.indexOf((rawName.trim() || FALLBACK_NAME) as (typeof SAMPLE_NAMES)[number]);
     const next = ((idx >= 0 ? idx : sampleIndexRef.current) + 1) % SAMPLE_NAMES.length;
     sampleIndexRef.current = next;
     updateLibrarySession({ rawName: SAMPLE_NAMES[next] });
   }
 
   function handleCopyShareLink() {
+    const { rawName, pack, shape, palette } = getSession();
+    const inputName = rawName.trim() || FALLBACK_NAME;
     const params = new URLSearchParams();
-    if (activeName !== FALLBACK_NAME) params.set("name", activeName);
-    if (selectedPack !== DEFAULT_SESSION.pack) params.set("pack", selectedPack);
+    if (inputName !== FALLBACK_NAME) params.set("name", inputName);
+    if (pack !== DEFAULT_SESSION.pack) params.set("pack", pack);
     if (shape !== DEFAULT_SESSION.shape) params.set("shape", shape);
     if (palette !== DEFAULT_SESSION.palette) params.set("palette", palette);
     const query = params.toString();
@@ -454,7 +457,7 @@ export default function LibraryShowcase({
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
-  const { shape, palette } = useLibraryDisplaySession();
+  const { shape, palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
   const [inspectorSession, setInspectorSession] = useState(0);
@@ -523,8 +526,8 @@ export default function LibraryShowcase({
   }, [closePalette]);
   const closeInspector = useCallback(() => setInspected(null), []);
 
-  const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === shape));
-  const activePaletteIndex = PALETTE_OPTIONS.findIndex((option) => option.id === palette);
+  const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === selectedShape));
+  const activePaletteIndex = PALETTE_OPTIONS.findIndex((option) => option.id === selectedPalette);
   const swatches = palette === "default" ? PALETTE_OPTIONS[0].swatches : LIBRARY_PALETTES[palette];
   const activeColors = paletteColors(palette);
 
@@ -602,7 +605,7 @@ export default function LibraryShowcase({
           >
             <span className="wf-lib-shape-pill-bg" aria-hidden="true" />
             {SHAPES.map((option) => {
-              const active = shape === option.id;
+              const active = selectedShape === option.id;
               return (
                 <button
                   key={option.id}
@@ -654,7 +657,7 @@ export default function LibraryShowcase({
                 key={option.id}
                 type="button"
                 role="radio"
-                aria-checked={palette === option.id}
+                aria-checked={selectedPalette === option.id}
                 tabIndex={index === Math.max(0, activePaletteIndex) ? 0 : -1}
                 className="wf-lib-palette-option"
                 onClick={() => updateLibrarySession({ palette: option.id })}
