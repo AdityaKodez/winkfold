@@ -324,7 +324,7 @@ function ThemeToggleButton() {
         <svg ref={icon} className="wf-nav-theme-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"
           fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <path d={isDark ? MOON : SUN} />
-          <path opacity={isDark ? 0 : 1} transform-origin="9 9" d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1" />
+          <path opacity={isDark ? 0 : 1} style={{ transformOrigin: "9px 9px" }} d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1" />
         </svg>
       ) : (
         <span className="wf-nav-theme-dot" aria-hidden="true" />

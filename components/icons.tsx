@@ -46,7 +46,7 @@ export function DownloadIcon({ size }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" overflow="visible"
       stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M8 2.5v7.25M5 7.25 8 10.25l3-3" />
-      <path transform-origin="8 13" d="M2.75 11.75v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1" />
+      <path style={{ transformOrigin: "8px 13px" }} d="M2.75 11.75v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1" />
     </svg>
   );
 }
