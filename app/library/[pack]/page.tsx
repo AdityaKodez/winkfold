@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Avatar from "@winkfold/avatars";
 import catalog from "@winkfold/avatars/catalog";
-import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
 import GardenIllustration from "@/components/garden-illustration";
 import { DownloadIcon } from "@/components/icons";
@@ -18,7 +17,6 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
-import "../../docs/docs.css";
 import "../library.css";
 
 export const revalidate = 300;

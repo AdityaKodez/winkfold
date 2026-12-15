@@ -376,10 +376,21 @@ Before `dev` and `build`, `scripts/prepare-art.mjs` compiles the SVG sources, bu
 | --- | --- |
 | `npm run dev` | Prepare assets and start the Next.js dev server |
 | `npm run build` | Compile the library and build the Next.js site |
+| `npm run build:vinext` | Prepare artwork and build the Cloudflare Worker |
+| `npm run start:vinext` | Preview the built Worker locally |
+| `npm run deploy:vinext` | Build and deploy the Winkfold Worker with the Cloudflare CLI |
 | `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
 | `npm run lint` | Run ESLint across the repository |
 | `npm run test:package` | Run `@winkfold/avatars` package verification tests |
 | `npm test` | Run package and end-to-end verification suites |
+
+### Cloudflare hosting
+
+Use Node 22.24 and `npm ci`. Authenticate with `npx cf auth login`, then run `npm run deploy:vinext`. The Worker serves the app and assets, uses Workers KV for revalidation, and renders PNGs with resvg WebAssembly. The local Next.js build keeps the native renderer.
+
+Configure the `DODO_*` and `SPONSOR_*` entries from `.env.example` as Worker secrets on `winkfold`. Keep `SPONSOR_SITE_URL` set to the canonical HTTPS origin. Set any override for `NEXT_PUBLIC_TRACWELL_PROJECT_KEY` before building. Keep private values out of source control.
+
+The `winkfold` Pages project forwards requests to the Worker through a service binding so the parent zone can stay on external DNS. Only redeploy Pages when the forwarding code or binding changes. From `cloudflare/pages`, run `npx wrangler pages deploy --project-name winkfold --branch main`. Associate the custom domain with Pages before pointing the `winkfold` CNAME at `winkfold.pages.dev`. Verify checkout and webhook configuration before switching traffic.
 
 <details>
 <summary>Sponsor checkout &amp; webhook setup (self-hosting / maintainer notes)</summary>

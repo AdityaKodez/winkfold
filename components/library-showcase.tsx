@@ -606,6 +606,7 @@ export default function LibraryShowcase({
                 <button
                   key={option.id}
                   type="button"
+                  value={option.id}
                   role="radio"
                   aria-checked={active}
                   aria-label={option.tooltip}

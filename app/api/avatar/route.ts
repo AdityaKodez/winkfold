@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { Resvg } from "@resvg/resvg-js";
+import { renderPng } from "@/lib/render-png";
 import {
   ALL_AVATARS,
   PROFILES_REACTION_CSS,
@@ -58,8 +58,7 @@ function getOrBuildPng(
   return pngCache.getOrCreate(cacheKey, () => {
     const built = buildAvatarSvg(ALL_AVATARS, options, PROFILES_REACTION_CSS);
     const svg = serializeBuiltSvg(built, size);
-    const rendered = new Resvg(svg, { fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false } }).render().asPng();
-    const bytes = Uint8Array.from(rendered);
+    const bytes = renderPng(svg, size);
     return { bytes, etag: computeEtag(bytes) };
   });
 }

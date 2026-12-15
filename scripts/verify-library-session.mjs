@@ -737,6 +737,26 @@ try {
     assert.equal(fresh.checkedShape, "Auto (native silhouettes)");
     assert.equal(fresh.displayedJsx, `<Avatar name="Maria Mitchell" variant="blocks" interactive />`);
     assert.equal(fresh.librarySession, null);
+
+    // Click as soon as the browser parses the dock, before the client bundle runs.
+    await browser.cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `
+        const observer = new MutationObserver(() => {
+          const square = document.querySelector('.wf-lib-shape-pill[aria-label="Square"]');
+          if (!square) return;
+          observer.disconnect();
+          window.clickedDuringStartup = Boolean(document.querySelector("main > script:not([type])"));
+          document.querySelector('.wf-lib-shape-pill[aria-label="Circle"]').click();
+          square.click();
+        });
+        observer.observe(document, { childList: true, subtree: true });
+      `,
+    }, freshSession.sessionId);
+    await browser.cdp.send("Page.navigate", { url: `${baseUrl}/library?shape=squircle` }, freshSession.sessionId);
+    await freshSession.waitFor(
+      `window.clickedDuringStartup && document.querySelector('.wf-lib-name-slot svg')?.dataset.wfShape === "square"`,
+      "the last early click to override the URL shape"
+    );
     assert.deepEqual(freshSession.errors, [], `Unexpected fresh-session errors: ${freshSession.errors.join("; ")}`);
   } finally {
     await freshSession.dispose();
@@ -781,6 +801,10 @@ try {
 
   const featureSession = await openSessionPage(browser.cdp, `${baseUrl}/library?pack=bloom`);
   try {
+    await featureSession.waitFor(
+      `!location.search && !document.querySelector("main > script:not([type])")`,
+      "the Bloom preset to hydrate before checking animation handlers"
+    );
     await browser.cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
     }, featureSession.sessionId);

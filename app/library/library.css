@@ -1,3 +1,6 @@
+@import "@winkfold/avatars/styles.css";
+@import "../docs/docs.css";
+
 .wf-lib-try-section { scroll-margin-top: 72px; }
 .wf-lib-input-row { position: relative; display: flex; align-items: center; min-width: 0; }
 .wf-lib-page { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }

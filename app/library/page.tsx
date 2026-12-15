@@ -9,8 +9,6 @@ import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
-import "@winkfold/avatars/styles.css";
-import "../docs/docs.css";
 import "./library.css";
 
 const LIBRARY_TITLE = `SVG Avatar Library — ${catalog.length} Free Avatars`;

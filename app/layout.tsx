@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
 import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
@@ -112,7 +111,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteNav initialStars={githubStars} />
           {children}
         </ThemeProvider>
-        <Analytics />
         <TracwellAnalytics />
       </body>
     </html>
