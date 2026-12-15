@@ -386,6 +386,8 @@ Before `dev` and `build`, `scripts/prepare-art.mjs` compiles the SVG sources, bu
 
 ### Cloudflare hosting
 
+Every push to `main`, including a merged pull request, triggers [Deploy to Cloudflare](.github/workflows/cloudflare.yml). The workflow builds and checks the Worker, then deploys it if the commit is still at the tip of `main`. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub Actions repository secrets. To retry after updating credentials, run the workflow manually on `main`.
+
 Use Node 22.24 and `npm ci`. Authenticate with `npx cf auth login`, then run `npm run deploy:vinext`. The Worker serves the app and assets, uses Workers KV for revalidation, and renders PNGs with resvg WebAssembly. The local Next.js build keeps the native renderer.
 
 Configure the `DODO_*` and `SPONSOR_*` entries from `.env.example` as Worker secrets on `winkfold`. Keep `SPONSOR_SITE_URL` set to the canonical HTTPS origin. Set any override for `NEXT_PUBLIC_TRACWELL_PROJECT_KEY` before building. Keep private values out of source control.
