@@ -99,83 +99,57 @@ html.dark .wf-nav {
 }
 .wf-nav-mark { pointer-events: none; transform-origin: 20px 21px; transition: transform 200ms var(--ease-spring-soft); }
 .wf-nav-mark-wink { transform-box: fill-box; transform-origin: center; transition: transform 160ms var(--ease-out); }
-.wf-nav-blep, .wf-nav-snooze, .wf-nav-open-eye, .wf-nav-blush, .wf-nav-wink-rays {
-  opacity: 0; pointer-events: none;
-}
+.wf-nav-open-eye, .wf-nav-blush, .wf-nav-heart, .wf-nav-spark { opacity: 0; pointer-events: none; }
 
-/* Stack the faces, make room for the letters, then land on the original logo. */
-@media (min-width: 316px) and (prefers-reduced-motion: no-preference) {
-  .wf-nav-stack {
-    --intro: 3400ms;
-    pointer-events: none; transform-origin: center;
-    animation: wf-logo-slide var(--intro) ease-in-out;
+/* A single hop makes room for the wordmark. The wink sends up a heart. */
+@media (prefers-reduced-motion: no-preference) {
+  .wf-nav-brand { --logo-intro: 2s; }
+  .wf-nav-mark {
+    animation: wf-logo-hop var(--logo-intro) ease-in-out, wf-logo-travel var(--logo-intro) ease-in-out;
   }
-  .wf-nav-blep, .wf-nav-snooze {
-    transform-origin: 20px 20px;
-    animation: wf-logo-blep var(--intro) ease-in-out;
+  .wf-nav-face { animation: wf-logo-glance var(--logo-intro) ease-in-out; }
+  .wf-nav-open-eye { animation: wf-logo-eye var(--logo-intro) steps(1); }
+  .wf-nav-mark-wink { animation: wf-logo-wink var(--logo-intro) steps(1); }
+  .wf-nav-blush { animation: wf-logo-blush var(--logo-intro); }
+  .wf-nav-heart, .wf-nav-spark {
+    transform-box: fill-box; transform-origin: center;
+    animation: wf-logo-heart 590ms 1360ms ease-out;
   }
-  .wf-nav-snooze { animation-name: wf-logo-snooze; }
-  .wf-nav-mark { animation: wf-logo-land var(--intro) ease-in-out; }
-  .wf-nav-gold { animation: wf-logo-outline var(--intro); }
-  .wf-nav-open-eye { animation: wf-logo-eye var(--intro) steps(1); }
-  .wf-nav-mark-wink { animation: wf-logo-wink var(--intro) steps(1); }
-  .wf-nav-blush { animation: wf-logo-blush var(--intro); }
-  .wf-nav-wink-rays { transform-origin: 30px 11px; animation: wf-logo-rays var(--intro); }
-  .wf-nav-wordmark > span {
-    display: inline-block;
-    animation: wf-logo-letter 600ms ease-in-out calc(1850ms + var(--i) * 92ms) backwards;
-  }
-  .wf-nav-wordmark > span:nth-child(even) { --turn: -120deg; --lift: -.46em; }
+  .wf-nav-spark { animation-duration: 400ms; animation-delay: 1490ms; }
+  .wf-nav-wordmark { animation: wf-logo-reveal 500ms 850ms ease-out backwards; }
 }
-@keyframes wf-logo-slide {
-  0%, 49% { transform: translateX(150%); }
-  53% { transform: translateX(159%) rotate(5deg); }
-  64% { transform: translateX(-6%) rotate(-5deg); }
-  69%, 100% { transform: none; }
+@keyframes wf-logo-travel {
+  0%, 28% { translate: var(--hop-start, 150%) 0; }
+  51%, 100% { translate: 0 0; }
 }
-@keyframes wf-logo-blep {
-  0% { opacity: 1; transform: translateY(-62px) rotate(-18deg) scale(.8); animation-timing-function: ease-in; }
-  19%, 32%, 45% { transform: translateY(26px) rotate(4deg) scale(.9, .56); }
-  23% { transform: translateY(18px) rotate(-5deg) scale(.76, .8); }
-  27%, 37%, 49%, 76% { opacity: 1; transform: translateY(23px) rotate(3deg) scale(.8, .72); }
-  79% { opacity: 1; transform: translateY(26px) scale(.88, .58); animation-timing-function: ease-in; }
-  88%, 100% { opacity: 0; transform: translateY(65px) rotate(15deg) scale(.72); }
+@keyframes wf-logo-hop {
+  0% { transform: rotate(-14deg) scale(.55); }
+  12% { transform: rotate(10deg) scale(1.09); }
+  21% { transform: rotate(6deg); }
+  28% { transform: translateY(4px) rotate(14deg) scale(1.1, .78); animation-timing-function: ease-out; }
+  40% { transform: translateY(-15px) rotate(-13deg) scale(.96, 1.08); animation-timing-function: ease-in; }
+  51% { transform: translateY(3px) rotate(6deg) scale(1.12, .82); }
+  57% { transform: translateY(-2px) scale(.96, 1.06); }
+  63%, 100% { transform: none; }
+  72%, 81% { transform: rotate(-8deg) scale(1.05); }
 }
-@keyframes wf-logo-snooze {
-  0%, 16% { opacity: 1; transform: translateY(-62px) rotate(14deg) scale(.8); animation-timing-function: ease-in; }
-  32%, 45% { transform: translateY(6px) rotate(-4deg) scale(.9, .58); }
-  36% { transform: translateY(-4px) rotate(4deg) scale(.76, .8); }
-  40%, 49%, 78% { transform: rotate(-3deg) scale(.8, .72); }
-  82% { opacity: 1; transform: translateY(5px) scale(.86, .62); animation-timing-function: ease-in; }
-  92%, 100% { opacity: 0; transform: translateY(62px) rotate(-12deg) scale(.76); }
+@keyframes wf-logo-glance {
+  0%, 45% { translate: 0 0; }
+  15%, 30% { translate: 2px -1px; }
 }
-@keyframes wf-logo-land {
-  0%, 31% { transform: translateY(-62px) rotate(-12deg) scale(.8); animation-timing-function: ease-in; }
-  45% { transform: translateY(-14px) rotate(8deg) scale(.92, .62); }
-  49%, 78% { transform: translateY(-23px) rotate(7deg) scale(.8, .76); }
-  82% { transform: translateY(-19px) scale(.85, .8); animation-timing-function: ease-in; }
-  88% { transform: translateY(3px) scale(1.1, .84); }
-  93% { transform: translateY(-2px) rotate(-8deg) scale(.97, 1.1); }
-  100% { transform: none; }
+@keyframes wf-logo-reveal {
+  0% { opacity: 0; transform: translate(.8em, -.5px) scaleX(.86); }
+  60% { opacity: 1; transform: translate(-.05em, -.5px) scaleX(1.02); }
+  100% { transform: translateY(-.5px); }
 }
-@keyframes wf-logo-outline {
-  0%, 82% { stroke: #252324; }
-  89%, 100% { stroke: #ffcf42; }
-}
-@keyframes wf-logo-eye { 0% { opacity: 1; } 89%, 100% { opacity: 0; } }
-@keyframes wf-logo-wink { 0% { opacity: 0; } 89%, 100% { opacity: 1; } }
-@keyframes wf-logo-blush { 0%, 87%, 100% { opacity: 0; } 91%, 96% { opacity: 1; } }
-@keyframes wf-logo-rays {
-  0%, 89% { opacity: 0; transform: scale(.2); }
-  93% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.25); }
-}
-@keyframes wf-logo-letter {
-  0% { opacity: 0; transform: translate(.9em, -.1em) rotate(var(--turn, 120deg)) scale(.5); }
-  35% { opacity: 1; transform: translate(.56em, var(--lift, -.84em)) rotate(calc(var(--turn, 120deg) * .55)) scale(.76); animation-timing-function: ease-in; }
-  68% { transform: translateY(.12em) scale(1.1, .8); }
-  82% { transform: translateY(-.12em) scale(.95, 1.07); }
-  100% { transform: none; }
+@keyframes wf-logo-eye { 0% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes wf-logo-wink { 0% { opacity: 0; } 68%, 100% { opacity: 1; } }
+@keyframes wf-logo-blush { 0%, 65%, 100% { opacity: 0; } 72%, 87% { opacity: 1; } }
+@keyframes wf-logo-heart {
+  0% { opacity: 0; transform: translate(-7px, 10px) rotate(-20deg) scale(.1); }
+  30% { opacity: 1; transform: rotate(12deg) scale(1.14); }
+  65% { opacity: 1; transform: translate(1px, -3px) rotate(6deg); }
+  100% { opacity: 0; transform: translate(3px, -9px) rotate(15deg) scale(.5); }
 }
 .wf-nav-ice, .wf-nav-ice-glint { opacity: 0; }
 .wf-nav-ice-glint { transform-box: fill-box; transform-origin: center; }
@@ -560,7 +534,9 @@ html.dark .wf-nav {
     inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
     width: min(140px, calc(100% - 24px));
   }
-  .wf-nav-wordmark { display: none; }
+  .wf-nav-mark { --hop-start: 0%; }
+  /* Keep the reveal timeline running across resizes. */
+  .wf-nav-wordmark { position: absolute; visibility: hidden; }
   .wf-nav-github { height: 30px; padding: 0 8px 1px 7.5px; }
   .wf-nav-github-sep { display: none; }
   .wf-nav-github-star-group { margin-left: 5px; gap: 3.5px; }
