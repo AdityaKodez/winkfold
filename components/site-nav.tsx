@@ -333,6 +333,8 @@ function ThemeToggleButton() {
   );
 }
 
+const WINK_SHAPE = "M2 14C-.2 4.4 9.8 .9 13.1 9.1L14.1 13.1 15.3 8.3C17.1 1.4 24.5 1.9 25.5 8.8L26.1 12.8 27.9 7.5C30.1 1 39.8 3 38.1 12.6L34.8 28C32.8 37.5 23.3 38.3 19.7 30.5 15.5 38.7 6.8 37.3 5.2 28.7Z";
+
 function NavLogo() {
   const iceId = useId();
   const crack = useRef<HTMLAudioElement | null>(null);
@@ -366,24 +368,41 @@ function NavLogo() {
           <stop offset="1" stopColor="#559bfa" />
         </linearGradient>
       </defs>
-      <g className="wf-nav-mark">
-        <g transform="rotate(-6 20 20)" strokeWidth="3.1" strokeLinejoin="round" strokeLinecap="round">
-          <path className="wf-nav-gold" d="M2 14C-.2 4.4 9.8 .9 13.1 9.1L14.1 13.1 15.3 8.3C17.1 1.4 24.5 1.9 25.5 8.8L26.1 12.8 27.9 7.5C30.1 1 39.8 3 38.1 12.6L34.8 28C32.8 37.5 23.3 38.3 19.7 30.5 15.5 38.7 6.8 37.3 5.2 28.7Z" fill="#ffcf42" stroke="#ffcf42" />
-          <g className="wf-nav-ice">
-            <path d="M.5 10 5 4 11 4.5 14 11 17 4 22 2.5 26 6 27 11 30 4 36 3 40 9 35.5 30 29 37 23 36 19.7 31 15 36.5 9 36 4 30Z" fill={`url(#${iceId})`} stroke="#3895dc" strokeWidth="1.3" />
-            <path fill="#fff" d="M.5 10 5 4 11 4.5 5 8 4 15ZM14 11 17 4 22 2.5 19 8ZM27 11 30 4 36 3 32 8Z" />
-            <path fill="#54bcf7" d="M5 8 11 4.5 14 11ZM19 8 22 2.5 26 6 27 11ZM32 8 36 3 40 9 31 13Z" />
-            <path fill="#397ede" d="M.5 10 8 26 4 30ZM4 30 15 36.5 9 36ZM19.7 31 29 37 23 36ZM40 9 35.5 30 31 27Z" />
-            <path fill="#c2f6ff" d="M4 30 8 26 15 36.5ZM8 26 19.7 31 15 36.5ZM19.7 31 31 27 29 37ZM31 27 40 9 34 20Z" />
-            <path fill="#fff" d="M2 14 9 19 6.5 21 12 26 4 21 6.5 19ZM35.5 30 30 25 34 23 33 16 36 24 32.5 25ZM27 11 21 14 23 16 17 20 21 16 19 14Z" />
+      <g className="wf-nav-stack">
+        <g stroke="#252324" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <g className="wf-nav-blep">
+            <path d={WINK_SHAPE} fill="#ffac55" />
+            <path d="m10 15 5 3-5 3m20-6-5 3 5 3" />
+            <path d="M16 24v3a4 4 0 0 0 8 0v-3" fill="#ff8589" strokeWidth="2.4" />
+            <path d="M13 24q7-1 14 0" />
           </g>
-          <g transform="translate(13 18.6)">
-            <ellipse rx="2.08" ry="3.5" fill="#252324" />
-            <path className="wf-nav-mark-wink" d="M16.8 -2.9 11.2 .35 16.5 2.35" fill="none" stroke="#252324" />
-            <path d="M3.2 5.1C4.8 7.8 8.8 7.8 10.8 4.9" fill="none" stroke="#252324" />
+          <g className="wf-nav-snooze">
+            <path d={WINK_SHAPE} fill="#ffe48b" />
+            <path d="M9 18q3 2 6 0m10 0q3 2 6 0m-13 6q2 1 4 0" />
           </g>
         </g>
-        <path className="wf-nav-ice-glint" fill="#fff" stroke="#67caff" strokeWidth=".8" d="M32 -7Q33 1 40 2 33 3 32 11 31 3 24 2 31 1 32 -7Z" />
+        <g className="wf-nav-mark">
+          <g transform="rotate(-6 20 20)" strokeWidth="3.1" strokeLinejoin="round" strokeLinecap="round">
+            <path className="wf-nav-gold" d={WINK_SHAPE} fill="#ffcf42" stroke="#ffcf42" />
+            <g className="wf-nav-ice">
+              <path d="M.5 10 5 4 11 4.5 14 11 17 4 22 2.5 26 6 27 11 30 4 36 3 40 9 35.5 30 29 37 23 36 19.7 31 15 36.5 9 36 4 30Z" fill={`url(#${iceId})`} stroke="#3895dc" strokeWidth="1.3" />
+              <path fill="#fff" d="M.5 10 5 4 11 4.5 5 8 4 15ZM14 11 17 4 22 2.5 19 8ZM27 11 30 4 36 3 32 8Z" />
+              <path fill="#54bcf7" d="M5 8 11 4.5 14 11ZM19 8 22 2.5 26 6 27 11ZM32 8 36 3 40 9 31 13Z" />
+              <path fill="#397ede" d="M.5 10 8 26 4 30ZM4 30 15 36.5 9 36ZM19.7 31 29 37 23 36ZM40 9 35.5 30 31 27Z" />
+              <path fill="#c2f6ff" d="M4 30 8 26 15 36.5ZM8 26 19.7 31 15 36.5ZM19.7 31 31 27 29 37ZM31 27 40 9 34 20Z" />
+              <path fill="#fff" d="M2 14 9 19 6.5 21 12 26 4 21 6.5 19ZM35.5 30 30 25 34 23 33 16 36 24 32.5 25ZM27 11 21 14 23 16 17 20 21 16 19 14Z" />
+            </g>
+            <g transform="translate(13 18.6)">
+              <ellipse rx="2.08" ry="3.5" fill="#252324" />
+              <ellipse className="wf-nav-open-eye" cx="14" rx="2.08" ry="3.5" fill="#252324" />
+              <path className="wf-nav-blush" d="M-5 4h2m20 0h2" stroke="#ff886d" />
+              <path className="wf-nav-mark-wink" d="M16.8 -2.9 11.2 .35 16.5 2.35" fill="none" stroke="#252324" />
+              <path d="M3.2 5.1C4.8 7.8 8.8 7.8 10.8 4.9" fill="none" stroke="#252324" />
+            </g>
+          </g>
+          <path className="wf-nav-wink-rays" d="m33 0 1-5m4 8 5-5m-2 10 5-1" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          <path className="wf-nav-ice-glint" fill="#fff" stroke="#67caff" strokeWidth=".8" d="M32 -7Q33 1 40 2 33 3 32 11 31 3 24 2 31 1 32 -7Z" />
+        </g>
       </g>
     </svg>
   );
@@ -458,7 +477,11 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         <div className="wf-nav-brand-area">
           <IntentLink href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
             <NavLogo />
-            <span className="wf-nav-wordmark" aria-hidden="true">winkfold</span>
+            <span className="wf-nav-wordmark" aria-hidden="true">
+              {Array.from("winkfold", (letter, i) => (
+                <span key={letter} style={{ "--i": i } as CSSProperties}>{letter}</span>
+              ))}
+            </span>
           </IntentLink>
         </div>
 
