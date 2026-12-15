@@ -10,19 +10,25 @@ import "../../../docs/docs.css";
 import "../../sponsor.css";
 import "./checkout.css";
 
-export const metadata: Metadata = {
-  title: "Sponsor Checkout",
-  description: "Complete your Winkfold Title Sponsor or Avatar Pack sponsorship booking.",
-  robots: { index: false, follow: false },
-};
+type CheckoutProps = PageProps<"/sponsor/checkout/[placement]">;
 
-export default async function SponsorCheckoutPage({
-  params,
-}: PageProps<"/sponsor/checkout/[placement]">) {
-  const { placement: id } = await params;
-  const placement = findSponsorPlacement(id);
+async function getPlacement({ params }: CheckoutProps) {
+  const placement = findSponsorPlacement((await params).placement);
   if (!placement) notFound();
+  return placement;
+}
 
+export async function generateMetadata(props: CheckoutProps): Promise<Metadata> {
+  await getPlacement(props);
+  return {
+    title: "Sponsor Checkout",
+    description: "Complete your Winkfold Title Sponsor or Avatar Pack sponsorship booking.",
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function SponsorCheckoutPage(props: CheckoutProps) {
+  const placement = await getPlacement(props);
   const availability = await getSponsorAvailability([placement.id], { fresh: true });
   const state = availability.states[placement.id];
 
