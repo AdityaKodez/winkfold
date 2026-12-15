@@ -99,6 +99,58 @@ html.dark .wf-nav {
 }
 .wf-nav-mark { pointer-events: none; transform-origin: 20px 21px; transition: transform 200ms var(--ease-spring-soft); }
 .wf-nav-mark-wink { transform-box: fill-box; transform-origin: center; transition: transform 160ms var(--ease-out); }
+.wf-nav-open-eye, .wf-nav-blush, .wf-nav-heart, .wf-nav-spark { opacity: 0; pointer-events: none; }
+
+/* A single hop makes room for the wordmark. The wink sends up a heart. */
+@media (prefers-reduced-motion: no-preference) {
+  .wf-nav-brand { --logo-intro: 2s; }
+  .wf-nav-mark {
+    animation: wf-logo-hop var(--logo-intro) ease-in-out, wf-logo-travel var(--logo-intro) ease-in-out;
+  }
+  .wf-nav-face { animation: wf-logo-glance var(--logo-intro) ease-in-out; }
+  .wf-nav-open-eye { animation: wf-logo-eye var(--logo-intro) steps(1); }
+  .wf-nav-mark-wink { animation: wf-logo-wink var(--logo-intro) steps(1); }
+  .wf-nav-blush { animation: wf-logo-blush var(--logo-intro); }
+  .wf-nav-heart, .wf-nav-spark {
+    transform-box: fill-box; transform-origin: center;
+    animation: wf-logo-heart 590ms 1360ms ease-out;
+  }
+  .wf-nav-spark { animation-duration: 400ms; animation-delay: 1490ms; }
+  .wf-nav-wordmark { animation: wf-logo-reveal 500ms 850ms ease-out backwards; }
+}
+@keyframes wf-logo-travel {
+  0%, 28% { translate: var(--hop-start, 150%) 0; }
+  51%, 100% { translate: 0 0; }
+}
+@keyframes wf-logo-hop {
+  0% { transform: rotate(-14deg) scale(.55); }
+  12% { transform: rotate(10deg) scale(1.09); }
+  21% { transform: rotate(6deg); }
+  28% { transform: translateY(4px) rotate(14deg) scale(1.1, .78); animation-timing-function: ease-out; }
+  40% { transform: translateY(-15px) rotate(-13deg) scale(.96, 1.08); animation-timing-function: ease-in; }
+  51% { transform: translateY(3px) rotate(6deg) scale(1.12, .82); }
+  57% { transform: translateY(-2px) scale(.96, 1.06); }
+  63%, 100% { transform: none; }
+  72%, 81% { transform: rotate(-8deg) scale(1.05); }
+}
+@keyframes wf-logo-glance {
+  0%, 45% { translate: 0 0; }
+  15%, 30% { translate: 2px -1px; }
+}
+@keyframes wf-logo-reveal {
+  0% { opacity: 0; transform: translate(.8em, -.5px) scaleX(.86); }
+  60% { opacity: 1; transform: translate(-.05em, -.5px) scaleX(1.02); }
+  100% { transform: translateY(-.5px); }
+}
+@keyframes wf-logo-eye { 0% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes wf-logo-wink { 0% { opacity: 0; } 68%, 100% { opacity: 1; } }
+@keyframes wf-logo-blush { 0%, 65%, 100% { opacity: 0; } 72%, 87% { opacity: 1; } }
+@keyframes wf-logo-heart {
+  0% { opacity: 0; transform: translate(-7px, 10px) rotate(-20deg) scale(.1); }
+  30% { opacity: 1; transform: rotate(12deg) scale(1.14); }
+  65% { opacity: 1; transform: translate(1px, -3px) rotate(6deg); }
+  100% { opacity: 0; transform: translate(3px, -9px) rotate(15deg) scale(.5); }
+}
 .wf-nav-ice, .wf-nav-ice-glint { opacity: 0; }
 .wf-nav-ice-glint { transform-box: fill-box; transform-origin: center; }
 @media (hover: hover) and (pointer: fine) {
@@ -482,7 +534,9 @@ html.dark .wf-nav {
     inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
     width: min(140px, calc(100% - 24px));
   }
-  .wf-nav-wordmark { display: none; }
+  .wf-nav-mark { --hop-start: 0%; }
+  /* Keep the reveal timeline running across resizes. */
+  .wf-nav-wordmark { position: absolute; visibility: hidden; }
   .wf-nav-github { height: 30px; padding: 0 8px 1px 7.5px; }
   .wf-nav-github-sep { display: none; }
   .wf-nav-github-star-group { margin-left: 5px; gap: 3.5px; }

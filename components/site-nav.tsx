@@ -377,14 +377,18 @@ function NavLogo() {
             <path fill="#c2f6ff" d="M4 30 8 26 15 36.5ZM8 26 19.7 31 15 36.5ZM19.7 31 31 27 29 37ZM31 27 40 9 34 20Z" />
             <path fill="#fff" d="M2 14 9 19 6.5 21 12 26 4 21 6.5 19ZM35.5 30 30 25 34 23 33 16 36 24 32.5 25ZM27 11 21 14 23 16 17 20 21 16 19 14Z" />
           </g>
-          <g transform="translate(13 18.6)">
+          <g className="wf-nav-face" transform="translate(13 18.6)">
             <ellipse rx="2.08" ry="3.5" fill="#252324" />
+            <ellipse className="wf-nav-open-eye" cx="14" rx="2.08" ry="3.5" fill="#252324" />
+            <path className="wf-nav-blush" d="M-5 4h2m20 0h2" stroke="#ff836c" />
             <path className="wf-nav-mark-wink" d="M16.8 -2.9 11.2 .35 16.5 2.35" fill="none" stroke="#252324" />
             <path d="M3.2 5.1C4.8 7.8 8.8 7.8 10.8 4.9" fill="none" stroke="#252324" />
           </g>
         </g>
         <path className="wf-nav-ice-glint" fill="#fff" stroke="#67caff" strokeWidth=".8" d="M32 -7Q33 1 40 2 33 3 32 11 31 3 24 2 31 1 32 -7Z" />
       </g>
+      <path className="wf-nav-heart" fill="#ff637f" d="M44 6C41 4 35 0 36-5 37-10 42-10 44-6 47-10 52-9 52-5 53-1 48 4 44 6Z" />
+      <path className="wf-nav-spark" fill="#ffba24" d="M57 0Q58 5 62 6 58 7 57 12 56 7 52 6 56 5 57 0Z" />
     </svg>
   );
 }
