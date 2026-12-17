@@ -887,8 +887,8 @@ try {
     const presetNames = await featureSession.evalJson(
       `[...document.querySelectorAll(".wf-lib-palette-option")].map(button => button.textContent.trim())`
     );
-    assert.equal(presetNames.length, 10);
-    for (const preset of ["tonal", "balanced", "vibrant"]) {
+    assert.equal(presetNames.length, 16);
+    for (const preset of ["tonal", "balanced", "vibrant", "cobalt", "fig", "berry", "emerald", "cherry", "sage"]) {
       const index = presetNames.indexOf(preset);
       assert.ok(index >= 0, `Missing ${preset} preset`);
       await featureSession.evalJson(`document.querySelectorAll(".wf-lib-palette-option")[${index}].click()`);

@@ -60,7 +60,7 @@ html.dark .wf-lib-shape-dock-wrap {
 .wf-lib-palette-trigger[aria-expanded="true"] .wf-lib-palette-chevron { transform: rotate(180deg); }
 .wf-lib-palette-popover {
   position: absolute; inset-inline: 0; bottom: calc(100% + 10px);
-  grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
   transform-origin: 88% bottom; animation: wf-popover-in 180ms var(--ease-out) both;
 }
 .wf-lib-palette-popover[data-closing="true"] { animation: wf-popover-out 130ms var(--ease-out) forwards; }

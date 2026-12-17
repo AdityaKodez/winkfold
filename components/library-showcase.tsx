@@ -48,7 +48,10 @@ const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; reado
   { id: "square", label: "square", title: "Square", tooltip: "Square" },
 ];
 
-const VISIBLE_PALETTES = ["sunny", "vivid", "pastel", "editorial", "ocean", "tonal", "balanced", "vibrant", "mono"] as const;
+const VISIBLE_PALETTES = [
+  "sunny", "vivid", "pastel", "editorial", "ocean", "tonal", "balanced", "vibrant",
+  "cobalt", "fig", "berry", "emerald", "cherry", "sage", "mono",
+] as const;
 const PALETTE_OPTIONS: readonly { readonly id: PaletteSelection; readonly label: string; readonly swatches: readonly string[] }[] = [
   { id: "default", label: "default", swatches: ["#F2B562", "#108DFB", "#EE774D", "#f7c5ad"] },
   ...VISIBLE_PALETTES.map((name) => ({ id: name, label: name, swatches: LIBRARY_PALETTES[name] })),
