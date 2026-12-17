@@ -3,9 +3,10 @@
 import Link from "next/link";
 import IntentLink from "@/components/intent-link";
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useTheme } from "next-themes";
 import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
+import { dispatchIceShatter, IceAudioController, spawnFallbackIceShards } from "@/lib/ice-shatter";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
 import "./site-nav.css";
 
@@ -337,31 +338,256 @@ function ThemeToggleButton() {
   );
 }
 
-function NavLogo() {
-  const iceId = useId();
-  const crack = useRef<HTMLAudioElement | null>(null);
+const ICE_CHIP_FLECKS: readonly {
+  readonly points: string;
+  readonly fill: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rot: number;
+  readonly stage: 1 | 2;
+}[] = [
+  { points: "9,10 13,7 12,13", fill: "#e6fbff", x: -14, y: -11, rot: -150, stage: 1 },
+  { points: "30,9 35,11 31,15", fill: "#ffffff", x: 16, y: -9, rot: 165, stage: 1 },
+  { points: "27,28 32,26 30,32", fill: "#a9ecff", x: 14, y: 12, rot: 125, stage: 1 },
+  { points: "6,23 11,21 9,27", fill: "#ffffff", x: -19, y: 7, rot: -190, stage: 2 },
+  { points: "19,4 24,2 22,8", fill: "#c2f6ff", x: 5, y: -18, rot: 145, stage: 2 },
+];
 
-  function playCrack() {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const sound = crack.current ??= new Audio("/sounds/ice-crack.mp3");
-    if (!sound.paused) return;
-    sound.volume = 0.35;
-    void sound.play().catch((error) => {
-      // A hover alone may not grant audio playback. Retry on the next entry.
-      if (error.name === "NotAllowedError" || error.name === "AbortError") return;
-      crack.current = null;
-      console.warn("Could not play the ice crack", error);
-    });
-  }
+function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: boolean }) {
+  const iceId = useId();
+  const logoRef = useRef<SVGSVGElement>(null);
+  const joltRef = useRef<SVGGElement>(null);
+  const openEyeRef = useRef<SVGEllipseElement>(null);
+  const winkRef = useRef<SVGPathElement>(null);
+  const blushRef = useRef<SVGPathElement>(null);
+  const heartRef = useRef<SVGPathElement>(null);
+  const sparkRef = useRef<SVGPathElement>(null);
+  const audioRef = useRef<IceAudioController | null>(null);
+  const animsRef = useRef<Animation[]>([]);
+  const chipTimerRef = useRef<number | undefined>(undefined);
+  const chipNonceRef = useRef(0);
+  const fallbackCleanupRef = useRef<(() => void) | null>(null);
+
+  const [crackStage, setCrackStage] = useState<0 | 1 | 2>(0);
+  const [thawed, setThawed] = useState(false);
+  const [chipBurst, setChipBurst] = useState<{ id: number; stage: 1 | 2 } | null>(null);
+
+  const getAudio = () => (audioRef.current ??= new IceAudioController());
+
+  const cancelActiveAnims = () => {
+    for (const anim of animsRef.current) anim.cancel();
+    animsRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(chipTimerRef.current);
+      fallbackCleanupRef.current?.();
+      fallbackCleanupRef.current = null;
+      cancelActiveAnims();
+      audioRef.current?.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const trackAnim = (anim: Animation | undefined) => {
+    if (!anim) return;
+    animsRef.current.push(anim);
+    const remove = () => {
+      const idx = animsRef.current.indexOf(anim);
+      if (idx !== -1) animsRef.current.splice(idx, 1);
+    };
+    anim.onfinish = remove;
+    anim.oncancel = remove;
+  };
+
+  const triggerJolt = (stage: 1 | 2) => {
+    if (reducedMotion || !joltRef.current) return;
+    cancelActiveAnims();
+    const keyframes: Keyframe[] = stage === 1
+      ? [
+          { transform: "none" },
+          { transform: "translate(-2.4px, 0.9px) rotate(-8deg) scale(0.95, 1.05)", offset: 0.22 },
+          { transform: "translate(2.1px, -0.7px) rotate(6.5deg) scale(1.04, 0.96)", offset: 0.52 },
+          { transform: "translate(-0.9px, 0.3px) rotate(-2.5deg) scale(0.99, 1.01)", offset: 0.78 },
+          { transform: "none" },
+        ]
+      : [
+          { transform: "none" },
+          { transform: "translate(-3.6px, 1.3px) rotate(-13deg) scale(0.91, 1.08)", offset: 0.16 },
+          { transform: "translate(3.4px, -1.1px) rotate(11.5deg) scale(1.07, 0.93)", offset: 0.38 },
+          { transform: "translate(-2.4px, 0.7px) rotate(-7.5deg) scale(0.96, 1.04)", offset: 0.62 },
+          { transform: "translate(1.2px, -0.4px) rotate(3.8deg) scale(1.02, 0.98)", offset: 0.82 },
+          { transform: "none" },
+        ];
+    trackAnim(joltRef.current.animate(keyframes, {
+      duration: stage === 1 ? 260 : 320,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    }));
+  };
+
+  const triggerChips = (stage: 1 | 2) => {
+    if (reducedMotion) return;
+    window.clearTimeout(chipTimerRef.current);
+    const id = ++chipNonceRef.current;
+    setChipBurst({ id, stage });
+    chipTimerRef.current = window.setTimeout(() => {
+      setChipBurst((curr) => (curr?.id === id ? null : curr));
+    }, 480);
+  };
+
+  const playJoyCelebration = (isInitialThaw: boolean) => {
+    cancelActiveAnims();
+    if (reducedMotion) {
+      if (blushRef.current) {
+        trackAnim(blushRef.current.animate(
+          [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }],
+          { duration: 650, easing: "ease-out" }
+        ));
+      }
+      return;
+    }
+
+    if (joltRef.current) {
+      const hopFrames: Keyframe[] = isInitialThaw
+        ? [
+            { transform: "none" },
+            { transform: "translateY(2.8px) rotate(6deg) scale(1.13, 0.84)", offset: 0.14 },
+            { transform: "translateY(-8.5px) rotate(-11deg) scale(0.95, 1.1)", offset: 0.42 },
+            { transform: "translateY(1.8px) rotate(5deg) scale(1.08, 0.9)", offset: 0.66 },
+            { transform: "translateY(-1.8px) rotate(-4deg) scale(0.98, 1.04)", offset: 0.83 },
+            { transform: "none" },
+          ]
+        : [
+            { transform: "none" },
+            { transform: "translateY(2px) rotate(5deg) scale(1.09, 0.89)", offset: 0.18 },
+            { transform: "translateY(-5.5px) rotate(-9deg) scale(0.97, 1.07)", offset: 0.48 },
+            { transform: "translateY(1px) rotate(3deg) scale(1.04, 0.95)", offset: 0.75 },
+            { transform: "none" },
+          ];
+      trackAnim(joltRef.current.animate(hopFrames, {
+        duration: isInitialThaw ? 640 : 480,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      }));
+    }
+
+    // Blink open briefly, then pop into a cheerful wink.
+    if (openEyeRef.current && winkRef.current) {
+      const blinkMs = isInitialThaw ? 240 : 170;
+      trackAnim(openEyeRef.current.animate(
+        [{ opacity: 1 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }],
+        { duration: blinkMs, easing: "steps(1, end)" }
+      ));
+      trackAnim(winkRef.current.animate(
+        [
+          { opacity: 0, transform: "scale(0.82)" },
+          { opacity: 0, transform: "scale(0.82)", offset: 0.72 },
+          { opacity: 1, transform: "scale(1.14, 0.86)", offset: 0.86 },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: blinkMs + 160, easing: "ease-out" }
+      ));
+    }
+
+    if (blushRef.current) {
+      trackAnim(blushRef.current.animate(
+        [{ opacity: 0 }, { opacity: 1, offset: 0.24 }, { opacity: 1, offset: 0.78 }, { opacity: 0 }],
+        { duration: isInitialThaw ? 860 : 660, easing: "ease-out" }
+      ));
+    }
+
+    if (heartRef.current) {
+      trackAnim(heartRef.current.animate(
+        [
+          { opacity: 0, transform: "translate(-7px, 10px) rotate(-20deg) scale(0.1)" },
+          { opacity: 1, transform: "translate(0px, 0px) rotate(12deg) scale(1.18)", offset: 0.32 },
+          { opacity: 1, transform: "translate(1.5px, -3.5px) rotate(6deg) scale(1)", offset: 0.66 },
+          { opacity: 0, transform: "translate(4px, -10px) rotate(16deg) scale(0.5)" },
+        ],
+        { duration: 600, delay: isInitialThaw ? 140 : 60, easing: "ease-out" }
+      ));
+    }
+
+    if (sparkRef.current) {
+      trackAnim(sparkRef.current.animate(
+        [
+          { opacity: 0, transform: "translate(-7px, 10px) rotate(-20deg) scale(0.1)" },
+          { opacity: 1, transform: "translate(0px, 0px) rotate(14deg) scale(1.15)", offset: 0.34 },
+          { opacity: 1, transform: "translate(1.5px, -3px) rotate(6deg) scale(0.95)", offset: 0.68 },
+          { opacity: 0, transform: "translate(3.5px, -9px) rotate(18deg) scale(0.45)" },
+        ],
+        { duration: 430, delay: isInitialThaw ? 230 : 130, easing: "ease-out" }
+      ));
+    }
+  };
+
+  const handleLogoClick = (event: ReactMouseEvent<SVGSVGElement>) => {
+    if (!thawed) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const audio = getAudio();
+      if (crackStage === 0) {
+        setCrackStage(1);
+        audio.playCrack(1);
+        triggerJolt(1);
+        triggerChips(1);
+        return;
+      }
+      if (crackStage === 1) {
+        setCrackStage(2);
+        audio.playCrack(2);
+        triggerJolt(2);
+        triggerChips(2);
+        return;
+      }
+
+      // Click 3: Shatter ice shell & free the golden mascot!
+      window.clearTimeout(chipTimerRef.current);
+      setChipBurst(null);
+      setCrackStage(0);
+      setThawed(true);
+      audio.playShatter();
+
+      if (!reducedMotion && logoRef.current) {
+        const rect = logoRef.current.getBoundingClientRect();
+        const detail = {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          size: Math.max(rect.width, rect.height) || 27,
+        };
+        const handledByPhysics = dispatchIceShatter(detail);
+        if (!handledByPhysics) {
+          fallbackCleanupRef.current?.();
+          fallbackCleanupRef.current = spawnFallbackIceShards(detail);
+        }
+      }
+
+      playJoyCelebration(true);
+      return;
+    }
+
+    // Already thawed: on homepage replay the happy celebration; elsewhere navigate home normally.
+    if (isHome) {
+      event.preventDefault();
+      playJoyCelebration(false);
+    }
+  };
+
+  const iceStageAttr = thawed ? "thawed" : crackStage > 0 ? String(crackStage) : undefined;
 
   return (
     <svg
+      ref={logoRef}
       xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1.4 42 42" aria-hidden="true" className="wf-nav-logo"
-      onPointerEnter={(event) => { if (event.pointerType !== "touch") playCrack(); }}
-      onPointerLeave={() => {
-        // Cancel a slow first load without cutting off a crack already playing.
-        if (crack.current?.currentTime === 0) crack.current.pause();
+      data-ice-stage={iceStageAttr}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch" && !thawed && crackStage === 0) getAudio().playHoverFreeze();
       }}
+      onPointerLeave={() => {
+        getAudio().cancelUnstartedHoverFreeze();
+      }}
+      onClick={handleLogoClick}
     >
       <defs>
         <linearGradient id={iceId} x1="0.35" y1="0" x2="0.65" y2="1">
@@ -370,29 +596,66 @@ function NavLogo() {
           <stop offset="1" stopColor="#559bfa" />
         </linearGradient>
       </defs>
-      <g className="wf-nav-mark">
-        <g transform="rotate(-6 20 20)" strokeWidth="3.1" strokeLinejoin="round" strokeLinecap="round">
-          <path className="wf-nav-gold" d="M2 14C-.2 4.4 9.8 .9 13.1 9.1L14.1 13.1 15.3 8.3C17.1 1.4 24.5 1.9 25.5 8.8L26.1 12.8 27.9 7.5C30.1 1 39.8 3 38.1 12.6L34.8 28C32.8 37.5 23.3 38.3 19.7 30.5 15.5 38.7 6.8 37.3 5.2 28.7Z" fill="#ffcf42" stroke="#ffcf42" />
-          <g className="wf-nav-ice">
-            <path d="M.5 10 5 4 11 4.5 14 11 17 4 22 2.5 26 6 27 11 30 4 36 3 40 9 35.5 30 29 37 23 36 19.7 31 15 36.5 9 36 4 30Z" fill={`url(#${iceId})`} stroke="#3895dc" strokeWidth="1.3" />
-            <path fill="#fff" d="M.5 10 5 4 11 4.5 5 8 4 15ZM14 11 17 4 22 2.5 19 8ZM27 11 30 4 36 3 32 8Z" />
-            <path fill="#54bcf7" d="M5 8 11 4.5 14 11ZM19 8 22 2.5 26 6 27 11ZM32 8 36 3 40 9 31 13Z" />
-            <path fill="#397ede" d="M.5 10 8 26 4 30ZM4 30 15 36.5 9 36ZM19.7 31 29 37 23 36ZM40 9 35.5 30 31 27Z" />
-            <path fill="#c2f6ff" d="M4 30 8 26 15 36.5ZM8 26 19.7 31 15 36.5ZM19.7 31 31 27 29 37ZM31 27 40 9 34 20Z" />
-            <path fill="#fff" d="M2 14 9 19 6.5 21 12 26 4 21 6.5 19ZM35.5 30 30 25 34 23 33 16 36 24 32.5 25ZM27 11 21 14 23 16 17 20 21 16 19 14Z" />
+      <g ref={joltRef} className="wf-nav-jolt">
+        <g className="wf-nav-mark">
+          <g transform="rotate(-6 20 20)" strokeWidth="3.1" strokeLinejoin="round" strokeLinecap="round">
+            <path className="wf-nav-gold" d="M2 14C-.2 4.4 9.8 .9 13.1 9.1L14.1 13.1 15.3 8.3C17.1 1.4 24.5 1.9 25.5 8.8L26.1 12.8 27.9 7.5C30.1 1 39.8 3 38.1 12.6L34.8 28C32.8 37.5 23.3 38.3 19.7 30.5 15.5 38.7 6.8 37.3 5.2 28.7Z" fill="#ffcf42" stroke="#ffcf42" />
+            <g className="wf-nav-ice">
+              <path d="M.5 10 5 4 11 4.5 14 11 17 4 22 2.5 26 6 27 11 30 4 36 3 40 9 35.5 30 29 37 23 36 19.7 31 15 36.5 9 36 4 30Z" fill={`url(#${iceId})`} stroke="#3895dc" strokeWidth="1.3" />
+              <path fill="#fff" d="M.5 10 5 4 11 4.5 5 8 4 15ZM14 11 17 4 22 2.5 19 8ZM27 11 30 4 36 3 32 8Z" />
+              <path fill="#54bcf7" d="M5 8 11 4.5 14 11ZM19 8 22 2.5 26 6 27 11ZM32 8 36 3 40 9 31 13Z" />
+              <path fill="#397ede" d="M.5 10 8 26 4 30ZM4 30 15 36.5 9 36ZM19.7 31 29 37 23 36ZM40 9 35.5 30 31 27Z" />
+              <path fill="#c2f6ff" d="M4 30 8 26 15 36.5ZM8 26 19.7 31 15 36.5ZM19.7 31 31 27 29 37ZM31 27 40 9 34 20Z" />
+              <path fill="#fff" d="M2 14 9 19 6.5 21 12 26 4 21 6.5 19ZM35.5 30 30 25 34 23 33 16 36 24 32.5 25ZM27 11 21 14 23 16 17 20 21 16 19 14Z" />
+            </g>
+            <g className="wf-nav-face" transform="translate(13 18.6)">
+              <ellipse className="wf-nav-left-eye" rx="2.08" ry="3.5" fill="#252324" />
+              <path className="wf-nav-left-squint" d="M-2.7 -2.6 2.5 .35 -2.5 2.45" fill="none" stroke="#252324" />
+              <ellipse ref={openEyeRef} className="wf-nav-open-eye" cx="14" rx="2.08" ry="3.5" fill="#252324" />
+              <path ref={blushRef} className="wf-nav-blush" d="M-5 4h2m20 0h2" stroke="#ff836c" />
+              <path ref={winkRef} className="wf-nav-mark-wink" d="M16.8 -2.9 11.2 .35 16.5 2.35" fill="none" stroke="#252324" />
+              <path className="wf-nav-mouth" d="M3.2 5.1C4.8 7.8 8.8 7.8 10.8 4.9" fill="none" stroke="#252324" />
+              <path className="wf-nav-brace-mouth" d="M4.2 6.6C5.7 4.7 8.3 4.7 9.8 6.6" fill="none" stroke="#252324" />
+            </g>
+            <g className="wf-nav-cracks" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <g className="wf-nav-cracks-1">
+                <path className="wf-nav-crack-shade" d="M8 5 12 11.5 7.5 17.5 10 23M33 5.5 29.5 12.5 34.5 18.5M20 4.5 19 12 22.5 15.5" pathLength={1} />
+                <path className="wf-nav-crack-line" d="M8 5 12 11.5 7.5 17.5 10 23M33 5.5 29.5 12.5 34.5 18.5M20 4.5 19 12 22.5 15.5" pathLength={1} />
+              </g>
+              <g className="wf-nav-cracks-2">
+                <path className="wf-nav-crack-shade" d="M19 12 12 11.5M22.5 15.5 29.5 12.5M19 12 20 20.5 16 28.5 11 35.5M20 20.5 25.5 28.5 29.5 36M7.5 17.5 2.5 20.5M10 23 4.5 29.5M34.5 18.5 38 22M29.5 12.5 37.5 11M25.5 28.5 34.5 29.5" pathLength={1} />
+                <path className="wf-nav-crack-line" d="M19 12 12 11.5M22.5 15.5 29.5 12.5M19 12 20 20.5 16 28.5 11 35.5M20 20.5 25.5 28.5 29.5 36M7.5 17.5 2.5 20.5M10 23 4.5 29.5M34.5 18.5 38 22M29.5 12.5 37.5 11M25.5 28.5 34.5 29.5" pathLength={1} />
+              </g>
+            </g>
           </g>
-          <g className="wf-nav-face" transform="translate(13 18.6)">
-            <ellipse rx="2.08" ry="3.5" fill="#252324" />
-            <ellipse className="wf-nav-open-eye" cx="14" rx="2.08" ry="3.5" fill="#252324" />
-            <path className="wf-nav-blush" d="M-5 4h2m20 0h2" stroke="#ff836c" />
-            <path className="wf-nav-mark-wink" d="M16.8 -2.9 11.2 .35 16.5 2.35" fill="none" stroke="#252324" />
-            <path d="M3.2 5.1C4.8 7.8 8.8 7.8 10.8 4.9" fill="none" stroke="#252324" />
-          </g>
+          <path className="wf-nav-ice-glint" fill="#fff" stroke="#67caff" strokeWidth=".8" d="M32 -7Q33 1 40 2 33 3 32 11 31 3 24 2 31 1 32 -7Z" />
         </g>
-        <path className="wf-nav-ice-glint" fill="#fff" stroke="#67caff" strokeWidth=".8" d="M32 -7Q33 1 40 2 33 3 32 11 31 3 24 2 31 1 32 -7Z" />
       </g>
-      <path className="wf-nav-heart" fill="#ff637f" d="M44 6C41 4 35 0 36-5 37-10 42-10 44-6 47-10 52-9 52-5 53-1 48 4 44 6Z" />
-      <path className="wf-nav-spark" fill="#ffba24" d="M57 0Q58 5 62 6 58 7 57 12 56 7 52 6 56 5 57 0Z" />
+      {chipBurst && (
+        <g key={chipBurst.id} className="wf-nav-ice-chips" data-stage={chipBurst.stage}>
+          {ICE_CHIP_FLECKS.filter((chip) => chip.stage <= chipBurst.stage).map((chip, idx) => {
+            const boost = chipBurst.stage === 2 ? 1.35 : 1;
+            return (
+              <polygon
+                key={idx}
+                className="wf-nav-ice-chip"
+                points={chip.points}
+                fill={chip.fill}
+                stroke="#3895dc"
+                strokeWidth="0.7"
+                strokeLinejoin="round"
+                style={{
+                  "--cx": `${(chip.x * boost).toFixed(1)}px`,
+                  "--cy": `${(chip.y * boost).toFixed(1)}px`,
+                  "--cr": `${Math.round(chip.rot * boost)}deg`,
+                } as CSSProperties}
+              />
+            );
+          })}
+        </g>
+      )}
+      <path ref={heartRef} className="wf-nav-heart" fill="#ff637f" d="M44 6C41 4 35 0 36-5 37-10 42-10 44-6 47-10 52-9 52-5 53-1 48 4 44 6Z" />
+      <path ref={sparkRef} className="wf-nav-spark" fill="#ffba24" d="M57 0Q58 5 62 6 58 7 57 12 56 7 52 6 56 5 57 0Z" />
     </svg>
   );
 }
@@ -467,7 +730,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
       <div className="wf-nav-inner">
         <div className="wf-nav-brand-area">
           <IntentLink href="/" className="wf-nav-brand" aria-label="Winkfold home" aria-current={isHome ? "page" : undefined} onClick={closeMenu}>
-            <NavLogo />
+            <NavLogo isHome={isHome} reducedMotion={reducedMotion} />
             <span className="wf-nav-wordmark" aria-hidden="true">winkfold</span>
           </IntentLink>
         </div>

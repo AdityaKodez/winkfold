@@ -16,6 +16,24 @@
 .field-piece[data-moving], .field-piece[data-grabbed] { will-change: transform; }
 .field-piece.is-spawned { left: 0; top: 0; z-index: 2; }
 .field-piece.is-fill { left: 0; top: 0; }
+.field-ice-shard {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; user-select: none;
+  backface-visibility: hidden; contain: layout style;
+}
+.field-ice-shard[data-moving] { will-change: transform; }
+.field-ice-shard svg {
+  filter: drop-shadow(0 2px 3px rgb(38 118 205 / 0.24)) drop-shadow(0 0.5px 1px rgb(255 255 255 / 0.35));
+}
+html.dark .field-ice-shard svg {
+  filter: drop-shadow(0 2px 5px rgb(8 24 48 / 0.55)) drop-shadow(0 0 4px rgb(146 230 255 / 0.28));
+}
+.field-ice-shard[data-exiting] svg {
+  animation: wf-ice-shard-exit 420ms var(--ease-out) forwards;
+}
+@keyframes wf-ice-shard-exit {
+  0% { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: scale(0.55); filter: blur(2.5px); }
+}
 .field-piece picture {
   display: block; width: 100%; height: 100%; pointer-events: none; transition: transform 150ms var(--ease-out);
 }
@@ -102,4 +120,5 @@
   .field-piece:hover picture, .field-piece[data-grabbed] picture { transform: none; }
   .field-piece.is-spawned:not(.is-inline-launch) picture { animation: none; }
   .field-piece.is-spawned[data-exiting] picture { animation: wf-spawn-exit-reduced 160ms var(--ease-out) forwards; }
+  .field-ice-shard[data-exiting] svg { animation: wf-spawn-exit-reduced 180ms var(--ease-out) forwards; }
 }

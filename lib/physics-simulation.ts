@@ -2,6 +2,7 @@
 
 import type MatterNS from "matter-js";
 import { desktopFillLimit, mobileFillLimit } from "./hero-lineup";
+import { createIceShardSvg, ICE_SHARD_SHAPES, ICE_SHATTER_EVENT, isIceShatterDetail, type IceShatterDetail } from "./ice-shatter";
 import { createSnowBank } from "./snow-bank";
 
 export type PhysicsPiece = { id: string; name: string; src: string; still: string };
@@ -34,6 +35,21 @@ type Prop = {
 type DragBrush = {
   id: number; lastX: number; lastY: number; lastTime: number; vx: number; vy: number;
   lastSpawnX: number; lastSpawnY: number; lastSpawnTime: number; hasSpawned: boolean;
+};
+
+type IceShard = {
+  element: HTMLDivElement;
+  body: MatterNS.Body;
+  offsetX: number;
+  offsetY: number;
+  radius: number;
+  lastX: number;
+  lastY: number;
+  lastAngle: number;
+  moving: boolean;
+  exiting: boolean;
+  fadeTimer?: number;
+  removeTimer?: number;
 };
 
 const STEP = 1000 / 60;
@@ -91,7 +107,7 @@ export function createPhysicsSimulation(
   Matter: typeof MatterNS,
   { stage, pieces, pool, launchRef, colliderRef, onEntranceComplete, impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime }: PhysicsSimulationOptions
 ): () => void {
-  const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector } = Matter;
+  const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector, Vertices } = Matter;
   const avatarPool = pool?.length ? pool : pieces;
   const baseIds = new Set(pieces.map((p) => p.id));
   const extraPool = avatarPool.filter((i) => !baseIds.has(i.id));
@@ -112,6 +128,7 @@ export function createPhysicsSimulation(
   });
 
   let props: Prop[] = [];
+  const shards: IceShard[] = [];
   const bodyToProp = new Map<number, Prop>();
   const elementToProp = new WeakMap<Element, Prop>();
   let heroColliders: MatterNS.Body[] = [];
@@ -169,6 +186,9 @@ export function createPhysicsSimulation(
   const hasMotion = () => {
     for (let i = 0; i < props.length; i++) {
       if (!props[i].body.isSleeping) return true;
+    }
+    for (let i = 0; i < shards.length; i++) {
+      if (!shards[i].body.isSleeping) return true;
     }
     return snowBanks.some(bank => bank.active);
   };
@@ -262,6 +282,16 @@ export function createPhysicsSimulation(
     element.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${ang}rad)`;
   };
 
+  const syncShardTransform = (shard: IceShard, force = false) => {
+    const { body, element } = shard;
+    const tx = Math.round((body.position.x - shard.offsetX) * 10) / 10;
+    const ty = Math.round((body.position.y - shard.offsetY) * 10) / 10;
+    const ang = Math.round(body.angle * 1000) / 1000;
+    if (!force && tx === shard.lastX && ty === shard.lastY && ang === shard.lastAngle) return;
+    shard.lastX = tx; shard.lastY = ty; shard.lastAngle = ang;
+    element.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${ang}rad)`;
+  };
+
   const draw = (force = false) => {
     let anyAwake = false;
     let entranceClear = entering;
@@ -288,6 +318,18 @@ export function createPhysicsSimulation(
         }
       } else if (!shouldMove && !force) continue;
       syncTransform(prop, force);
+    }
+    for (let i = 0; i < shards.length; i++) {
+      const shard = shards[i];
+      const sleeping = shard.body.isSleeping;
+      if (!sleeping) anyAwake = true;
+      const shouldMove = !sleeping;
+      if (shouldMove !== shard.moving) {
+        shard.moving = shouldMove;
+        if (shouldMove) shard.element.dataset.moving = "";
+        else shard.element.removeAttribute("data-moving");
+      } else if (!shouldMove && !force) continue;
+      syncShardTransform(shard, force);
     }
     if (entranceClear) {
       entering = false;
@@ -330,6 +372,10 @@ export function createPhysicsSimulation(
       for (const prop of props) {
         if (prop.body.isSleeping) continue;
         for (const bank of snowBanks) bank.press(prop.body, prop.radius, animateSnow && drag?.prop !== prop);
+      }
+      for (const shard of shards) {
+        if (shard.body.isSleeping) continue;
+        for (const bank of snowBanks) bank.press(shard.body, shard.radius, animateSnow);
       }
       Engine.update(engine, STEP);
       remainder = Math.max(0, remainder - STEP);
@@ -388,7 +434,39 @@ export function createPhysicsSimulation(
     prop.fadeTimer = window.setTimeout(() => beginExit(prop), delay ?? 3300 + Math.random() * 1100);
   };
 
+  const clearShardTimers = (s: IceShard) => {
+    window.clearTimeout(s.fadeTimer);
+    window.clearTimeout(s.removeTimer);
+    s.fadeTimer = s.removeTimer = undefined;
+  };
+
+  const removeShard = (shard: IceShard) => {
+    clearShardTimers(shard);
+    Composite.remove(engine.world, shard.body);
+    const idx = shards.indexOf(shard);
+    if (idx !== -1) shards.splice(idx, 1);
+    shard.element.remove();
+  };
+
+  const beginShardExit = (shard: IceShard) => {
+    if (shard.exiting) return;
+    window.clearTimeout(shard.fadeTimer);
+    shard.fadeTimer = undefined;
+    shard.exiting = true;
+    shard.element.dataset.exiting = "";
+    shard.removeTimer = window.setTimeout(() => removeShard(shard), 420);
+  };
+
+  const clearShards = () => {
+    for (let i = 0; i < shards.length; i++) {
+      clearShardTimers(shards[i]);
+      shards[i].element.remove();
+    }
+    shards.length = 0;
+  };
+
   const clearDynamicProps = () => {
+    clearShards();
     for (let i = 0; i < props.length; i++) {
       const p = props[i];
       p.impactAnimation?.cancel();
@@ -489,6 +567,88 @@ export function createPhysicsSimulation(
     scheduleExit(prop, fromInline ? 16000 : undefined);
     syncTransform(prop, true);
     wake();
+  };
+
+  const spawnIceShatter = (detail: IceShatterDetail): boolean => {
+    if (!arranged) { window.clearTimeout(entranceTimer); entranceTimer = undefined; arrange(true); }
+    stageRect = stage.getBoundingClientRect();
+    if (!width || !height || stageRect.width <= 0 || stageRect.height <= 0) return false;
+
+    const originX = clamp(detail.x - stageRect.left, sideGap + 14, width - sideGap - 14);
+    const originY = clamp(detail.y - stageRect.top, 14, Math.max(24, height - 40));
+    const baseSize = clamp(detail.size * 0.62, 13, 21);
+    const count = isMobile || isLowPower ? 8 : 10;
+    const frag = document.createDocumentFragment();
+    const newBodies: MatterNS.Body[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const shape = ICE_SHARD_SHAPES[i % ICE_SHARD_SHAPES.length];
+      const size = Math.round(baseSize * (0.66 + (i % 4) * 0.14 + Math.random() * 0.16));
+      const scale = size / 24;
+      const verts = shape.points.map(([px, py]) => ({ x: px * scale, y: py * scale }));
+      const centre = Vertices.centre(verts);
+
+      // Fan shards outward from the top-left logo across the hero colliders, avatars, and snowbanks.
+      const t = count > 1 ? i / (count - 1) : 0.5;
+      const spreadAngle = -0.82 + t * 2.45 + (Math.random() - 0.5) * 0.24;
+      const speed = (isMobile ? 4.8 : 6.2) + Math.random() * (isMobile ? 4.8 : 6.8);
+      const sx = clamp(originX + Math.cos(spreadAngle) * (detail.size * 0.24), sideGap + size * 0.5, width - sideGap - size * 0.5);
+      const sy = Math.max(size * 0.5, originY + Math.sin(spreadAngle) * (detail.size * 0.2));
+
+      const body = Bodies.fromVertices(sx, sy, [verts], {
+        restitution: 0.64,
+        friction: 0.22,
+        frictionAir: 0.007,
+        density: 0.0018,
+        sleepThreshold: 26,
+        label: "ice-shard",
+      });
+
+      const initAngle = Math.random() * Math.PI * 2;
+      Body.setAngle(body, initAngle);
+      const vx = Math.cos(spreadAngle) * speed + (t > 0.22 ? 2.4 : -0.6);
+      const vy = Math.sin(spreadAngle) * speed * 0.72 - 2.3 + (Math.random() - 0.5) * 1.4;
+      Body.setVelocity(body, { x: vx, y: vy });
+      Body.setAngularVelocity(body, (i % 2 === 0 ? 1 : -1) * (0.14 + Math.random() * 0.22));
+
+      const element = document.createElement("div");
+      element.className = "field-ice-shard";
+      element.setAttribute("aria-hidden", "true");
+      element.dataset.moving = "";
+      element.style.width = `${size}px`;
+      element.style.height = `${size}px`;
+      element.style.transformOrigin = `${centre.x.toFixed(1)}px ${centre.y.toFixed(1)}px`;
+      element.append(createIceShardSvg(i));
+      frag.append(element);
+
+      const shard: IceShard = {
+        element,
+        body,
+        offsetX: centre.x,
+        offsetY: centre.y,
+        radius: size * 0.45,
+        lastX: NaN,
+        lastY: NaN,
+        lastAngle: NaN,
+        moving: true,
+        exiting: false,
+      };
+      shard.fadeTimer = window.setTimeout(() => beginShardExit(shard), 4500 + Math.random() * 1400);
+      shards.push(shard);
+      newBodies.push(body);
+      syncShardTransform(shard, true);
+    }
+
+    stage.append(frag);
+    Composite.add(engine.world, newBodies);
+    wake();
+    return true;
+  };
+
+  const handleIceShatter = (event: Event) => {
+    if (motion.matches || document.hidden || !isInView || !(event instanceof CustomEvent)) return;
+    if (!isIceShatterDetail(event.detail)) return;
+    if (spawnIceShatter(event.detail)) event.preventDefault();
   };
 
   const launchFace: LaunchFace = (piece, source) => {
@@ -907,6 +1067,7 @@ export function createPhysicsSimulation(
   stage.addEventListener("click", activate);
   document.addEventListener("visibilitychange", visibility);
   window.addEventListener("scroll", refreshStageRect, { capture: true, passive: true });
+  window.addEventListener(ICE_SHATTER_EVENT, handleIceShatter);
 
   return () => {
     generation++;
@@ -925,6 +1086,7 @@ export function createPhysicsSimulation(
     stage.removeEventListener("lostpointercapture", end); stage.removeEventListener("keydown", keyboard);
     stage.removeEventListener("click", activate); document.removeEventListener("visibilitychange", visibility);
     window.removeEventListener("scroll", refreshStageRect, { capture: true });
+    window.removeEventListener(ICE_SHATTER_EVENT, handleIceShatter);
     stopBrush(); releasePointer(); clearDynamicProps(); bodyToProp.clear();
     for (const bank of snowBanks) bank.reset();
     cancelAnimationFrame(frame); Composite.clear(engine.world, false); Engine.clear(engine);
