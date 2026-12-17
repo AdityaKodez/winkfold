@@ -181,7 +181,7 @@ html.dark .wf-lib-shape-dock-wrap {
 }
 .wf-lib-shuffle-btn:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-lib-name-grid {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; min-width: 0; padding-top: 4px;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; min-width: 0; padding-top: 4px;
 }
 .wf-lib-name-slot { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .wf-lib-name-pick { width: 100%; padding: 6px 4px 4px; }
@@ -348,6 +348,7 @@ html.dark .wf-lib-action-btn, html.dark .wf-lib-action-group {
 @media (max-width: 600px) {
   .wf-lib-name-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
   .wf-lib-name-slot { gap: 2px; }
+  .wf-lib-name-slot:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
   .wf-lib-name-pick { padding: 4px 2px 2px; }
   .wf-lib-pack-head { flex-wrap: nowrap; align-items: center; gap: 8px; }
   .wf-lib-pack-title-row { gap: 6px; }

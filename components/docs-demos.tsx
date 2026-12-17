@@ -15,7 +15,7 @@ import { SponsorSlot } from "./sponsor-pill";
 const subscribe = () => () => {};
 const Avatar = memo(WinkfoldAvatar);
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels"] as const;
+const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"] as const;
 const SIZES = [24, 32, 40, 56, 80] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
 const EXAMPLES = {

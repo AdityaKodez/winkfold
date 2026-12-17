@@ -37,7 +37,7 @@ interface LibraryAvatarItem {
 }
 
 // The renderer already has the ordered catalog. Avoid a second copy in the page payload.
-const itemsByPack: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [] };
+const itemsByPack: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [], blots: [] };
 for (const item of ALL_AVATARS) itemsByPack[item.pack].push(item);
 const totalCount = ALL_AVATARS.length;
 
@@ -551,7 +551,7 @@ export default function LibraryShowcase({
           </div>
         </div>
         <p className="wf-docs-summary">
-          Browse every avatar across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. Download{" "}
+          Browse every avatar across Doodles, Blocks, Profiles, Bloom, Stamps, Pixels, and Blots. Download{" "}
           <a href={buildZipHref("all", selectedShape, selectedPalette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
           or jump to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>.
         </p>

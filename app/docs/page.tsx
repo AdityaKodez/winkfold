@@ -125,7 +125,7 @@ const PACK_COUNTS = catalog.reduce<Record<AvatarPack, number>>(
     if (item.pack in acc) acc[item.pack as AvatarPack] += 1;
     return acc;
   },
-  { doodles: 0, blocks: 0, profiles: 0, bloom: 0, stamps: 0, pixels: 0 }
+  { doodles: 0, blocks: 0, profiles: 0, bloom: 0, stamps: 0, pixels: 0, blots: 0 }
 );
 
 const SUBPATH_PACKS = [
@@ -135,6 +135,7 @@ const SUBPATH_PACKS = [
   { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: `${PACK_COUNTS.bloom} gradient faces`, meta: "custom palettes", avatar: "bloom/chuckle" },
   { id: "stamps", label: "Stamps", comp: "StampsAvatar", desc: `${PACK_COUNTS.stamps} perforated stamps`, meta: "~3 KB gz", avatar: "stamps/wink" },
   { id: "pixels", label: "Pixels", comp: "PixelsAvatar", desc: `${PACK_COUNTS.pixels} pixel sprites`, meta: "~7 KB gz", avatar: "pixels/beret" },
+  { id: "blots", label: "Blots", comp: "BlotsAvatar", desc: `${PACK_COUNTS.blots} ink faces`, meta: "~7 KB gz", avatar: "blots/mlem" },
 ] as const satisfies readonly { id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string }[];
 
 const EXTRA_SUBPATHS = [
@@ -242,7 +243,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Variant</h3><span className="wf-docs-prop-default">default &quot;all&quot;</span></div>
-              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, <code>stamps</code>, or <code>pixels</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
+              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, <code>stamps</code>, <code>pixels</code>, or <code>blots</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
               <IdentityExample kind="variant" />
             </div>
 
@@ -278,7 +279,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
-              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks and stamps, ink-press beats on stamps, reactions on profiles, and tilt on doodles, bloom, and pixels.</p>
+              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks and stamps, ink-press beats on stamps, reactions on profiles, and tilt on doodles, bloom, pixels, and blots.</p>
               <IdentityExample kind="interactive" />
             </div>
           </div>

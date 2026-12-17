@@ -107,6 +107,21 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Pixels SVG Avatars — Free 8-Bit Pixel Art Sprites",
     seoKeywords: ["pixel art svg avatars", "8-bit avatars svg", "free pixel avatars react", "boring avatars pixel alternative", "animated pixel sprites svg"],
   },
+  {
+    id: "blots",
+    label: "Blots",
+    unit: "ink faces",
+    sampleId: "blots/mlem",
+    component: "BlotsAvatar",
+    groupComponent: "BlotsAvatarGroup",
+    bundleSize: "~7 KB gz",
+    shortSummary: "Minimal ink faces with a different animated expression for each character.",
+    description: "A sideways glance, a sleepy nod, a double take. Each Blots face uses just a few ink marks and its own looping gesture. The ink switches between black and white to suit your palette.",
+    interaction: "Animated expressions, cursor tilt and click pop",
+    bestFor: "Chat, reactions, comments and small profile pictures",
+    seoTitle: "Blots SVG Avatars — Minimal Animated Ink Faces",
+    seoKeywords: ["minimal svg avatars", "animated ink faces", "expression avatars", "reaction faces"],
+  },
 ];
 
 export function findAvatarPack(id: string): PackMeta | undefined {

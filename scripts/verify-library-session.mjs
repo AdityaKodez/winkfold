@@ -818,6 +818,14 @@ try {
   const pngBytes = new Uint8Array(await pngRes.arrayBuffer());
   assert.deepEqual([...pngBytes.slice(0, 4)], [137, 80, 78, 71], "Invalid PNG header magic bytes");
 
+  const blotsResponse = await fetch(`${baseUrl}/api/avatar?variant=blots&name=Ada`);
+  assert.equal(blotsResponse.status, 200);
+  assert.match(await blotsResponse.text(), /data-wf-pack="blots"/);
+  const blotsZip = await fetch(`${baseUrl}/api/avatars/zip?pack=blots`);
+  assert.equal(blotsZip.status, 200);
+  const blotsBytes = Buffer.from(await blotsZip.arrayBuffer());
+  assert.equal(blotsBytes.readUInt16LE(blotsBytes.length - 12), 40, "Expected both editions of all 20 Blots");
+
   const sproutUrl = `${baseUrl}/api/avatar?avatar=pixels/sprout&season=`;
   const automatic = await fetch(sproutUrl + "auto");
   assert.match(automatic.headers.get("cache-control"), /no-cache/);

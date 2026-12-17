@@ -20,7 +20,7 @@ export const DEFAULT_SESSION: LibrarySessionState = {
   palette: "default",
 };
 
-export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom" || v === "stamps" || v === "pixels";
+export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom" || v === "stamps" || v === "pixels" || v === "blots";
 export const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
 export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || isLibraryPalette(v);
 

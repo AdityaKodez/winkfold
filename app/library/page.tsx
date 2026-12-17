@@ -12,7 +12,7 @@ import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./library.css";
 
 const LIBRARY_TITLE = `SVG Avatar Library — ${catalog.length} Free Avatars`;
-const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} free animated and still Winkfold SVG avatars across Doodles, Blocks, Profiles, Bloom, Stamps, and Pixels. Test names, compare shapes, and download ZIP packs.`;
+const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} free animated and still Winkfold SVG avatars across Doodles, Blocks, Profiles, Bloom, Stamps, Pixels, and Blots. Test names, compare shapes, and download ZIP packs.`;
 
 export const metadata: Metadata = buildPageMetadata({
   title: LIBRARY_TITLE,
@@ -68,6 +68,7 @@ const TOC_ITEMS: readonly DocsTocItem[] = [
   { id: "doodles", label: "Doodles" }, { id: "blocks", label: "Blocks" },
   { id: "profiles", label: "Profiles" }, { id: "bloom", label: "Bloom" },
   { id: "stamps", label: "Stamps" }, { id: "pixels", label: "Pixels" },
+  { id: "blots", label: "Blots" },
 ];
 
 export default async function LibraryPage({ searchParams }: PageProps<"/library">) {

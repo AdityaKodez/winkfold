@@ -21,7 +21,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **118 handcrafted characters** across six packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, and **Pixels**), all rendered as crisp inline SVG.
+- **138 handcrafted characters** across seven packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, and **Blots**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -90,6 +90,7 @@ When `src` is provided, `<Avatar />` renders the user's photo and falls back aut
 | **Bloom** | 8 | Hand-painted gradient characters (opt-in) | Subtle face tilt & click pop | `@winkfold/avatars/bloom` |
 | **Stamps** | 16 | Perforated postage stamps | Gaze tracking and ink press | `@winkfold/avatars/stamps` |
 | **Pixels** | 16 | Pixel sprites | Tracking and click pop | `@winkfold/avatars/pixels` |
+| **Blots** | 20 | Minimal ink faces | Tilt and click pop | `@winkfold/avatars/blots` |
 
 > `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
 
@@ -114,7 +115,7 @@ import Avatar, { AvatarGroup } from "@winkfold/avatars";
 
 Open any avatar in the [Library](https://winkfold.akoder.xyz/library) to compare all four seasons. Select **Auto** for a live snippet or **Original** to clear the setting. SVG and PNG downloads capture the selected look.
 
-The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all six packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
+The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all seven packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
 
 React applies the current edition after hydration. The `useAvatarSeason("auto")` hook from `@winkfold/avatars` returns the active season for matching UI, starting with `undefined` during server rendering and hydration. Mounted React avatars and web components update while the page stays open. The `/server` and `/core` renderers resolve `auto` when they render. Cached pages and downloaded files keep that image until regenerated. Add `&season=auto` or a fixed season to `/api/avatar` and `/api/avatars/zip` to choose artwork at request time.
 
@@ -218,11 +219,12 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/bloom` | `BloomAvatar`, `BloomAvatarGroup`, `renderBloomSvg`, `renderBloomDataUri`, `resolveBloomAvatar` |
 | `@winkfold/avatars/stamps` | `StampsAvatar`, `StampsAvatarGroup`, `renderStampsSvg`, `renderStampsDataUri`, `resolveStampsAvatar` |
 | `@winkfold/avatars/pixels` | `PixelsAvatar`, `PixelsAvatarGroup`, `renderPixelsSvg`, `renderPixelsDataUri`, `resolvePixelsAvatar` |
+| `@winkfold/avatars/blots` | `BlotsAvatar`, `BlotsAvatarGroup`, `renderBlotsSvg`, `renderBlotsDataUri`, `resolveBlotsAvatar` |
 | `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 118 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 138 avatars |
 
 ---
 
@@ -235,7 +237,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
-| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels"` | `"all"` | Selects a character pack. |
+| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots"` | `"all"` | Selects a character pack. |
 | `avatar` | `AvatarId \| string` | — | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
 | `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
@@ -284,7 +286,7 @@ Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
 
 ## Migrating from `boring-avatars`
 
-Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, or `all`):
+Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, or `all`):
 
 ```diff
 - import Avatar from "boring-avatars";
@@ -302,7 +304,7 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
-| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
+| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
 | — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |

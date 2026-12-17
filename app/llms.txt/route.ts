@@ -40,7 +40,7 @@ npm install ${packageName}
 ${packLines}
 
 ## Migrating from boring-avatars
-Swap the import from \`boring-avatars\` to \`${packageName}\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\` or pin a character with \`avatar="blocks/sunny-grin"\`.
+Swap the import from \`boring-avatars\` to \`${packageName}\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels" | "blots"\` or pin a character with \`avatar="blocks/sunny-grin"\`.
 
 ## Subpath Exports
 - \`${packageName}\`: React \`Avatar\`, \`AvatarGroup\`, \`WinkfoldProvider\`, \`PALETTES\`, core helpers

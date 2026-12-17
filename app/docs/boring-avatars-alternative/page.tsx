@@ -71,7 +71,7 @@ export function TeamRoster({ members }: { members: string[] }) {
 
 const COMPARISON_ROWS = [
   { feature: "Deterministic from name / email", boring: "Yes", winkfold: "Yes (same prop API)" },
-  { feature: "Artwork & styles", boring: "6 procedural geometric patterns", winkfold: `${catalog.length} handcrafted animated SVG characters across 6 packs` },
+  { feature: "Artwork & styles", boring: "6 procedural geometric patterns", winkfold: `${catalog.length} handcrafted animated SVG characters across 7 packs` },
   { feature: "Animation & micro-interactions", boring: "Static SVG only", winkfold: "Idle SVG motion, cursor eye-tracking, portrait reactions, reduced-motion aware" },
   { feature: "React Server Components", boring: "Client component", winkfold: "Native @winkfold/avatars/server subpath with 0 KB client JS" },
   { feature: "Strict CSP (no unsafe-inline)", boring: "Inline SVG attributes", winkfold: "embedStyles={false} + static CSS or nonce via <WinkfoldProvider>" },
@@ -85,7 +85,7 @@ const PROP_MAP_ROWS = [
   { oldProp: "size", newProp: "size", note: "Pixel number or CSS length; defaults to 40." },
   { oldProp: "colors", newProp: "colors", note: "Pass any hex/CSS array or colors=\"boring\" to keep the classic boring-avatars palette." },
   { oldProp: "square", newProp: "square or shape", note: "square={true} maps to square, square={false} to circle; shape adds squircle and auto." },
-  { oldProp: "variant", newProp: "variant", note: "Choose all, doodles, blocks, profiles, bloom, stamps, or pixels (beam -> blocks, marble -> bloom, pixel -> pixels)." },
+  { oldProp: "variant", newProp: "variant", note: "Choose all, doodles, blocks, profiles, bloom, stamps, pixels, or blots (beam -> blocks, marble -> bloom, pixel -> pixels)." },
   { oldProp: "title", newProp: "title", note: "Adds an accessible <title>; pass true for name or a custom string." },
 ] as const;
 
@@ -255,7 +255,7 @@ export default function BoringAvatarsAlternativePage() {
           <div className="wf-docs-section-header">
             <h2 id="two-step-migration" className="wf-docs-section-title">Migrate in two minutes</h2>
             <p className="wf-docs-lead">
-              Swap the npm package, update the import, and pick one of the six packs. Full version notes live in{" "}
+              Swap the npm package, update the import, and pick one of the seven packs. Full version notes live in{" "}
               <a href={`${GITHUB_URL}/blob/main/MIGRATION.md`} target="_blank" rel="noreferrer" className="wf-docs-link">
                 MIGRATION.md
               </a>.

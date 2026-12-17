@@ -42,6 +42,7 @@ Requires Node.js >= 18. \`react >= 18\` is an optional peer dependency.
 - **Bloom** (${countByPack.bloom ?? 0} characters, \`@winkfold/avatars/bloom\`): Hand-painted gradient characters (opt-in; not included in \`variant="all"\`).
 - **Stamps** (${countByPack.stamps ?? 0} characters, \`@winkfold/avatars/stamps\`): Perforated stamps with press reactions.
 - **Pixels** (${countByPack.pixels ?? 0} characters, \`@winkfold/avatars/pixels\`): Pixel sprites with interactive tracking.
+- **Blots** (${countByPack.blots ?? 0} characters, \`@winkfold/avatars/blots\`): Minimal ink faces with animated expressions and interactive tilt.
 
 ## React Quick Start
 \`\`\`tsx
@@ -53,7 +54,7 @@ import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
 
 ## <Avatar /> Props
 - \`name?: string\` (default \`"Winkfold"\`): Deterministic seed.
-- \`variant?: "all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\` (default \`"all"\`).
+- \`variant?: "all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels" | "blots"\` (default \`"all"\`).
 - \`avatar?: AvatarId | string\`: Pin a specific character by ID (e.g. \`"blocks/sunny-grin"\`) or slug.
 - \`size?: number | string\` (default \`40\`).
 - \`colors?: readonly string[] | PaletteName\`: Hex/CSS array or preset (\`sunny\`, \`vivid\`, \`pastel\`, \`editorial\`, \`ocean\`, \`candy\`, \`earth\`, \`mono\`, \`boring\`).
@@ -96,7 +97,7 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
   <Avatar size={40} name="Maria Mitchell" variant="blocks" colors="boring" />
 \`\`\`
 - Drop-in props: \`name\`, \`size\`, \`colors\`, \`square\`, \`title\`.
-- \`variant\` maps from boring-avatars names to \`"all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels"\`.
+- \`variant\` maps from boring-avatars names to \`"all" | "doodles" | "blocks" | "profiles" | "bloom" | "stamps" | "pixels" | "blots"\`.
 - Full guide: https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md
 
 ## Hosted Image API
