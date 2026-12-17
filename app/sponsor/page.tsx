@@ -140,10 +140,10 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
           </div>
           <p className="wf-docs-lead">
-            Adopt one of the six avatar packs. All six packs appear together near the top of <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus inside their own pack section and in <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink>:
+            Adopt one of the seven avatar packs. All seven packs appear together near the top of <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus inside their own pack section and in <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink>:
           </p>
           <ul className="wf-sponsor-perks">
-            <li>In the six-pack preview grid at the top of <IntentLink href="/library" className="wf-docs-link">/library</IntentLink> (mark &amp; brand name)</li>
+            <li>In the pack preview grid at the top of <IntentLink href="/library" className="wf-docs-link">/library</IntentLink> (mark &amp; brand name)</li>
             <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus beside its heading and ZIP download</li>
             <li>Next to your pack in the <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink> subpaths list (mark &amp; brand name)</li>
           </ul>

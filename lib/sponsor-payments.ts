@@ -9,6 +9,7 @@ const productEnv = {
   bloom: "DODO_SPONSOR_BLOOM_PRODUCT_ID",
   stamps: "DODO_SPONSOR_STAMPS_PRODUCT_ID",
   pixels: "DODO_SPONSOR_PIXELS_PRODUCT_ID",
+  blots: "DODO_SPONSOR_BLOTS_PRODUCT_ID",
 } satisfies Record<SponsorPlacementId, string>;
 
 export const sponsorSource = "winkfold-sponsor";
