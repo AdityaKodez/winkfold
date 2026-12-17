@@ -1060,5 +1060,185 @@
     "still": "/art/pixels/still/tilted-nap.svg",
     "slug": "tilted-nap",
     "defaultBg": "#B682E8"
+  },
+  {
+    "id": "blots/hmph",
+    "pack": "blots",
+    "name": "Hmph",
+    "src": "/art/blots/animated/hmph.svg",
+    "still": "/art/blots/still/hmph.svg",
+    "slug": "hmph",
+    "defaultBg": "#FFADAD"
+  },
+  {
+    "id": "blots/mlem",
+    "pack": "blots",
+    "name": "Mlem",
+    "src": "/art/blots/animated/mlem.svg",
+    "still": "/art/blots/still/mlem.svg",
+    "slug": "mlem",
+    "defaultBg": "#FFD6A5"
+  },
+  {
+    "id": "blots/meh",
+    "pack": "blots",
+    "name": "Meh",
+    "src": "/art/blots/animated/meh.svg",
+    "still": "/art/blots/still/meh.svg",
+    "slug": "meh",
+    "defaultBg": "#BDB2FF"
+  },
+  {
+    "id": "blots/gasp",
+    "pack": "blots",
+    "name": "Gasp",
+    "src": "/art/blots/animated/gasp.svg",
+    "still": "/art/blots/still/gasp.svg",
+    "slug": "gasp",
+    "defaultBg": "#9BF6FF"
+  },
+  {
+    "id": "blots/hehe",
+    "pack": "blots",
+    "name": "Hehe",
+    "src": "/art/blots/animated/hehe.svg",
+    "still": "/art/blots/still/hehe.svg",
+    "slug": "hehe",
+    "defaultBg": "#F4D35E"
+  },
+  {
+    "id": "blots/swoon",
+    "pack": "blots",
+    "name": "Swoon",
+    "src": "/art/blots/animated/swoon.svg",
+    "still": "/art/blots/still/swoon.svg",
+    "slug": "swoon",
+    "defaultBg": "#FF97B7"
+  },
+  {
+    "id": "blots/snooze",
+    "pack": "blots",
+    "name": "Snooze",
+    "src": "/art/blots/animated/snooze.svg",
+    "still": "/art/blots/still/snooze.svg",
+    "slug": "snooze",
+    "defaultBg": "#BDB2FF"
+  },
+  {
+    "id": "blots/doubt",
+    "pack": "blots",
+    "name": "Doubt",
+    "src": "/art/blots/animated/doubt.svg",
+    "still": "/art/blots/still/doubt.svg",
+    "slug": "doubt",
+    "defaultBg": "#F2B562"
+  },
+  {
+    "id": "blots/sob",
+    "pack": "blots",
+    "name": "Sob",
+    "src": "/art/blots/animated/sob.svg",
+    "still": "/art/blots/still/sob.svg",
+    "slug": "sob",
+    "defaultBg": "#90E0EF"
+  },
+  {
+    "id": "blots/smooch",
+    "pack": "blots",
+    "name": "Smooch",
+    "src": "/art/blots/animated/smooch.svg",
+    "still": "/art/blots/still/smooch.svg",
+    "slug": "smooch",
+    "defaultBg": "#FFC6FF"
+  },
+  {
+    "id": "blots/dizzy",
+    "pack": "blots",
+    "name": "Dizzy",
+    "src": "/art/blots/animated/dizzy.svg",
+    "still": "/art/blots/still/dizzy.svg",
+    "slug": "dizzy",
+    "defaultBg": "#CAFFBF"
+  },
+  {
+    "id": "blots/yippee",
+    "pack": "blots",
+    "name": "Yippee",
+    "src": "/art/blots/animated/yippee.svg",
+    "still": "/art/blots/still/yippee.svg",
+    "slug": "yippee",
+    "defaultBg": "#F9C74F"
+  },
+  {
+    "id": "blots/oops",
+    "pack": "blots",
+    "name": "Oops",
+    "src": "/art/blots/animated/oops.svg",
+    "still": "/art/blots/still/oops.svg",
+    "slug": "oops",
+    "defaultBg": "#FFADAD"
+  },
+  {
+    "id": "blots/starstruck",
+    "pack": "blots",
+    "name": "Starstruck",
+    "src": "/art/blots/animated/starstruck.svg",
+    "still": "/art/blots/still/starstruck.svg",
+    "slug": "starstruck",
+    "defaultBg": "#FDFFB6"
+  },
+  {
+    "id": "blots/sly",
+    "pack": "blots",
+    "name": "Sly",
+    "src": "/art/blots/animated/sly.svg",
+    "still": "/art/blots/still/sly.svg",
+    "slug": "sly",
+    "defaultBg": "#A3D9BD"
+  },
+  {
+    "id": "blots/yikes",
+    "pack": "blots",
+    "name": "Yikes",
+    "src": "/art/blots/animated/yikes.svg",
+    "still": "/art/blots/still/yikes.svg",
+    "slug": "yikes",
+    "defaultBg": "#F7A072"
+  },
+  {
+    "id": "blots/sulk",
+    "pack": "blots",
+    "name": "Sulk",
+    "src": "/art/blots/animated/sulk.svg",
+    "still": "/art/blots/still/sulk.svg",
+    "slug": "sulk",
+    "defaultBg": "#9FC9F6"
+  },
+  {
+    "id": "blots/bonk",
+    "pack": "blots",
+    "name": "Bonk",
+    "src": "/art/blots/animated/bonk.svg",
+    "still": "/art/blots/still/bonk.svg",
+    "slug": "bonk",
+    "defaultBg": "#E6B89C"
+  },
+  {
+    "id": "blots/nom",
+    "pack": "blots",
+    "name": "Nom",
+    "src": "/art/blots/animated/nom.svg",
+    "still": "/art/blots/still/nom.svg",
+    "slug": "nom",
+    "defaultBg": "#CAFFBF"
+  },
+  {
+    "id": "blots/wink",
+    "pack": "blots",
+    "name": "Wink",
+    "src": "/art/blots/animated/wink.svg",
+    "still": "/art/blots/still/wink.svg",
+    "slug": "wink",
+    "defaultBg": "#FFD6A5"
   }
 ]

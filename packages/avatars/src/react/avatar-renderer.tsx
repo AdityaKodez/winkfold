@@ -92,7 +92,7 @@ function useAvatarInteractions({
   const cycleIndexRef = useRef(0);
   const [localReaction, setLocalReaction] = useState<ProfileReaction | null>(null);
 
-  const tracksPointer = interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "stamps" || pack === "pixels");
+  const tracksPointer = interactive && (pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "stamps" || pack === "pixels" || pack === "blots");
 
   useEffect(() => () => {
     window.clearTimeout(reactionTimerRef.current);

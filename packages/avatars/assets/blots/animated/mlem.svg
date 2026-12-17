@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-mlem">
+  <title>Mlem</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-mlem"] [data-part="tilt"] { transform-box:fill-box; transform-origin:center; animation:blots-mlem-tilt 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-mlem-tilt {
+        0%,17%,70%,100% { transform:none }
+        26% { transform:translate(2px,-2px) rotate(9deg) }
+        34%,51% { transform:translate(2px,-1px) rotate(7deg) }
+        62% { transform:rotate(-2deg) }
+      }
+      [data-avatar="blots-mlem"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:blots-mlem-eyes 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-mlem-eyes {
+        0%,9%,15%,35%,48%,78%,84%,100% { transform:none }
+        11.5%,80.5% { transform:scale(1.03,.09) rotate(-1deg) }
+        41% { transform:scale(1.04,.7) }
+      }
+      [data-avatar="blots-mlem"] [data-part="smile"] { transform-box:fill-box; transform-origin:center; animation:blots-mlem-smile 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-mlem-smile {
+        0%,19%,61%,100% { transform:none }
+        28% { transform:translateY(-1.4px) scale(1.12) }
+        46% { transform:scale(1.08) }
+      }
+      [data-avatar="blots-mlem"] [data-part="tongue"] { transform-box:fill-box; transform-origin:center; animation:blots-mlem-tongue 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-mlem-tongue {
+        0%,29%,53%,100% { transform:translateY(-3.3px) scale(.7,0) }
+        36% { transform:translateY(1.4px) rotate(-8deg) scale(1,1.32) }
+        42% { transform:rotate(6deg) }
+        47% { transform:rotate(9deg) scaleY(1.1) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#FFD6A5"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="tilt">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M24.7 41.2C29 42.6 32.6 47 31.3 53.4C30.4 58.3 25.6 61.7 19.4 61.7C13.5 61.6 8.8 56.6 10.1 50C10.9 46 14.3 43.3 17.3 41.1C20.2 39.1 22.6 39 24.7 41.2Z"/>
+        <path fill-rule="evenodd" d="M81.3 35.5C86.1 37.6 88.1 42.7 87 47.1C85.8 52.6 81.7 55.6 75.1 55.7C68.6 55.7 63.4 50 65.1 43.2C66 39.7 69 36 73.3 33.8C76.9 32 79.8 32.9 81.3 35.5Z"/>
+      </g>
+      <g data-part="smile">
+        <g transform="scale(0)" data-part="tongue">
+          <path fill-rule="evenodd" d="M48.5 62Q48.8 69.8 54.4 69.1Q59.3 68.4 57.1 61Z"/>
+        </g>
+        <path fill-rule="evenodd" d="M40.5 61.2C39.8 59 41.2 56 43.1 56.4C45.6 57 43.6 59.8 44.6 60.1C46.2 60.4 47.4 57 50.2 58.7C53.5 60.8 57 60 58 55.3C58.9 51.1 64.9 51.9 64.1 56.9C63.5 62.9 55.7 68.5 48.6 63.4C45.3 65.3 41.8 65.2 40.5 61.2Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

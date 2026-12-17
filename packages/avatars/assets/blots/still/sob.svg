@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-sob">
+  <title>Sob</title>
+  <circle cx="50" cy="50" r="50" fill="#90E0EF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M14 42C21 40 26 38 31 33Q35 30 36 34C38 42 24 52 15 48Q9 46 14 42ZM65 33Q67 30 70 33Q75 39 86 40C90 41 89 46 85 47C75 50 62 40 65 33Z"/>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M37 65Q41 51 50 51C57 51 63 59 64 65C65 70 61 71 57 69Q51 66 42 70C38 72 35 69 37 65Z"/>
+      </g>
+      <g data-part="drip">
+        <path fill-rule="evenodd" d="M22 52C21 54 16 58 17 62C18 68 26 66 26 61Q26 57 22 52Z"/>
+      </g>
+      <g data-part="drop">
+        <path fill-rule="evenodd" d="M79 50C77 54 74 58 75 61C77 67 84 64 84 60Q83 55 79 50Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

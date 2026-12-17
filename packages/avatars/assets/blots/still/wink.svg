@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-wink">
+  <title>Wink</title>
+  <circle cx="50" cy="50" r="50" fill="#FFD6A5"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="open">
+          <path fill-rule="evenodd" d="M24 35C37 33 39 56 27 58C14 60 12 37 24 35Z"/>
+        </g>
+        <g data-part="wink">
+          <path fill-rule="evenodd" d="M64 47Q71 38 83 34C87 32 89 37 85 39L73 45Q81 44 87 47C91 49 88 53 85 52Q76 49 67 51Q61 52 64 47Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M38 56C41 55 41 58 44 60Q51 67 59 55C62 51 65 55 63 59C57 71 42 71 37 60Q36 57 38 56Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

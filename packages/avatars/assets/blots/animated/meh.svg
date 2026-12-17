@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-meh">
+  <title>Meh</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-meh"] [data-part="dots"] { transform-box:fill-box; transform-origin:center; animation:blots-meh-dots 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-meh-dots {
+        0%,12%,67%,73%,100% { transform:none }
+        16%,35% { transform:translateX(4px) }
+        40%,58% { transform:translate(-3px,-1px) }
+        70% { transform:scaleY(.14) }
+      }
+      [data-avatar="blots-meh"] [data-part="line"] { transform-box:fill-box; transform-origin:center; animation:blots-meh-line 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-meh-line {
+        0%,22%,81%,100% { transform:none }
+        30%,46% { transform:translate(5px,1px) rotate(4deg) }
+        54%,63% { transform:translateX(-3px) rotate(-5deg) }
+        68% { transform:translate(-3px,1px) scale(.68,1.15) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#BDB2FF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="dots">
+      <path fill-rule="evenodd" d="M18.4 51.1C18.6 46.3 25.7 46.6 25.2 51.5C24.9 56 18.1 55.5 18.4 51.1Z"/>
+      <path fill-rule="evenodd" d="M74.5 49.4C74.4 44.9 81.3 44.6 81.3 49.4C81.3 54 74.6 54.1 74.5 49.4Z"/>
+    </g>
+    <g data-part="line">
+      <path fill-rule="evenodd" d="M35 51.2C41.6 50.5 49.8 50 55.9 49.9C58.4 49.6 58.9 52.8 56.3 53C49 53.1 42.1 53.7 35.3 54.2C32.9 54.1 32.5 51.7 35 51.2Z"/>
+    </g>
+  </g>
+</svg>

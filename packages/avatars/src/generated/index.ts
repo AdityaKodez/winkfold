@@ -4,11 +4,12 @@ import { BLOCKS_AVATARS } from "../seasons/blocks.js";
 import { PROFILES_AVATARS } from "../seasons/profiles.js";
 import { BLOOM_AVATARS } from "../seasons/bloom.js";
 import { STAMPS_AVATARS } from "../seasons/stamps.js";
+import { BLOTS_AVATARS } from "../seasons/blots.js";
 import { PIXELS_AVATARS } from "../seasons/pixels.js";
 import type { CompiledAvatar } from "./types.js";
 
-export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS, BLOOM_AVATARS, STAMPS_AVATARS, PIXELS_AVATARS };
+export { DOODLES_AVATARS, BLOCKS_AVATARS, PROFILES_AVATARS, BLOOM_AVATARS, STAMPS_AVATARS, PIXELS_AVATARS, BLOTS_AVATARS };
 export { PROFILES_BASE_RULES, PROFILES_REACTION_CSS } from "./profile-reactions.js";
 export type * from "./types.js";
 
-export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BLOCKS_AVATARS, ...PROFILES_AVATARS, ...BLOOM_AVATARS, ...STAMPS_AVATARS, ...PIXELS_AVATARS];
+export const ALL_AVATARS: readonly CompiledAvatar[] = [...DOODLES_AVATARS, ...BLOCKS_AVATARS, ...PROFILES_AVATARS, ...BLOOM_AVATARS, ...STAMPS_AVATARS, ...PIXELS_AVATARS, ...BLOTS_AVATARS];

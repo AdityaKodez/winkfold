@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-gasp">
+  <title>Gasp</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-gasp"] [data-part="jump"] { transform-box:fill-box; transform-origin:center; animation:blots-gasp-jump 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-gasp-jump {
+        0%,27%,71%,100% { transform:none }
+        35% { transform:translateY(3px) scale(1.03,.92) }
+        40% { transform:translateY(-5px) rotate(-6deg) }
+        45% { transform:translateY(1px) rotate(-2deg) }
+        50% { transform:translateY(-1px) rotate(-3deg) }
+      }
+      [data-avatar="blots-gasp"] [data-part="brows"] { transform-box:fill-box; transform-origin:center; animation:blots-gasp-brows 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-gasp-brows {
+        0%,26%,77%,100% { transform:none }
+        35% { transform:translateY(4px) }
+        40% { transform:translateY(-7px) scaleX(1.09) }
+        49% { transform:translateY(-2px) }
+        55% { transform:translateY(-4px) }
+      }
+      [data-avatar="blots-gasp"] [data-part="wide"] { transform-box:fill-box; transform-origin:center; animation:blots-gasp-wide 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-gasp-wide {
+        0%,26%,73%,100% { transform:none }
+        34% { transform:translateY(2px) scale(1,.1) }
+        40% { transform:scale(1.12,1.19) }
+        46% { transform:scale(1.05,1.09) }
+      }
+      [data-avatar="blots-gasp"] [data-part="oh"] { transform-box:fill-box; transform-origin:center; animation:blots-gasp-oh 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-gasp-oh {
+        0%,16%,72%,100% { transform:none }
+        26%,35% { transform:translateY(-3px) scale(.53,.35) }
+        41% { transform:translateY(2px) scale(1.48,1.29) }
+        48% { transform:scale(1.23,1.1) }
+        54% { transform:scale(1.3,1.17) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#9BF6FF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="jump">
+      <g data-part="brows">
+        <path fill-rule="evenodd" d="M13.6 34.8C14.1 32.5 20.6 28.5 24.4 29C27.1 29.3 26.8 32.7 24.7 32.6Q20.6 32.7 15.9 36.4C14.6 37.3 13.2 36.2 13.6 34.8Z"/>
+        <path fill-rule="evenodd" d="M71.2 26C74.1 25.8 80.8 28.6 81.1 31.2C81.2 32.4 79.6 33 78.3 32Q74.5 29.7 70.9 29.6C68.2 29.6 68.8 26 71.2 26Z"/>
+      </g>
+      <g data-part="wide">
+        <path fill-rule="evenodd" d="M26.8 38.1C32.3 38 35.3 43.5 34.8 49.1C34.3 55.8 30.6 59.2 25.6 59.2C20.1 59.3 17.5 54.5 18 48.3C18.4 42.5 21.3 38.2 26.8 38.1ZM26.7 42.6C24.4 42.5 22.8 45.2 22.7 48.8C22.5 52.1 23.6 54.7 25.8 54.6C28.2 54.6 29.9 52.1 30 48.8C30.2 45.3 29.1 42.6 26.7 42.6Z"/>
+        <path fill-rule="evenodd" d="M72 34.9C77.7 34.5 81.1 39 81.6 45.1C82 51 79.3 56 74 56.5C68.7 57 64.9 52.8 64.6 46.5C64.2 40.4 66.9 35.4 72 34.9ZM72.6 39.5C70.3 39.6 69.1 42.5 69.4 46C69.6 49.5 71.2 52 73.4 51.9C75.8 51.8 77 48.8 76.7 45.3C76.5 42 74.9 39.3 72.6 39.5Z"/>
+      </g>
+      <g data-part="oh">
+        <path fill-rule="evenodd" d="M50 55C54.2 54.3 57.8 58.4 58 64C58.3 69.5 56.2 73.6 51.9 73.9C46.9 74.3 44.1 70.5 43.9 65C43.6 59.6 46 55.5 50 55Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

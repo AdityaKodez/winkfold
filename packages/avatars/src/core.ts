@@ -1,6 +1,6 @@
 import {
   ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS,
-  PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_BASE_RULES, PROFILES_REACTION_CSS, STAMPS_AVATARS,
+  BLOTS_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_BASE_RULES, PROFILES_REACTION_CSS, STAMPS_AVATARS,
 } from "./generated/index.js";
 import {
   buildAvatarCss, buildAvatarStylesheet as buildStylesheetFromPool, buildAvatarSvg, hashSeed,
@@ -13,11 +13,11 @@ export { SEASONS, resolveSeason, type AvatarSeason, type Season } from "./season
 
 export type {
   AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarVariant, BlockAvatarId,
-  BloomAvatarId, CompiledAvatar, DoodleAvatarId, PixelAvatarId, ProfileAvatarId, ProfileReaction, StampAvatarId,
+  BloomAvatarId, CompiledAvatar, DoodleAvatarId, BlotAvatarId, PixelAvatarId, ProfileAvatarId, ProfileReaction, StampAvatarId,
 } from "./generated/types.js";
 export type { AvatarBaseOptions, AvatarStylesheetOptions, BuiltAvatarSvg, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar };
 export {
-  ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, PIXELS_AVATARS, PROFILES_AVATARS,
+  ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, BLOTS_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS,
   PROFILES_BASE_RULES, PROFILES_REACTION_CSS, STAMPS_AVATARS, buildAvatarCss, buildAvatarSvg, hashSeed,
   normalizeColor, pickContrastInk, pickStampInk, relativeLuminance, renderSvgFromPool, resolveFromPool,
   resolvePalette, resolveShape, serializeBuiltSvg, tintColor, toSvgDataUri,

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-starstruck">
+  <title>Starstruck</title>
+  <circle cx="50" cy="50" r="50" fill="#FDFFB6"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="shine">
+          <path fill-rule="evenodd" d="M24 28C27 28 26 37 31 40C35 43 41 42 40 45C40 48 32 47 29 52C26 55 28 63 25 63C22 64 22 56 19 52C16 48 9 49 9 46C9 43 16 44 19 39C22 36 21 29 24 28Z"/>
+        </g>
+        <g data-part="glint">
+          <path fill-rule="evenodd" d="M75 26C78 26 77 35 81 38C84 41 91 40 91 43C91 46 84 45 81 49C77 53 79 60 76 60C73 61 73 53 70 50C66 46 60 47 60 44C60 41 67 42 70 37C73 34 72 27 75 26Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M43 56Q48 57 57 55C62 54 57 69 51 69C45 69 39 56 43 56Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

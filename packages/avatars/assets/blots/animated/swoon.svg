@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-swoon">
+  <title>Swoon</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-swoon"] [data-part="left"] { transform-box:fill-box; transform-origin:center; animation:blots-swoon-left 3.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-swoon-left {
+        0%,14%,45%,100% { transform:none }
+        20% { transform:rotate(-9deg) scale(1.23) }
+        27% { transform:scale(.95) }
+        33% { transform:rotate(-4deg) scale(1.14) }
+      }
+      [data-avatar="blots-swoon"] [data-part="right"] { transform-box:fill-box; transform-origin:center; animation:blots-swoon-right 3.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-swoon-right {
+        0%,17%,48%,100% { transform:none }
+        23% { transform:rotate(7deg) scale(1.24) }
+        30% { transform:scale(.95) }
+        36% { transform:rotate(4deg) scale(1.14) }
+      }
+      [data-avatar="blots-swoon"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-swoon-mouth 3.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-swoon-mouth {
+        0%,20%,60%,100% { transform:none }
+        31% { transform:translateY(2px) scale(1.15) }
+      }
+      [data-avatar="blots-swoon"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:blots-swoon-mood 3.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-swoon-mood {
+        0%,12%,69%,100% { transform:none }
+        27% { transform:translateY(-3px) rotate(4deg) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#FF97B7"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="left">
+          <path fill-rule="evenodd" d="M24 40C14 29 3 42 13 53Q19 59 26 62Q38 53 37 42C36 35 28 34 24 40Z"/>
+        </g>
+        <g data-part="right">
+          <path fill-rule="evenodd" d="M74 36C65 26 56 38 65 49Q70 55 77 58C84 52 91 42 88 35Q83 27 74 36Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M40 56C42 55 43 57 44 59C47 64 55 63 57 56C58 53 62 54 61 58C59 69 43 72 39 60Q38 57 40 56Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

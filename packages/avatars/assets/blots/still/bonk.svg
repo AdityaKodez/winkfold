@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-bonk">
+  <title>Bonk</title>
+  <circle cx="50" cy="50" r="50" fill="#E6B89C"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="cross">
+          <path fill="none" stroke="#000000" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" d="M16 36L31 53M16 54L32 36"/>
+        </g>
+        <g data-part="other">
+          <path fill="none" stroke="#000000" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" d="M67 33L84 50M68 51L83 33"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M41 57Q49 59 58 56C62 55 63 60 59 61L57 62C60 75 46 77 46 63Q36 62 41 57Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

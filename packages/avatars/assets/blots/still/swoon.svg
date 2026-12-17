@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-swoon">
+  <title>Swoon</title>
+  <circle cx="50" cy="50" r="50" fill="#FF97B7"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="left">
+          <path fill-rule="evenodd" d="M24 40C14 29 3 42 13 53Q19 59 26 62Q38 53 37 42C36 35 28 34 24 40Z"/>
+        </g>
+        <g data-part="right">
+          <path fill-rule="evenodd" d="M74 36C65 26 56 38 65 49Q70 55 77 58C84 52 91 42 88 35Q83 27 74 36Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M40 56C42 55 43 57 44 59C47 64 55 63 57 56C58 53 62 54 61 58C59 69 43 72 39 60Q38 57 40 56Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

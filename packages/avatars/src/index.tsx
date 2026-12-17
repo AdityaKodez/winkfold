@@ -9,7 +9,7 @@ import {
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
   type AvatarBaseOptions, type AvatarStylesheetOptions, type AvatarId, type AvatarMotion, type AvatarPack,
   type AvatarShape, type AvatarVariant, type BlockAvatarId, type BloomAvatarId, type CompiledAvatar,
-  type DoodleAvatarId, type PixelAvatarId, type ProfileAvatarId, type ProfileReaction, type RenderAvatarSvgOptions,
+  type DoodleAvatarId, type BlotAvatarId, type PixelAvatarId, type ProfileAvatarId, type ProfileReaction, type RenderAvatarSvgOptions,
   type ResolvedAvatar, type StampAvatarId,
 } from "./core.js";
 
@@ -26,6 +26,6 @@ export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type {
   AvatarBaseOptions, AvatarGroupItem, AvatarGroupProps, AvatarId, AvatarMotion, AvatarPack,
   AvatarProps, AvatarShape, AvatarStylesheetOptions, AvatarVariant, BlockAvatarId, BloomAvatarId,
-  CompiledAvatar, DoodleAvatarId, PaletteName, PixelAvatarId, ProfileAvatarId, ProfileReaction, RenderAvatarSvgOptions,
+  CompiledAvatar, DoodleAvatarId, PaletteName, BlotAvatarId, PixelAvatarId, ProfileAvatarId, ProfileReaction, RenderAvatarSvgOptions,
   ResolvedAvatar, StampAvatarId, WinkfoldConfig, WinkfoldProviderProps,
 };

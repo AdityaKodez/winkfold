@@ -24,6 +24,8 @@ import ServerAvatar, {
   BlocksAvatarGroup as ServerBlocksAvatarGroup,
   StampsAvatar as ServerStampsAvatar,
   StampsAvatarGroup as ServerStampsAvatarGroup,
+  BlotsAvatar as ServerBlotsAvatar,
+  BlotsAvatarGroup as ServerBlotsAvatarGroup,
   PixelsAvatar as ServerPixelsAvatar,
   PixelsAvatarGroup as ServerPixelsAvatarGroup,
 } from "../dist/server.js";
@@ -38,12 +40,14 @@ import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } 
 import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 import { StampsAvatar, StampsAvatarGroup, STAMPS_AVATARS, renderStampsSvg } from "../dist/stamps.js";
 import { PixelsAvatar, PixelsAvatarGroup, PIXELS_AVATARS, renderPixelsSvg } from "../dist/pixels.js";
+import { BlotsAvatar, BlotsAvatarGroup, BLOTS_AVATARS, renderBlotsSvg } from "../dist/blots.js";
 
 // 1. Catalog counts
-assert.equal(ALL_AVATARS.length, 118);
+assert.equal(ALL_AVATARS.length, 138);
 assert.equal(BLOOM_AVATARS.length, 8);
 assert.equal(STAMPS_AVATARS.length, 16);
 assert.equal(PIXELS_AVATARS.length, 16);
+assert.equal(BLOTS_AVATARS.length, 20);
 assert.equal(DOODLES_AVATARS.length, 20);
 assert.equal(BLOCKS_AVATARS.length, 26);
 assert.equal(PROFILES_AVATARS.length, 32);
@@ -117,7 +121,7 @@ for (const item of ALL_AVATARS) {
     assert.equal(renderAvatarSvg(opts), original, "An edition must never modify the original");
   }
 }
-for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]) {
+for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"]) {
   const opts = { name: "Aditya", variant, colors: "ocean" };
   const base = resolveAvatar(opts);
   for (const season of ["auto", ...SEASONS]) {
@@ -171,7 +175,7 @@ assert.equal(r1.color, r2.color);
 assert.equal(hashSeed("Maria Mitchell"), hashSeed("Maria Mitchell"));
 
 // Bloom and Stamps keep the original seed pool stable.
-const legacyPool = ALL_AVATARS.filter((avatar) => avatar.pack !== "bloom" && avatar.pack !== "stamps" && avatar.pack !== "pixels");
+const legacyPool = ALL_AVATARS.filter((avatar) => ["doodles", "blocks", "profiles"].includes(avatar.pack));
 for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
   const originalId = legacyPool[hashSeed(name) % legacyPool.length].id;
   assert.equal(resolveAvatar({ name }).id, originalId);
@@ -179,6 +183,24 @@ for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
   assert.equal(resolveAvatar({ name, variant: "bloom" }).pack, "bloom");
   assert.equal(resolveAvatar({ name, variant: "stamps" }).pack, "stamps");
   assert.equal(resolveAvatar({ name, variant: "pixels" }).pack, "pixels");
+  assert.equal(resolveAvatar({ name, variant: "blots" }).pack, "blots");
+}
+
+for (const { id: avatar } of BLOTS_AVATARS) {
+  const svg = renderBlotsSvg({ avatar });
+  assert.equal(svg, renderAvatarSvg({ avatar }));
+  assert.match(svg, /@keyframes blots-/);
+  assert.match(svg, /<circle cx="50" cy="50" r="50"/);
+  assert.match(renderBlotsSvg({ avatar, shape: "square" }), /<rect width="100" height="100" rx="0"/);
+  assert.match(renderBlotsSvg({ avatar, shape: "squircle" }), /<rect width="100" height="100" rx="24"/);
+  assert.match(renderBlotsSvg({ avatar, colors: ["#18181B"] }), /data-part="face" fill="#FFFFFF"/);
+  assert.doesNotMatch(renderBlotsSvg({ avatar, motion: "off", interactive: true }), /@keyframes/);
+}
+for (const component of [ServerBlotsAvatar, BlotsAvatar]) {
+  assert.match(renderToStaticMarkup(React.createElement(component, { name: "Ada" })), /data-wf-pack="blots"/);
+}
+for (const component of [ServerBlotsAvatarGroup, BlotsAvatarGroup]) {
+  assert.match(renderToStaticMarkup(React.createElement(component, { names: ["Ada", "Grace"] })), /data-wf-pack="blots"/);
 }
 
 // Pixels reshapes cleanly across auto/circle/squircle/square, keeps crispEdges, and flips contrast ink on dark palettes.
@@ -563,7 +585,7 @@ assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include
 assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 assert.ok(distStyles.includes('img[data-wf-image]') && distStyles.includes('svg[data-wf-photo] img'), "Static CSS must size and crop web photos");
-for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels"]) {
+for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
@@ -674,6 +696,7 @@ const budgets = [
   ["../dist/generated/blocks.js", 9 * 1024],
   ["../dist/generated/bloom.js", 7 * 1024],
   ["../dist/generated/stamps.js", 6 * 1024],
+  ["../dist/generated/blots.js", 8 * 1024],
   ["../dist/generated/pixels.js", 7 * 1024],
   ["../dist/generated/doodles.js", 30 * 1024],
   ["../dist/generated/profiles.js", 25 * 1024],

@@ -98,6 +98,10 @@
       "types": "./dist/pixels.d.ts",
       "import": "./dist/pixels.js"
     },
+    "./blots": {
+      "types": "./dist/blots.d.ts",
+      "import": "./dist/blots.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",
     "./catalog": "./catalog.json",

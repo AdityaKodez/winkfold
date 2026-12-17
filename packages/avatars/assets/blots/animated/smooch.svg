@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-smooch">
+  <title>Smooch</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-smooch"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:blots-smooch-mood 3.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-smooch-mood {
+        0%,11%,66%,100% { transform:none }
+        23% { transform:translate(3px,-2px) rotate(8deg) }
+        46% { transform:translate(3px,-1px) rotate(6deg) }
+      }
+      [data-avatar="blots-smooch"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-smooch-mouth 3.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-smooch-mouth {
+        0%,21%,59%,100% { transform:none }
+        29% { transform:translateX(6px) scale(1.21) }
+        34% { transform:translateX(2px) scale(.87) }
+        40% { transform:translateX(5px) scale(1.14) }
+      }
+      [data-avatar="blots-smooch"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:blots-smooch-eyes 3.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-smooch-eyes {
+        0%,18%,54%,100% { transform:none }
+        32% { transform:scale(1,.61) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#FFC6FF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M11 49Q16 40 29 40C34 40 35 43 32 44Q21 47 15 52C12 55 9 52 11 49ZM66 43Q65 40 68 39Q80 38 88 47C91 51 88 53 85 51Q78 46 69 45Z"/>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M41 49C51 42 62 48 56 56C64 62 54 73 42 67C38 65 40 62 43 63C49 65 57 62 50 59C45 57 46 55 50 53C54 50 49 49 44 52Q39 54 41 49Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

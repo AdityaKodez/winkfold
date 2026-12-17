@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-sulk">
+  <title>Sulk</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-sulk"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:blots-sulk-mood 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-sulk-mood {
+        0%,17%,86%,100% { transform:none }
+        37% { transform:translateY(4px) rotate(-5deg) }
+        65% { transform:translateY(3px) rotate(-4deg) }
+      }
+      [data-avatar="blots-sulk"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:blots-sulk-eyes 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-sulk-eyes {
+        0%,23%,79%,100% { transform:none }
+        39% { transform:scaleY(.65) }
+      }
+      [data-avatar="blots-sulk"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-sulk-mouth 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-sulk-mouth {
+        0%,19%,73%,100% { transform:none }
+        33% { transform:scale(.85,1.12) }
+        40%,49%,58% { transform:translateX(-1px) scale(.83,1.06) }
+        45%,54%,63% { transform:translateX(1px) scale(.82,1.1) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#9FC9F6"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M12 43Q18 44 32 35C36 33 39 38 35 44C28 55 10 51 12 43ZM65 36Q76 43 87 43C88 52 70 54 64 42Q61 35 65 36Z"/>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M36 66C39 47 61 47 65 65C66 70 61 70 60 67C55 56 45 56 41 67Q37 72 36 66Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

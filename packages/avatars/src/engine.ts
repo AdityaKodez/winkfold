@@ -189,7 +189,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
 
   const byId = new Map<string, CompiledAvatar>();
   const bySlug = new Map<string, CompiledAvatar>();
-  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [] };
+  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [], blots: [] };
 
   for (let i = 0; i < pool.length; i++) {
     const entry = pool[i];
@@ -198,7 +198,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
     byId.set(idLower, entry);
     if (!bySlug.has(slugLower)) bySlug.set(slugLower, entry);
     buckets[entry.pack].push(entry);
-    if (entry.pack !== "bloom" && entry.pack !== "stamps" && entry.pack !== "pixels") buckets.all.push(entry);
+    if (entry.pack === "doodles" || entry.pack === "blocks" || entry.pack === "profiles") buckets.all.push(entry);
   }
 
   index = {
@@ -211,6 +211,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
       profiles: buckets.profiles.length ? buckets.profiles : pool,
       bloom: buckets.bloom.length ? buckets.bloom : pool,
       stamps: buckets.stamps.length ? buckets.stamps : pool,
+      blots: buckets.blots.length ? buckets.blots : pool,
       pixels: buckets.pixels.length ? buckets.pixels : pool,
     },
   };
@@ -294,6 +295,9 @@ export function resolveFromPool(
   let inkColor = item.defaultInk;
   if (item.pack === "doodles") {
     inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk ?? "#22204F") : (item.defaultInk ?? "#22204F");
+  } else if (item.pack === "blots") {
+    color = backdropColor ?? color;
+    inkColor = pickContrastInk(color, "#000000", "#FFFFFF");
   } else if (item.pack === "profiles" && paletteColor) {
     const lum = relativeLuminance(paletteColor);
     color = lum !== null && lum < 0.16 ? tintColor(paletteColor, 0.42) : paletteColor;
@@ -317,6 +321,7 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   doodles: "{R} [data-part]{transform-box:fill-box}",
   bloom: "{R} [data-part]{transform-box:fill-box}",
   stamps: "{R} [data-part]{transform-box:fill-box}",
+  blots: "{R} [data-part]{transform-box:fill-box;transform-origin:center}",
   pixels: "{R} [data-part]{transform-box:fill-box;transform-origin:center}",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
@@ -350,7 +355,7 @@ const faceInteractiveCss = (sel: string) =>
   `${sel}[data-wf-interactive="true"][data-wf-tracking="true"] [data-part="face"]{transition:transform 55ms linear}` +
   `${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
 
-const pixelInteractiveCss = (sel: string) => {
+const tiltInteractiveCss = (sel: string) => {
   const active = `${sel}[data-wf-interactive="true"]:not([data-wf-motion="off"])`;
   const tracking = `${active}[data-wf-tracking="true"]`;
   return `@media (prefers-reduced-motion:no-preference){` +
@@ -400,7 +405,7 @@ export function buildAvatarCss(
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
-    else if (item.pack === "pixels" && motion !== "off") parts.push(pixelInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
+    else if ((item.pack === "pixels" || item.pack === "blots") && motion !== "off") parts.push(tiltInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -635,8 +640,9 @@ export function buildAvatarStylesheet(
         : packs.has("doodles") ? '[data-wf-pack="doodles"]' : '[data-wf-pack="bloom"]';
       parts.push(faceInteractiveCss(sel));
     }
-    if (packs.has("pixels")) parts.push(pixelInteractiveCss('[data-wf-pack="pixels"]'));
-    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom") || packs.has("pixels")) parts.push(POP_KEYFRAME_BLOCKS);
+    if (packs.has("blots")) parts.push(tiltInteractiveCss('[data-wf-pack="blots"]'));
+    if (packs.has("pixels")) parts.push(tiltInteractiveCss('[data-wf-pack="pixels"]'));
+    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom") || packs.has("pixels") || packs.has("blots")) parts.push(POP_KEYFRAME_BLOCKS);
     if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
@@ -763,6 +769,11 @@ export function buildAvatarSvg(
         : '<rect width="128" height="128"/>';
       innerMarkup = wrapClip(frameClipId, frameShape, `<rect width="128" height="128" fill="${backdropColor}"/>${body}`);
     }
+  } else if (item.pack === "blots") {
+    const frame = isBoxFramed
+      ? `<rect width="100" height="100" rx="${shape === "square" ? 0 : 24}" fill="${color}"/>`
+      : `<circle cx="50" cy="50" r="50" fill="${color}"/>`;
+    innerMarkup = frame + body;
   } else if (item.pack === "pixels" && backdropColor) {
     const bgEl = shape === "squircle" ? `<rect width="160" height="160" rx="38" fill="${backdropColor}"/>`
       : shape === "square" ? `<rect width="160" height="160" fill="${backdropColor}"/>`

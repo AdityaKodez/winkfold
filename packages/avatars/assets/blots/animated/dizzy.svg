@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-dizzy">
+  <title>Dizzy</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-dizzy"] [data-part="spin"] { transform-box:fill-box; transform-origin:center; animation:blots-dizzy-spin 4.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-dizzy-spin {
+        0%,9% { transform:none }
+        65% { transform:rotate(360deg) }
+        100% { transform:rotate(360deg) }
+      }
+      [data-avatar="blots-dizzy"] [data-part="twirl"] { transform-box:fill-box; transform-origin:center; animation:blots-dizzy-twirl 4.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-dizzy-twirl {
+        0%,16% { transform:none }
+        73%,100% { transform:rotate(-360deg) }
+      }
+      [data-avatar="blots-dizzy"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:blots-dizzy-mood 4.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-dizzy-mood {
+        0%,100% { transform:none }
+        22% { transform:translate(2px,-2px) rotate(6deg) }
+        54% { transform:translate(-2px,2px) rotate(-6deg) }
+        79% { transform:rotate(2deg) }
+      }
+      [data-avatar="blots-dizzy"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-dizzy-mouth 4.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-dizzy-mouth {
+        0%,68%,100% { transform:none }
+        28% { transform:scaleX(.7) }
+        49% { transform:scaleX(1.16) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#CAFFBF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="spin">
+          <path fill="none" stroke="#000000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M35 49C35 33 12 31 12 47C12 61 31 62 30 48C29 39 17 41 19 49Q20 52 23 51"/>
+        </g>
+        <g data-part="twirl">
+          <path fill="none" stroke="#000000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M64 42C64 27 87 30 87 44C87 58 68 59 69 45C70 36 82 37 81 45Q80 48 76 47"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M37 65Q40 57 46 63T55 62Q58 56 63 62"/>
+      </g>
+    </g>
+  </g>
+</svg>

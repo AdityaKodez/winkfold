@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-oops">
+  <title>Oops</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-oops"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:blots-oops-eyes 4.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-oops-eyes {
+        0%,11%,64%,100% { transform:none }
+        17% { transform:translateX(-5px) }
+        33% { transform:translateX(-5px) }
+        39% { transform:translateX(5px) }
+        56% { transform:translateX(5px) }
+        75% { transform:none }
+        77.5% { transform:scaleY(.12) }
+        81% { transform:none }
+      }
+      [data-avatar="blots-oops"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-oops-mouth 4.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-oops-mouth {
+        0%,16%,69%,100% { transform:none }
+        23% { transform:translateY(-1px) scale(.72,1.22) }
+        55% { transform:scale(.8,1.08) }
+      }
+      [data-avatar="blots-oops"] [data-part="brows"] { transform-box:fill-box; transform-origin:center; animation:blots-oops-brows 4.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-oops-brows {
+        0%,12%,76%,100% { transform:none }
+        20% { transform:translateY(-3px) rotate(-4deg) }
+        43% { transform:rotate(5deg) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#FFADAD"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <ellipse cx="24" cy="47" rx="5.3" ry="6.4"/>
+        <ellipse cx="77" cy="48" rx="5" ry="6.2"/>
+      </g>
+      <g data-part="mouth">
+        <path fill="none" stroke="#000000" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" d="M41 55L54 65M41 65L54 54"/>
+      </g>
+      <g data-part="brows">
+        <path fill="none" stroke="#000000" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" d="M18 33L27 30M72 32L81 36"/>
+      </g>
+    </g>
+  </g>
+</svg>

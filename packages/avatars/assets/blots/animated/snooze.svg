@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-snooze">
+  <title>Snooze</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-snooze"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:blots-snooze-mood 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-snooze-mood {
+        0%,100% { transform:none }
+        34% { transform:translateY(-2px) rotate(2deg) }
+        62% { transform:translateY(4px) rotate(7deg) }
+        79% { transform:translateY(3px) rotate(6deg) }
+      }
+      [data-avatar="blots-snooze"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-snooze-mouth 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-snooze-mouth {
+        0%,100% { transform:none }
+        33% { transform:scale(.74,.6) }
+        60% { transform:translateY(2px) scale(1.4,1.55) }
+        82% { transform:scale(1.16) }
+      }
+      [data-avatar="blots-snooze"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:blots-snooze-eyes 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-snooze-eyes {
+        0%,100% { transform:none }
+        35% { transform:scaleY(.64) }
+        60% { transform:scaleY(1.2) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#BDB2FF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M12 43C14 41 15 43 17 45C22 50 30 48 34 43Q37 40 38 44C36 54 18 57 12 47Q10 45 12 43ZM61 44Q62 41 65 44C70 50 80 51 84 46C87 42 90 46 87 49C80 57 66 55 61 47Z"/>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M51 56C58 56 59 68 52 69C44 70 43 57 51 56Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

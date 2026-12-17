@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-sulk">
+  <title>Sulk</title>
+  <circle cx="50" cy="50" r="50" fill="#9FC9F6"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M12 43Q18 44 32 35C36 33 39 38 35 44C28 55 10 51 12 43ZM65 36Q76 43 87 43C88 52 70 54 64 42Q61 35 65 36Z"/>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M36 66C39 47 61 47 65 65C66 70 61 70 60 67C55 56 45 56 41 67Q37 72 36 66Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

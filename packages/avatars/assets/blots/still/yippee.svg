@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-yippee">
+  <title>Yippee</title>
+  <circle cx="50" cy="50" r="50" fill="#F9C74F"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <path fill-rule="evenodd" d="M12 46Q16 33 25 33C32 33 36 42 36 46Q36 50 32 48Q25 33 17 48C15 52 10 50 12 46ZM63 44Q66 30 75 30C82 30 86 38 88 43C89 47 85 49 83 45Q75 30 68 46Q62 51 63 44Z"/>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M32 54Q49 58 67 52C71 51 73 53 71 57Q63 74 51 74C41 74 33 66 29 58Q27 53 32 54Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

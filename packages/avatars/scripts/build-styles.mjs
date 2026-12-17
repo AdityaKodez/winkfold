@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS,
-  PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_REACTION_CSS, STAMPS_AVATARS, buildAvatarStylesheet,
+  BLOTS_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_REACTION_CSS, STAMPS_AVATARS, buildAvatarStylesheet,
 } from "../dist/core.js";
 
 const distDir = path.join(fileURLToPath(new URL("..", import.meta.url)), "dist");
@@ -18,6 +18,7 @@ const bundles = [
   [path.join(stylesDir, "profiles.css"), PROFILES_AVATARS, true],
   [path.join(stylesDir, "bloom.css"), BLOOM_AVATARS, false],
   [path.join(stylesDir, "stamps.css"), STAMPS_AVATARS, false],
+  [path.join(stylesDir, "blots.css"), BLOTS_AVATARS, false],
   [path.join(stylesDir, "pixels.css"), PIXELS_AVATARS, false],
 ];
 

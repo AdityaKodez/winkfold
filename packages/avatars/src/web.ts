@@ -17,7 +17,7 @@ import { PALETTES, type PaletteName } from "./palettes.js";
 import type { AvatarMotion, AvatarShape, AvatarVariant, ProfileReaction } from "./generated/types.js";
 
 const VALID_SEASONS = new Set<AvatarSeason>(["auto", ...SEASONS]);
-const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels"]);
+const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"]);
 const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "hover", "always", "off"]);
 const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
@@ -68,7 +68,7 @@ function attachAvatarInteractions(
   onReaction?: (reaction: ProfileReaction) => void
 ): () => void {
   if (!interactive) return () => {};
-  const tracks = pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "stamps" || pack === "pixels";
+  const tracks = pack === "blocks" || pack === "doodles" || pack === "bloom" || pack === "stamps" || pack === "pixels" || pack === "blots";
   let reactionTimer: number | undefined;
   let reactionRaf: number | undefined;
   let popTimer: number | undefined;

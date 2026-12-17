@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-dizzy">
+  <title>Dizzy</title>
+  <circle cx="50" cy="50" r="50" fill="#CAFFBF"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="spin">
+          <path fill="none" stroke="#000000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M35 49C35 33 12 31 12 47C12 61 31 62 30 48C29 39 17 41 19 49Q20 52 23 51"/>
+        </g>
+        <g data-part="twirl">
+          <path fill="none" stroke="#000000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M64 42C64 27 87 30 87 44C87 58 68 59 69 45C70 36 82 37 81 45Q80 48 76 47"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M37 65Q40 57 46 63T55 62Q58 56 63 62"/>
+      </g>
+    </g>
+  </g>
+</svg>

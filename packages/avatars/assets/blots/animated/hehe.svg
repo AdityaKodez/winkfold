@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-hehe">
+  <title>Hehe</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-hehe"] [data-part="giggle"] { transform-box:fill-box; transform-origin:center; animation:blots-hehe-giggle 3.45s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-hehe-giggle {
+        0%,11%,75%,100% { transform:none }
+        18% { transform:translateY(2px) rotate(3deg) }
+        25% { transform:translateY(-4px) rotate(-5deg) }
+        32% { transform:translateY(1px) rotate(-2deg) }
+        40% { transform:translateY(-3px) rotate(-6deg) }
+        49% { transform:translateY(1px) rotate(-1deg) }
+        57% { transform:translateY(-1px) rotate(-3deg) }
+      }
+      [data-avatar="blots-hehe"] [data-part="squeeze"] { transform-box:fill-box; transform-origin:center; animation:blots-hehe-squeeze 3.45s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-hehe-squeeze {
+        0%,13%,69%,100% { transform:none }
+        19%,32%,48% { transform:translateY(1px) scale(1.04,.71) }
+        25%,40%,55% { transform:translateY(-1px) scale(.95,1.04) }
+      }
+      [data-avatar="blots-hehe"] [data-part="laugh"] { transform-box:fill-box; transform-origin:center; animation:blots-hehe-laugh 3.45s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-hehe-laugh {
+        0%,12%,71%,100% { transform:none }
+        18%,32%,48% { transform:translateY(-1px) scale(1.05,.69) }
+        26%,41% { transform:translateY(1px) scale(1.06,1.26) }
+        56% { transform:scale(1,1.13) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#F4D35E"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="giggle">
+      <g data-part="squeeze">
+        <path fill-rule="evenodd" d="M15.6 33C17.2 30.4 19.3 31.5 21.2 32.9Q27.6 37.7 34.2 43.5C36.8 46 36.2 48.6 32.9 49.2Q21.8 51 12.9 54.2C9.6 55 8.1 50.6 11.3 49.2Q17.4 46.4 26.3 44.9Q20.9 40.9 16.1 36.7C15.1 35.8 14.7 34.5 15.6 33Z"/>
+        <path fill-rule="evenodd" d="M83.4 28.5C85.8 30.1 85.2 32.2 83.9 33.4L73.5 43Q81.9 44.9 88.1 47.5C91.5 49 90.2 53.5 86.8 52.6Q77.5 49.4 67.7 48C64.3 47.7 62.7 44.4 65.3 41.8Q72.4 34.5 79.3 29C80.7 27.8 82.1 27.6 83.4 28.5Z"/>
+      </g>
+      <g data-part="laugh">
+        <path fill-rule="evenodd" d="M36.1 54.8C43.4 56 54.3 55.8 62.8 53C65.8 52.2 67.8 53.4 67.2 56.2C65.7 64.9 60.8 74.6 51.5 74.9C42.5 75.4 36.2 66.9 33.4 58.7C32.5 56.2 33.5 54.3 36.1 54.8Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

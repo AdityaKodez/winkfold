@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-doubt">
+  <title>Doubt</title>
+  <circle cx="50" cy="50" r="50" fill="#F2B562"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="lid">
+          <path fill-rule="evenodd" d="M12 48Q22 46 35 47C39 47 38 51 36 51L33 51C31 62 19 62 16 51Q10 52 12 48Z"/>
+        </g>
+        <g data-part="stare">
+          <path fill-rule="evenodd" d="M73 36C84 36 87 57 75 58C62 59 61 36 73 36Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill="none" stroke="#000000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M41 64Q47 61 56 62"/>
+      </g>
+      <g data-part="brow">
+        <path fill="none" stroke="#000000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M62 30Q74 22 85 31"/>
+      </g>
+    </g>
+  </g>
+</svg>

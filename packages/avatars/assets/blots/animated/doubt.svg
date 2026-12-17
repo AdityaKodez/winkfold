@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-doubt">
+  <title>Doubt</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="blots-doubt"] [data-part="brow"] { transform-box:fill-box; transform-origin:center; animation:blots-doubt-brow 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-doubt-brow {
+        0%,14%,77%,100% { transform:none }
+        22% { transform:translateY(-7px) rotate(11deg) }
+        33% { transform:translateY(-4px) rotate(6deg) }
+        49% { transform:translateY(-5px) rotate(7deg) }
+      }
+      [data-avatar="blots-doubt"] [data-part="stare"] { transform-box:fill-box; transform-origin:center; animation:blots-doubt-stare 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-doubt-stare {
+        0%,15%,60%,100% { transform:none }
+        23% { transform:translateX(-2px) scale(1.14) }
+        69% { transform:none }
+        71.5% { transform:scaleY(.12) }
+        75% { transform:none }
+      }
+      [data-avatar="blots-doubt"] [data-part="lid"] { transform-box:fill-box; transform-origin:center; animation:blots-doubt-lid 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-doubt-lid {
+        0%,20%,72%,100% { transform:none }
+        29% { transform:rotate(-9deg) scaleY(.58) }
+      }
+      [data-avatar="blots-doubt"] [data-part="mouth"] { transform-box:fill-box; transform-origin:center; animation:blots-doubt-mouth 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes blots-doubt-mouth {
+        0%,27%,75%,100% { transform:none }
+        43% { transform:translateX(-4px) rotate(-8deg) }
+      }
+    }
+  </style>
+  <circle cx="50" cy="50" r="50" fill="#F2B562"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="lid">
+          <path fill-rule="evenodd" d="M12 48Q22 46 35 47C39 47 38 51 36 51L33 51C31 62 19 62 16 51Q10 52 12 48Z"/>
+        </g>
+        <g data-part="stare">
+          <path fill-rule="evenodd" d="M73 36C84 36 87 57 75 58C62 59 61 36 73 36Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill="none" stroke="#000000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M41 64Q47 61 56 62"/>
+      </g>
+      <g data-part="brow">
+        <path fill="none" stroke="#000000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M62 30Q74 22 85 31"/>
+      </g>
+    </g>
+  </g>
+</svg>

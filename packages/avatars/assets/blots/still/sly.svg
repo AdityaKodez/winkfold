@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="blots-sly">
+  <title>Sly</title>
+  <circle cx="50" cy="50" r="50" fill="#A3D9BD"/>
+  <g data-part="face" fill="#000000">
+    <g data-part="mood">
+      <g data-part="eyes">
+        <g data-part="squint">
+          <path fill-rule="evenodd" d="M13 44L35 40Q39 40 37 44L34 45C34 56 17 59 16 48Q10 49 13 44Z"/>
+        </g>
+        <g data-part="peek">
+          <path fill-rule="evenodd" d="M64 40Q77 40 86 42C90 43 88 47 85 46C84 56 67 56 66 44Q61 44 64 40Z"/>
+        </g>
+      </g>
+      <g data-part="mouth">
+        <path fill-rule="evenodd" d="M36 59C46 63 61 61 65 54C67 51 70 53 69 56C65 66 46 70 35 63Q31 60 36 59Z"/>
+      </g>
+    </g>
+  </g>
+</svg>
