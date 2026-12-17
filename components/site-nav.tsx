@@ -17,6 +17,10 @@ const NAV_ITEMS = [
   { href: "/docs", label: "Docs" },
   { href: "/sponsor", label: "Sponsor" },
 ] as const;
+const MOBILE_NAV_ITEMS = [
+  { href: "/", label: "Home" },
+  ...NAV_ITEMS,
+] as const;
 
 let starCacheInitialized = false;
 let starCacheValue: number | null = null;
@@ -446,10 +450,12 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
     };
     const desktopMedia = window.matchMedia("(min-width: 561px)");
     const handleMediaChange = (e: MediaQueryListEvent) => { if (e.matches) setMenuOpenPath(null); };
+    document.documentElement.dataset.navMenuOpen = "true";
     window.addEventListener("keydown", handleKeyDown);
     document.addEventListener("pointerdown", handlePointerDown);
     desktopMedia.addEventListener("change", handleMediaChange);
     return () => {
+      delete document.documentElement.dataset.navMenuOpen;
       window.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handlePointerDown);
       desktopMedia.removeEventListener("change", handleMediaChange);
@@ -504,10 +510,13 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         data-open={menuOpen ? "true" : undefined}
         aria-hidden={!menuOpen}
         inert={!menuOpen}
+        onClick={(e) => {
+          if (!(e.target instanceof Element && e.target.closest("a"))) closeMenu();
+        }}
       >
         <nav className="wf-nav-mobile-links" aria-label="Mobile navigation">
-          {NAV_ITEMS.map((item, idx) => {
-            const active = activeHref === item.href;
+          {MOBILE_NAV_ITEMS.map((item, idx) => {
+            const active = item.href === "/" ? isHome : activeHref === item.href;
             return (
               <Link
                 key={item.href}
@@ -519,7 +528,8 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
                 aria-current={active ? "page" : undefined}
                 onClick={closeMenu}
               >
-                <NavLabel label={item.label} active={active} />
+                {active && <span className="wf-nav-mobile-dot" aria-hidden="true" />}
+                <span className="wf-nav-mobile-label">{item.label}</span>
               </Link>
             );
           })}
