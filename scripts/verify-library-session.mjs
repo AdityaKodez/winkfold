@@ -505,6 +505,11 @@ try {
       "configured Library state before navigating to Docs"
     );
 
+    // The matrix uses the deferred name, which can lag behind the input.
+    await session.waitFor(
+      `document.querySelector(".wf-lib-matrix svg[data-wf-pack='profiles']")?.dataset.wfId === ${JSON.stringify(expectedAvatar.id)}`,
+      "Profiles matrix to reflect the configured name"
+    );
     const matrixIds = await session.evalJson(`[...document.querySelectorAll(".wf-lib-matrix svg[data-wf-pack='profiles']")].map(svg => svg.dataset.wfId)`);
     assert.deepEqual(matrixIds, Array(4).fill(expectedAvatar.id));
 
