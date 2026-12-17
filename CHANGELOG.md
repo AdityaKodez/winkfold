@@ -4,6 +4,15 @@ All notable changes to `@winkfold/avatars` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-17
+
+### Added
+- Blots adds 20 animated ink faces with seasonal artwork, palette-aware ink and interactive tilt. The catalog now includes 138 avatars across seven packs. Existing name assignments stay the same.
+- Use `variant="blots"` or import `BlotsAvatar` and `BlotsAvatarGroup` from `@winkfold/avatars/blots`. The pack also supports server rendering, web components and a dedicated stylesheet.
+
+### Fixed
+- Web component photos keep their size and shape with `embedStyles={false}`, including sizes in CSS units.
+
 ## [2.3.0] - 2026-12-13
 
 ### Added
