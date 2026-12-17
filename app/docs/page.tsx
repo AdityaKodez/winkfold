@@ -6,7 +6,7 @@ import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
 import { CopyImportRow, DocsToc, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
-import GardenIllustration from "@/components/garden-illustration";
+import WateringGarden from "@/components/watering-garden";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LibrarySessionPage from "@/components/library-session-page";
@@ -337,7 +337,7 @@ export default async function DocsPage() {
           <DocsFaq items={DOCS_FAQS} />
         </section>
       </div>
-      <GardenIllustration source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
+      <WateringGarden source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
     </LibrarySessionPage>
   );
 }

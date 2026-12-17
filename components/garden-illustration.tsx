@@ -1,17 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { createSpringSystem, useReducedMotion, type SpringSpec } from "@/lib/motion";
 
 export type GardenPlant = { readonly id: string; readonly x: number; readonly y: number; readonly rootX: number };
+export type GardenPlantBoost = { readonly scale?: number; readonly lean?: number };
+export type GardenIllustrationHandle = {
+  setPourPoint: (point: { x: number; y: number } | null) => void;
+};
 const STEM_SPRING = { stiffness: 270, damping: 17, mass: 0.65 };
 
-export default function GardenIllustration({ source, plants, viewBox, foreground }: { source: string; plants: readonly GardenPlant[]; viewBox: string; foreground?: string }) {
+export default function GardenIllustration({
+  source,
+  plants,
+  viewBox,
+  foreground,
+  boosts,
+  className,
+  handleRef,
+}: {
+  source: string;
+  plants: readonly GardenPlant[];
+  viewBox: string;
+  foreground?: string;
+  boosts?: Readonly<Record<string, GardenPlantBoost>>;
+  className?: string;
+  handleRef?: Ref<GardenIllustrationHandle>;
+}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const useRefs = useRef<(SVGUseElement | null)[]>([]);
   const springsRef = useRef<ReturnType<typeof createSpringSystem<string>> | null>(null);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  const pourRef = useRef<{ x: number; y: number } | null>(null);
+  const boostsRef = useRef<Readonly<Record<string, GardenPlantBoost>> | undefined>(boosts);
   const reducedMotion = useReducedMotion();
   const [blooming, setBlooming] = useState(false);
+
+  const syncSprings = useCallback(() => {
+    const sys = springsRef.current;
+    if (!sys || reducedMotion) return;
+    const pointer = pointerRef.current;
+    const pour = pourRef.current;
+    const currentBoosts = boostsRef.current;
+    for (let i = 0; i < plants.length; i++) {
+      const p = plants[i];
+      const dxHover = pointer ? p.x - pointer.x : 0;
+      const hoverInfluence = Math.max(0, 1 - (pointer ? Math.hypot(dxHover, p.y - pointer.y) : Infinity) / 84);
+      const dxPour = pour ? p.x - pour.x : 0;
+      const pourInfluence = Math.max(0, 1 - (pour ? Math.hypot(dxPour, p.y - pour.y) : Infinity) / 76);
+      const boost = currentBoosts?.[p.id];
+      const angle =
+        15 * hoverInfluence * Math.max(-1, Math.min(1, dxHover / 28)) +
+        11 * pourInfluence * Math.max(-1, Math.min(1, dxPour / 24)) +
+        (boost?.lean ?? 0);
+      const scale = 1 + 0.075 * hoverInfluence + (boost?.scale ?? 0);
+      sys.set(`a${i}`, angle);
+      sys.set(`s${i}`, scale);
+    }
+  }, [plants, reducedMotion]);
+
+  useImperativeHandle(handleRef, () => ({
+    setPourPoint(point) {
+      pourRef.current = point;
+      syncSprings();
+    },
+  }), [syncSprings]);
+
+  useEffect(() => {
+    boostsRef.current = boosts;
+    syncSprings();
+  }, [boosts, syncSprings]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -44,15 +102,8 @@ export default function GardenIllustration({ source, plants, viewBox, foreground
   }, [plants]);
 
   function setPointer(point: { x: number; y: number } | null) {
-    const sys = springsRef.current;
-    if (!sys) return;
-    for (let i = 0; i < plants.length; i++) {
-      const p = plants[i];
-      const dx = point ? p.x - point.x : 0;
-      const influence = Math.max(0, 1 - (point ? Math.hypot(dx, p.y - point.y) : Infinity) / 84);
-      sys.set(`a${i}`, 15 * influence * Math.max(-1, Math.min(1, dx / 28)));
-      sys.set(`s${i}`, 1 + 0.075 * influence);
-    }
+    pointerRef.current = point;
+    syncSprings();
   }
 
   return (
@@ -60,7 +111,7 @@ export default function GardenIllustration({ source, plants, viewBox, foreground
       ref={svgRef}
       aria-hidden="true"
       focusable="false"
-      className="wf-docs-wildflowers"
+      className={className ? `wf-docs-wildflowers ${className}` : "wf-docs-wildflowers"}
       data-blooming={blooming ? "true" : undefined}
       viewBox={viewBox}
       fill="none"
