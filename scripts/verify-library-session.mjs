@@ -738,6 +738,49 @@ try {
     assert.equal(fresh.displayedJsx, `<Avatar name="Maria Mitchell" variant="blocks" interactive />`);
     assert.equal(fresh.librarySession, null);
 
+    // A recipient's cookie and tab state must not override any shared default.
+    await freshSession.waitFor(`!document.querySelector("main > script:not([type])")`, "Library hydration");
+    const shareLink = await freshSession.evalJson(`(() => {
+      let link;
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+        writeText: async text => { link = text; },
+      } });
+      document.querySelector('[aria-label="Copy shareable link"]').click();
+      delete navigator.clipboard;
+      sessionStorage.setItem("winkfold:library:v1", JSON.stringify({
+        rawName: "Previous", pack: "pixels", shape: "square", palette: "vivid",
+      }));
+      document.cookie = "wf_library=square.vivid.pixels; Path=/";
+      return link;
+    })()`);
+    assert.deepEqual(Object.fromEntries(new URL(shareLink).searchParams), {
+      name: "Maria Mitchell", pack: "blocks", shape: "auto", palette: "default",
+    });
+    await browser.cdp.send("Page.navigate", { url: shareLink }, freshSession.sessionId);
+    await freshSession.waitFor(
+      `!location.search && !sessionStorage.getItem("winkfold:library:v1")
+        && document.querySelector(".wf-lib-snippet-code code")?.textContent.trim() === ${JSON.stringify(fresh.displayedJsx)}`,
+      "shared defaults to replace saved preferences"
+    );
+
+    const bannerFits = await freshSession.evalJson(`(() => {
+      const block = document.querySelector(".wf-sponsor-block").cloneNode(true);
+      block.style.width = "200px";
+      document.body.appendChild(block);
+      const name = block.querySelector(".wf-sponsor-banner-copy span");
+      const arrow = block.querySelector(".wf-sponsor-badge-arrow");
+      name.textContent = "W".repeat(100);
+      const fits = ["wf-sponsor-badge-name", "wf-sponsor-badge-dotted"].every(className => {
+        name.className = className;
+        return name.scrollWidth > name.clientWidth && getComputedStyle(name).textOverflow === "ellipsis"
+          && name.getBoundingClientRect().right <= arrow.getBoundingClientRect().left
+          && arrow.getBoundingClientRect().right <= block.getBoundingClientRect().right + 1;
+      });
+      block.remove();
+      return fits;
+    })()`);
+    assert.ok(bannerFits, "Long sponsor and placeholder names must leave the arrow visible");
+
     // Click as soon as the browser parses the dock, before the client bundle runs.
     await browser.cdp.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `
@@ -902,6 +945,7 @@ try {
     await featureSession.evalJson(`(() => {
       const avatarTrigger = ${bloomCard}.querySelector(".wf-lib-avatar-trigger");
       if (!avatarTrigger) throw new Error("Bloom avatar click trigger not found");
+      avatarTrigger.focus();
       avatarTrigger.click();
     })()`);
 
@@ -1125,7 +1169,9 @@ try {
     // Open a different pack before the old close timer fires.
     await featureSession.evalJson(`(() => {
       document.querySelector(".wf-inspector-close").click();
-      document.querySelector('[data-avatar-card="blocks/bright-eyed"] .wf-lib-avatar-trigger').click();
+      const opener = document.querySelector('[data-avatar-card="blocks/bright-eyed"] .wf-lib-avatar-trigger');
+      opener.focus();
+      opener.click();
     })()`);
     await featureSession.waitFor(
       `document.querySelector('.wf-inspector-hero svg[data-wf-interactive]')?.dataset.wfId === "blocks/bright-eyed"`,
@@ -1142,6 +1188,10 @@ try {
     await featureSession.waitFor(`document.querySelectorAll(".wf-inspector-hero").length === 1`, "remove the comparison pin");
     await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
     await featureSession.waitFor(`!document.querySelector(".wf-inspector-panel")`, "close the second inspector");
+    await featureSession.waitFor(
+      `document.activeElement.matches('[data-avatar-card="blocks/bright-eyed"] .wf-lib-avatar-trigger')`,
+      "focus to return to the second inspector's opener"
+    );
     await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
     await featureSession.waitFor(`document.querySelector(".wf-inspector-title")?.textContent === "Chuckle"`, "reopen Bloom");
 

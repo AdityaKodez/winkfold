@@ -5,7 +5,7 @@ import Avatar from "@winkfold/avatars";
 import { ALL_AVATARS, type AvatarShape } from "@winkfold/avatars/core";
 import { paletteColors, type PaletteSelection } from "@/lib/library-palettes";
 import { useReducedMotion } from "@/lib/motion";
-import type { InspectorTarget } from "./avatar-inspector";
+import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import GardenIllustration from "./garden-illustration";
 
 const GARDEN = "/library-kitchen-garden.svg";
@@ -16,7 +16,7 @@ const CROPS = [
 const CARROTS = ["young", "tall", "little"] as const;
 
 type Pull = { pointer: number; x: number; y: number; distance: number; moved: boolean };
-type Harvest = { carrot: string; item: InspectorTarget };
+type Harvest = { carrot: string; item: InspectorTarget; opener: HTMLButtonElement };
 
 function randomIndex(previous: number) {
   // Skip the previous avatar without retrying random draws.
@@ -28,7 +28,7 @@ function randomIndex(previous: number) {
 export default function HarvestGarden({ shape, palette, onInspect }: {
   shape: AvatarShape;
   palette: PaletteSelection;
-  onInspect: (target: InspectorTarget) => void;
+  onInspect: OpenInspector;
 }) {
   const reducedMotion = useReducedMotion();
   const pull = useRef<Pull | null>(null);
@@ -38,18 +38,18 @@ export default function HarvestGarden({ shape, palette, onInspect }: {
   useEffect(() => {
     if (!harvest) return;
     const timer = window.setTimeout(() => {
-      onInspect(harvest.item);
+      onInspect(harvest.item, harvest.opener);
       setHarvest(null);
     }, 1050);
     return () => window.clearTimeout(timer);
   }, [harvest, onInspect]);
 
-  function pick(carrot: string) {
+  function pick(carrot: string, opener: HTMLButtonElement) {
     if (harvest) return;
     lastPick.current = randomIndex(lastPick.current);
     const item = ALL_AVATARS[lastPick.current];
-    if (reducedMotion) onInspect(item);
-    else setHarvest({ carrot, item });
+    if (reducedMotion) onInspect(item, opener);
+    else setHarvest({ carrot, item, opener });
   }
 
   function start(event: PointerEvent<HTMLButtonElement>) {
@@ -75,7 +75,7 @@ export default function HarvestGarden({ shape, palette, onInspect }: {
     button.style.setProperty("--lift", `${-drag.distance * progress / (1 + progress)}px`);
     if (progress >= 1) {
       finish(event);
-      pick(carrot);
+      pick(carrot, button);
     }
   }
 
@@ -119,11 +119,11 @@ export default function HarvestGarden({ shape, palette, onInspect }: {
                 const drag = pull.current;
                 if (!drag || drag.pointer !== event.pointerId) return;
                 finish(event);
-                if (!drag.moved) pick(carrot);
+                if (!drag.moved) pick(carrot, event.currentTarget);
               }}
               onLostPointerCapture={finish}
               onPointerCancel={finish}
-              onClick={event => { if (event.detail === 0) pick(carrot); }}
+              onClick={event => { if (event.detail === 0) pick(carrot, event.currentTarget); }}
               onKeyDown={event => { if (event.key === "Escape") setHarvest(null); }}
               onBlur={() => setHarvest(null)}
             >

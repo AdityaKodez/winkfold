@@ -122,9 +122,10 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
     const config = useWinkfoldConfig();
     const resolvedEmbedStyles = embedStyles ?? config.embedStyles ?? true;
     const resolvedNonce = nonce ?? config.nonce;
-    const hydrated = useStyleHydration(resolvedEmbedStyles === true);
+    const deduplicateGroupStyle = interactive && resolvedEmbedStyles === true;
+    const hydrated = useStyleHydration(deduplicateGroupStyle);
     useDeduplicatedAvatarStyle(
-      interactive && resolvedEmbedStyles === true && hydrated,
+      deduplicateGroupStyle && hydrated,
       "wf-group-member",
       GROUP_MEMBER_STYLES,
       resolvedNonce

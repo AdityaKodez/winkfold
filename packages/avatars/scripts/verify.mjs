@@ -562,8 +562,10 @@ assert.ok(distStyles.includes(':focus-visible'));
 assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include interactive group member styles");
 assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
+assert.ok(distStyles.includes('img[data-wf-image]') && distStyles.includes('svg[data-wf-photo] img'), "Static CSS must size and crop web photos");
 for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
+  assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
 }
 assert.ok(buildAvatarStylesheet(BLOCKS_AVATARS).includes('[data-wf-pack="blocks"]'));
@@ -626,6 +628,45 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
   handle.update({ embedStyles: true, nonce: "mount-nonce" });
   assert.ok(host.innerHTML.includes('<style nonce="mount-nonce">'), "mountAvatar nonce must attach to <style>");
   handle.destroy();
+}
+
+// A strict-CSP photo must work without a style attribute, including CSS-length sizes.
+{
+  let photo;
+  let fail;
+  const host = {
+    innerHTML: "",
+    appendChild(img) { photo = img; },
+    querySelector(selector) { return selector === "foreignObject" ? this : null; },
+  };
+  const previousDocument = globalThis.document;
+  try {
+    globalThis.document = {
+      createElement(tag) {
+        assert.equal(tag, "img");
+        return {
+          setAttribute(key, value) { this[key] = value; },
+          addEventListener(type, handler) { if (type === "error") fail = handler; },
+          removeEventListener() {},
+        };
+      },
+    };
+    const handle = mountAvatar(host, {
+      embedStyles: false, name: "Ada", src: "/photo.png", alt: "Ada", size: 48, shape: "square",
+    });
+    assert.deepEqual([photo.width, photo.height, photo.alt, photo["data-wf-shape"]], [48, 48, "Ada", "square"]);
+    handle.update({ size: "3rem", interactive: true });
+    assert.match(host.innerHTML, /width="3rem" height="3rem"/);
+    assert.equal(photo["data-wf-interactive"], "true");
+    assert.equal(photo.style, undefined);
+    fail();
+    assert.match(host.innerHTML, /data-wf-id=/);
+    assert.doesNotMatch(host.innerHTML, /<style| style=|data-wf-photo/);
+    handle.destroy();
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 }
 
 // 15. Gzipped bundle-size budgets

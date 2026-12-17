@@ -21,6 +21,8 @@ export interface InspectorTarget {
   readonly shapeOverride?: AvatarShape;
 }
 
+export type OpenInspector = (target: InspectorTarget, opener: HTMLButtonElement) => void;
+
 type ExportTab = "react" | "rsc" | "html" | "js" | "url";
 type SurfaceMode = "auto" | "light" | "dark";
 type CopySlot = "svg" | "snippet" | "id" | "color";
@@ -590,14 +592,12 @@ function AvatarInspectorDialog({
   }, [onClose]);
 
   useEffect(() => {
-    const opener = document.activeElement;
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = prevOverflow;
-      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
   }, []);
 

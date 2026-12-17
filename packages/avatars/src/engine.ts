@@ -595,6 +595,10 @@ export function buildAvatarStylesheet(
 
   const parts: string[] = [
     `winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}winkfold-avatar>svg{display:block}`,
+    `img[data-wf-image]{display:block;object-fit:cover;border-radius:9999px}` +
+    `img[data-wf-image][data-wf-shape="square"]{border-radius:0}` +
+    `img[data-wf-image][data-wf-shape="squircle"]{border-radius:24%}` +
+    `svg[data-wf-photo]{display:block}svg[data-wf-photo] img{width:100%;height:100%}`,
   ];
   const animBlocks: string[] = [];
   const keyframes: string[] = [];

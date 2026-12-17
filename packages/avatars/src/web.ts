@@ -209,11 +209,15 @@ function renderIntoContainer(
     if (typeof size === "number") { img.width = size; img.height = size; }
     img.setAttribute("data-wf-image", "true");
     img.setAttribute("data-wf-shape", resolvedShape);
-    Object.assign(img.style, {
-      display: "block", width: sizeCss, height: sizeCss, objectFit: "cover",
-      borderRadius: shapeBorderRadius(resolvedShape, size),
-      cursor: interactive ? "pointer" : "",
-    });
+    if (embedStyles) {
+      Object.assign(img.style, {
+        display: "block", width: sizeCss, height: sizeCss, objectFit: "cover",
+        borderRadius: shapeBorderRadius(resolvedShape, size),
+        cursor: interactive ? "pointer" : "",
+      });
+    } else if (interactive) {
+      img.setAttribute("data-wf-interactive", "true");
+    }
     const onError = () => { cleanupFallback = renderSvg(); };
     img.addEventListener("error", onError, { once: true });
     root.innerHTML = "";
@@ -223,7 +227,14 @@ function renderIntoContainer(
       style.textContent = ":host{display:inline-block;line-height:0;vertical-align:middle}";
       root.appendChild(style);
     }
-    root.appendChild(img);
+    if (!embedStyles && typeof size === "string") {
+      // SVG dimensions accept CSS lengths such as 3rem, unlike HTML img dimensions.
+      const length = escapeXml(size);
+      root.innerHTML = `<svg data-wf-photo role="presentation" width="${length}" height="${length}"><foreignObject width="100%" height="100%"></foreignObject></svg>`;
+      root.querySelector("foreignObject")!.appendChild(img);
+    } else {
+      root.appendChild(img);
+    }
     return () => { img.removeEventListener("error", onError); cleanupFallback(); };
   }
 

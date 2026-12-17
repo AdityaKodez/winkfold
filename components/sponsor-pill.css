@@ -44,15 +44,15 @@ html.dark .wf-sponsor-badge {
   line-height: 1.42; white-space: nowrap;
 }
 .wf-sponsor-banner-copy .wf-sponsor-badge-name {
-  flex: 0 0 auto; color: var(--ink); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600;
+  color: var(--ink); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600;
   letter-spacing: -0.014em; white-space: nowrap;
 }
 .wf-sponsor-banner-copy .wf-sponsor-badge-dotted {
-  flex: 0 0 auto; font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 560; letter-spacing: -0.014em;
+  font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 560; letter-spacing: -0.014em;
   white-space: nowrap;
 }
 .wf-sponsor-banner-tagline {
-  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1 1 0%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--muted-ink); font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 420;
   letter-spacing: -0.008em; transition: color 160ms var(--ease-out);
 }

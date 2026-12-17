@@ -9,7 +9,6 @@ import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
 import { copyText } from "@/lib/clipboard";
 import {
-  DEFAULT_SESSION,
   FALLBACK_NAME,
   MAX_NAME_LENGTH,
   updateLibrarySession,
@@ -19,7 +18,7 @@ import {
 import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { useCopied, useReducedMotion } from "@/lib/motion";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
-import type { InspectorTarget } from "./avatar-inspector";
+import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import CodeBlock from "./code-block";
 import { TryNameLabel } from "./docs-demos";
 import HarvestGarden from "./harvest-garden";
@@ -109,7 +108,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
   shape: AvatarShape;
   palette: PaletteSelection;
   isCopied: boolean;
-  onInspect: (target: InspectorTarget) => void;
+  onInspect: OpenInspector;
   onCopy: (id: string, snippet: string) => void;
 }) {
   const svgHref = buildAvatarHref({ avatar: item.id, shape, palette, download: true, name: item.name });
@@ -124,7 +123,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
       <button
         type="button"
         className="wf-lib-card-stage wf-lib-avatar-trigger"
-        onClick={() => onInspect(item)}
+        onClick={event => onInspect(item, event.currentTarget)}
         aria-label={`Open ${item.name} details`}
         title={`View ${item.name}`}
       >
@@ -172,7 +171,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
   shape: AvatarShape;
   palette: PaletteSelection;
   copiedId: string | null;
-  onInspect: (target: InspectorTarget) => void;
+  onInspect: OpenInspector;
   onCopy: (id: string, snippet: string) => void;
 }) {
   const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
@@ -226,7 +225,7 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
   colors, onInspect,
 }: {
   colors: ReturnType<typeof paletteColors>;
-  onInspect: (target: InspectorTarget) => void;
+  onInspect: OpenInspector;
 }) {
   const { previewName } = useLibraryPlaygroundSession();
   const seedName = previewName.trim() || FALLBACK_NAME;
@@ -254,7 +253,7 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
                         type="button"
                         className="wf-lib-avatar-trigger wf-lib-matrix-trigger"
                         aria-label={`Open ${name} (${option.label}) details`}
-                        onClick={() => onInspect({ id, slug, name, pack: pack.id, seedName, shapeOverride: option.id })}
+                        onClick={event => onInspect({ id, slug, name, pack: pack.id, seedName, shapeOverride: option.id }, event.currentTarget)}
                       >
                         <Avatar
                           avatar={id}
@@ -284,7 +283,7 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
 const LibraryNamePlayground = memo(function LibraryNamePlayground({
   onInspect, packSponsors,
 }: {
-  onInspect: (target: InspectorTarget) => void;
+  onInspect: OpenInspector;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const { rawName, previewName, pack: selectedPack } = useLibraryPlaygroundSession();
@@ -325,13 +324,8 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
   }
 
   function handleCopyShareLink() {
-    const params = new URLSearchParams();
-    if (activeName !== FALLBACK_NAME) params.set("name", activeName);
-    if (selectedPack !== DEFAULT_SESSION.pack) params.set("pack", selectedPack);
-    if (shape !== DEFAULT_SESSION.shape) params.set("shape", shape);
-    if (palette !== DEFAULT_SESSION.palette) params.set("palette", palette);
-    const query = params.toString();
-    void copyShare(`${window.location.origin}/library${query ? `?${query}` : ""}`);
+    const params = new URLSearchParams({ name: activeName, pack: selectedPack, shape, palette });
+    void copyShare(`${window.location.origin}/library?${params}`);
   }
 
   const selectedMatch = matchedByPack[selectedPack];
@@ -382,9 +376,9 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                   type="button"
                   className="wf-docs-try-avatar wf-lib-avatar-trigger wf-lib-name-avatar-btn"
                   aria-label={`Open ${resolved.name} (${pack.label}) details`}
-                  onClick={() => {
+                  onClick={event => {
                     updateLibrarySession({ pack: pack.id });
-                    onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName });
+                    onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName }, event.currentTarget);
                   }}
                 >
                   <PlaygroundAvatar name={previewSeed} variant={pack.id} embedStyles={false} shape={previewShape} colors={previewColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
@@ -517,12 +511,21 @@ export default function LibraryShowcase({
     }
   }, []);
 
-  const openInspector = useCallback((target: InspectorTarget) => {
+  const inspectorOpener = useRef<HTMLButtonElement | null>(null);
+  const openInspector = useCallback<OpenInspector>((target, opener) => {
+    inspectorOpener.current = opener;
     closePalette(true);
     setInspectorSession((session) => session + 1);
     setInspected(target);
   }, [closePalette]);
   const closeInspector = useCallback(() => setInspected(null), []);
+
+  // A keyed dialog can unmount while its replacement is opening.
+  useEffect(() => {
+    if (inspected) return;
+    inspectorOpener.current?.focus({ preventScroll: true });
+    inspectorOpener.current = null;
+  }, [inspected]);
 
   const activeShapeIndex = Math.max(0, SHAPES.findIndex((o) => o.id === selectedShape));
   const activePaletteIndex = PALETTE_OPTIONS.findIndex((option) => option.id === selectedPalette);
