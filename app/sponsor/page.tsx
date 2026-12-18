@@ -20,6 +20,13 @@ const SPONSOR_DESCRIPTION = `Become Winkfold’s Title Sponsor for ${titlePlacem
 
 const SPONSOR_TITLE = "Sponsor — Reach React & Next.js Builders";
 
+const projects = [
+  { name: "Kun", logo: "kun.webp", href: "https://www.kun-agent.com" },
+  { name: "MarkLayer", logo: "marklayer.svg", href: "https://marklayer.app" },
+  { name: "AI Dosa", logo: "ai-dosa.webp", href: "https://ai.dosa.dev" },
+  { name: "uilab", logo: "uilab.webp", href: "https://uilab.tmih06.com" },
+];
+
 export const metadata: Metadata = buildPageMetadata({
   title: SPONSOR_TITLE,
   description: SPONSOR_DESCRIPTION,
@@ -188,6 +195,20 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         </section>
 
         <WallOfFame />
+
+        <div className="wf-sponsor-projects">
+          <p id="used-by">Used by</p>
+          <ul aria-labelledby="used-by">
+            {projects.map(({ name, logo, href }) => (
+              <li key={name}>
+                <a href={href} title={name} target="_blank" rel="noopener noreferrer">
+                  <Image src={`/used-by/${logo}`} alt="" width={22} height={22} unoptimized />
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <section className="wf-docs-section" aria-labelledby="product-access">
           <div className="wf-sponsor-heading"><h2 id="product-access" className="wf-docs-section-title">Give me a product to try</h2><span className="wf-sponsor-price">Free</span></div>
