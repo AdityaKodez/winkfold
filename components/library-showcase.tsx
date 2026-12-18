@@ -2,9 +2,12 @@
 
 import dynamic from "next/dynamic";
 import IntentLink from "@/components/intent-link";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEventHandler } from "react";
-import Avatar from "@winkfold/avatars";
-import { ALL_AVATARS, resolveAvatar, type AvatarPack, type AvatarShape } from "@winkfold/avatars/core";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEventHandler } from "react";
+import {
+  ALL_AVATAR_ART as ALL_AVATARS, buildAvatarSvg, escapeXml,
+  resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarShape,
+} from "@winkfold/avatars/art";
+import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
 import { packPrice } from "@/lib/sponsor-placements";
@@ -27,8 +30,88 @@ import { animateDownload, DownloadIcon, ExternalArrow } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import SponsorPill, { SponsorSlot } from "./sponsor-pill";
 
+let inspectorPreload: Promise<unknown> | null = null;
+function preloadInspector() {
+  inspectorPreload ??= import("./avatar-inspector");
+}
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
-const PlaygroundAvatar = memo(Avatar);
+
+interface CachedGridSvg {
+  readonly viewBox: string;
+  readonly className: string;
+  readonly dataAttributes: Record<string, string>;
+  readonly html: { readonly __html: string };
+}
+
+const gridSvgCache = new Map<string, CachedGridSvg>();
+
+function getGridSvg(
+  avatar: string,
+  name: string,
+  shape: AvatarShape,
+  palette: PaletteSelection,
+  colors: ReturnType<typeof paletteColors>,
+  size: number,
+  interactive: boolean,
+  motion: "hover" | "auto",
+  title: string | undefined,
+  idPrefix: string
+): CachedGridSvg {
+  const key = `${idPrefix}|${avatar}|${name}|${shape}|${palette}|${size}|${interactive ? 1 : 0}|${motion}`;
+  const cached = gridSvgCache.get(key);
+  if (cached) return cached;
+  const built = buildAvatarSvg(
+    ALL_AVATARS,
+    { name, avatar, shape, colors, size, motion, interactive, title, idPrefix },
+    undefined,
+    false
+  );
+  const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
+  const entry: CachedGridSvg = {
+    viewBox: built.viewBox,
+    className: built.rootClass ? `wf-lib-grid-svg ${built.rootClass}` : "wf-lib-grid-svg",
+    dataAttributes: built.dataAttributes,
+    html: { __html: `${titleTag}${built.innerMarkup}` },
+  };
+  if (gridSvgCache.size >= 1200) gridSvgCache.clear();
+  gridSvgCache.set(key, entry);
+  return entry;
+}
+
+// Ultra-lean, zero-hook avatar renderer for Library grid cards, playground, and Shape Matrix cells.
+// Avoids mounting React hooks/effects per SVG while emitting identical DOM markup.
+const GridAvatar = memo(function GridAvatar({
+  avatar, name, shape, palette, colors, size, interactive = false, motion = "hover", title, idPrefix,
+}: {
+  avatar: string;
+  name: string;
+  shape: AvatarShape;
+  palette: PaletteSelection;
+  colors?: ReturnType<typeof paletteColors>;
+  size: number;
+  interactive?: boolean;
+  motion?: "hover" | "auto";
+  title?: string;
+  idPrefix: string;
+}) {
+  const svg = getGridSvg(avatar, name, shape, palette, colors, size, interactive, motion, title, idPrefix);
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={svg.viewBox}
+      width={size}
+      height={size}
+      fill="none"
+      {...svg.dataAttributes}
+      data-wf-motion={motion}
+      role="presentation"
+      tabIndex={-1}
+      aria-hidden="true"
+      className={svg.className}
+      dangerouslySetInnerHTML={svg.html}
+    />
+  );
+});
 
 interface LibraryAvatarItem {
   readonly id: string;
@@ -127,22 +210,22 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
       <button
         type="button"
         className="wf-lib-card-stage wf-lib-avatar-trigger"
+        onPointerEnter={preloadInspector}
+        onFocus={preloadInspector}
         onClick={event => onInspect(item, event.currentTarget)}
         aria-label={`Open ${item.name} details`}
         title={`View ${item.name}`}
       >
-        <Avatar
+        <GridAvatar
           name={item.name}
           avatar={item.id}
-          embedStyles={false}
           shape={shape}
+          palette={palette}
           colors={paletteColors(palette)}
           size={56}
-          motion="hover"
           interactive
           title={item.name}
-          role="presentation"
-          tabIndex={-1}
+          idPrefix={`wf-c-${item.id.replace("/", "-")}`}
         />
       </button>
       <span className="wf-docs-caption wf-lib-card-name">{item.name}</span>
@@ -167,7 +250,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
 });
 
 const LibraryPackSection = memo(function LibraryPackSection({
-  pack, items, sponsor, shape, palette, copiedId, onInspect, onCopy,
+  pack, items, sponsor, shape, palette, copiedId, onInspect, onCopy, sectionRef,
 }: {
   pack: (typeof PACKS)[number];
   items: readonly LibraryAvatarItem[];
@@ -177,10 +260,11 @@ const LibraryPackSection = memo(function LibraryPackSection({
   copiedId: string | null;
   onInspect: OpenInspector;
   onCopy: (id: string, snippet: string) => void;
+  sectionRef?: (el: HTMLElement | null) => void;
 }) {
   const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
   return (
-    <section className="wf-docs-section" aria-labelledby={pack.id}>
+    <section ref={sectionRef} data-pack-section={pack.id} className="wf-docs-section" aria-labelledby={pack.id}>
       <div className="wf-lib-pack-head">
         <div className="wf-lib-pack-title-row">
           <h2 id={pack.id} className="wf-docs-section-title"><IntentLink href={`/library/${pack.id}`} className="wf-lib-pack-title-link">{pack.label}</IntentLink></h2>
@@ -207,27 +291,30 @@ const LibraryPackSection = memo(function LibraryPackSection({
           <span className="wf-lib-zip-label"><span className="wf-lib-zip-label-prefix">Download </span>ZIP</span>
         </a>
       </div>
-      <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-        {activeSponsor && <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />}
-        {items.map((item) => (
-          <LibraryAvatarCard
-            key={item.id}
-            item={item}
-            shape={shape}
-            palette={palette}
-            isCopied={copiedId === item.id}
-            onInspect={onInspect}
-            onCopy={onCopy}
-          />
-        ))}
-      </ul>
+      <InteractiveAvatarZone>
+        <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
+          {activeSponsor && <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />}
+          {items.map((item) => (
+            <LibraryAvatarCard
+              key={item.id}
+              item={item}
+              shape={shape}
+              palette={palette}
+              isCopied={copiedId === item.id}
+              onInspect={onInspect}
+              onCopy={onCopy}
+            />
+          ))}
+        </ul>
+      </InteractiveAvatarZone>
     </section>
   );
 });
 
 const ShapeMatrixSection = memo(function ShapeMatrixSection({
-  colors, onInspect,
+  palette, colors, onInspect,
 }: {
+  palette: PaletteSelection;
   colors: ReturnType<typeof paletteColors>;
   onInspect: OpenInspector;
 }) {
@@ -259,16 +346,14 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
                         aria-label={`Open ${name} (${option.label}) details`}
                         onClick={event => onInspect({ id, slug, name, pack: pack.id, seedName, shapeOverride: option.id }, event.currentTarget)}
                       >
-                        <Avatar
+                        <GridAvatar
                           avatar={id}
                           name={seedName}
-                          embedStyles={false}
                           shape={option.id}
+                          palette={palette}
                           colors={colors}
                           size={48}
-                          motion="hover"
-                          role="presentation"
-                          tabIndex={-1}
+                          idPrefix={`wf-mx-${pack.id}-${option.id}`}
                         />
                       </button>
                       <span className="wf-lib-matrix-cell-caption">{option.label}</span>
@@ -281,7 +366,7 @@ const ShapeMatrixSection = memo(function ShapeMatrixSection({
         </div>
       </div>
     </section>
-  ), [seedName, colors, onInspect]);
+  ), [seedName, palette, colors, onInspect]);
 });
 
 const LibraryNamePlayground = memo(function LibraryNamePlayground({
@@ -291,7 +376,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const { rawName, previewName, pack: selectedPack } = useLibraryPlaygroundSession();
-  const { shape: previewShape, palette: previewPalette, selectedShape: shape, selectedPalette: palette } = useLibraryDisplaySession();
+  const { palette: previewPalette, selectedShape: shape, selectedPalette: palette } = useLibraryDisplaySession();
   const sampleIndexRef = useRef(0);
   const reducedMotion = useReducedMotion();
   const { copied: shared, copy: copyShare } = useCopied();
@@ -369,6 +454,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
           </div>
         </div>
 
+        <InteractiveAvatarZone>
         <div className="wf-lib-name-grid" role="group" aria-label="Deterministic avatars for entered name">
           {PACKS.map((pack) => {
             const resolved = matchedByPack[pack.id];
@@ -385,7 +471,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                     onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName }, event.currentTarget);
                   }}
                 >
-                  <PlaygroundAvatar name={previewSeed} variant={pack.id} embedStyles={false} shape={previewShape} colors={previewColors} size={60} motion="auto" interactive role="presentation" tabIndex={-1} />
+                  <GridAvatar avatar={resolved.id} name={previewSeed} shape={shape} palette={palette} colors={previewColors} size={60} interactive motion="auto" idPrefix={`wf-try-${pack.id}`} />
                 </button>
                 <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => updateLibrarySession({ pack: pack.id })}>
                   <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
@@ -403,6 +489,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
             );
           })}
         </div>
+        </InteractiveAvatarZone>
 
         <div className="wf-lib-snippet-row">
           <div className="wf-lib-snippet-code">
@@ -506,6 +593,85 @@ export default function LibraryShowcase({
 }) {
   const { shape, palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [sectionId, setSectionId] = useState("");
+  const [packShapes, setPackShapes] = useState<Record<AvatarPack, AvatarShape>>(() => ({
+    doodles: selectedShape,
+    blocks: selectedShape,
+    profiles: selectedShape,
+    bloom: selectedShape,
+    stamps: selectedShape,
+    pixels: selectedShape,
+    blots: selectedShape,
+  }));
+  const packNodesRef = useRef<Partial<Record<AvatarPack, HTMLElement>>>({});
+  const visiblePacksRef = useRef<Set<AvatarPack>>(new Set(["doodles"]));
+  const prevShapeRef = useRef<AvatarShape>(selectedShape);
+
+  const setPackRef = useCallback((packId: AvatarPack) => (el: HTMLElement | null) => {
+    if (el) packNodesRef.current[packId] = el;
+    else delete packNodesRef.current[packId];
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const vis = visiblePacksRef.current;
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) delete el.dataset.wfOffscreen;
+          else el.dataset.wfOffscreen = "true";
+          const id = el.dataset.packSection as AvatarPack | undefined;
+          if (!id) continue;
+          if (entry.isIntersecting) vis.add(id);
+          else vis.delete(id);
+        }
+        if (!vis.size) vis.add("doodles");
+      },
+      { rootMargin: "300px 0px" }
+    );
+    for (const pack of PACKS) {
+      const node = packNodesRef.current[pack.id];
+      if (node) observer.observe(node);
+    }
+    const playground = document.getElementById("try-your-name");
+    if (playground) observer.observe(playground);
+    return () => observer.disconnect();
+  }, []);
+
+  // Visible packs render selectedShape before first paint; offscreen packs drain after paint, 1 per frame.
+  useLayoutEffect(() => {
+    if (prevShapeRef.current === selectedShape) return;
+    prevShapeRef.current = selectedShape;
+    const visible = visiblePacksRef.current;
+    setPackShapes((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const id of visible) {
+        if (prev[id] !== selectedShape) { next[id] = selectedShape; changed = true; }
+      }
+      return changed ? next : prev;
+    });
+    const remaining = PACKS.map((p) => p.id).filter((id) => !visible.has(id));
+    if (!remaining.length) return;
+    let rafId = 0;
+    let timerId = 0;
+    let cursor = 0;
+    const flushNext = () => {
+      const id = remaining[cursor++];
+      if (!id) return;
+      setPackShapes((prev) => (prev[id] === selectedShape ? prev : { ...prev, [id]: selectedShape }));
+      if (cursor < remaining.length) rafId = window.requestAnimationFrame(flushNext);
+    };
+    rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(flushNext, 0);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [selectedShape]);
+
+
   const activePack = PACKS.find((pack) => pack.id === sectionId);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
@@ -628,7 +794,7 @@ export default function LibraryShowcase({
           onInspect={openInspector}
           packSponsors={packSponsors}
         />
-        <ShapeMatrixSection colors={activeColors} onInspect={openInspector} />
+        <ShapeMatrixSection palette={palette} colors={activeColors} onInspect={openInspector} />
 
         {PACKS.map((pack) => {
           const prefix = `${pack.id}/`;
@@ -638,11 +804,12 @@ export default function LibraryShowcase({
               pack={pack}
               items={itemsByPack[pack.id]}
               sponsor={packSponsors[pack.id]}
-              shape={shape}
+              shape={packShapes[pack.id]}
               palette={palette}
               copiedId={copiedId?.startsWith(prefix) ? copiedId : null}
               onInspect={openInspector}
               onCopy={handleCopySnippet}
+              sectionRef={setPackRef(pack.id)}
             />
           );
         })}

@@ -1,4 +1,4 @@
-import { BLOTS_AVATARS as originals } from "../generated/blots.js";
+import { BLOTS_ART as originals } from "../generated/blots-art.js";
 import { withSeasons } from "./art.js";
 
 // Change the paper with the season, leaving the ink drawing untouched.
@@ -8,7 +8,8 @@ const paper = {
   autumn: ["#E9A476", "#E5BD76", "#BECD90", "#F3AA97", "#DABAA0"],
   winter: ["#B4D7FA", "#D4CCF8", "#AEE8EC", "#F5CBDD", "#D8E3F3"],
 };
+const indexById = new Map(originals.map((item, index) => [item.id, index]));
 
-export const BLOTS_AVATARS = withSeasons(originals, (item, season) => ({
-  defaultBg: paper[season][originals.indexOf(item) % paper[season].length],
+export const BLOTS_ART = withSeasons(originals, (item, season) => ({
+  defaultBg: paper[season][(indexById.get(item.id) ?? 0) % paper[season].length],
 }));

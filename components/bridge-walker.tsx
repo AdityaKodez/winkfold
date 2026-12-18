@@ -406,9 +406,15 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
         stop();
       }
     });
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else refresh.current?.();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     visibility.observe(actions);
     return () => {
       stop();
+      document.removeEventListener("visibilitychange", onVisibility);
       visibility.disconnect();
       observer.disconnect();
     };

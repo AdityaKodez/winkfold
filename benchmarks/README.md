@@ -1,82 +1,83 @@
 # Winkfold performance measurements
 
-Compared with `abdda80eebd599af7bb10c04a775f4768b7cdd2a` on Windows, December 18, 2026. The biggest improvement comes when a user requests the full library after matching packs, or individual packs after the full library. The ZIP handler can reuse the compressed SVG entries already in its 64-entry cache. A different URL still gets its own correctly named archive and ETag. Custom sizes, backgrounds and non-preset colors bypass that cache as before.
+Compared against `origin/main` (`abdda80eebd599af7bb10c04a775f4768b7cdd2a`) on Linux x86_64, December 18, 2026 (Node v24.22.3, Google Chrome 159.0.8154.58).
+
+## Summary of optimizations
+
+- **`@winkfold/avatars` package & CSS diet**
+  - Split generated pack data into pure SVG art (`<pack>-art.ts`) and CSS tuples (`<pack>-css.ts`), exposing tree-shakeable subpaths `@winkfold/avatars/art`, `@winkfold/avatars/art/react`, and `@winkfold/avatars/interact` while keeping every existing export backwards-compatible.
+  - Flattened `buildAvatarStylesheet` to eliminate 591 nested `:is([data-wf-motion=...])` selector expansions without breaking Blink's MatchedPropertiesCache or using universal `*` selectors, shrinking `styles.css` from 262.0 KB to 200.2 KB (-23.6% raw; 24.7 KB gzip, under the 26 KB budget).
+- **Route JS/CSS & Server Component rendering**
+  - Switched `/library/[pack]`, `/docs/boring-avatars-alternative`, and `/docs` subpath rows to Server Component rendering via `@winkfold/avatars/server` paired with a lightweight delegated `<InteractiveAvatarZone>`, cutting `/library/doodles` decoded JS by 457 KB (-41%) and CSS by 102 KB (-27%).
+  - Extracted 31 KB of `.wf-inspector-*` styles into a lazy stylesheet loaded only with `AvatarInspector`.
+  - Replaced 166 heavy `<Avatar>` mounts on `/library` (138 grid cards, 28 shape matrix cells, 7 playground avatars) and the carrot harvest avatar with cached zero-hook SVG rendering + delegated pointer/click handling, dropping `avatar-renderer` from `/library`'s initial bundle (-188 KB JS, -102 KB CSS).
+  - Updated visible packs on shape switch synchronously before paint while draining offscreen packs one per animation frame; paused offscreen pack animations via `IntersectionObserver`.
+  - Added `content-visibility: auto` on below-the-fold `/docs` sections and `.wf-fame-section`, lazy-loaded `tracwell` on idle and `ice-shatter` on logo interaction, gated `WateringGarden`'s 300 ms expiry timer to active blooms, and deferred `GardenIllustration`'s 22-spring setup until viewport entry.
+  - Added `/art/audience.svg` to `next.config.mjs` immutable versioned `Cache-Control` headers (`public, max-age=31536000, immutable`).
+- **Homepage physics & runtime**
+  - Deferred `matter-js` + `physics-simulation` import by one animation frame, batched layout reads before snowbank canvas mutations, deferred `field-animated.json` until after `field-still.json`, minted Blob URLs lazily per piece, added fast horizontal bounds rejection in `SnowBank.press`, and paused `BridgeWalker` when `document.hidden`.
+- **Avatar API & ZIP archive reuse**
+  - Deferred Resvg WASM initialization until the first PNG miss, reused compressed SVG entries across matching full-library and pack ZIP requests, and switched `lib/avatar-api.ts` and `lib/library-palettes.ts` to `@winkfold/avatars/art`.
 
 ## API handler times
 
-Seven-round medians in milliseconds using Node 24.24.0 with the WASM renderer and a warm shared engine. Each round starts with fresh archive caches. These measure returning the response from the handler and exclude HTTP transfer.
+Seven-round medians in milliseconds using Node v24.22.3 with the WASM renderer and a warm shared engine. Each round starts with fresh archive caches. Both builds produced the exact same response digest (`e3b2e14e8d0cbd2bf610bf1b37fc4a23077de3916dfc295602539c0befa89e82`).
 
-| Workload | Main | PR | Speedup |
+| Workload | Main (ms) | PR (ms) | Speedup |
 | --- | ---: | ---: | ---: |
-| Full ZIP after seven matching packs | 52.17 | 1.95 | 26.7× |
-| Seven matching packs after full ZIP | 64.51 | 4.07 | 15.9× |
-| First full ZIP on an empty archive cache | 60.32 | 52.82 | 1.14× |
-| Seven packs on an empty archive cache | 58.23 | 52.36 | 1.11× |
-| Exact full ZIP cache hit | 0.352 | 0.243 | 1.45× |
-| Exact SVG cache hit | 0.0359 | 0.0308 | 1.17× |
-| Exact PNG cache hit | 0.0440 | 0.0333 | 1.32× |
+| Full ZIP after seven matching packs | 14.08 | 0.79 | 17.9× |
+| Seven matching packs after full ZIP | 14.62 | 0.94 | 15.5× |
+| Import + first SVG (startup sample) | 14.66 | 4.85 | 3.0× |
+| First PNG after SVG (startup sample) | 25.58 | 36.22 | 0.71× |
+| Seven packs on an empty archive cache | 15.06 | 13.77 | 1.09× |
+| First full ZIP on an empty archive cache | 15.36 | 14.83 | 1.04× |
+| Exact SVG cache hit | 0.0097 | 0.0084 | 1.15× |
+| Exact PNG cache hit | 0.0113 | 0.0110 | 1.03× |
 
-PNG initialization now happens at the first PNG miss. In a single startup sample, route import plus the first SVG went from 156.9 to 16.1 ms. The first subsequent PNG went from 79.2 to 106.9 ms. Startup varies enough that these are illustrative only.
+## Engine benchmarks
 
-Both runs produced the same SHA-256 digest of the tested headers and bodies, `341e6f45b2af26e25304d219ebeb1baca8810cae1238d0eedfe130f28fd17283`. Separate HTTP checks on the two local Worker builds matched 29 requests covering PNG, SVG, ZIP, invalid seasons and custom exports, including conditional requests for responses with ETags.
+31 alternating paired rounds per workload against `origin/main` (`packages/avatars/scripts/bench-engine.mjs`). All five SVG rendering workloads matched `origin/main` byte for byte (identical SHA-256 digests).
 
-## Browser measurements
+| Workload | Calls | Main (ms) | PR (ms) | Median paired speedup | Wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `markup` | 25,600 | 15.33 | 12.27 | 1.260× | 29 / 31 |
+| `seeded` | 25,600 | 29.19 | 26.05 | 1.123× | 30 / 31 |
+| `catalog` | 20,700 | 23.36 | 22.62 | 1.097× | 23 / 31 |
+| `interactive` | 13,800 | 33.65 | 32.04 | 1.053× | 28 / 31 |
+| `prefixed` | 20,700 | 19.19 | 18.60 | 1.030× | 27 / 31 |
 
-Five samples per build, route and profile, 80 navigations total. Chromium 156.0.8078.4, Playwright Core 1.64.0, local Vinext production previews, fresh browser contexts, alternating order, warmed servers and external browser requests blocked. Desktop is 1440 × 900 at 1×. Mobile emulates 390 × 844 at 2× with touch and 4× CPU slowdown. Both use loopback networking without throttling. Local previews serve uncompressed assets. Other machine activity and preview overhead add noise.
+## Browser measurements (Vinext production previews)
 
-Each cell shows the median in milliseconds, main → PR. FCP is first contentful paint. LCP is the last largest contentful paint entry observed before sampling. Task time is Chrome's cumulative main-thread task duration, sampled 1.8 seconds after load and font readiness. This window can vary with load duration. These lab measurements cannot establish production percentiles.
+Five alternating paired samples per build, route, and profile (100 navigations total) on local Vinext production previews (`vite preview`), fresh browser contexts per navigation, warmed servers, and external requests blocked. Desktop is 1440 × 900 at 1×; mobile emulates 390 × 844 at 2× with touch and 4× CPU slowdown.
 
-| Profile | Page | FCP | LCP | Task time |
-| --- | --- | ---: | ---: | ---: |
-| desktop | Home | 540 → 440 | 400 → 320 | 1157 → 1039 |
-| desktop | Library | 692 → 568 | 692 → 568 | 1326 → 1339 |
-| desktop | Docs | 604 → 612 | 604 → 612 | 1564 → 1563 |
-| desktop | Sponsor | 388 → 344 | 388 → 344 | 760 → 657 |
-| mobile | Home | 952 → 824 | 732 → 624 | 2736 → 2787 |
-| mobile | Library | 944 → 1336 | 1012 → 1336 | 4290 → 4692 |
-| mobile | Docs | 1176 → 1676 | 1556 → 1676 | 5354 → 5299 |
-| mobile | Sponsor | 992 → 884 | 992 → 984 | 2901 → 2382 |
+Each cell shows the 5-round median, `main → PR`. `Task` and `Recalc` are Chrome's cumulative `TaskDuration` and `RecalcStyleDuration` sampled 1.8 s after `load` and `document.fonts.ready`. Full raw samples are in [browser-samples.csv](./browser-samples.csv).
 
-Mobile LCP was 324 ms slower on Library and 120 ms slower on Docs. The Library samples ranged from 708 to 1,228 ms on main and 880 to 1,652 ms on the PR. The decoded initial JavaScript changed by only 142 bytes on both routes. These runs do not demonstrate an overall page speedup.
+| Profile | Route | FCP (ms) | LCP (ms) | Task (ms) | Recalc (ms) | JS (KB) | CSS (KB) | Extra |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| desktop | `/` | 152 → 124 | 144 → 124 | 484 → 476 | 77 → 80 | 793 → 771 | 60.7 → 60.7 | — |
+| desktop | `/library` | 168 → 176 | 168 → 176 | 593 → 611 | 90 → 119 | 1,189 → 1,001 | 384 → 282 | Shape: 61 → 33 ms (-46%) |
+| desktop | `/library/doodles` | 124 → 140 | 124 → 140 | 281 → 273 | 32 → 29 | 1,128 → 671 | 384 → 282 | -41% JS, -27% CSS |
+| desktop | `/docs` | 156 → 148 | 156 → 148 | 759 → 465 | 97 → 76 | 1,165 → 1,019 | 330 → 270 | -39% task, -22% recalc |
+| desktop | `/sponsor` | 136 → 136 | 136 → 136 | 294 → 243 | 49 → 40 | 642 → 634 | 74.0 → 74.4 | Chart: 203 → 143 ms; 64 → 42 reqs |
+| mobile | `/` | 224 → 192 | 196 → 168 | 1,246 → 1,193 | 146 → 115 | 793 → 771 | 60.7 → 60.7 | -14% LCP, -21% recalc |
+| mobile | `/library` | 192 → 220 | 256 → 260 | 1,982 → 1,925 | 383 → 365 | 1,189 → 1,001 | 384 → 282 | Shape: 273 → 122 ms (-55%) |
+| mobile | `/library/doodles` | 224 → 208 | 224 → 224 | 1,061 → 1,000 | 182 → 161 | 1,128 → 671 | 384 → 282 | -41% JS, -12% recalc |
+| mobile | `/docs` | 200 → 192 | 300 → 312 | 2,019 → 1,472 | 381 → 264 | 1,165 → 1,019 | 330 → 270 | -27% task, -31% recalc |
+| mobile | `/sponsor` | 212 → 220 | 212 → 220 | 896 → 806 | 101 → 104 | 642 → 634 | 74.0 → 74.4 | Chart: 289 → 243 ms; 60 → 38 reqs |
 
-[Raw browser samples](./browser-samples.csv) include the full timing spread. The Library rows were rerun after removing the grid experiment. The other three routes use the preceding paired run. Among the client JavaScript chunks, only the Library chunk and a chunk mapping file changed on that rebuild. Some checks ran concurrently with the timing suite. Do not attribute differences of a few frames to the patch. In particular, the homepage hero, navigation and Matter.js chunks are byte-identical.
+## Visual parity and verification
 
-The Sponsor chart combines 28 possible faces into one SVG. The test fixture shows 27 faces. Three of their original URLs were also used outside the chart, so total requests fell from 68 to 45. The last chart resource finished at 1,031 → 752 ms desktop and 1,674 → 1,472 ms mobile, measured from navigation start. This measures resource delivery, not when the chart painted. Median Sponsor task time dropped 14% on desktop and 18% on mobile.
-
-The first Library shape change took 132 → 124 ms on desktop and 784 → 618 ms on mobile. The test clicks Circle, waits for the selected state and first matching avatar, then waits one animation frame. It can include unfinished hydration. It is not a field INP measurement.
-
-## Visual and interaction checks
-
-- All 276 existing SVG assets, both physics bundles, the art version, 15 built stylesheets and nine fonts matched byte for byte. All 28 chart faces matched the original screenshots across seven widths, including a fractional width. Individual image elements, CSS selectors and stagger delays remain in place.
-- The inspector reuses its thumbnail strip and header while unrelated controls change. An instrumented component check counted 90 → 0 thumbnail button renders over ten tab changes. A separate exploratory browser test recorded 184 → 135 ms median for mobile tab changes before removing the grid experiment. The inspector code stayed the same.
-- Tried early exits for snow contact checks and memoizing more grid components. Removed both. The physics replay matched but full-simulation CPU gains were inconsistent. The grid experiment had worse mobile shape-change timings.
-- Next production build, TypeScript, lint, package verification, Library session and inspector E2E, PNG and ZIP checks, and the Vinext Worker build passed locally.
-- Controlled Chromium pixel comparisons matched 23 of 24 captures. The comparison used the same star count, seeded randomness, a fixed CSS animation time and locally served build assets. For these captures only, the harness allowed optional fonts to swap in so the same face could finish loading on both sides. Uncontrolled loads sometimes used different fallback fonts. No application font settings changed.
-- All Library, inspector, Docs, Sponsor and reduced-motion Home comparisons matched. The animated desktop homepage differed by 6,391 pixels. Even repeat runs of the baseline differed on moving frames. There is no guarantee of pixel identity across animation frames, cold font loads or untested browsers.
+- **Controlled pixel comparisons** across `/`, `/library`, `/library/doodles`, `/docs`, and `/sponsor` in both desktop (1440 × 900) and mobile (390 × 844 @ 2×), both light and dark themes (20 captures total, reduced motion, blocked external requests): **18 / 20 bit-for-bit exact PNG matches** against `origin/main` (all 16 captures of `/library`, `/library/doodles`, `/docs`, `/sponsor` plus both desktop light & dark `/`; the 2 mobile `/` captures differed solely on the live BridgeWalker character frame position inside the CTA pill).
+- **Cache headers**: verified `/art/audience.svg?v=<artVersion>` returns `Cache-Control: public, max-age=31536000, immutable`.
+- **Checks**: `npm run test:package`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run build:vinext`, and `npm run test:e2e` all pass with zero errors.
 
 ## Reproduction
 
-Use separate directories for the baseline and the PR with the same Node version. In each, run `npm ci` then `npm run build:vinext`. Use matching environment settings and omit private sponsor, payment and analytics credentials. Copy the PR's `scripts/bench-avatar-api.mjs` into the same location in the baseline directory. Run the following in each directory.
+Build `origin/main` and this branch in separate directories with `npm ci && npm run build && npm run build:vinext`, then run:
 
 ```sh
 node scripts/bench-avatar-api.mjs --wasm
-```
-
-Start each preview in its own terminal, using port 4491 for main and 4492 for the PR.
-
-```sh
+node packages/avatars/scripts/bench-engine.mjs <main-dir>/packages/avatars/dist packages/avatars/dist
 npm run start:vinext -- --host 127.0.0.1 --port 4491 --strictPort
 npm run start:vinext -- --host 127.0.0.1 --port 4492 --strictPort
 ```
-
-The two browser scripts use an optional local installation of `playwright-core@1.64.0` and its Chromium browser. Set `CHROME_PATH` to use an installed Chrome executable. Run these commands from the PR directory, replacing the example baseline directory as needed.
-
-```sh
-npm install --no-save --package-lock=false playwright-core@1.64.0
-node node_modules/playwright-core/cli.js install chromium
-node scripts/verify-audience-art.mjs
-node scripts/bench-pages.mjs http://127.0.0.1:4491 http://127.0.0.1:4492 5 pages.json
-node packages/avatars/scripts/bench-engine.mjs ../base/packages/avatars/dist packages/avatars/dist
-```
-
-The engine benchmark compares SVG output directly before measuring 31 alternating pairs per workload. The API benchmark also supports the native renderer by omitting `--wasm`. Keep CPU-intensive builds and other benchmarks separate from timed runs where possible.

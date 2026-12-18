@@ -146,29 +146,42 @@ export function createPhysicsSimulation(
   const decodedUrls = new Set<string>();
   const stills = new Map<string, string>();
   const animations = new Map<string, string>();
-  const stillUrl = (piece: PhysicsPiece) => stills.get(piece.id) ?? piece.still;
-  const animatedUrl = (piece: PhysicsPiece) => animations.get(piece.id) ?? piece.src;
+  let stillRaw: Record<string, string> | null = null;
+  let animatedRaw: Record<string, string> | null = null;
+  const getBlobUrl = (id: string, fallback: string, cache: Map<string, string>, raw: Record<string, string> | null) => {
+    const cached = cache.get(id);
+    if (cached) return cached;
+    const svg = raw?.[id];
+    if (!svg) return fallback;
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    cache.set(id, url);
+    return url;
+  };
+  const stillUrl = (piece: PhysicsPiece) => getBlobUrl(piece.id, piece.still, stills, stillRaw);
+  const animatedUrl = (piece: PhysicsPiece) => getBlobUrl(piece.id, piece.src, animations, animatedRaw);
 
-  async function warmFieldArt(url: string, images: Map<string, string>) {
+  async function warmFieldArt(url: string): Promise<Record<string, string> | null> {
     try {
       const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) return;
+      if (!response.ok) return null;
       const bundle: Record<string, string> = await response.json();
-      if (controller.signal.aborted) return;
-      for (const [id, svg] of Object.entries(bundle)) {
-        images.set(id, URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })));
-      }
+      return controller.signal.aborted ? null : bundle;
     } catch {
-      return;
+      return null;
     }
   }
 
   if (!motion.matches) {
-    void warmFieldArt(stillBundle, stills).then(() => {
-      if (arranged || controller.signal.aborted) return;
-      baseImgs.forEach((img, index) => { img.src = stillUrl(pieces[index]); });
+    void warmFieldArt(stillBundle).then((bundle) => {
+      if (!bundle || controller.signal.aborted) return;
+      stillRaw = bundle;
+      if (!arranged) baseImgs.forEach((img, index) => { img.src = stillUrl(pieces[index]); });
+      if (stage.clientWidth > MOBILE_BP) {
+        void warmFieldArt(animatedBundle).then((animBundle) => {
+          if (animBundle && !controller.signal.aborted) animatedRaw = animBundle;
+        });
+      }
     });
-    if (stage.clientWidth > MOBILE_BP) void warmFieldArt(animatedBundle, animations);
   }
   let entering = true, actionsBottom = 0, headlineBottom = 0;
   const floorAt = (x: number) => {
@@ -790,28 +803,29 @@ export function createPhysicsSimulation(
     engine.velocityIterations = isMobile || isLowPower ? 2 : 3;
     stageRect = stage.getBoundingClientRect();
 
-    for (const bank of snowBanks) bank.reset();
-    const banks = stage.parentElement?.querySelectorAll<HTMLElement>(".wf-snow") ?? [];
-    snowBanks = Array.from(banks).filter(el => el.offsetHeight > 0)
-      .map(el => createSnowBank(Matter, el, width, floor, isMobile || isLowPower));
-
+    // Batch all layout reads before mutating snowbank canvases to avoid forced synchronous reflows.
     const metrics = baseElements.map((el) => ({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth }));
     const avgSize = metrics.length ? metrics.reduce((s, m) => s + m.width, 0) / metrics.length : 44;
+    const colliderRect = colliderRef?.current?.getBoundingClientRect();
+    const colliderWidth = colliderRef?.current?.offsetWidth ?? 0;
+    const headline = stage.parentElement?.querySelector(".wf-headline")?.getBoundingClientRect();
+    heroColliders = buildHeroColliders(stageRect);
+
+    const banks = Array.from(stage.parentElement?.querySelectorAll<HTMLElement>(".wf-snow") ?? []).filter(el => el.offsetHeight > 0);
+    for (const bank of snowBanks) bank.reset();
+    snowBanks = banks.map(el => createSnowBank(Matter, el, width, floor, isMobile || isLowPower));
 
     let extraCount = 0;
     if (avgSize > 0 && fillSource.length) {
-      const tr = colliderRef?.current?.getBoundingClientRect();
-      const bottomSpace = Math.max(0, floor - (tr && tr.height > 0 ? tr.bottom - stageRect.top : height * 0.56));
+      const bottomSpace = Math.max(0, floor - (colliderRect && colliderRect.height > 0 ? colliderRect.bottom - stageRect.top : height * 0.56));
       const targetDepth = Math.max(0, bottomSpace - clamp(bottomSpace * 0.24, 48, 72));
       extraCount = clamp(Math.round((Math.max(120, width - sideGap * 2) * targetDepth) / (avgSize * avgSize * 0.98)) - baseElements.length, 0, isMobile ? mobileFillLimit : desktopFillLimit);
     }
 
-    heroColliders = buildHeroColliders(stageRect);
     const usableW = Math.max(120, width - sideGap * 2);
     // Keep whole faces in the gutters, including their rotated corners.
-    const headline = stage.parentElement?.querySelector(".wf-headline")?.getBoundingClientRect();
     headlineBottom = headline ? headline.bottom - stageRect.top : actionsBottom;
-    const gutter = (usableW - Math.max(headline?.width ?? width, colliderRef?.current?.offsetWidth ?? 0)) / 2 - 20;
+    const gutter = (usableW - Math.max(headline?.width ?? width, colliderWidth)) / 2 - 20;
     const spacing = Math.max(avgSize, ...metrics.map(m => m.width)) * 1.1;
     const dropAtSides = !isMobile && gutter >= spacing;
     const fillCols = clamp(Math.floor((usableW - avgSize * 0.6) / (avgSize * 1.24)) + 1, 4, 7);

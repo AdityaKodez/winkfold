@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Avatar, { AvatarGroup } from "@winkfold/avatars";
+import Avatar from "@winkfold/avatars/server";
+import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
@@ -291,7 +292,7 @@ export default async function DocsPage() {
             <p className="wf-docs-lead">Stack avatars with <code>max</code> and a clickable <code>+N</code> overflow list. Set <code>avoidDuplicates</code> to try another face when visible members match in both character and color. Photos and pinned avatars stay fixed.</p>
           </div>
           <CodeBlock language="tsx" code={GROUP_SNIPPET} />
-          <div className="wf-docs-preview wf-docs-preview-group"><AvatarGroup names={GROUP_NAMES} variant="blocks" avoidDuplicates size={44} max={4} shape="circle" interactive embedStyles={false} /></div>
+          <div className="wf-docs-preview wf-docs-preview-group"><BlocksAvatarGroup names={GROUP_NAMES} avoidDuplicates size={44} max={4} shape="circle" interactive embedStyles={false} /></div>
         </section>
 
         <section className="wf-docs-section" aria-labelledby="subpaths">

@@ -1,4 +1,4 @@
-import { SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/core";
+import { SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/art";
 import { isLibraryPalette, paletteColors, type LibraryPalette, type PaletteSelection } from "./library-palettes";
 
 export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"]);

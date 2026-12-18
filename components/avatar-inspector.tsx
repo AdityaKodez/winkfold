@@ -1,8 +1,9 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import Avatar, { useAvatarSeason } from "@winkfold/avatars";
-import { SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/core";
+import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
+import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
+import { renderAvatarSvg } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
@@ -11,6 +12,7 @@ import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
 import { animateDownload, CopyIcon, DownloadIcon } from "./icons";
+import "./avatar-inspector.css";
 
 export interface InspectorTarget {
   readonly id: string;

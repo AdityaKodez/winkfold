@@ -1,4 +1,4 @@
-import { PIXELS_AVATARS as originals } from "../generated/pixels.js";
+import { PIXELS_ART as originals } from "../generated/pixels-art.js";
 import { withSeasons } from "./art.js";
 
 // Sprout grows its own details. Keep every step on the original 4-unit grid.
@@ -73,7 +73,7 @@ const bands: Record<string, string> = {
 
 const hats = new Set(["beret", "ball-cap", "beanie", "bucket-hat", "tilted-nap", "headphones"]);
 
-export const PIXELS_AVATARS = withSeasons(originals, ({ body, slug }, season) => {
+export const PIXELS_ART = withSeasons(originals, ({ body, slug }, season) => {
   const isSprout = slug === "sprout";
   const [x, y] = (season === "winter" && winterTops[slug]) || anchors[slug] || [80, 28];
   const badge = isSprout ? sprout[season] : `<g transform="translate(${x} ${y})">${pins[season]}</g>`;

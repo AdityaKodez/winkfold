@@ -1,6 +1,6 @@
 "use client";
 
-import { PROFILES_AVATARS } from "./seasons/profiles.js";
+import { PROFILES_AVATARS } from "./generated/profiles.js";
 import { PROFILES_REACTION_CSS } from "./generated/profile-reactions.js";
 import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type AvatarBaseOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";

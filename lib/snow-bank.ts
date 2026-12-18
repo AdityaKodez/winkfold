@@ -69,7 +69,7 @@ export function createSnowBank(Matter: typeof MatterNS, element: HTMLElement, wi
   // Heights are measured up from the floor. Use the actual rotated outline,
   // since Matter's broad-phase bounds also include the next step's velocity.
   const press = (piece: MatterNS.Body, radius: number, moving: boolean) => {
-    if (piece.bounds.max.y < floor - h || localX(piece.position.x) < -radius) return;
+    if (piece.bounds.max.y < floor - h || (left ? piece.bounds.min.x > w : piece.bounds.max.x < width - w)) return;
     let penetration = -Infinity, hit = 0;
     for (const point of piece.vertices) {
       const x = Math.round(localX(point.x));

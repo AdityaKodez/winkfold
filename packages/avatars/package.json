@@ -66,6 +66,18 @@
       "types": "./dist/core.d.ts",
       "import": "./dist/core.js"
     },
+    "./art": {
+      "types": "./dist/art.d.ts",
+      "import": "./dist/art.js"
+    },
+    "./art/react": {
+      "types": "./dist/art-react.d.ts",
+      "import": "./dist/art-react.js"
+    },
+    "./interact": {
+      "types": "./dist/interact.d.ts",
+      "import": "./dist/interact.js"
+    },
     "./web": {
       "types": "./dist/web.d.ts",
       "import": "./dist/web.js"

@@ -154,6 +154,7 @@ export default function WateringGarden({
   const emitCarryRef = useRef<number>(0);
   const bloomKeyRef = useRef<number>(1);
   const bloomExpiryRef = useRef<Map<string, number>>(new Map());
+  const expiryIntervalRef = useRef<number | undefined>(undefined);
   const fadeTimersRef = useRef<Map<string, number>>(new Map());
   const waveTimersRef = useRef<number[]>([]);
   const fullGardenArmedRef = useRef<boolean>(true);
@@ -301,46 +302,16 @@ export default function WateringGarden({
     });
   }, [clearWaveTimers, plantsSortedByX, playCelebrationChord, reducedMotion]);
 
-  const waterFlower = useCallback((plantId: string) => {
-    const now = performance.now();
-    const expiry = bloomExpiryRef.current;
-    const wasActive = expiry.has(plantId);
-    expiry.set(plantId, now + BLOOM_DURATION_MS);
-
-    const existingFade = fadeTimersRef.current.get(plantId);
-    if (existingFade !== undefined) {
-      window.clearTimeout(existingFade);
-      fadeTimersRef.current.delete(plantId);
-    }
-
-    if (!wasActive) {
-      const cfg = FLOWER_BLOOMS[plantId] ?? FALLBACK_BLOOM;
-      playBloomChime(cfg.noteHz);
-      const nextKey = bloomKeyRef.current++;
-      setBlooms((prev) => ({
-        ...prev,
-        [plantId]: { key: nextKey, fading: false, wave: false },
-      }));
-
-      if (expiry.size >= plants.length && fullGardenArmedRef.current) {
-        fullGardenArmedRef.current = false;
-        triggerCelebrationWave();
-      }
-    } else {
-      setBlooms((prev) => {
-        const cur = prev[plantId];
-        if (!cur || !cur.fading) return prev;
-        return { ...prev, [plantId]: { ...cur, fading: false } };
-      });
-    }
-  }, [plants.length, playBloomChime, triggerCelebrationWave]);
-
-  // Periodically expire blooms after ~8.5s of no fresh watering
-  useEffect(() => {
-    const interval = window.setInterval(() => {
+  const ensureExpiryPolling = useCallback(() => {
+    if (expiryIntervalRef.current !== undefined) return;
+    expiryIntervalRef.current = window.setInterval(() => {
       const now = performance.now();
       const expiry = bloomExpiryRef.current;
-      if (expiry.size === 0) return;
+      if (expiry.size === 0) {
+        window.clearInterval(expiryIntervalRef.current);
+        expiryIntervalRef.current = undefined;
+        return;
+      }
 
       const expiredIds: string[] = [];
       expiry.forEach((until, id) => {
@@ -370,15 +341,57 @@ export default function WateringGarden({
       if (expiry.size < plants.length) {
         fullGardenArmedRef.current = true;
       }
+      if (expiry.size === 0) {
+        window.clearInterval(expiryIntervalRef.current);
+        expiryIntervalRef.current = undefined;
+      }
     }, 300);
+  }, [plants.length]);
 
+  const waterFlower = useCallback((plantId: string) => {
+    const now = performance.now();
+    const expiry = bloomExpiryRef.current;
+    const wasActive = expiry.has(plantId);
+    expiry.set(plantId, now + BLOOM_DURATION_MS);
+    ensureExpiryPolling();
+
+    const existingFade = fadeTimersRef.current.get(plantId);
+    if (existingFade !== undefined) {
+      window.clearTimeout(existingFade);
+      fadeTimersRef.current.delete(plantId);
+    }
+
+    if (!wasActive) {
+      const cfg = FLOWER_BLOOMS[plantId] ?? FALLBACK_BLOOM;
+      playBloomChime(cfg.noteHz);
+      const nextKey = bloomKeyRef.current++;
+      setBlooms((prev) => ({
+        ...prev,
+        [plantId]: { key: nextKey, fading: false, wave: false },
+      }));
+
+      if (expiry.size >= plants.length && fullGardenArmedRef.current) {
+        fullGardenArmedRef.current = false;
+        triggerCelebrationWave();
+      }
+    } else {
+      setBlooms((prev) => {
+        const cur = prev[plantId];
+        if (!cur || !cur.fading) return prev;
+        return { ...prev, [plantId]: { ...cur, fading: false } };
+      });
+    }
+  }, [ensureExpiryPolling, plants.length, playBloomChime, triggerCelebrationWave]);
+
+  useEffect(() => {
     const fadeTimers = fadeTimersRef.current;
     return () => {
-      window.clearInterval(interval);
+      window.clearInterval(expiryIntervalRef.current);
+      expiryIntervalRef.current = undefined;
       fadeTimers.forEach((timerId) => window.clearTimeout(timerId));
       fadeTimers.clear();
     };
-  }, [plants.length]);
+  }, []);
 
   useEffect(() => () => {
     clearWaveTimers();

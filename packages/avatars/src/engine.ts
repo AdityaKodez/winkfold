@@ -608,12 +608,6 @@ export function buildAvatarStylesheet(
   const hasHover = motions.has("hover");
   const wantsAnim = hasAlways || hasAuto || hasHover;
 
-  const motionParts: string[] = [];
-  if (hasAuto) motionParts.push('[data-wf-motion="auto"]');
-  if (hasAlways) motionParts.push('[data-wf-motion="always"]');
-  if (hasHover) motionParts.push('[data-wf-motion="hover"]:is(:hover,:focus-visible,[data-wf-active="true"])');
-  const motionSel = motionParts.length === 1 ? motionParts[0] : `:is(${motionParts.join(",")})`;
-
   const parts: string[] = [
     `winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}winkfold-avatar>svg{display:block}`,
     `img[data-wf-image]{display:block;object-fit:cover;border-radius:9999px}` +
@@ -636,14 +630,23 @@ export function buildAvatarStylesheet(
     if (item.baseRules) parts.push(item.baseRules.replaceAll("{R}", rootSel));
     if (wantsAnim && item.keyframes) collectUniqueKeyframes(item.keyframes, seenKeyframes, keyframes);
     if (wantsAnim && item.animRules) {
-      animBlocks.push(`&${rootSel}{${item.animRules.replaceAll("{S} ", "")}}`);
+      animBlocks.push(item.animRules.replaceAll("{S}", rootSel));
     }
   }
 
   if (keyframes.length) parts.push(keyframes.join(""));
   if (animBlocks.length) {
-    const nested = `${motionSel}{${animBlocks.join("")}}`;
-    parts.push(hasAlways ? nested : `@media (prefers-reduced-motion:no-preference){${nested}}`);
+    const flat = animBlocks.join("");
+    parts.push(hasAlways ? flat : `@media (prefers-reduced-motion:no-preference){${flat}}`);
+    const paused: string[] = [
+      '[data-wf-id][data-wf-motion="off"]',
+      hasHover
+        ? '[data-wf-id][data-wf-motion="hover"]:not(:hover,:focus-visible,[data-wf-active="true"])'
+        : '[data-wf-id][data-wf-motion="hover"]',
+    ];
+    if (!hasAuto) paused.push('[data-wf-id][data-wf-motion="auto"]');
+    if (!hasAlways) paused.push('[data-wf-id][data-wf-motion="always"]');
+    parts.push(`${paused.map((s) => `${s} :is([data-part],.m-el,[data-pa-part])`).join(",")}{animation:none}`);
   }
 
   if (interactive) {
@@ -670,7 +673,7 @@ export function buildAvatarStylesheet(
   }
 
   if (hasAlways && (hasAuto || hasHover || (interactive && packs.has("profiles") && options.profileReactionCss))) {
-    parts.push(`@media (prefers-reduced-motion:reduce){[data-wf-id]:not([data-wf-motion="always"]) *{animation:none!important}}`);
+    parts.push(`@media (prefers-reduced-motion:reduce){[data-wf-id]:not([data-wf-motion="always"]) :is([data-part],.m-el,[data-pa-part]){animation:none!important}}`);
   }
 
   return parts.join("");

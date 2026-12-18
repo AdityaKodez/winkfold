@@ -6,7 +6,7 @@ import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useTheme } from "next-themes";
 import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
-import { dispatchIceShatter, IceAudioController, spawnFallbackIceShards } from "@/lib/ice-shatter";
+import type { IceAudioController } from "@/lib/ice-shatter";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
 import "./site-nav.css";
 
@@ -372,7 +372,13 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
   const [thawed, setThawed] = useState(false);
   const [chipBurst, setChipBurst] = useState<{ id: number; stage: 1 | 2 } | null>(null);
 
-  const getAudio = () => (audioRef.current ??= new IceAudioController());
+  const iceModuleRef = useRef<Promise<typeof import("@/lib/ice-shatter")> | null>(null);
+  const loadIce = () => (iceModuleRef.current ??= import("@/lib/ice-shatter"));
+  const getAudio = async () => {
+    if (audioRef.current) return audioRef.current;
+    const { IceAudioController } = await loadIce();
+    return (audioRef.current ??= new IceAudioController());
+  };
 
   const cancelActiveAnims = () => {
     for (const anim of animsRef.current) anim.cancel();
@@ -526,17 +532,16 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
       event.preventDefault();
       event.stopPropagation();
 
-      const audio = getAudio();
       if (crackStage === 0) {
         setCrackStage(1);
-        audio.playCrack(1);
+        void getAudio().then((audio) => audio.playCrack(1));
         triggerJolt(1);
         triggerChips(1);
         return;
       }
       if (crackStage === 1) {
         setCrackStage(2);
-        audio.playCrack(2);
+        void getAudio().then((audio) => audio.playCrack(2));
         triggerJolt(2);
         triggerChips(2);
         return;
@@ -547,7 +552,7 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
       setChipBurst(null);
       setCrackStage(0);
       setThawed(true);
-      audio.playShatter();
+      void getAudio().then((audio) => audio.playShatter());
 
       if (!reducedMotion && logoRef.current) {
         const rect = logoRef.current.getBoundingClientRect();
@@ -556,11 +561,13 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
           y: rect.top + rect.height / 2,
           size: Math.max(rect.width, rect.height) || 27,
         };
-        const handledByPhysics = dispatchIceShatter(detail);
-        if (!handledByPhysics) {
-          fallbackCleanupRef.current?.();
-          fallbackCleanupRef.current = spawnFallbackIceShards(detail);
-        }
+        void loadIce().then(({ dispatchIceShatter, spawnFallbackIceShards }) => {
+          const handledByPhysics = dispatchIceShatter(detail);
+          if (!handledByPhysics) {
+            fallbackCleanupRef.current?.();
+            fallbackCleanupRef.current = spawnFallbackIceShards(detail);
+          }
+        });
       }
 
       playJoyCelebration(true);
@@ -582,10 +589,12 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
       xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1.4 42 42" aria-hidden="true" className="wf-nav-logo"
       data-ice-stage={iceStageAttr}
       onPointerEnter={(event) => {
-        if (event.pointerType !== "touch" && !thawed && crackStage === 0) getAudio().playHoverFreeze();
+        if (event.pointerType !== "touch" && !thawed && crackStage === 0) {
+          void getAudio().then((audio) => audio.playHoverFreeze());
+        }
       }}
       onPointerLeave={() => {
-        getAudio().cancelUnstartedHoverFreeze();
+        audioRef.current?.cancelUnstartedHoverFreeze();
       }}
       onClick={handleLogoClick}
     >

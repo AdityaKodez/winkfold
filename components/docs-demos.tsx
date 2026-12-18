@@ -1,8 +1,8 @@
 "use client";
 
 import { memo, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import WinkfoldAvatar, { type ProfileReaction } from "@winkfold/avatars";
-import { PALETTES, SEASONS, resolveAvatar, type AvatarSeason } from "@winkfold/avatars/core";
+import WinkfoldAvatar from "@winkfold/avatars/art/react";
+import { PALETTES, SEASONS, resolveArtAvatar as resolveAvatar, type AvatarSeason, type ProfileReaction } from "@winkfold/avatars/art";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
 import { paletteColors } from "@/lib/library-palettes";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";

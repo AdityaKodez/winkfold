@@ -1,4 +1,4 @@
-import { BLOCKS_AVATARS as originals } from "../generated/blocks.js";
+import { BLOCKS_ART as originals } from "../generated/blocks-art.js";
 import type { Season } from "./calendar.js";
 import { withSeasons } from "./art.js";
 
@@ -27,7 +27,7 @@ const colors: Record<string, Record<Season, string>> = {
   "#FA167F": { spring: "#F8749D", summer: "#FB639F", autumn: "#CE427D", winter: "#DF76CC" },
 };
 
-export const BLOCKS_AVATARS = withSeasons(originals, ({ body, defaultBg }, season) => {
+export const BLOCKS_ART = withSeasons(originals, ({ body, defaultBg }, season) => {
   const paint = colors[defaultBg]?.[season] ?? defaultBg;
   const detail = `<defs><clipPath id="__ART_ID__-trim"><rect width="200" height="200" rx="__RX__"/></clipPath></defs><g clip-path="url(#__ART_ID__-trim)">${borders[season]}</g>`;
   return { body: body.replace('fill="__BG__"/>', 'fill="__BG__"/>' + detail), defaultBg: paint };

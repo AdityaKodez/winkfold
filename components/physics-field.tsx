@@ -1,10 +1,12 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
-import { createPhysicsSimulation, stillBundle, type LaunchFace, type PhysicsPiece } from "@/lib/physics-simulation";
+import type { LaunchFace, PhysicsPiece } from "@/lib/physics-simulation";
 import "./physics-field.css";
 
 export type { LaunchFace };
+
+const stillBundle = `/art/field-still.json${process.env.WINKFOLD_ART_QUERY}`;
 
 const PhysicsField = memo(function PhysicsField({
   pieces, pool, launchRef, colliderRef, onColliderImpact, onEntranceComplete, entranceDelayMs = 380,
@@ -30,25 +32,33 @@ const PhysicsField = memo(function PhysicsField({
     let teardown: (() => void) | undefined;
     const mountTime = performance.now();
 
-    import("matter-js")
-      .then(({ default: Matter }) => {
-        if (disposed) return;
-        teardown = createPhysicsSimulation(Matter, {
-          stage, pieces, pool, launchRef, colliderRef, onEntranceComplete,
-          impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
+    // Yield one frame so initial hero paint completes before parsing Matter.js and physics code.
+    const raf = window.requestAnimationFrame(() => {
+      if (disposed) return;
+      Promise.all([import("matter-js"), import("@/lib/physics-simulation")])
+        .then(([{ default: Matter }, { createPhysicsSimulation }]) => {
+          if (disposed) return;
+          teardown = createPhysicsSimulation(Matter, {
+            stage, pieces, pool, launchRef, colliderRef, onEntranceComplete,
+            impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
+          });
+        })
+        .catch((error) => {
+          if (disposed) return;
+          console.error("Unable to start avatar physics", error);
+          stage.querySelectorAll<HTMLImageElement>(".field-piece img").forEach((img, i) => {
+            if (pieces[i]) img.src = pieces[i].still;
+          });
+          stage.dataset.ready = "";
+          onEntranceComplete();
         });
-      })
-      .catch((error) => {
-        if (disposed) return;
-        console.error("Unable to start avatar physics", error);
-        stage.querySelectorAll<HTMLImageElement>(".field-piece img").forEach((img, i) => {
-          if (pieces[i]) img.src = pieces[i].still;
-        });
-        stage.dataset.ready = "";
-        onEntranceComplete();
-      });
+    });
 
-    return () => { disposed = true; teardown?.(); };
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(raf);
+      teardown?.();
+    };
   }, [pieces, pool, launchRef, colliderRef, onEntranceComplete, entranceDelayMs]);
 
   return (

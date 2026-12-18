@@ -1,6 +1,6 @@
 "use client";
 
-import { BLOTS_AVATARS } from "./seasons/blots.js";
+import { BLOTS_AVATARS } from "./generated/blots.js";
 import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type AvatarBaseOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
 import { createAvatarGroupComponent, type AvatarGroupItem, type AvatarGroupProps } from "./react/avatar-group.js";
