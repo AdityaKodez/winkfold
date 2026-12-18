@@ -1,9 +1,10 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
     name: "winkfold",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./cloudflare/worker.ts",
+    triggers: [triggers.scheduled({ schedule: "30 0 * * *" })],
     compatibilityDate: "2026-12-14",
     assets: {
       htmlHandling: "none",

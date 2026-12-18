@@ -21,6 +21,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "@/lib/sponsor-audience": fileURLToPath(new URL("./lib/sponsor-audience.worker.ts", import.meta.url)),
       "@/lib/render-png": fileURLToPath(new URL("./lib/render-png.worker.ts", import.meta.url)),
     },
   },
