@@ -1,7 +1,9 @@
-@supports (content-visibility: auto) and (contain-intrinsic-size: auto 520px) {
+/* Leave room for the laurels and card highlights outside the section. */
+@supports (overflow-clip-margin: 32px) and (contain-intrinsic-size: auto 520px) {
   .wf-fame-section {
     content-visibility: auto;
     contain-intrinsic-size: auto 520px;
+    overflow-clip-margin: 32px;
   }
 }
 .wf-fame-title { width: fit-content; }
