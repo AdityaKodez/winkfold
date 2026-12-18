@@ -29,8 +29,6 @@ import SponsorPill, { SponsorSlot } from "./sponsor-pill";
 
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
 const PlaygroundAvatar = memo(Avatar);
-const LibraryToc = memo(DocsToc);
-const LibraryGarden = memo(HarvestGarden);
 
 interface LibraryAvatarItem {
   readonly id: string;
@@ -73,7 +71,7 @@ function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, 
   return `<Avatar ${parts.join(" ")} />`;
 }
 
-const ShapeGlyph = memo(function ShapeGlyph({ shape, active }: { shape: AvatarShape; active: boolean }) {
+function ShapeGlyph({ shape, active }: { shape: AvatarShape; active: boolean }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="wf-lib-shape-glyph">
       <g className="wf-lib-shape-outline">
@@ -86,15 +84,15 @@ const ShapeGlyph = memo(function ShapeGlyph({ shape, active }: { shape: AvatarSh
       <path d="M10 14.6q2 2 4 0" />
     </svg>
   );
-});
+}
 
-const PaletteSwatches = memo(function PaletteSwatches({ colors }: { colors: readonly string[] }) {
+function PaletteSwatches({ colors }: { colors: readonly string[] }) {
   return (
     <span className="wf-lib-palette-swatches" aria-hidden="true">
       {colors.slice(0, 4).map((hex) => <span key={hex} style={{ background: hex }} />)}
     </span>
   );
-});
+}
 
 const handleDockArrows: KeyboardEventHandler<HTMLDivElement> = (event) => {
   const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
@@ -625,7 +623,7 @@ export default function LibraryShowcase({
       </header>
 
       <div className="wf-docs-sections">
-        <LibraryToc items={toc} onActiveChange={setSectionId} />
+        <DocsToc items={toc} onActiveChange={setSectionId} />
         <LibraryNamePlayground
           onInspect={openInspector}
           packSponsors={packSponsors}
@@ -650,7 +648,7 @@ export default function LibraryShowcase({
         })}
       </div>
 
-      <LibraryGarden shape={shape} palette={palette} onInspect={openInspector} />
+      <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
 
       <div ref={dockRef} className="wf-lib-shape-dock-wrap">
         <DockSponsorStrip activePack={activePack} packSponsors={packSponsors} paused={!!inspected || paletteOpen} />
