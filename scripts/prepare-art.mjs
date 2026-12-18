@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
+import { audiencePages } from "../lib/audience-pages.js";
 
 const rootDirectory = fileURLToPath(new URL("..", import.meta.url));
 const packageDirectory = path.join(rootDirectory, "packages", "avatars");
@@ -58,6 +59,20 @@ for (const [edition, limit] of [["still", mobileFillLimit], ["animated", desktop
   await writeFile(path.join(output, `field-${edition}.json`), bundle);
 }
 await writeFile(path.join(output, "version.txt"), artHash.digest("hex").slice(0, 16));
+
+// Each chart image keeps its own animation and selects one still by URL fragment.
+const faces = audiencePages.flatMap(({ pack, faces }) => faces.map(slug => {
+  const svg = art.get(`/art/${pack}/still/${slug}.svg`);
+  if (!svg?.startsWith("<svg ")) throw new Error(`Missing audience face: ${pack}/${slug}`);
+  // Blocks specify a 200px viewport. Nested faces must fill the parent viewport instead.
+  return svg.replace(/^<svg [^>]+>/, tag =>
+    tag.replace(/ (width|height)="[^"]*"/g, "").replace("<svg ", `<svg id="${pack}-${slug}" `)
+  );
+}));
+const audience = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<style>svg[id]:not(:target){display:none}</style>
+${faces.join("")}</svg>`;
+await writeFile(path.join(output, "audience.svg"), audience);
 
 // 5. Pack the full library (dist + types + styles + catalog) into public/downloads
 await mkdir(downloads, { recursive: true });
