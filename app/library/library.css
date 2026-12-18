@@ -2,7 +2,7 @@
 @import "../docs/docs.css";
 
 .wf-lib-try-section { scroll-margin-top: 72px; }
-[data-wf-offscreen] :is([data-part], .m-el, [data-pa-part]) { animation-play-state: paused !important; }
+[data-wf-offscreen] :is([data-part], .m-el, [data-pa-part], [data-dot]) { animation-play-state: paused !important; }
 .wf-lib-input-row { position: relative; display: flex; align-items: center; min-width: 0; }
 .wf-lib-page { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .wf-lib-shape-dock-wrap {

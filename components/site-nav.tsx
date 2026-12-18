@@ -363,6 +363,7 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
   const heartRef = useRef<SVGPathElement>(null);
   const sparkRef = useRef<SVGPathElement>(null);
   const audioRef = useRef<IceAudioController | null>(null);
+  const logoHoveredRef = useRef(false);
   const animsRef = useRef<Animation[]>([]);
   const chipTimerRef = useRef<number | undefined>(undefined);
   const chipNonceRef = useRef(0);
@@ -589,11 +590,15 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
       xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1.4 42 42" aria-hidden="true" className="wf-nav-logo"
       data-ice-stage={iceStageAttr}
       onPointerEnter={(event) => {
+        logoHoveredRef.current = true;
         if (event.pointerType !== "touch" && !thawed && crackStage === 0) {
-          void getAudio().then((audio) => audio.playHoverFreeze());
+          void getAudio().then((audio) => {
+            if (logoHoveredRef.current) audio.playHoverFreeze();
+          });
         }
       }}
       onPointerLeave={() => {
+        logoHoveredRef.current = false;
         audioRef.current?.cancelUnstartedHoverFreeze();
       }}
       onClick={handleLogoClick}

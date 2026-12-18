@@ -471,7 +471,7 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
                     onInspect({ id: resolved.id, slug: resolved.slug, pack: pack.id, name: resolved.name, seedName: activeName }, event.currentTarget);
                   }}
                 >
-                  <GridAvatar avatar={resolved.id} name={previewSeed} shape={shape} palette={palette} colors={previewColors} size={60} interactive motion="auto" idPrefix={`wf-try-${pack.id}`} />
+                  <GridAvatar avatar={resolved.id} name={previewSeed} shape={shape} palette={previewPalette} colors={previewColors} size={60} interactive motion="auto" idPrefix={`wf-try-${pack.id}`} />
                 </button>
                 <button type="button" className="wf-docs-preview-item wf-docs-try-pick wf-lib-name-pick" aria-pressed={isSelected} onClick={() => updateLibrarySession({ pack: pack.id })}>
                   <span className="wf-docs-caption wf-lib-name-pack">{pack.label}</span>
@@ -633,7 +633,7 @@ export default function LibraryShowcase({
       const node = packNodesRef.current[pack.id];
       if (node) observer.observe(node);
     }
-    const playground = document.getElementById("try-your-name");
+    const playground = document.getElementById("try-a-name");
     if (playground) observer.observe(playground);
     return () => observer.disconnect();
   }, []);

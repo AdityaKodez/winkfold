@@ -206,6 +206,7 @@ export default function BoringAvatarsAlternativePage() {
                   data-wf-interactive="true"
                   role="button"
                   tabIndex={0}
+                  aria-hidden={undefined}
                   aria-label={`${pack.label} avatar`}
                   embedStyles={false}
                 />
