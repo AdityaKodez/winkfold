@@ -139,13 +139,29 @@ export function resetPointerTracking(el: SVGSVGElement, pack: string): void {
   }
 }
 
-export function hashSeed(input: string): number {
-  let hash = 2166136261;
+const FNV_PRIME = 16777619;
+
+function hashPart(input: string, hash: number): number {
   for (let i = 0; i < input.length; i++) {
     hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+    hash = Math.imul(hash, FNV_PRIME);
   }
   return hash >>> 0;
+}
+
+export function hashSeed(input: string): number {
+  return hashPart(input, 2166136261);
+}
+
+// Continue the same FNV-1a hash across colon-separated fields without
+// building and then scanning an intermediate string for each SVG.
+function hashField(hash: number, field: string): number {
+  return hashPart(`${field}`, Math.imul(hash ^ ":".charCodeAt(0), FNV_PRIME));
+}
+
+function frameHash({ item, seed, shape, color }: ResolvedAvatar): number {
+  const face = hashField(hashSeed(`${item.id}`), seed);
+  return hashField(hashField(face, shape), color);
 }
 
 const SAFE_COLOR_RE = /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color-mix)\([^<>;\"']+\)|[a-zA-Z]{3,24})$/;
@@ -678,7 +694,7 @@ export function buildAvatarSvg(
 
   const baseToken = options.idPrefix
     ? options.idPrefix.replace(ID_UNSAFE_RE, "")
-    : `wf-${hashSeed(`${item.id}:${resolved.seed}:${shape}:${color}`).toString(36)}`;
+    : `wf-${frameHash(resolved).toString(36)}`;
   const uniqueToken = season ? `${baseToken}-${season}` : baseToken;
   const frameClipId = `${uniqueToken}-frame`;
 

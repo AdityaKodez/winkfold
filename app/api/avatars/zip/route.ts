@@ -20,7 +20,7 @@ import {
 } from "@winkfold/avatars/core";
 import { VALID_SHAPES, VALID_VARIANTS, matchesIfNoneMatch, parseColorsParam, parseSeasonParam, parseSizeParam } from "@/lib/avatar-api";
 import { LruCache } from "@/lib/lru-cache";
-import { createZip, type ZipEntryInput } from "@/lib/zip";
+import { createZip, type ZipEntryInput, type ZipIndex } from "@/lib/zip";
 
 type ZipPackParam = AvatarPack | "all";
 const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
@@ -34,7 +34,7 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   blots: BLOTS_AVATARS,
 };
 
-const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string }>(64);
+const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string; index?: ZipIndex }>(64);
 
 function buildArchive(
   pack: ZipPackParam,
@@ -42,14 +42,35 @@ function buildArchive(
   size: number,
   colors?: readonly string[] | PaletteName,
   background?: string,
-  season?: Season
-): { bytes: Buffer<ArrayBuffer>; etag: string } {
+  season?: Season,
+  cacheSuffix?: string
+) {
   const items = PACK_POOLS[pack];
   const entries: ZipEntryInput[] = new Array(items.length * 2);
+  let sourcePack: ZipPackParam | undefined;
+  let source: ZipIndex | undefined;
   let idx = 0;
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const prefix = pack === "all" ? `${item.pack}/` : "";
+    const animated = `animated/${item.slug}.svg`;
+    const still = `still/${item.slug}.svg`;
+    // The same avatar in a matching public pack and full library differs only in its ZIP path.
+    const sibling = pack === "all" ? item.pack : "all";
+    if (cacheSuffix && sibling !== sourcePack) {
+      sourcePack = sibling;
+      source = libraryArchives.get(`winkfold-${sibling}${cacheSuffix}`)?.index;
+    }
+    if (source) {
+      const from = sibling === "all" ? `${item.pack}/` : "";
+      const motionData = source.get(from + animated);
+      const stillData = source.get(from + still);
+      if (motionData && stillData) {
+        entries[idx++] = { name: prefix + animated, data: motionData };
+        entries[idx++] = { name: prefix + still, data: stillData };
+        continue;
+      }
+    }
     const animatedBuilt = buildAvatarSvg(
       items,
       { name: item.name, avatar: item.id, shape, size, colors, background, season, title: item.name, motion: "auto" },
@@ -61,27 +82,13 @@ function buildArchive(
       css: "",
       dataAttributes: { ...animatedBuilt.dataAttributes, "data-wf-motion": "off" },
     };
-    entries[idx++] = { name: `${prefix}animated/${item.slug}.svg`, data: serializeBuiltSvg(animatedBuilt, size) };
-    entries[idx++] = { name: `${prefix}still/${item.slug}.svg`, data: serializeBuiltSvg(stillBuilt, size) };
+    entries[idx++] = { name: prefix + animated, data: serializeBuiltSvg(animatedBuilt, size) };
+    entries[idx++] = { name: prefix + still, data: serializeBuiltSvg(stillBuilt, size) };
   }
-  const bytes = createZip(entries);
+  const index: ZipIndex | undefined = cacheSuffix ? new Map() : undefined;
+  const bytes = createZip(entries, index);
   const etag = `"${createHash("sha256").update(bytes).digest("base64url").slice(0, 20)}"`;
-  return { bytes, etag };
-}
-
-function getOrBuildArchive(
-  filename: string,
-  cacheable: boolean,
-  pack: ZipPackParam,
-  shape: AvatarShape,
-  size: number,
-  colors?: readonly string[] | PaletteName,
-  background?: string,
-  season?: Season
-): { bytes: Buffer<ArrayBuffer>; etag: string } {
-  return cacheable
-    ? libraryArchives.getOrCreate(filename, () => buildArchive(pack, shape, size, colors, background, season))
-    : buildArchive(pack, shape, size, colors, background, season);
+  return { bytes, etag, index };
 }
 
 export function GET(request: NextRequest) {
@@ -97,8 +104,12 @@ export function GET(request: NextRequest) {
   const { colors, presetName } = parseColorsParam(params.get("colors"), params.get("palette"));
   const background = params.get("background")?.trim().slice(0, 40) || undefined;
 
-  const filename = `winkfold-${pack}${presetName ? `-${presetName}` : ""}${shape === "auto" ? "" : `-${shape}`}${season ? `-${season}` : ""}.zip`;
-  const archive = getOrBuildArchive(filename, size === 128 && !background && (!colors || Boolean(presetName)), pack, shape, size, colors, background, season);
+  const suffix = `${presetName ? `-${presetName}` : ""}${shape === "auto" ? "" : `-${shape}`}${season ? `-${season}` : ""}.zip`;
+  const filename = `winkfold-${pack}${suffix}`;
+  const cacheable = size === 128 && !background && (!colors || Boolean(presetName));
+  const archive = cacheable
+    ? libraryArchives.getOrCreate(filename, () => buildArchive(pack, shape, size, colors, background, season, suffix))
+    : buildArchive(pack, shape, size, colors, background, season);
 
   const headers = {
     "Content-Type": "application/zip",
