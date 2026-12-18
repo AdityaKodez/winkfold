@@ -1,4 +1,4 @@
-import { PROFILES_AVATARS as originals } from "../generated/profiles.js";
+import { PROFILES_ART as originals } from "../generated/profiles-art.js";
 import { withSeasons } from "./art.js";
 
 // A small enamel pin on the side facing away from the eye.
@@ -17,7 +17,7 @@ const pins = {
     <circle cx="-4" cy="1" r="1.8" fill="#FFE6CD"/>`,
 };
 
-export const PROFILES_AVATARS = withSeasons(originals, ({ body, slug }, season) => {
+export const PROFILES_ART = withSeasons(originals, ({ body, slug }, season) => {
   const y = slug === "flower-bob" || slug === "yellow-bow" ? 51 : 32;
   const detail = `<g transform="translate(89 ${y}) rotate(-16)">${pins[season]}</g>`;
   return { body: body + detail };

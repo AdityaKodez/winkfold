@@ -1,4 +1,4 @@
-import { DOODLES_AVATARS as originals } from "../generated/doodles.js";
+import { DOODLES_ART as originals } from "../generated/doodles-art.js";
 import { withSeasons } from "./art.js";
 
 const doodles = {
@@ -14,7 +14,7 @@ const paint = {
   autumn: ["#FFA054", "#F4C35D"], winter: ["#86C8EF", "#B2B0FA"],
 };
 
-export const DOODLES_AVATARS = withSeasons(originals, ({ body, defaultBg }, season) => {
+export const DOODLES_ART = withSeasons(originals, ({ body, defaultBg }, season) => {
   const warm = defaultBg === "#EE774D";
   const x = warm ? 33 : 67;
   const detail = `<g transform="translate(${x} 16) rotate(${warm ? -18 : 18}) scale(.83)" stroke="#302649" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${doodles[season]}</g>`;

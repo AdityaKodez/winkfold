@@ -15,6 +15,7 @@ import { getSponsorAudience } from "@/lib/sponsor-audience";
 import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type SponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
+import { audiencePages } from "@/lib/audience-pages";
 import "../docs/docs.css";
 import "./sponsor.css";
 
@@ -63,20 +64,6 @@ function sponsorStill(id: string) {
 
 const PACK_SAMPLES = packPlacements.map((pack) => ({ ...pack, still: sponsorStill(pack.sampleId) }));
 
-const audiencePages = [
-  {
-    label: "Home", href: "/", pack: "doodles",
-    faces: [
-      "winking", "side-eye", "beaming", "sunglasses", "shy", "starry-grin", "squealing", "tongue-out", "smirking",
-      "blissful", "gritting-teeth", "sparkling", "unimpressed", "laughing-tear", "heart-eyes", "frustrated", "sulking", "grimacing",
-    ],
-  },
-  {
-    label: "Docs", href: "/docs", pack: "blocks",
-    faces: ["bright-eyed", "shy-glance", "wink-swagger", "sunny-grin", "cheeky-bleb", "ecstatic-pop"],
-  },
-  { label: "Library", href: "/library", pack: "bloom", faces: ["chuckle", "wink", "giddy", "smirk"] },
-] as const;
 const audienceDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 async function SponsorAudience() {
@@ -111,7 +98,7 @@ async function SponsorAudience() {
                 {Array.from({ length: faceCount }, (_, index) => (
                   <Image
                     key={index}
-                    src={sponsorStill(`${pack}/${faces[index % faces.length]}`)}
+                    src={`/art/audience.svg${process.env.WINKFOLD_ART_QUERY}#${pack}-${faces[index % faces.length]}`}
                     width={28} height={28} unoptimized alt=""
                     style={{ "--i": index } as CSSProperties}
                   />

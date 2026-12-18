@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { renderPng } from "@/lib/render-png";
 import {
   ALL_AVATARS,
   PROFILES_REACTION_CSS,
@@ -50,11 +49,14 @@ function getOrBuildSvg(
   });
 }
 
-function getOrBuildPng(
+async function buildPngOnMiss(
   cacheKey: string,
   options: Parameters<typeof buildAvatarSvg>[1],
   size: number
-): { bytes: Uint8Array<ArrayBuffer>; etag: string } {
+) {
+  // Defer native/WASM initialization until a PNG is needed. Recheck after the import
+  // in case another request rendered the same image while the module loaded.
+  const { renderPng } = await import("@/lib/render-png");
   return pngCache.getOrCreate(cacheKey, () => {
     const built = buildAvatarSvg(ALL_AVATARS, options, PROFILES_REACTION_CSS);
     const svg = serializeBuiltSvg(built, size);
@@ -63,7 +65,7 @@ function getOrBuildPng(
   });
 }
 
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
   if (!edition) return new Response("Invalid season", { status: 400 });
@@ -91,7 +93,6 @@ export function GET(request: NextRequest) {
   const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, season, colors, shape, square, background });
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
   const baseCacheKey = `${resolved.id}|${season ?? ""}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
-  const svgCacheKey = `${baseCacheKey}|${resolved.seed.replaceAll("%", "%25").replaceAll("|", "%7C")}`;
   // Use the small stamp cutout on seasonal exports while preserving existing image URLs.
   const options = {
     name, variant, avatar: resolved.id, colors, shape: resolved.shape, background, motion, reaction, title,
@@ -112,12 +113,13 @@ export function GET(request: NextRequest) {
   let body: BodyInit;
   let etag: string;
   if (format === "png") {
-    const png = getOrBuildPng(baseCacheKey, options, size);
+    const png = pngCache.get(baseCacheKey) ?? await buildPngOnMiss(baseCacheKey, options, size);
     body = png.bytes;
     etag = png.etag;
     headers["Content-Type"] = "image/png";
     headers["Content-Length"] = String(png.bytes.byteLength);
   } else {
+    const svgCacheKey = `${baseCacheKey}|${resolved.seed.replaceAll("%", "%25").replaceAll("|", "%7C")}`;
     const svg = getOrBuildSvg(svgCacheKey, options, size);
     body = svg.svg;
     etag = svg.etag;

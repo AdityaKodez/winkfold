@@ -86,6 +86,7 @@ export default function GardenIllustration({
   }, [blooming]);
 
   useEffect(() => {
+    if (!blooming) return;
     const specs: Record<string, SpringSpec> = {};
     for (let i = 0; i < plants.length; i++) {
       specs[`a${i}`] = { ...STEM_SPRING, initial: 0, precision: 0.01 };
@@ -99,7 +100,7 @@ export default function GardenIllustration({
     });
     springsRef.current = sys;
     return () => { sys.stop(); springsRef.current = null; };
-  }, [plants]);
+  }, [blooming, plants]);
 
   function setPointer(point: { x: number; y: number } | null) {
     pointerRef.current = point;

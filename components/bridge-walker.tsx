@@ -355,10 +355,13 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
     let gaze = 0;
     let walk: Choreography | undefined;
     const lastPosition: Point = [NaN, NaN];
-    const stop = () => {
-      refresh.current = null;
+    const pause = () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
+    };
+    const stop = () => {
+      refresh.current = null;
+      pause();
     };
     const observer = new ResizeObserver(() => {
       stop();
@@ -391,9 +394,10 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
         else if (happy) timer = window.setTimeout(() => paint(performance.now()), CHEER_MS - sinceCopy);
       };
       refresh.current = () => {
-        window.clearTimeout(timer);
-        cancelAnimationFrame(frame);
-        paint(performance.now());
+        if (document.hidden) return;
+        pause();
+        previous = performance.now();
+        paint(previous);
       };
       refresh.current();
     });
@@ -406,9 +410,15 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
         stop();
       }
     });
+    const onVisibility = () => {
+      if (document.hidden) pause();
+      else refresh.current?.();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     visibility.observe(actions);
     return () => {
       stop();
+      document.removeEventListener("visibilitychange", onVisibility);
       visibility.disconnect();
       observer.disconnect();
     };

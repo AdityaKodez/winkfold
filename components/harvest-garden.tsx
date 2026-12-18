@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import Avatar from "@winkfold/avatars";
-import { ALL_AVATARS, type AvatarShape } from "@winkfold/avatars/core";
+import { ALL_AVATAR_ART as ALL_AVATARS, buildAvatarSvg, type AvatarShape } from "@winkfold/avatars/art";
 import { paletteColors, type PaletteSelection } from "@/lib/library-palettes";
 import { useReducedMotion } from "@/lib/motion";
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
@@ -131,12 +130,21 @@ export default function HarvestGarden({ shape, palette, onInspect }: {
               <svg className="wf-harvest-root" viewBox={`${372 + i * 76} 0 76 154`} aria-hidden="true" fill="none">
                 <use href={`${GARDEN}#${carrot}-carrot`} />
               </svg>
-              {item && (
-                <span className="wf-harvest-prize" aria-hidden="true">
-                  <Avatar avatar={item.id} name={item.name} shape={shape} colors={paletteColors(palette)}
-                    size={64} embedStyles={false} motion="auto" role="presentation" />
-                </span>
-              )}
+              {item && (() => {
+                const built = buildAvatarSvg(
+                  ALL_AVATARS,
+                  { avatar: item.id, name: item.name, shape, colors: paletteColors(palette), size: 64, motion: "auto" },
+                  undefined,
+                  false
+                );
+                return (
+                  <span className="wf-harvest-prize" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox={built.viewBox} width={64} height={64} fill="none"
+                      {...built.dataAttributes} role="presentation" className={built.rootClass}
+                      dangerouslySetInnerHTML={{ __html: built.innerMarkup }} />
+                  </span>
+                );
+              })()}
             </button>
           );
         })}

@@ -1,4 +1,4 @@
-import { PALETTES, type PaletteName } from "@winkfold/avatars/core";
+import { PALETTES, type PaletteName } from "@winkfold/avatars/art";
 
 // Keep older palette names valid in saved sessions and existing links.
 export const LIBRARY_PALETTES = {

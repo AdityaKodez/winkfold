@@ -1,8 +1,9 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import Avatar, { useAvatarSeason } from "@winkfold/avatars";
-import { SEASONS, renderAvatarSvg, resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/core";
+import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
+import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
+import { renderAvatarSvg } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
@@ -11,6 +12,7 @@ import type { CodeLanguage } from "@/lib/highlight";
 import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
 import { animateDownload, CopyIcon, DownloadIcon } from "./icons";
+import "./avatar-inspector.css";
 
 export interface InspectorTarget {
   readonly id: string;
@@ -234,7 +236,7 @@ function InspectorStage({
   );
 }
 
-function InspectorHeader({
+const InspectorHeader = memo(function InspectorHeader({
   target, accentHex, usesPaintedPalette, copiedSlot, onCopy,
 }: {
   target: InspectorTarget;
@@ -291,7 +293,7 @@ function InspectorHeader({
       </div>
     </div>
   );
-}
+});
 
 const InspectorExport = memo(function InspectorExport({
   tab, onTabChange, selectedSize, snippet, copied, reducedMotion, onClearSnippetCopy, onCopy,
@@ -511,7 +513,7 @@ function AvatarInspectorDialog({
     setCopiedSlot(null);
   }, []);
 
-  const step = (delta: number) => {
+  const step = useCallback((delta: number) => {
     if (closingRef.current || !delta) return;
     // Keep focus in the dialog when the preview is replaced or a thumbnail slides out.
     const panel = panelRef.current;
@@ -532,7 +534,7 @@ function AvatarInspectorDialog({
     setPosition((current) => current + delta);
     clearCopy();
     setReaction(null);
-  };
+  }, [clearCopy, reducedMotion]);
   const replay = () => setReactionTick((tick) => tick + 1);
   const selectReaction = useCallback((item: ProfileReaction) => {
     setReaction(item);
@@ -826,6 +828,27 @@ function AvatarInspectorDialog({
     window.addEventListener("pointercancel", onCancel);
   }, [isMobile, reducedMotion, requestClose]);
 
+  const browse = useMemo(() => (
+    <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_LABELS[target.pack]}`}>
+      <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><BrowseArrow /></button>
+      <div className="wf-inspector-strip">
+        {/* Two offscreen slots on either side cover the longest thumbnail jump. */}
+        {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((delta) => {
+          const item = items[(index + delta + items.length) % items.length];
+          return (
+            <button key={position + delta} type="button" aria-label={`Show ${item.name}`} title={item.name}
+              inert={Math.abs(delta) > 2} style={{ "--offset": delta } as CSSProperties}
+              aria-current={delta === 0 ? "true" : undefined} onClick={() => step(delta)}>
+              <InspectorAvatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors} season={edition}
+                shape={effectiveShape} size={22} motion="off" embedStyles={false} role="presentation" />
+            </button>
+          );
+        })}
+      </div>
+      <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><BrowseArrow /></button>
+    </div>
+  ), [target.pack, step, items, index, position, initial.seedName, colors, edition, effectiveShape]);
+
   const accentHex = resolved.color.toUpperCase();
   const usesPaintedPalette = target.pack === "bloom" && palette === "default";
   const dlName = target.seedName ?? (palette !== "default" ? target.name : undefined);
@@ -908,24 +931,7 @@ function AvatarInspectorDialog({
             }}
             onStep={step}
           >
-            <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_LABELS[target.pack]}`}>
-              <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><BrowseArrow /></button>
-              <div className="wf-inspector-strip">
-                {/* Two offscreen slots on either side cover the longest thumbnail jump. */}
-                {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((delta) => {
-                  const item = items[(index + delta + items.length) % items.length];
-                  return (
-                    <button key={position + delta} type="button" aria-label={`Show ${item.name}`} title={item.name}
-                      inert={Math.abs(delta) > 2} style={{ "--offset": delta } as CSSProperties}
-                      aria-current={delta === 0 ? "true" : undefined} onClick={() => step(delta)}>
-                      <InspectorAvatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors} season={edition}
-                        shape={effectiveShape} size={22} motion="off" embedStyles={false} role="presentation" />
-                    </button>
-                  );
-                })}
-              </div>
-              <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><BrowseArrow /></button>
-            </div>
+            {browse}
             <div className="wf-inspector-tools">
               {seasonsOpen ? (
                 <label className="wf-inspector-auto-season" title="Follow the seasons automatically. Downloads keep the current look.">

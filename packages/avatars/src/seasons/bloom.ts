@@ -1,4 +1,4 @@
-import { BLOOM_AVATARS as originals } from "../generated/bloom.js";
+import { BLOOM_ART as originals } from "../generated/bloom-art.js";
 import { withSeasons } from "./art.js";
 
 // Paper plus the four overlapping washes, from the back to the highlight.
@@ -9,7 +9,7 @@ const washes = {
   winter: ["#D2EDFF", ["#6352F4", 36, 101, 59], ["#1485F1", 111, 60, 62], ["#72F6EE", 40, 25, 60], ["#F6DEFF", 55, 57, 43]],
 } as const;
 
-export const BLOOM_AVATARS = withSeasons(originals, ({ body, slug }, season) => {
+export const BLOOM_ART = withSeasons(originals, ({ body, slug }, season) => {
   const [defaultBg, ...lights] = washes[season];
   const mirror = ["peeking", "drowsy", "smirk", "oops"].includes(slug);
   let index = 0;

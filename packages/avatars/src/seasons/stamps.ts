@@ -1,4 +1,4 @@
-import { STAMPS_AVATARS as originals } from "../generated/stamps.js";
+import { STAMPS_ART as originals } from "../generated/stamps-art.js";
 import { withSeasons } from "./art.js";
 
 // Five times of day. The lower edge is the horizon, leaving the face free to move.
@@ -101,7 +101,7 @@ const postmark = `<g transform="translate(102 105) rotate(-22) scale(.8)">
 
 const inks = { spring: "#78143B", summer: "#123C89", autumn: "#5B221C" };
 
-export const STAMPS_AVATARS = withSeasons(originals, ({ body, slug }, season, custom) => {
+export const STAMPS_ART = withSeasons(originals, ({ body, slug }, season, custom) => {
   const scene = prints[slug] ?? "wink";
   const defaultBg = papers[scene][season];
   const defaultInk = season === "winter" ? papers[scene].winterInk : inks[season];

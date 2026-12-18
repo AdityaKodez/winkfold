@@ -1,6 +1,6 @@
 "use client";
 
-import { DOODLES_AVATARS } from "./seasons/doodles.js";
+import { DOODLES_AVATARS } from "./generated/doodles.js";
 import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type AvatarBaseOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
 import { createAvatarGroupComponent, type AvatarGroupItem, type AvatarGroupProps } from "./react/avatar-group.js";

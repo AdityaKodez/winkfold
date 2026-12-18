@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Avatar, { AvatarGroup } from "@winkfold/avatars";
+import Avatar from "@winkfold/avatars/server";
+import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
+import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
@@ -191,6 +193,7 @@ export default function BoringAvatarsAlternativePage() {
               Pass <code>colors=&quot;boring&quot;</code> to keep the familiar boring-avatars palette, or switch to any Winkfold pack and color preset. Hover or click the avatars below.
             </p>
           </div>
+          <InteractiveAvatarZone>
           <div className="wf-docs-preview-row">
             {PACKS.map((pack, index) => (
               <div key={pack.id} className="wf-docs-preview-item">
@@ -200,7 +203,11 @@ export default function BoringAvatarsAlternativePage() {
                   colors="boring"
                   size={52}
                   shape="circle"
-                  interactive
+                  data-wf-interactive="true"
+                  role="button"
+                  tabIndex={0}
+                  aria-hidden={undefined}
+                  aria-label={`${pack.label} avatar`}
                   embedStyles={false}
                 />
                 <IntentLink href={`/library/${pack.id}`} className="wf-docs-caption wf-docs-link">
@@ -209,10 +216,10 @@ export default function BoringAvatarsAlternativePage() {
               </div>
             ))}
           </div>
+          </InteractiveAvatarZone>
           <div className="wf-docs-preview wf-docs-preview-group">
-            <AvatarGroup
+            <BlocksAvatarGroup
               names={SAMPLE_NAMES}
-              variant="blocks"
               colors="boring"
               avoidDuplicates
               size={42}

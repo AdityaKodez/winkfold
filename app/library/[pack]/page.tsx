@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Avatar from "@winkfold/avatars";
+import Avatar from "@winkfold/avatars/server";
+import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import CodeBlock from "@/components/code-block";
 import GardenIllustration from "@/components/garden-illustration";
@@ -198,6 +199,7 @@ export function ServerAvatar({ name }: { name: string }) {
               Customize in playground
             </IntentLink>
           </div>
+          <InteractiveAvatarZone>
           <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
             {activeSponsor && (
               <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />
@@ -219,7 +221,10 @@ export function ServerAvatar({ name }: { name: string }) {
                       embedStyles={false}
                       size={56}
                       motion="hover"
-                      interactive
+                      data-wf-interactive="true"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={item.name}
                       title={item.name}
                     />
                   </div>
@@ -238,6 +243,7 @@ export function ServerAvatar({ name }: { name: string }) {
               );
             })}
           </ul>
+          </InteractiveAvatarZone>
         </section>
 
         <section className="wf-docs-section" aria-labelledby="pack-react">

@@ -2,24 +2,39 @@ import { crc32, deflateRawSync } from "node:zlib";
 
 export interface ZipEntryInput {
   readonly name: string;
-  readonly data: string | Uint8Array;
+  readonly data: string | Uint8Array | PackedEntry;
 }
+
+interface PackedEntry {
+  payload: Buffer;
+  rawLen: number;
+  method: number;
+  crc: number;
+}
+
+export type ZipIndex = Map<string, PackedEntry>;
 
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
-export function createZip(entries: readonly ZipEntryInput[]): Buffer<ArrayBuffer> {
-  const items: { name: Buffer; payload: Buffer; rawLen: number; method: number; crc: number; offset: number }[] = [];
+function pack(data: ZipEntryInput["data"]): PackedEntry {
+  if (typeof data !== "string" && "payload" in data) return data;
+  const raw = typeof data === "string"
+    ? Buffer.from(data, "utf8")
+    : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  // Each compressed avatar normally fits in 4 KiB. Larger files can still span chunks.
+  const deflated = deflateRawSync(raw, { level: 6, chunkSize: 4096 });
+  const useDeflate = deflated.length < raw.length;
+  return { payload: useDeflate ? deflated : raw, rawLen: raw.length, method: useDeflate ? 8 : 0, crc: crc32(raw) >>> 0 };
+}
+
+export function createZip(entries: readonly ZipEntryInput[], index?: ZipIndex): Buffer<ArrayBuffer> {
+  const items: (PackedEntry & { name: Buffer; offset: number })[] = [];
   let localTotal = 0, centralTotal = 0;
 
   for (const entry of entries) {
     const name = Buffer.from(entry.name.replace(/^\/+/, "").replaceAll("\\", "/"), "utf8");
-    const raw = typeof entry.data === "string"
-      ? Buffer.from(entry.data, "utf8")
-      : Buffer.from(entry.data.buffer, entry.data.byteOffset, entry.data.byteLength);
-    const deflated = deflateRawSync(raw, { level: 6 });
-    const useDeflate = deflated.length < raw.length;
-    const payload = useDeflate ? deflated : raw;
-    items.push({ name, payload, rawLen: raw.length, method: useDeflate ? 8 : 0, crc: crc32(raw) >>> 0, offset: localTotal });
+    const { payload, rawLen, method, crc } = pack(entry.data);
+    items.push({ name, payload, rawLen, method, crc, offset: localTotal });
     localTotal += 30 + name.length + payload.length;
     centralTotal += 46 + name.length;
   }
@@ -41,7 +56,12 @@ export function createZip(entries: readonly ZipEntryInput[]): Buffer<ArrayBuffer
     out.writeUInt16LE(0, pos + 28);
     pos += 30;
     it.name.copy(out, pos); pos += it.name.length;
-    it.payload.copy(out, pos); pos += it.payload.length;
+    it.payload.copy(out, pos);
+    // Keep views into this archive only. A pack must never pin the full library after eviction.
+    if (index) index.set(it.name.toString(), {
+      payload: out.subarray(pos, pos + it.payload.length), rawLen: it.rawLen, method: it.method, crc: it.crc,
+    });
+    pos += it.payload.length;
   }
 
   for (const it of items) {
