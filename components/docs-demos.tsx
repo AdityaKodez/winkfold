@@ -219,7 +219,10 @@ export interface DocsTocItem {
   readonly label: string;
 }
 
-export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
+export function DocsToc({ items, onActiveChange }: {
+  items: readonly DocsTocItem[];
+  onActiveChange?: (id: string) => void;
+}) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -239,6 +242,7 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
         current = headings[headings.length - 1].id;
       }
       setActiveId((prev) => (prev === current ? prev : current));
+      onActiveChange?.(current);
     };
 
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -250,7 +254,7 @@ export function DocsToc({ items }: { items: readonly DocsTocItem[] }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [items]);
+  }, [items, onActiveChange]);
 
   return (
     <aside className="wf-docs-toc">

@@ -2,11 +2,12 @@
 
 import dynamic from "next/dynamic";
 import IntentLink from "@/components/intent-link";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEventHandler, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEventHandler } from "react";
 import Avatar from "@winkfold/avatars";
 import { ALL_AVATARS, resolveAvatar, type AvatarPack, type AvatarShape } from "@winkfold/avatars/core";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS } from "@/lib/avatar-packs";
+import { packPrice } from "@/lib/sponsor-placements";
 import { copyText } from "@/lib/clipboard";
 import {
   FALLBACK_NAME,
@@ -20,11 +21,11 @@ import { useCopied, useReducedMotion } from "@/lib/motion";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import CodeBlock from "./code-block";
-import { TryNameLabel } from "./docs-demos";
+import { DocsToc, type DocsTocItem, TryNameLabel } from "./docs-demos";
 import HarvestGarden from "./harvest-garden";
-import { animateDownload, DownloadIcon } from "./icons";
+import { animateDownload, DownloadIcon, ExternalArrow } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
-import { SponsorSlot } from "./sponsor-pill";
+import SponsorPill, { SponsorSlot } from "./sponsor-pill";
 
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
 const PlaygroundAvatar = memo(Avatar);
@@ -445,14 +446,67 @@ const LibraryNamePlayground = memo(function LibraryNamePlayground({
   );
 });
 
+function DockSponsorStrip({ activePack, packSponsors, paused }: {
+  activePack?: (typeof PACKS)[number];
+  packSponsors: Partial<Record<AvatarPack, Sponsor>>;
+  paused: boolean;
+}) {
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const booked = PACKS.filter((pack) => isSponsorActive(packSponsors[pack.id]));
+  const rotation = booked.length ? booked : PACKS;
+  const pack = activePack ?? rotation[index % rotation.length];
+
+  useEffect(() => {
+    if (activePack || paused || rotation.length < 2) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || stripRef.current?.matches(":hover, :focus-within, :active")) return;
+      setIndex((current) => (current + 1) % rotation.length);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [activePack, paused, rotation.length]);
+
+  return (
+    <div ref={stripRef} className="wf-lib-sponsor-strip">
+      <DockSponsor key={pack.id} pack={pack} sponsor={packSponsors[pack.id]} />
+    </div>
+  );
+}
+
+function DockSponsor({ pack, sponsor }: { pack: (typeof PACKS)[number]; sponsor?: Sponsor }) {
+  if (isSponsorActive(sponsor)) {
+    return (
+      <SponsorPill
+        className="wf-lib-dock-sponsor"
+        sponsor={sponsor}
+        label={`${pack.label} sponsored by`}
+        variant="hero"
+      />
+    );
+  }
+  return (
+    <IntentLink className="wf-lib-dock-sponsor" href={`/sponsor/checkout/${pack.id}`}>
+      <svg className="wf-lib-dock-heart" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#ff637f" d="M12 22C10 21 1 15 1 8.5 1 2 8.5.5 12 6 15.5.5 23 2 23 8.5 23 15 14 21 12 22Z" />
+        <path d="M8 9.5v2m8-2-2.5 1.3 2.5 1M10 14q2 2 4 0" fill="none" stroke="#252324" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <strong>Sponsor {pack.label}</strong>
+      <span>{packPrice} / month</span>
+      <ExternalArrow className="wf-lib-dock-arrow" strokeWidth={1.25} />
+    </IntentLink>
+  );
+}
+
 export default function LibraryShowcase({
   toc, titleSponsor, packSponsors,
 }: {
-  toc: ReactNode;
+  toc: readonly DocsTocItem[];
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
   const { shape, palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
+  const [sectionId, setSectionId] = useState("");
+  const activePack = PACKS.find((pack) => pack.id === sectionId);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
   const [inspectorSession, setInspectorSession] = useState(0);
@@ -569,7 +623,7 @@ export default function LibraryShowcase({
       </header>
 
       <div className="wf-docs-sections">
-        {toc}
+        <DocsToc items={toc} onActiveChange={setSectionId} />
         <LibraryNamePlayground
           onInspect={openInspector}
           packSponsors={packSponsors}
@@ -597,6 +651,7 @@ export default function LibraryShowcase({
       <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
 
       <div ref={dockRef} className="wf-lib-shape-dock-wrap">
+        <DockSponsorStrip activePack={activePack} packSponsors={packSponsors} paused={!!inspected || paletteOpen} />
         <div className="wf-lib-shape-dock">
           <div
             className="wf-lib-shape-switch"

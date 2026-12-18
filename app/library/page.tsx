@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
-import { DocsToc, type DocsTocItem } from "@/components/docs-demos";
+import type { DocsTocItem } from "@/components/docs-demos";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import LibrarySessionPage from "@/components/library-session-page";
@@ -78,7 +78,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
   return (
     <LibrarySessionPage className="wf-docs wf-lib-page" {...session}>
       <JsonLd data={LIBRARY_JSON_LD} />
-      <LibraryShowcase toc={<DocsToc items={TOC_ITEMS} />} titleSponsor={titleSponsor} packSponsors={packSponsors} />
+      <LibraryShowcase toc={TOC_ITEMS} titleSponsor={titleSponsor} packSponsors={packSponsors} />
     </LibrarySessionPage>
   );
 }
