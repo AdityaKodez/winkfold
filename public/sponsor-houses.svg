@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 176" fill="none">
+  <title>Sunlit houses with painted shutters, terracotta roofs and washing on the line</title>
+  <defs>
+    <linearGradient id="sun" x2=".9" y2=".45">
+      <stop stop-color="#f5a755"/><stop offset=".52" stop-color="#ffb859"/><stop offset="1" stop-color="#ffe397"/>
+    </linearGradient>
+    <linearGradient id="rose" x2=".2" y2="1">
+      <stop stop-color="#cd7789"/><stop offset=".65" stop-color="#f4a6a0"/><stop offset="1" stop-color="#faced0"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".65" y2=".9">
+      <stop stop-color="#6094bd"/><stop offset=".7" stop-color="#92b7e1"/><stop offset="1" stop-color="#c4cedc"/>
+    </linearGradient>
+    <linearGradient id="wood" x2=".25" y2="1">
+      <stop stop-color="#312235"/><stop offset="1" stop-color="#98513b"/>
+    </linearGradient>
+    <g id="tile">
+      <path fill="#9f4d38" d="M0 3Q1-2 6 0l5 3v4H0Z"/>
+      <path fill="#ec8550" d="M0 4Q1-2 7 0l5 4H9Q4 0 3 5Z"/>
+      <path fill="#ffab5b" d="M0 3Q1-2 6 0 3 0 2 4Z"/>
+    </g>
+    <g id="tiles">
+      <use href="#tile"/><use href="#tile" x="10"/><use href="#tile" x="20"/><use href="#tile" x="30"/>
+      <use href="#tile" x="40"/><use href="#tile" x="50"/><use href="#tile" x="60"/><use href="#tile" x="70"/>
+      <path fill="#522f37" d="M0 5h81v3H0Z"/>
+    </g>
+    <g id="window">
+      <path fill="#683942" opacity=".37" d="m-17 4 27 1-3 21-16-1-7 4 1-6-6-1Z"/>
+      <path fill="#fff5d6" d="m-10 0 10-4L10 0l-1 4H-9Zm1 4H9v18H-9Z"/>
+      <path fill="#dbc9b2" d="m-9 2 9-4 8 4-8-2Zm0 1H9v2H-9Z"/>
+      <path fill="#653935" d="M-8 4H8v17H-8Z"/>
+      <path fill="#292535" d="M-7 5h6v5h-6zm8 0h6v5H1zm-8 7h6v8h-6zm8 0h6v8H1Z"/>
+      <path fill="currentColor" d="m-15 4 7 1v15l-6 1ZM8 5l7-2-1 17-6 1Z"/>
+      <path fill="#181f38" opacity=".27" d="m9 6 6-2-1 16-6 1Z"/>
+      <path stroke="#192844" stroke-width="1.25" opacity=".8" d="m-13 7 3 .2m-3 2.8 3 .2m-3 2.8 3 .2m20-5 3-.5m-3 3 3-.4"/>
+      <path fill="#fffae1" d="M-10 20h20l-1 3H-9Z"/>
+    </g>
+    <g id="shade">
+      <path fill="#ba4036" d="M-8 5H8v5q-1 3-4 1-3 2-5 0-4 2-7-1Z"/>
+      <path fill="#ffe9c7" d="M-8 6H8v2H-8z"/>
+    </g>
+    <g id="box">
+      <path fill="#286248" d="M-8 1q-3-5 1-4-1-5 4-3 2-5 5 0 4-4 5 1 5 0 2 5L6 3Z"/>
+      <path fill="#6d993b" d="M-7 1q-3-6 2-4 0-6 3-3 4-2 3 4 2-4 6-2l-1 4Z"/>
+      <path fill="#de7140" d="M-8-1H8L6 4H-7Z"/>
+      <path fill="#ffb063" d="M-9-1H9v1.6H-9Z"/>
+      <path stroke="#e94031" stroke-width="3.1" d="M-7-4h.1m6-3h.1m6 3h.1"/>
+      <path stroke="#ffcf67" stroke-width="2" d="M-4-3h.1m6-1h.1"/>
+      <path stroke="#326747" d="M-4-1q4 1 2 8t1 7m4-15q5 4 2 10"/>
+      <path fill="#568942" d="m-2 5-3-2q0 4 3 4l2-4Zm0 4q-6-3 0 3 5-5 0-3Zm7-4q-4-4 0 3 6-6 0-3Z"/>
+    </g>
+    <g id="balcony">
+      <path fill="#554063" opacity=".35" d="M-22 9h39l-4 6h-40Z"/>
+      <path stroke="#25304a" stroke-width="1.1" d="M-20 0v9m4-9v9m4-9v9m4-9v9m4-9v9M0 0v9m4-9v9m4-9v9m4-9v9m4-9v9m4-9v9"/>
+      <path stroke="#262d45" stroke-width="1.8" d="M-21 0h42m-42 8h42"/>
+      <path fill="#fff0d1" d="M-23 9h46v3h-46Z"/>
+    </g>
+    <g id="spray">
+      <path fill="#245b47" d="M-9 4Q-21 1-14-7q-3-7 5-7 1-10 9-6 6-5 9 3 10 0 7 9 9 6 0 10 0 8-10 6-7 9-11 1-7 4-4-5Z"/>
+      <path fill="#487e39" d="M-12-1q-6-5 0-7-4-7 4-6 3-11 9-4 5-5 8 3 5 1 1 7-5 2-5-2-2 6-7 3 1 7-6 4Z"/>
+      <path fill="#90ac40" d="M-13-11q-1-7 5-5 1-6 6-3 2 3-4 4 4 4-2 5Zm12-1q0-6 5-3 0 5-5 3ZM6 1q-4-4 1-5 4 4-1 5Z"/>
+      <path fill="#144137" d="M-4 4q-5-3-1-6 4 2 1 6Zm7 5Q0 1 6 2q2 5-3 7Zm10-8q-5-4 1-7 4 2-1 7Z"/>
+    </g>
+    <g id="cypress">
+      <path fill="#214c40" d="M0 0C-10 1-16-12-13-24q-4-10 0-22-4-10 3-23 0-13 5-18 3-20 7-12 6 7 5 23 6 7 4 22 6 14 2 21C18-13 9 0 0 0Z"/>
+      <path fill="#4f7d3d" d="M-6-12q-10-10-5-28-6-12 2-27-1-13 5-20 4-18 6-10 3 11 0 20 5 6 0 16 4 16-3 23 3 14-5 26Z"/>
+      <path fill="#9ba941" d="M-10-55q-4-8 4-15-2-11 5-21 2 15-3 23 2 8-6 13Zm3 22q-7-9 1-14Z"/>
+    </g>
+    <g id="pot">
+      <path fill="#a55236" d="M-6-10H6L4 0H-4Z"/>
+      <path fill="#e48147" d="M-7-11H7v3H-7zm2 4h6L0-1h-4Z"/>
+      <path fill="#41753f" d="M0-10q-11 2-10-7 6 0 8 5-8-12-2-13 4 1 4 10 1-10 6-9 3 4-4 11 3-6 8-5 1 7-10 8Z"/>
+      <path fill="#91ac43" d="M0-10q-8-2-7-9 5 2 7 9-2-10 2-12 2 4-2 12Z"/>
+    </g>
+    <!-- The actors share the street's coordinates. Their joints are positioned in the footer. -->
+    <g id="landlord-head">
+      <ellipse fill="#b76447" rx="6.5" ry="6.1"/>
+      <ellipse fill="#f6ab6d" cx=".8" cy="-.65" rx="6.3" ry="5.9"/>
+      <path fill="#dae0db" d="M-5 2Q-8 0-6-4L-.5-5Q-2-3-1 0L-2 2Z"/>
+      <circle fill="#d57451" cx="-3.9" cy=".5" r="2"/>
+      <circle fill="#ffc185" cx="-4" cy=".2" r="1.55"/>
+      <path stroke="#c4694b" stroke-width=".5" d="M-4.7.45Q-4.5-.8-3.6 0"/>
+      <path stroke="#292437" stroke-width=".7" d="M-3.2-1.1.3-.67M3.94-.42H5.1"/>
+      <g fill="#fff3d8" stroke="#4d3640" stroke-width=".48">
+        <ellipse cx="2" cy="-.7" rx="1.95" ry="2.1"/>
+        <ellipse cx="6.2" cy="-.7" rx="1.4" ry="2"/>
+      </g>
+      <path stroke="#241d2d" stroke-width="1.26" d="M2.6-1v.8m4-1v.8"/>
+      <path stroke="#392734" stroke-width=".74" d="M.35-3.2 3.3-2.41M5.3-2.51 6.6-2.98"/>
+      <path fill="#fff4df" d="M4.7 1.69Q7 .72 9 3Q7.6 4.9 5.3 3.5Q2.4 5.8-1.1 3Q.8 .14 4.7 1.69Z"/>
+      <ellipse fill="#e87a48" cx="5.6" cy="1.1" rx="2.1" ry="1.45"/>
+      <ellipse fill="#ffb17a" cx="5.7" cy=".73" rx="1.86" ry="1.09"/>
+      <path stroke="#733946" stroke-width=".55" d="M3 4.3Q4 3.65 5.2 4.1"/>
+      <g transform="translate(-.4 -4.36) rotate(-4)">
+        <path fill="#202236" d="M-6.8 0Q-6-6-.9-6Q4.3-6.4 5.9 0Z"/>
+        <path fill="#424662" d="M-6.5-1Q-5.1-6 0-5.97Q3-6.32 4-3L-3-1Z"/>
+        <path fill="#b63c29" d="M-6.7-1.35 5.9-1.78 6.6.21-6.94.7Z"/>
+        <path fill="#191b30" d="M-8 .34Q-2-.45 8-.56Q11 .41 8.1 1.13Q-7.8 3.08-8 .34Z"/>
+        <circle fill="#ffbf54" cx="3.86" cy="-1.1" r=".75"/>
+      </g>
+    </g>
+    <g id="landlord-coat">
+      <path fill="#24263b" d="M-5-18C-8-17-8-11-8.6-7Q-3-4 6-6Q8-8 6-14L4-18Z"/>
+      <path fill="#303956" d="M-4-18Q-8-16-7-11L-7-7Q-3-6 3-7L1-16Z"/>
+      <path fill="#bd6a39" d="M-1-17 4-18Q8-15 7-8L4-7Z"/>
+      <path fill="#fff2cf" d="M-2-18 5-18 4-13Z"/>
+      <path fill="#ac2a24" d="M1-17 4-17 3.9-15 5-11 4-10 2-14Z"/>
+      <path fill="#48516a" d="M-3-18 3-11-3-14-2-15-5-16Z"/>
+      <path stroke="#ffc767" stroke-width="1.1" d="M2.9-9.68v.1m.65 1.75v.1"/>
+    </g>
+    <g id="boot">
+      <path stroke="#30364e" stroke-width="4" d="M0 0V7"/>
+      <path fill="#231e2d" d="M-2 6H1Q5 6.3 4.7 8.5L-2 9Z"/>
+    </g>
+    <g id="fist">
+      <circle fill="#fff2cf" cx="-1.3" cy=".4" r="2.1"/>
+      <circle fill="#ce7044" r="2.3"/>
+      <circle fill="#ffb77b" cx=".2" cy="-.4" r="2.2"/>
+    </g>
+    <g id="notice">
+      <path fill="#401d31" opacity=".35" d="M-7-7H6V9H-7Z"/>
+      <path fill="#fff6d9" d="M-6.8-8H6.8V6L5 8H-6.8Z"/>
+      <path fill="#d9b687" d="M5 8V6H6.8Z"/>
+      <path fill="#be3020" d="M-6-6H6v1H-6ZM-6 1H6v1H-6Z"/>
+      <g text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="3.3" fill="#a6261c">
+        <text y="-2" textLength="11.8" lengthAdjust="spacingAndGlyphs">EVICTION</text>
+        <text y=".55" textLength="9" lengthAdjust="spacingAndGlyphs">NOTICE</text>
+      </g>
+      <path stroke="#ad8b6e" stroke-width=".5" d="M-5 3H5M-5 4H1M-5 5H0"/>
+      <circle fill="#bd3020" cx="3.3" cy="5" r="1.7"/>
+      <circle fill="#e7502b" cy="-7" r=".8"/>
+    </g>
+    <g id="tenant">
+      <ellipse fill="#ffa96c" cy="1.6" rx="7.2" ry="6.6"/>
+      <path fill="#382438" d="M-6 3Q-9-1-6-3Q-9-6-4-6Q-5-9-1-7Q3-10 4-7Q8-7 6-4Q10-1 6 2L5-1Q3-1 2-3Q0 0-3-1L-5-1Z"/>
+      <path fill="#754040" d="M-5-4Q-7-6-4-5Q-1-7 0-5Q1-7 4-5L1-4L0-3Q-2-5-5-4"/>
+      <circle fill="#592936" cx=".6" cy="5.5" r=".84"/>
+      <path stroke="#342238" stroke-width=".8" d="M-4-1.1l2.4-.6m3.4 0 2.4.6"/>
+    </g>
+    <g id="shutter">
+      <path fill="#18667d" d="M0 0H8V16H0Z"/>
+      <path stroke="#14374d" d="M1 2h6M1 5h6M1 8h6M1 11h6M1 14h6"/>
+      <circle fill="#efb453" cx="6.6" cy="12" r=".8"/>
+    </g>
+  </defs>
+
+  <g id="west-cypress"><use href="#cypress" transform="translate(64 167) scale(1.04 1.2)"/></g>
+  <g id="west-crown">
+    <path stroke="#543b38" stroke-width="4" d="M100 136q33-58 18-93m4 27-25-17m25 5 24-24"/>
+    <use href="#spray" transform="translate(95 58) rotate(-19)"/>
+    <use href="#spray" transform="translate(120 45) scale(1.3)"/>
+    <use href="#spray" transform="translate(145 37) scale(.84)"/>
+  </g>
+  <g id="east-crown">
+    <path stroke="#423444" stroke-width="4" d="M453 116q-2-47-22-71l-30-14m32 17 24-29"/>
+    <use href="#spray" transform="translate(411 32) rotate(16) scale(1.2)"/>
+    <use href="#spray" transform="translate(432 43) scale(.94)"/>
+    <use href="#spray" transform="translate(454 25) rotate(12)"/>
+    <use href="#spray" transform="translate(478 42) rotate(22) scale(1.2)"/>
+  </g>
+  <g id="east-cypress">
+    <use href="#cypress" transform="translate(533 167) scale(1.1 1.24)"/>
+    <use href="#cypress" transform="translate(557 169) scale(.75 .87)"/>
+  </g>
+
+  <g id="houses" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rooftop aerials and overhead cables. -->
+    <path stroke="#49435b" stroke-width="1.4" d="m88 91 3-50m-14 7 28-7m-22 2 1 6m7-8 1 6m6-8 1 6m96 1-2-27m-11 7 25-8m-20 3 1 6m12-10 1 6M505 79l-1-40m-13 2 26 5m-19-7-1 6m12-4-1 6"/>
+    <path stroke="#49435b" stroke-width="1.1" d="M88 50q64 27 105-21 65 22 129 1m38-4q61 49 144 23m-41 22q-57 7-101-33"/>
+    <path fill="#91b69d" d="M309 20h89l-4 68h-86Z"/>
+    <path fill="#43567b" opacity=".6" d="M309 20h89v12l-87-5Z"/>
+    <use href="#tiles" transform="translate(304 14) scale(1.2 1)"/>
+    <use href="#window" color="#256658" transform="translate(375 38) scale(.82)"/>
+
+    <!-- Outer houses. -->
+    <path fill="#8ac6b1" d="m66 85 83-24 3 108H69Z"/>
+    <path fill="#467e7a" d="m66 85 83-23-1 16-82 15Z"/>
+    <path fill="#ffedcf" d="M68 121h82v3H68zm1 41h79v7H69Z"/>
+    <use href="#tiles" transform="translate(62 79) rotate(-16) scale(1.13 .95)"/>
+    <use href="#window" color="#22506a" transform="translate(92 95) scale(.76)"/>
+    <use href="#window" color="#22506a" transform="translate(126 91) scale(.9)"/>
+    <use href="#balcony" transform="translate(126 106) scale(.75)"/>
+    <use href="#box" transform="translate(121 108) scale(.7)"/>
+    <path fill="#ffecce" d="M81 168v-24a13 13 0 0 1 26 0v24Z"/>
+    <path fill="#2b5660" d="M84 168v-24a10 10 0 0 1 20 0v24Z"/>
+    <path stroke="#182f42" stroke-width="1.6" d="M85 145h18m-9-10v32m-6-10h12"/>
+    <use href="#window" color="#25475b" transform="translate(125 133) scale(.7)"/>
+
+    <path fill="#ed9276" d="M449 58h76l3 111h-79Z"/>
+    <path fill="#ffe0a0" d="m452 67 67 6 4 90h-72Z"/>
+    <path fill="#98525b" d="M449 57h76v17l-76-6Z"/>
+    <path fill="#703f44" d="M461 56V38h10v17Z"/>
+    <path fill="#eb8652" d="M459 36h14v5h-14Z"/>
+    <use href="#tiles" transform="translate(447 49) rotate(2) scale(1.02 1)"/>
+    <use href="#window" color="#ac4140" transform="translate(473 81) scale(.86)"/>
+    <use href="#window" color="#ac4140" transform="translate(505 81) scale(.86)"/>
+    <use href="#balcony" transform="translate(489 97) scale(1.13 .85)"/>
+    <use href="#box" x="498" y="99"/>
+    <path fill="#fff3d2" d="M453 111h74v4h-74zm38 58v-36l12-6 13 6v36Z"/>
+    <path fill="#8d3836" d="M494 169v-35h19v35Z"/>
+    <path fill="#4d2f38" d="M496 136h15v7h-15z"/>
+    <path stroke="#bf6750" stroke-width="1.5" d="M499 148v15m5-15v15m5-15v15"/>
+    <use href="#window" color="#ac4140" transform="translate(472 126) scale(.8)"/>
+
+    <!-- Pink plaster and exposed brick. -->
+    <path fill="url(#rose)" d="m152 42 42-3 2 37-44 2Z"/>
+    <path fill="#734358" d="m151 40 44-2v9l-43 2Z"/>
+    <use href="#tiles" transform="translate(149 36) rotate(-4) scale(.59 .8)"/>
+    <use href="#window" color="#944348" transform="translate(173 51) scale(.68)"/>
+    <path fill="url(#rose)" d="m143 70 87-1 4 100h-92Z"/>
+    <path fill="#63465e" d="M143 70h84l2 17-86-6Z"/>
+    <path fill="#ffdfc5" d="M143 120h85v3h-85zm-1 44h90v5h-90Z"/>
+    <path fill="#d68d70" d="m143 139 24-1v-6h15v-6h16v-7h22l5 49h-82Z"/>
+    <path stroke="#ae6355" stroke-width=".85" d="M144 145h19m-19 6h15m-7-12v6m51-19h18m-31 6h30m-16 6h15m-10 6h12m-12 6h12m-12 6h12m-18-36v6m10 0v6m-7 0v6m9 0v6m-4 0v6"/>
+    <use href="#tiles" transform="translate(139 67) rotate(-1) scale(1.1 .94)"/>
+    <path fill="#a4594c" d="M161 110V94q0-10 13-11 12 0 12 12v15Z"/>
+    <path fill="#25334a" d="M164 110V95q0-9 10-9 9 0 9 9v15Z"/>
+    <path stroke="#435768" stroke-width="1.5" d="M174 86v24m-9-16h18m-15-5 6 5 6-5"/>
+    <use href="#balcony" transform="translate(174 105) scale(.75 .9)"/>
+    <use href="#box" x="177" y="108"/>
+    <path fill="#964e44" d="M161 169v-26q1-14 20-14 23 0 23 14v26Z"/>
+    <path fill="#233347" d="M165 169v-26q2-11 16-11 18 0 19 11v26Z"/>
+    <path fill="#455267" d="M167 145h14v23h-14zm17 0h14v23h-14Z"/>
+    <path stroke="#29394f" stroke-width="1.5" d="M170 165v-14q5-6 8 0v14m9 0v-14q4-6 8 0v14m-13-22v-10m-9 2 9 8 9-8"/>
+    <path stroke="#ffc267" stroke-width="1.8" d="M179 157v1m7-1v1"/>
+    <path stroke="#43394a" d="M128 88q37 17 92-4"/>
+    <path fill="#cf403d" d="m135 91 7 2-5 5Zm51 2 7-1-3 6Z"/>
+    <path fill="#f4c342" d="m148 94 7 1-5 5Zm51-4 7-2-2 6Z"/>
+    <path fill="#207874" d="M160 95h7l-4 5Zm14 0 7-1-4 6Z"/>
+
+    <!-- Sloping blue house and the arched garage. -->
+    <path fill="url(#blue)" d="m358 51 99 27-2 91h-99Z"/>
+    <path fill="#3c5577" d="m366 54 91 24v16l-91-32Z"/>
+    <path fill="#3b3860" opacity=".35" d="m359 54 24 12-16 102h-15Z"/>
+    <use href="#tiles" transform="translate(364 47) rotate(16) scale(1.23 1.13)"/>
+    <use href="#window" color="#91364b" transform="translate(392 81) rotate(3) scale(.85)"/>
+    <use href="#window" color="#91364b" transform="translate(436 101) scale(.85)"/>
+    <path fill="#287caa" d="M427 103h18l2 7q-2 5-5 2-2 2-4 0-3 3-5 0-6 3-8-2Z"/>
+    <path fill="#fff2d6" d="M430 103h4l-1 9q-2 2-4 0Zm8 0h4v9q-2 3-4 0Z"/>
+    <use href="#box" transform="translate(436 119) scale(.8)"/>
+    <path stroke="#43415a" stroke-width="1.15" d="M356 112h45l16-9h11m-72 12h46l16-9h9m23-1h9l23-14"/>
+    <path fill="#9c8a8c" d="M374 168q0-34 30-34 29 0 31 34Z"/>
+    <path fill="#c6b4a5" d="m374 155 7-11 7 6-4 10Zm12-15 11-6 3 10-10 4Zm16-7 12 1-3 10-9-1Zm17 4 11 8-8 7-8-7Zm12 12 5 10-10 3-3-8Z"/>
+    <path fill="#78413f" d="M381 169q0-28 23-28t23 28Z"/>
+    <path fill="#a96353" d="M382 168q5-25 24-25t20 25Z"/>
+    <path stroke="#84423d" stroke-width="1.4" d="M393 149v18m8-23v23m8-23v23m8-20v20m-34-6h42"/>
+    <circle cx="405" cy="150" r="4.2" fill="#392432"/>
+
+    <!-- Ochre house. Crooked eaves shed a long violet shadow. -->
+    <path fill="#fff3d2" d="m212 27 163 8-14 136H222Z"/>
+    <path fill="url(#sun)" d="m216 31 156 7-15 125H226Z"/>
+    <path fill="#f18f52" opacity=".52" d="M220 53h13v4h-13zm4 5h5v3h-5zm128 5h14v5h-14zm-6 4h8v4h-8zm-120 62h9v4h-9zm43-27h9v5h-9z"/>
+    <path fill="#ffedb6" d="M227 144l25 20h-26zm108 21 24-16-1 16Zm5-17h6v3h-6zm8-6h6v5h-6zM229 72h6v3h-6Z"/>
+    <path fill="#865064" d="m213 29 162 9-2 25-158-17Z"/>
+    <path fill="#637293" d="m213 29 162 8-2 13-11-1q-8-9-18-1l-16-1q-9-11-20-1l-16-1q-10-10-21-1l-16-1q-11-12-22-2l-19-1Z"/>
+    <path fill="#4f3853" opacity=".46" d="m217 87 148 4-1 6-145-3Z"/>
+    <path fill="#fff8db" d="m217 86 150 3v4l-149-3Z"/>
+    <path stroke="#383147" stroke-width="4" d="m213 30 3 8 6 124-4 4"/>
+    <path stroke="#776379" stroke-width="1.4" d="m217 40 5 118"/>
+    <path stroke="#d4b99b" stroke-width="1.2" d="M215 60h4m-3 39h5m-3 41h5"/>
+    <g transform="translate(210 24) rotate(3.7)">
+      <use href="#tiles"/><use href="#tiles" x="80"/>
+      <path stroke="#292b40" stroke-width="3.5" d="M0 8h163"/>
+      <path stroke="#b5a2a2" stroke-width="1.3" d="M13 6v4m49-4v4m60-4v4m29-4v4"/>
+    </g>
+    <path stroke="#3f3449" stroke-width="2.8" d="m322 33 6-7 3-16"/>
+    <path fill="#373346" d="m322 11 10-4 8 6Z"/>
+    <path stroke="#2e2e46" stroke-width="1.4" d="m252 27-2-12 10-3m-13 6-5-8"/>
+    <ellipse cx="251" cy="12" rx="13" ry="3.4" transform="rotate(-36 251 12)" fill="#333349"/>
+    <use href="#window" color="#18647a" transform="translate(254 54) rotate(-2)"/>
+    <use href="#window" color="#18647a" transform="translate(330 57) rotate(3)"/>
+    <use href="#shade" transform="translate(330 57) rotate(3)"/>
+    <use href="#pot" transform="translate(342 73) scale(.46)"/>
+    <g transform="translate(255 98) rotate(-2)">
+      <path fill="#fff5d6" d="M-10 0 0-4 10 0 9 4H-9ZM-10 20H10L9 23H-9Z"/>
+      <path fill="#dbc9b2" d="m-9 2 9-4 8 4-8-2Zm0 1H9v2H-9Z"/>
+      <path fill="#201e32" d="M-8 4H8v16H-8Z"/>
+    </g>
+    <use href="#window" color="#17647a" transform="translate(328 99) rotate(3)"/>
+    <use href="#box" x="328" y="120"/>
+
+    <!-- Two lines of sun-drying laundry, with shadows on the plaster. -->
+    <path fill="#763f51" opacity=".38" d="m253 78 13 1-5 13h-13zm30 2 14 1-6 14-13-1zm19 0h14l-4 9h-14zm-37 44 12 1-4 11h-12zm17 1h10l-4 10h-10zm19-1h14l-5 11-15 2Z"/>
+    <path stroke="#343147" stroke-width="1.2" d="m234 70 6 6 1 7m-5-10q57 4 113 3m4-4-6 6-3 6m-107 32 5 6 1 5m-3-7q50 8 102 1m-100 2q48 8 99 1m5-7-5 7-3 6"/>
+    <path fill="#bb3122" d="m254 73 13 1-1 12-14-1Z"/>
+    <path fill="#ec5230" d="m254 73 13 1-3 2-6 8-5-1Z"/>
+    <path fill="#1e4088" d="M282 74h15l1 15-15 1Z"/>
+    <path fill="#305bb2" d="m282 74 14 1-4 7-7 6Z"/>
+    <path fill="#fffcde" d="M301 75h16l-1 8-12 1Zm-30-1h2v4h-4l2-2zm5 0h2v4h-4l2-2Z"/>
+    <path fill="#262338" d="M336 75h8l-1 10h-8Z"/>
+    <path fill="#cc3427" d="m266 124 5-2q3 3 5 0l5 2 1 4-4-1v6l-9-1v-5l-4 1Z"/>
+    <path fill="#1d253c" d="M288 123h10l1 10-4 1-2-7-2 7-5-1Z"/>
+    <path fill="#fffbe1" d="m307 123 13-1-1 10-14 3Z"/>
+
+    <path stroke="#3c3240" stroke-width="1.1" d="M218 133h42l7 3m37 1h56m-141-2h40l7 3m38 1h55"/>
+    <path fill="#fff6d7" d="m270 170-1-36 14-4 14 3-1 37Z"/>
+    <path fill="url(#wood)" d="M273 170v-33h21v33Z"/>
+    <path stroke="#9c5c3f" stroke-width="1.55" d="M275 144h17m-9-6v17m-7-16 7 5 8-5m-15 17h15"/>
+    <path stroke="#ffcb65" stroke-width="1.6" d="M281 158h6m-11-5v1"/>
+    <path fill="#fff1c6" d="M234 136h9v8h-9Z"/>
+    <path stroke="#3b3941" d="M236 138v4m2-4h3l-2 4"/>
+
+    <!-- Paving, potted plants and the bicycle. -->
+    <path fill="#ddbea1" d="m34 170 52-3 114 1 77 2 120-3 119 1 53 3 8 8H23Z"/>
+    <path fill="#998d8e" d="M29 174h543l6 5H22Z"/>
+    <path stroke="#ab867d" d="m105 168-7 5m57-4-7 5m70-5-6 5m61-3-5 4m128-7 3 5m63-5 6 6m46-5 7 6"/>
+    <use href="#spray" transform="translate(50 159) scale(1.35 .68)"/>
+    <use href="#spray" transform="translate(29 164) scale(.79 .48)"/>
+    <use href="#spray" transform="translate(539 158) scale(1.3 .82)"/>
+    <use href="#spray" transform="translate(564 164) scale(1 .48)"/>
+    <use href="#pot" transform="translate(117 170) scale(.72)"/>
+    <use href="#pot" transform="translate(151 170) scale(.63)"/>
+    <use href="#pot" transform="translate(263 171) scale(.64)"/>
+    <use href="#pot" transform="translate(303 170) scale(.9)"/>
+    <use href="#pot" transform="translate(366 169) scale(.69)"/>
+    <use href="#pot" transform="translate(483 170) scale(.92)"/>
+    <use href="#pot" transform="translate(518 170) scale(.62)"/>
+    <g transform="translate(319 163)" stroke="#292b3e">
+      <g stroke="#736879" stroke-width=".7">
+        <path d="M-7 0H7M0-7V7m-5-12L5 5m-10 0L5-5m10 5h14m-7-7V7m-5-12L27 5M17 5 27-5"/>
+      </g>
+      <g stroke-width="1.9">
+        <circle r="7.5"/><circle cx="22" r="7.5"/>
+        <path stroke="#305676" d="M0 0h10l-4-11Zm10 0 8-10H7m15 10-6-15"/>
+        <path d="M3-12h6m5-3h6l-1 2m-9 13 1 3H8"/>
+      </g>
+      <path fill="#483643" d="m18-13 7-1-1 5h-5Z"/>
+    </g>
+    <defs><g id="lamp" stroke="#27293a" stroke-width="1.65">
+      <path d="M0 0v-51q0-13 6-13 7 0 6 9-1 6-5 4-3-1 0-6m5 3v8"/>
+      <path fill="#fff1bf" d="m8-41 4-6 4 6-4 5Z"/>
+      <path stroke-width="1" d="M8-41h8m-4-5v10"/>
+      <path fill="#39394e" d="M-2 0q0-10 2-10t2 10Z"/>
+    </g></defs>
+    <use href="#lamp" transform="translate(231 175) scale(.91 .95)"/>
+    <use href="#lamp" transform="translate(449 174) scale(-.87 .87)"/>
+    <path fill="#527942" d="m62 174-6-8 7 5 3-11 1 10 8-5-5 9Zm146 0-5-8 6 4 2-9 2 10 6-6-3 9Zm324-1-6-7 7 3 2-7 1 8 6-4-3 7Z"/>
+  </g>
+</svg>

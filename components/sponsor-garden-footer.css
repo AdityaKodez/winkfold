@@ -1,0 +1,81 @@
+.wf-street {
+  position: relative; display: block; width: 100%; margin: clamp(28px, 4vw, 40px) 0 0;
+  padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.wf-street .wf-docs-wildflowers { margin: 0; }
+.wf-street-actors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wf-street-actors :is(g, use) { transform-origin: 0 0; }
+
+/* The landlord walks from the pink doorway to the yellow one and back. */
+.wf-landlord { animation: wf-visit 6s linear both; }
+@keyframes wf-visit {
+  0% { transform: translateX(-70px); opacity: 0; }
+  3%, 96% { opacity: 1; }
+  20%, 77% { transform: translateX(0) scaleX(1); }
+  81% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(-70px) scaleX(-1); opacity: 0; }
+}
+.wf-stride {
+  animation: wf-step .47s linear 2.5, wf-step .46s linear 4.86s 2.5;
+}
+.wf-stride-front { animation-direction: reverse; }
+@keyframes wf-step {
+  0%, 50%, 100% { transform: rotate(0); }
+  25% { transform: rotate(40deg); }
+  75% { transform: rotate(-40deg); }
+  88% { transform: translateY(-2px) rotate(-18deg); }
+}
+.wf-landlord-body {
+  animation: wf-bob .235s ease-in-out 5, wf-bob .23s ease-in-out 4.86s 5;
+}
+@keyframes wf-bob { 50% { transform: translateY(-1.4px) rotate(2deg); } }
+.wf-landlord-head { animation: wf-look-up 6s ease-in-out both; }
+@keyframes wf-look-up {
+  0%, 33%, 67%, 100% { transform: scaleX(1) rotate(0); }
+  40%, 61% { transform: scaleX(-1) rotate(-42deg); }
+  70%, 74% { transform: scaleX(1) rotate(6deg); }
+}
+.wf-knocking-arm { animation: wf-knock 6s ease-in-out both; }
+@keyframes wf-knock {
+  0%, 18%, 36%, 100% { transform: rotate(82deg); }
+  23%, 27%, 32% { transform: rotate(-63deg); }
+  24.67%, 29.33% { transform: rotate(-14deg); }
+}
+.wf-door-knock { animation: wf-impact .28s 1.48s 2 both; }
+.wf-shutter-slam { animation: wf-impact .25s 3.43s both; }
+@keyframes wf-impact {
+  0%, 76%, 100% { opacity: 0; }
+  8%, 40% { opacity: 1; }
+}
+
+/* Only the face clips to the opening. The fingers rest on the sill. */
+.wf-tenant { animation: wf-peek .96s 2.48s ease-in-out both; }
+@keyframes wf-peek {
+  0%, 100% { transform: translateY(18px); }
+  36% { transform: translateY(0); }
+  55%, 80% { transform: translate(1px, 1px) rotate(5deg); }
+}
+.wf-tenant-eyes { animation: wf-blink .11s 2.96s; }
+@keyframes wf-blink { 50% { transform: translateY(2px) scaleY(.05); } }
+.wf-tenant-hands { animation: wf-grip .8s 2.53s both; }
+@keyframes wf-grip { 0%, 100% { opacity: 0; } 12%, 94% { opacity: 1; } }
+.wf-shutter { animation: wf-slam .26s 3.28s both; }
+@keyframes wf-slam {
+  0% { transform: scaleX(1); animation-timing-function: ease-in; }
+  58%, 100% { transform: scaleX(-1); }
+  76% { transform: scaleX(-.86); }
+}
+
+.wf-posting-arm { animation: wf-pin 6s ease-in-out both; }
+@keyframes wf-pin {
+  0%, 67% { transform: rotate(68deg) scaleX(.52); }
+  72%, 73% { transform: rotate(-16deg) scaleX(1.84); }
+  78%, 100% { transform: rotate(87deg) scaleX(.74); }
+}
+.wf-notice { animation: wf-delivery 6s linear both; }
+@keyframes wf-delivery {
+  0% { transform: translate(185px, 160px) rotate(-12deg); opacity: 0; }
+  3% { opacity: 1; }
+  20%, 67% { transform: translate(267px, 160px) rotate(-12deg); animation-timing-function: ease-in-out; }
+  72%, 100% { transform: translate(283.6px, 149px) rotate(4deg); }
+}
