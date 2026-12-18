@@ -12,7 +12,7 @@
   --wf-sparkle: #f2b742;
   --wf-sparkle-alt: #7bc7f7;
   position: relative;
-  margin-top: clamp(32px, 5vw, 48px);
+  margin-top: clamp(48px, 7vw, 72px);
   overflow: visible;
   user-select: none;
 }
@@ -65,8 +65,8 @@ html.dark .wf-watering {
 
 .wf-watering-hint {
   position: absolute;
-  right: 1.5%;
-  bottom: 53%;
+  right: 11%;
+  bottom: 99%;
   width: clamp(82px, 19.5%, 116px);
   color: var(--muted-ink);
   pointer-events: none;
@@ -126,8 +126,7 @@ html.dark .wf-watering {
   position: absolute;
   left: 0;
   top: 0;
-  width: 13.5%;
-  min-width: 52px;
+
   aspect-ratio: 96 / 72;
   padding: 0;
   border: 0;
@@ -142,6 +141,15 @@ html.dark .wf-watering {
   -webkit-touch-callout: none;
   filter: var(--piece-shadow);
   transition: filter 180ms var(--ease-out);
+}
+
+.wf-watering-can::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 .wf-watering-can:focus-visible {
@@ -159,18 +167,9 @@ html.dark .wf-watering {
   transition: transform 220ms var(--ease-spring-soft);
 }
 
-.wf-watering-can-shadow {
-  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
-  transform-origin: 60px 66px;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .wf-watering-can[data-resting="true"]:hover .wf-watering-can-svg {
     transform: translateY(-4px) rotate(-6deg);
-  }
-  .wf-watering-can[data-resting="true"]:hover .wf-watering-can-shadow {
-    opacity: 0.12;
-    transform: scale(0.86);
   }
 }
 
@@ -183,10 +182,6 @@ html.dark .wf-watering {
 .wf-watering-can[data-sweeping="true"] {
   filter: var(--piece-shadow-grabbed);
   z-index: 8;
-}
-
-.wf-watering-can:not([data-resting="true"]) .wf-watering-can-shadow {
-  opacity: 0;
 }
 
 html.dark .wf-watering-can {
@@ -219,7 +214,6 @@ html.dark .wf-watering-can[data-sweeping="true"] {
 
 @media (max-width: 520px) {
   .wf-watering-hint {
-    bottom: 58%;
     width: clamp(72px, 23%, 96px);
   }
 }
@@ -227,8 +221,7 @@ html.dark .wf-watering-can[data-sweeping="true"] {
 @media (prefers-reduced-motion: reduce) {
   .wf-watering-hint,
   .wf-watering-can,
-  .wf-watering-can-svg,
-  .wf-watering-can-shadow {
+  .wf-watering-can-svg {
     transition: opacity 150ms ease;
     transform: none;
   }

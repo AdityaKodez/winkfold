@@ -24,12 +24,12 @@ const VIEW_W = 600;
 const VIEW_H = 161;
 const GROUND_Y = VIEW_Y + VIEW_H; // 151
 
-const REST_X = 563;
-const REST_Y = 123;
+const REST_X = 548;
+const REST_Y = 20;
 const CAN_WIDTH_VB = 81; // 13.5% of 600
 const CAN_SVG_W = 96;
-const SPOUT_LOCAL_DX = (-38 * CAN_WIDTH_VB) / CAN_SVG_W;
-const SPOUT_LOCAL_DY = (-15 * CAN_WIDTH_VB) / CAN_SVG_W;
+const SPOUT_LOCAL_DX = (-39 * CAN_WIDTH_VB) / CAN_SVG_W;
+const SPOUT_LOCAL_DY = (-14 * CAN_WIDTH_VB) / CAN_SVG_W;
 
 const BLOOM_DURATION_MS = 8500;
 const BLOOM_FADE_MS = 360;
@@ -475,7 +475,7 @@ export default function WateringGarden({
           // Lift gracefully from perch to top-right over orange-cup
           const p = easeOutCubic(t / 0.1);
           can.x = REST_X + (600 - REST_X) * p;
-          can.y = REST_Y + (22 - REST_Y) * p;
+          can.y = REST_Y + (-8 - REST_Y) * p;
           can.tilt = -32 * p;
           if (p > 0.65) isPouring = true;
         } else if (t < 0.84) {
@@ -484,18 +484,18 @@ export default function WateringGarden({
           const easedS = easeInOutQuad(s);
           can.x = 600 - (600 - 78) * easedS;
           // Gentle wave hovering nicely above tall blooms & dipping near low clusters
-          const waveY = Math.sin(s * Math.PI * 3.2) * 11;
+          const waveY = Math.sin(s * Math.PI * 4) * 4;
           const leftLift = s > 0.7 ? -20 * easeOutCubic((s - 0.7) / 0.3) : 0;
-          can.y = 14 + waveY + leftLift;
+          can.y = -8 + waveY + leftLift;
           can.tilt = -32 - Math.sin(s * Math.PI * 2.5) * 3.5;
           isPouring = true;
         } else {
           // Right the can and glide neatly back to its resting perch
           const r = easeInOutQuad((t - 0.84) / 0.16);
           const startX = 78;
-          const startY = -6;
+          const startY = -28;
           can.x = startX + (REST_X - startX) * r;
-          can.y = startY + (REST_Y - startY) * r - Math.sin(r * Math.PI) * 28;
+          can.y = startY + (REST_Y - startY) * r - Math.sin(r * Math.PI) * 22;
           can.tilt = -32 * (1 - r);
         }
 
@@ -889,6 +889,7 @@ export default function WateringGarden({
           data-dragging={isDragging ? "true" : undefined}
           data-sweeping={isSweeping ? "true" : undefined}
           style={{
+            width: toLeftPct(CAN_WIDTH_VB),
             left: toLeftPct(REST_X),
             top: toTopPct(REST_Y),
           }}
@@ -908,154 +909,34 @@ export default function WateringGarden({
             fill="none"
             aria-hidden="true"
           >
-            {/* Soft grounded shadow when resting on the garden edge */}
-            <ellipse
-              className="wf-watering-can-shadow"
-              cx="60"
-              cy="66.5"
-              rx="20"
-              ry="3.6"
-              fill="#274036"
-              opacity="0.2"
-            />
+            <g stroke="var(--wf-can-ink)" strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">
+              {/* Bent enamel handles */}
+              <path d="M41 30C37 -1 72 -4 72 29M73 32C99 18 97 57 73 56" strokeWidth="7" />
+              <path d="M41 30C37 -1 72 -4 72 29M73 32C99 18 97 57 73 56" stroke="var(--wf-can-body)" strokeWidth="3.2" />
+              <path d="M43 15Q47 6 57 8" stroke="var(--wf-can-hi)" strokeWidth="1.8" />
 
-            {/* Sweeping vintage loop handle (top hood around back to lower body) */}
-            <path
-              d="M54 27C55 11 73 8 83 18C91 26 91 45 77 54"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="6.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M54 27C55 11 73 8 83 18C91 26 91 45 77 54"
-              stroke="var(--wf-can-hi)"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
+              {/* Flared spout and brass rose */}
+              <path d="M41 43Q28 38 17 23L13 27Q25 51 42 59Z" fill="var(--wf-can-body)" />
+              <path d="M18 27Q28 40 38 44" stroke="var(--wf-can-hi)" />
+              <g transform="rotate(35 9 22)">
+                <path d="M9 13Q16 14 21 19V25Q16 30 9 31Z" fill="var(--wf-can-brass)" />
+                <ellipse cx="9" cy="22" rx="3.7" ry="9" fill="var(--wf-can-brass-shade)" />
+                <path d="M9 18v.2m0 3.8v.2m0 3.8v.2" strokeWidth="1.8" />
+              </g>
 
-            {/* Long tapered pouring spout (pointing left toward the flowers) */}
-            <path
-              d="M47 45L18 22L15 26L46 58Z"
-              fill="var(--wf-can-body)"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M46 47L18 23.5L17 25L45.5 51Z"
-              fill="var(--wf-can-hi)"
-              opacity="0.72"
-            />
-            {/* Spout base collar */}
-            <path
-              d="M46.5 43.5C44.5 48 44.5 54 46.5 59"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-
-            {/* Warm brass showerhead rose nozzle */}
-            <path
-              d="M17.5 21.5L11.5 13.5C9.5 12.2 6.8 14.5 5.4 17.8C4 21.1 4.2 24.4 6.2 25.6L15.2 26.5Z"
-              fill="var(--wf-can-brass)"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.85"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M15.2 26.5L6.2 25.6C5 24.9 4.5 23.2 4.8 21.2L16.2 24Z"
-              fill="var(--wf-can-brass-shade)"
-              opacity="0.7"
-            />
-            <ellipse
-              cx="8.1"
-              cy="19.6"
-              rx="2.6"
-              ry="6.2"
-              transform="rotate(24 8.1 19.6)"
-              fill="var(--wf-can-brass-shade)"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.5"
-            />
-            {/* Rose perforations */}
-            <g fill="var(--wf-can-ink)">
-              <circle cx="8.9" cy="16.4" r="0.85" />
-              <circle cx="7.4" cy="19.4" r="0.85" />
-              <circle cx="6.8" cy="22.5" r="0.85" />
-              <circle cx="9.6" cy="19.9" r="0.75" />
+              {/* Rounded tin with a rolled rim and painted daisy */}
+              <path d="M36 27Q31 56 38 62C43 67 70 67 76 62Q82 56 76 27Z" fill="var(--wf-can-body)" />
+              <path d="M68 31Q74 58 65 64Q79 64 78 52L75 30Z" fill="var(--wf-can-shade)" stroke="none" />
+              <path d="M41 35Q39 44 40 49M42 57Q55 61 73 57" stroke="var(--wf-can-hi)" strokeWidth="3" />
+              <ellipse cx="56" cy="27" rx="21" ry="4" fill="var(--wf-can-open)" />
+              <path d="M36 28Q55 34 76 28" stroke="var(--wf-can-hi)" strokeWidth="2" />
+              <g fill="var(--wf-can-motif)" stroke="none">
+                <ellipse cx="56" cy="45" rx="3.2" ry="9.5" />
+                <ellipse cx="56" cy="45" rx="3.2" ry="9.5" transform="rotate(60 56 45)" />
+                <ellipse cx="56" cy="45" rx="3.2" ry="9.5" transform="rotate(-60 56 45)" />
+                <circle cx="56" cy="45" r="3.2" fill="var(--wf-can-brass)" />
+              </g>
             </g>
-
-            {/* Tapered enamel watering can body */}
-            <path
-              d="M47.5 29C47.5 26 74.5 26 74.5 29L77.5 62C77.5 66.2 44.5 66.2 44.5 62Z"
-              fill="var(--wf-can-body)"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.95"
-              strokeLinejoin="round"
-            />
-            {/* Sunlit left enamel highlight */}
-            <path
-              d="M49.5 31.5L47.6 60.5C50.5 62.2 54 62.8 57 62.9L57.5 32.5C54 32.5 51.4 32.1 49.5 31.5Z"
-              fill="var(--wf-can-hi)"
-              opacity="0.65"
-            />
-            {/* Right side gentle contour shade */}
-            <path
-              d="M68.5 32L70.2 62.6C73 62.2 75 61.4 76 60.4L73.5 31.2C72 31.7 70.3 32 68.5 32Z"
-              fill="var(--wf-can-shade)"
-              opacity="0.62"
-            />
-            {/* Embossed vintage tin ribs */}
-            <path
-              d="M47 36C55 38.2 67 38.2 75 36"
-              stroke="var(--wf-can-hi)"
-              strokeWidth="1.35"
-              strokeLinecap="round"
-              opacity="0.8"
-            />
-            <path
-              d="M45.5 58.2C54.5 60.6 67.5 60.6 76.5 58.2"
-              stroke="var(--wf-can-shade)"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-            {/* Tiny stamped botanical sprout motif on the can */}
-            <path
-              d="M61 52.5V45M61 48.5C58 47.8 56.8 45.6 57.5 43.8C59.4 44.2 60.8 46.2 61 48.5ZM61 47.2C63.8 46.4 65 44.3 64.2 42.6C62.4 43 61.2 45 61 47.2Z"
-              stroke="var(--wf-can-motif)"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="var(--wf-can-motif)"
-              fillOpacity="0.45"
-            />
-
-            {/* Top rim opening & front half splash hood */}
-            <ellipse
-              cx="61"
-              cy="28.8"
-              rx="13.5"
-              ry="3.9"
-              fill="var(--wf-can-open)"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.85"
-            />
-            {/* Subtle water glint inside opening */}
-            <path
-              d="M63.5 29.4C66 29.8 68.8 29.5 70.8 28.8"
-              stroke="var(--wf-drop-hi)"
-              strokeWidth="1.15"
-              strokeLinecap="round"
-              opacity="0.7"
-            />
-            {/* Half-covered front splash guard */}
-            <path
-              d="M47.6 28.8C47.6 26.2 54.4 24.7 61.5 25C61.5 27.6 61.5 30.2 61.5 32.6C54.2 32.6 47.6 31.1 47.6 28.8Z"
-              fill="var(--wf-can-hi)"
-              stroke="var(--wf-can-ink)"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-            />
           </svg>
         </button>
       </div>
