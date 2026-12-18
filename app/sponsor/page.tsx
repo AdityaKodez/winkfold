@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import IntentLink from "@/components/intent-link";
 import catalog from "@winkfold/avatars/catalog";
+import DocsFaq from "@/components/docs-faq";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
 import SponsorGardenFooter from "@/components/sponsor-garden-footer";
@@ -9,6 +11,7 @@ import SponsorPill from "@/components/sponsor-pill";
 import WallOfFame from "@/components/wall-of-fame";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { getSponsorAudience } from "@/lib/sponsor-audience";
 import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type SponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
@@ -52,11 +55,83 @@ const SPONSOR_JSON_LD = {
 };
 
 const ALL_IDS: readonly SponsorPlacementId[] = [titlePlacement.id, ...packPlacements.map((p) => p.id)];
-const PACK_SAMPLES = packPlacements.map((pack) => {
-  const sample = catalog.find((i) => i.id === pack.sampleId);
-  if (!sample) throw new Error(`Missing sponsor pack illustration: ${pack.sampleId}`);
-  return { ...pack, still: sample.still + process.env.WINKFOLD_ART_QUERY };
-});
+function sponsorStill(id: string) {
+  const sample = catalog.find((item) => item.id === id);
+  if (!sample) throw new Error(`Missing sponsor illustration: ${id}`);
+  return sample.still + process.env.WINKFOLD_ART_QUERY;
+}
+
+const PACK_SAMPLES = packPlacements.map((pack) => ({ ...pack, still: sponsorStill(pack.sampleId) }));
+
+const audiencePages = [
+  {
+    label: "Home", href: "/", pack: "doodles",
+    faces: [
+      "winking", "side-eye", "beaming", "sunglasses", "shy", "starry-grin", "squealing", "tongue-out", "smirking",
+      "blissful", "gritting-teeth", "sparkling", "unimpressed", "laughing-tear", "heart-eyes", "frustrated", "sulking", "grimacing",
+    ],
+  },
+  {
+    label: "Docs", href: "/docs", pack: "blocks",
+    faces: ["bright-eyed", "shy-glance", "wink-swagger", "sunny-grin", "cheeky-bleb", "ecstatic-pop"],
+  },
+  { label: "Library", href: "/library", pack: "bloom", faces: ["chuckle", "wink", "giddy", "smirk"] },
+] as const;
+const audienceDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+async function SponsorAudience() {
+  const audience = await getSponsorAudience();
+  const maxVisitors = Math.max(...Object.values(audience.pages));
+  // Keep the longest row within 18 faces, increasing the shared scale in steps of 500.
+  const visitorsPerFace = Math.max(1_000, Math.ceil(maxVisitors / 18 / 500) * 500);
+  const columns = Math.max(1, Math.round(maxVisitors / visitorsPerFace));
+  return (
+    <section className="wf-docs-section wf-sponsor-audience" aria-labelledby="sponsor-audience">
+      <div className="wf-sponsor-heading">
+        <h2 id="sponsor-audience" className="wf-docs-section-title">Winkfold since launch</h2>
+        <span className="wf-sponsor-price">{audienceDate.formatRange(new Date("2026-12-08"), new Date(audience.through))}</span>
+      </div>
+      <dl className="wf-sponsor-totals">
+        <div><dt>Est. visitors</dt><dd>{audience.visitors.toLocaleString("en-US")}</dd></div>
+        <div><dt>Page views</dt><dd>{audience.pageViews.toLocaleString("en-US")}</dd></div>
+        <div><dt>Countries &amp; regions</dt><dd>{audience.countries.length}+</dd></div>
+      </dl>
+      <figure className="wf-sponsor-traffic" style={{ "--face-columns": columns } as CSSProperties}>
+        <figcaption>
+          <span>Estimated visitors by page</span>
+          <span>≈ {visitorsPerFace.toLocaleString("en-US")} per face</span>
+        </figcaption>
+        {audiencePages.map(({ label, href, pack, faces }) => {
+          const visitors = audience.pages[href];
+          const faceCount = Math.round(visitors / visitorsPerFace);
+          return (
+            <IntentLink key={href} href={href} className="wf-sponsor-traffic-row">
+              <span>{label}</span>
+              <span className="wf-sponsor-faces" data-pack={pack} aria-hidden="true">
+                {Array.from({ length: faceCount }, (_, index) => (
+                  <Image
+                    key={index}
+                    src={sponsorStill(`${pack}/${faces[index % faces.length]}`)}
+                    width={28} height={28} unoptimized alt=""
+                    style={{ "--i": index } as CSSProperties}
+                  />
+                ))}
+              </span>
+              <strong>{visitors.toLocaleString("en-US")}</strong>
+            </IntentLink>
+          );
+        })}
+      </figure>
+      <DocsFaq items={[{
+        q: "How are these numbers counted?",
+        a: [
+          "We used Vercel Analytics for Dec 8–14, 2026 and Tracwell from Dec 15 onward. We update the totals daily through the last complete day in UTC. The country count combines locations recorded by Talvess and Tracwell, counting each country or region once.",
+          "Returning visitors may count again on another day. People who visit multiple pages appear in each row. Page views include repeat loads and a spike on the docs page. How often sponsors appear depends on placement and how far visitors scroll.",
+        ],
+      }]} />
+    </section>
+  );
+}
 
 const productAccessHref = `mailto:${contactEmail}?subject=${encodeURIComponent("Product access for Aditya")}&body=${encodeURIComponent(
   "Hi Aditya, I'd like to give you access to my product.\r\n\r\nProduct name: \r\nWebsite: \r\nAccess I can offer: \r\nHow to get started: "
@@ -117,6 +192,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
       )}
 
       <div className="wf-docs-sections">
+        <SponsorAudience />
+
         <section className="wf-docs-section" aria-labelledby="title-sponsor">
           <div className="wf-sponsor-heading">
             <h2 id="title-sponsor" className="wf-docs-section-title">Title Sponsor</h2>
