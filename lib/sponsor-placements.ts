@@ -1,4 +1,4 @@
-import { PACKS } from "@/lib/avatar-packs";
+import { PACKS, type PackMeta } from "@/lib/avatar-packs";
 import type { Sponsor } from "@/lib/title-sponsor";
 
 export const titlePlacement = {
@@ -9,14 +9,23 @@ export const titlePlacement = {
 } as const;
 export const packPrice = "$9";
 
-export const packPlacements = PACKS.map((pack) => ({
+// Only packs with an existing checkout product have sponsor placements.
+const sponsorPacks = new Set<PackMeta["id"]>([
+  "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots",
+  "bauhaus",
+]);
+export function hasSponsorProduct(id: PackMeta["id"]) {
+  return sponsorPacks.has(id);
+}
+
+export const packPlacements = PACKS.filter(pack => hasSponsorProduct(pack.id)).map((pack) => ({
   ...pack,
   price: packPrice,
   term: "per month",
 }));
 
 export type SponsorPlacement = (typeof packPlacements)[number] | typeof titlePlacement;
-export type SponsorPlacementId = SponsorPlacement["id"];
+export type SponsorPlacementId = PackMeta["id"] | typeof titlePlacement.id;
 
 export const SPONSOR_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

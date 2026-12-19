@@ -60,7 +60,7 @@ function PinkBlossom({
 function PackBotanical({ pack }: { pack: AvatarPack }) {
   return (
     <svg className="wf-pack-card-flora" viewBox="0 0 140 132" fill="none" aria-hidden="true">
-      {(pack === "doodles" || pack === "blots") && (
+      {!(pack === "blocks" || pack === "profiles" || pack === "bloom" || pack === "stamps" || pack === "pixels") && (
         <>
           <g stroke="var(--wf-flora-stem, #5d8460)" strokeWidth="2.1" strokeLinecap="round">
             <path d="M98 134c-6-22-14-44-26-66" />

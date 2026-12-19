@@ -1,7 +1,7 @@
 import { isSponsorActive, packSponsors, titleSponsor } from "@/lib/title-sponsor";
 import type { SponsorPlacementId } from "@/lib/sponsor-placements";
 
-const productEnv = {
+const productEnv: Partial<Record<SponsorPlacementId, string>> = {
   title: "DODO_SPONSOR_TITLE_PRODUCT_ID",
   doodles: "DODO_SPONSOR_DOODLES_PRODUCT_ID",
   blocks: "DODO_SPONSOR_BLOCKS_PRODUCT_ID",
@@ -10,7 +10,8 @@ const productEnv = {
   stamps: "DODO_SPONSOR_STAMPS_PRODUCT_ID",
   pixels: "DODO_SPONSOR_PIXELS_PRODUCT_ID",
   blots: "DODO_SPONSOR_BLOTS_PRODUCT_ID",
-} satisfies Record<SponsorPlacementId, string>;
+  bauhaus: "DODO_SPONSOR_BAUHAUS_PRODUCT_ID",
+};
 
 export const sponsorSource = "winkfold-sponsor";
 
@@ -20,7 +21,9 @@ export function sponsorPaymentMode() {
 }
 
 export function sponsorProductId(id: SponsorPlacementId) {
-  const product = process.env[productEnv[id]]?.trim();
+  const key = productEnv[id];
+  if (!key) return undefined;
+  const product = process.env[key]?.trim();
   return product && /^pdt_[a-zA-Z0-9]+$/.test(product) ? product : undefined;
 }
 
