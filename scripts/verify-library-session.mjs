@@ -220,7 +220,7 @@ async function launchBrowser() {
   };
 }
 
-async function openSessionPage(cdp, url, readySelector = "#wf-lib-name-input") {
+async function openSessionPage(cdp, url, readySelector = ".wf-lib-shape-dock") {
   const { browserContextId } = await cdp.send("Target.createBrowserContext");
   const { targetId } = await cdp.send("Target.createTarget", {
     url: "about:blank",
@@ -292,13 +292,28 @@ async function openSessionPage(cdp, url, readySelector = "#wf-lib-name-input") {
   };
 }
 
+async function copyCardJsx(session, avatarId) {
+  return session.evalJson(`(() => {
+    let copied;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async text => { copied = text; },
+    } });
+    try {
+      document.querySelector('[data-avatar-card="${avatarId}"] button.wf-lib-mini-link').click();
+      return copied;
+    } finally {
+      delete navigator.clipboard;
+    }
+  })()`);
+}
+
 async function checkSquareRefresh(cdp, session) {
   const { sessionId } = session;
   // Start sampling before any app code runs, including on a cold reload.
   const scriptToEvaluateOnLoad = `
     window.visibleShapes = new Set();
     requestAnimationFrame(function sample() {
-      const avatar = document.querySelector(".wf-lib-name-slot svg[data-wf-shape]");
+      const avatar = document.querySelector("[data-avatar-card] svg[data-wf-shape]");
       const selected = document.querySelector('.wf-lib-shape-pill[aria-checked="true"]');
       if (avatar?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(avatar.dataset.wfShape);
       if (selected?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(selected.ariaLabel.toLowerCase());
@@ -412,28 +427,24 @@ try {
   // 1. Fresh session starts with existing defaults
   const session = await openSessionPage(browser.cdp, `${baseUrl}/library`);
   try {
-    const initial = await session.evalJson(`(() => {
-      const input = document.querySelector("#wf-lib-name-input");
-      const activeSlot = document.querySelector(".wf-lib-name-slot[data-active='true']");
-      const activePackLabel = activeSlot?.querySelector(".wf-lib-name-pack")?.textContent?.trim();
-      const checkedShape = document.querySelector("[role='radio'][aria-checked='true']")?.getAttribute("aria-label");
-      return {
-        inputValue: input?.value,
-        activePackLabel,
-        checkedShape,
-      };
-    })()`);
-
-    assert.equal(initial.inputValue, "Maria Mitchell");
-    assert.equal(initial.activePackLabel, "Blocks");
+    const initial = await session.evalJson(`({
+      hasPlayground: Boolean(document.querySelector("#try-a-name, #wf-lib-name-input, .wf-docs-try")),
+      links: [...document.querySelectorAll(".wf-docs-toc-link")].map(link => link.hash.slice(1)),
+      packs: [...document.querySelectorAll("[data-pack-section]")].map(section => section.dataset.packSection),
+      checkedShape: document.querySelector(".wf-lib-shape-pill[aria-checked=true]")?.ariaLabel,
+      cards: [...document.querySelectorAll("[data-avatar-card]")].map(card => card.dataset.avatarCard),
+    })`);
+    assert.equal(initial.hasPlayground, false);
+    assert.deepEqual(initial.links, initial.packs);
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
-    const cards = await session.evalJson(`[...document.querySelectorAll("[data-avatar-card]")].map(card => card.dataset.avatarCard)`);
-    assert.deepEqual(cards, ALL_AVATARS.map(item => item.id), "Library must preserve every avatar in catalog order");
+    assert.deepEqual(initial.cards, initial.packs.flatMap(pack =>
+      ALL_AVATARS.filter(item => item.pack === pack).map(item => item.id)), "Preserve catalog order within each pack");
+    assert.equal(initial.cards.length, ALL_AVATARS.length);
 
     // Inspect the actual HTML sent to this browser, before React can correct a wrong shape.
     await session.evalJson(`document.querySelector('[role="radio"][aria-label="Square"]').click()`);
     await session.waitFor(
-      `document.querySelector('.wf-lib-name-slot svg')?.dataset.wfShape === "square"`,
+      `document.querySelector('[data-avatar-card] svg')?.dataset.wfShape === "square"`,
       "Square selection"
     );
     const firstRender = await session.evalJson(`(async () => {
@@ -447,15 +458,13 @@ try {
       const shared = await readPage("/library?shape=squircle");
       return {
         dock: library.querySelector('.wf-lib-shape-pill[aria-checked="true"]')?.ariaLabel,
-        preview: library.querySelector(".wf-lib-name-slot svg")?.dataset.wfShape,
         grid: [...new Set([...library.querySelectorAll("[data-avatar-card] svg[data-wf-id]")].map(svg => svg.dataset.wfShape))],
-        download: library.querySelector(".wf-lib-snippet-row a[download]")?.getAttribute("href"),
+        download: library.querySelector("[data-avatar-card] a[download]")?.getAttribute("href"),
         docs: docs.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape,
-        shared: shared.querySelector(".wf-lib-name-slot svg")?.dataset.wfShape,
+        shared: shared.querySelector("[data-avatar-card] svg")?.dataset.wfShape,
       };
     })()`);
     assert.equal(firstRender.dock, "Square");
-    assert.equal(firstRender.preview, "square");
     assert.deepEqual(firstRender.grid, ["square"]);
     assert.match(firstRender.download, /[?&]shape=square(?:&|$)/);
     assert.equal(firstRender.docs, "square");
@@ -465,53 +474,9 @@ try {
     await session.evalJson(`document.cookie = ["wf_library", "; Path=/; Max-Age=0"].join("=")`);
     await checkSquareRefresh(browser.cdp, session);
 
-    // 2. Configure a name containing an apostrophe with Profiles and Circle using real user interactions
-    await session.evalJson(`(() => {
-      const input = document.querySelector("#wf-lib-name-input");
-      input.focus();
-      input.setSelectionRange(0, input.value.length);
-    })()`);
-    await browser.cdp.send(
-      "Input.dispatchKeyEvent",
-      { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 },
-      session.sessionId
-    );
-    await browser.cdp.send(
-      "Input.dispatchKeyEvent",
-      { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 },
-      session.sessionId
-    );
-    await browser.cdp.send(
-      "Input.insertText",
-      { text: configuredName },
-      session.sessionId
-    );
-
-    await session.evalJson(`(() => {
-      const packBtn = [...document.querySelectorAll(".wf-lib-name-pick")]
-        .find((el) => el.querySelector(".wf-lib-name-pack")?.textContent?.trim() === "Profiles");
-      if (!packBtn) throw new Error("Profiles pack button not found");
-      packBtn.click();
-
-      const circleRadio = document.querySelector("[role='radio'][aria-label='Circle']");
-      if (!circleRadio) throw new Error("Circle shape radio not found");
-      circleRadio.click();
-    })()`);
-
-    await session.waitFor(
-      `document.querySelector("#wf-lib-name-input")?.value === ${JSON.stringify(configuredName)}
-        && document.querySelector(".wf-lib-name-slot[data-active='true'] .wf-lib-name-pack")?.textContent?.trim() === "Profiles"
-        && document.querySelector("[role='radio'][aria-label='Circle']")?.getAttribute("aria-checked") === "true"`,
-      "configured Library state before navigating to Docs"
-    );
-
-    // The matrix uses the deferred name, which can lag behind the input.
-    await session.waitFor(
-      `document.querySelector(".wf-lib-matrix svg[data-wf-pack='profiles']")?.dataset.wfId === ${JSON.stringify(expectedAvatar.id)}`,
-      "Profiles matrix to reflect the configured name"
-    );
-    const matrixIds = await session.evalJson(`[...document.querySelectorAll(".wf-lib-matrix svg[data-wf-pack='profiles']")].map(svg => svg.dataset.wfId)`);
-    assert.deepEqual(matrixIds, Array(4).fill(expectedAvatar.id));
+    // 2. Configure Circle in the Library before opening Docs.
+    await session.evalJson(`document.querySelector('[role="radio"][aria-label="Circle"]').click()`);
+    await session.waitFor(`document.querySelector("[data-avatar-card] svg")?.dataset.wfShape === "circle"`, "Circle selection");
 
     const urlBeforeNav = await session.evalJson("window.location.href");
     assert.equal(new URL(urlBeforeNav).pathname, "/library");
@@ -519,7 +484,7 @@ try {
     assert.equal(new URL(urlBeforeNav).hash, "");
     assert.ok(!urlBeforeNav.includes(configuredName), "Name must not appear in Library URL");
 
-    // Typing and changing shapes should never warm unrelated checkout routes.
+    // Changing shapes should never warm unrelated checkout routes.
     const startup = await session.evalJson(`(async () => {
       await document.fonts.ready;
       const resources = performance.getEntriesByType("resource");
@@ -543,6 +508,31 @@ try {
       "Docs page to render"
     );
 
+    await session.waitFor(`document.querySelector("#wf-docs-name-input")?.value === "Maria Mitchell"
+      && document.querySelector(".wf-docs-try-pick[aria-pressed=true] svg")?.dataset.wfPack === "blocks"`,
+      "Docs playground defaults");
+    assert.ok(await session.evalJson(`Boolean(document.querySelector(".wf-docs-try .wf-pack-sponsor-link"))`));
+    await session.evalJson(`(() => {
+      const input = document.querySelector("#wf-docs-name-input");
+      input.focus();
+      input.setSelectionRange(0, input.value.length);
+    })()`);
+    await browser.cdp.send(
+      "Input.dispatchKeyEvent",
+      { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 },
+      session.sessionId
+    );
+    await browser.cdp.send(
+      "Input.dispatchKeyEvent",
+      { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 },
+      session.sessionId
+    );
+    await browser.cdp.send(
+      "Input.insertText",
+      { text: configuredName },
+      session.sessionId
+    );
+    await session.evalJson(`document.querySelector('.wf-docs-try-pick:has(svg[data-wf-pack="profiles"])').click()`);
     const docsUrl = await session.evalJson("window.location.href");
     assert.ok(!docsUrl.includes(configuredName), "Name must not appear in Docs URL");
 
@@ -550,8 +540,9 @@ try {
       `document.querySelector("#wf-docs-name-input")?.value === ${JSON.stringify(configuredName)}
         && document.querySelector('.wf-docs-try-pick[aria-pressed="true"] svg')?.dataset.wfId === "${expectedAvatar.id}"
         && document.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape === "circle"`,
-      "Docs to inherit the name, pack and shape"
+      "Docs to update the name and pack and inherit the Library shape"
     );
+    assert.ok((await session.evalJson(`document.querySelector(".wf-docs-try code").textContent`)).includes(expectedJsx));
     const docsImage = new URL(await session.evalJson(`document.querySelector(".wf-docs-live-img").src`));
     assert.equal(docsImage.searchParams.get("avatar"), expectedAvatar.id);
     assert.equal(await session.evalJson(`document.querySelector(".wf-docs-live-img").alt`), configuredName);
@@ -573,6 +564,17 @@ try {
       "Pinned season in the copyable example"
     );
 
+    // The edges of the rounded rows extend beyond the Docs text column.
+    for (const selector of [".wf-docs-row", ".wf-docs-faq-item summary"]) {
+      await session.waitFor(`(() => {
+        const row = document.querySelector("${selector}");
+        row.scrollIntoView({ block: "center", behavior: "instant" });
+        const rect = row.getBoundingClientRect();
+        return [rect.left + 4, rect.right - 4].every(x =>
+          row.contains(document.elementFromPoint(x, rect.top + rect.height / 2)));
+      })()`, `both edges of ${selector} to be visible and clickable`);
+    }
+
     // 4. Use browser Back to return to Library
     const history = await browser.cdp.send("Page.getNavigationHistory", {}, session.sessionId);
     assert.ok(history.currentIndex > 0, "Expected browser Back entry in navigation history");
@@ -584,62 +586,29 @@ try {
     );
 
     await session.waitFor(
-      `window.location.pathname === "/library" && Boolean(document.querySelector("#wf-lib-name-input"))`,
+      `window.location.pathname === "/library" && document.querySelector("[data-avatar-card] svg")?.dataset.wfShape === "circle"`,
       "Library page to return after browser Back"
     );
 
-    // 5. Verify restored controls, visible avatar, displayed JSX, copied JSX, and SVG download
-    const restored = await session.evalJson(`(async () => {
-      let copiedText = null;
-      const originalClipboard = navigator.clipboard;
-      Object.defineProperty(navigator, "clipboard", {
-        configurable: true,
-        value: {
-          writeText: async (text) => {
-            copiedText = text;
-          },
-        },
-      });
-
-      const copyBtn = document.querySelector(".wf-lib-snippet-code .wf-code-copy");
-      if (!copyBtn) throw new Error("Copy JSX button not found");
-      copyBtn.click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-
-      if (originalClipboard) {
-        Object.defineProperty(navigator, "clipboard", {
-          configurable: true,
-          value: originalClipboard,
-        });
-      }
-
-      const activeSlot = document.querySelector(".wf-lib-name-slot[data-active='true']");
-      const activeSvg = activeSlot?.querySelector(".wf-docs-try-avatar svg");
-      const activePackBtn = activeSlot?.querySelector(".wf-lib-name-pick");
-      const gridProfileSvg = document.querySelector("#profiles")
-        ?.closest("section")
-        ?.querySelector(".wf-lib-card-stage svg");
-      const svgDownloadLink = document.querySelector(
-        ".wf-lib-snippet-row a.wf-lib-action-card[download], .wf-lib-snippet-row a.wf-lib-action-btn[download]"
-      );
+    // 5. Verify restored controls, visible avatar, copied JSX, and SVG download
+    const copiedJsx = await copyCardJsx(session, expectedAvatar.id);
+    await session.waitFor(`document.querySelector('[data-avatar-card="${expectedAvatar.id}"]')?.dataset.copied === "true"`,
+      "the copied avatar card to show feedback");
+    const restored = await session.evalJson(`(() => {
+      const card = document.querySelector('[data-avatar-card="${expectedAvatar.id}"]');
+      const activeSvg = card.querySelector(".wf-lib-card-stage svg");
+      const svgDownloadLink = card.querySelector("a[download]");
       const localStorageDump = JSON.stringify(Object.entries(localStorage));
 
       return {
         url: window.location.href,
-        inputValue: document.querySelector("#wf-lib-name-input")?.value,
-        activePackLabel: activeSlot?.querySelector(".wf-lib-name-pack")?.textContent?.trim(),
-        activePackPressed: activePackBtn?.getAttribute("aria-pressed"),
-        previewLabel: activeSlot?.querySelector(".wf-lib-name-avatar-btn")?.getAttribute("aria-label"),
+        hasPlayground: Boolean(document.querySelector(".wf-docs-try")),
         visibleAvatarId: activeSvg?.getAttribute("data-wf-id"),
         visibleAvatarPack: activeSvg?.getAttribute("data-wf-pack"),
         visibleAvatarShape: activeSvg?.getAttribute("data-wf-shape"),
         visibleAvatarHasCircleClip: Boolean(activeSvg?.querySelector("clipPath circle")),
-        gridAvatarShape: gridProfileSvg?.getAttribute("data-wf-shape"),
         checkedShape: document.querySelector("[role='radio'][aria-checked='true']")?.getAttribute("aria-label"),
         shapeDockLabel: document.querySelector('.wf-lib-shape-pill[aria-checked="true"]')?.textContent?.trim(),
-        displayedJsx: document.querySelector(".wf-lib-snippet-code code")?.textContent?.trim(),
-        copiedJsx: copiedText,
-        copiedState: document.querySelector(".wf-lib-snippet-code .wf-code-tray")?.getAttribute("data-copied"),
         svgDownloadHref: svgDownloadLink?.getAttribute("href"),
         svgDownloadTitle: svgDownloadLink?.getAttribute("title"),
         hasDownloadAttr: svgDownloadLink?.hasAttribute("download"),
@@ -656,28 +625,22 @@ try {
       "Typed names must stay out of cookies");
 
     // Restored controls
-    assert.equal(restored.inputValue, configuredName);
-    assert.equal(restored.activePackLabel, "Profiles");
-    assert.equal(restored.activePackPressed, "true");
+    assert.equal(restored.hasPlayground, false);
     assert.equal(restored.checkedShape, "Circle");
     assert.equal(restored.shapeDockLabel, "Circle");
 
     // Visible avatar
-    assert.equal(restored.previewLabel, `Open ${expectedAvatar.name} (Profiles) details`);
     assert.equal(restored.visibleAvatarId, expectedAvatar.id);
     assert.equal(restored.visibleAvatarPack, configuredPack);
     assert.equal(restored.visibleAvatarShape, configuredShape);
     assert.equal(restored.visibleAvatarHasCircleClip, true);
-    assert.equal(restored.gridAvatarShape, configuredShape);
 
     // Copied JSX
-    assert.equal(restored.displayedJsx, expectedJsx);
-    assert.equal(restored.copiedJsx, expectedJsx);
-    assert.equal(restored.copiedState, "true");
+    assert.equal(copiedJsx, `<Avatar avatar="${expectedAvatar.id}" shape="${configuredShape}" interactive />`);
 
     // SVG download link & actual SVG response
     assert.equal(restored.hasDownloadAttr, true);
-    assert.equal(restored.svgDownloadTitle, `Download ${expectedAvatar.name} animated SVG`);
+    assert.equal(restored.svgDownloadTitle, `Download ${expectedAvatar.name} SVG`);
     const expectedSvgHref = `/api/avatar?avatar=${encodeURIComponent(expectedAvatar.id)}&size=128&motion=auto&download=1&shape=${configuredShape}`;
     assert.equal(restored.svgDownloadHref, expectedSvgHref);
     assert.ok(
@@ -705,9 +668,9 @@ try {
       dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
     })()`);
     await session.waitFor(
-      `document.querySelector("#wf-lib-name-input").value === "Restored"
+      `document.querySelector("[data-avatar-card] svg")?.dataset.wfShape === "square"
         && document.querySelector("[role='radio'][aria-label='Square']").ariaChecked === "true"`,
-      "restored playground and display settings"
+      "restored display settings"
     );
 
     // Simulate a blocked write with a stale but readable session still on disk.
@@ -717,7 +680,7 @@ try {
     })()`);
     await session.waitFor(
       `document.querySelector("[role='radio'][aria-label='Circle']").ariaChecked === "true"
-        && document.querySelector("#wf-lib-name-input").value === "Restored"`,
+        && document.querySelector("[data-avatar-card] svg")?.dataset.wfShape === "circle"`,
       "in-memory edits after a failed storage write"
     );
 
@@ -730,41 +693,26 @@ try {
   const freshSession = await openSessionPage(browser.cdp, `${baseUrl}/library`);
   try {
     const fresh = await freshSession.evalJson(`(() => ({
-      inputValue: document.querySelector("#wf-lib-name-input")?.value,
-      activePackLabel: document.querySelector(".wf-lib-name-slot[data-active='true'] .wf-lib-name-pack")?.textContent?.trim(),
       checkedShape: document.querySelector("[role='radio'][aria-checked='true']")?.getAttribute("aria-label"),
-      displayedJsx: document.querySelector(".wf-lib-snippet-code code")?.textContent?.trim(),
       librarySession: window.sessionStorage.getItem("winkfold:library:v1"),
     }))()`);
 
-    assert.equal(fresh.inputValue, "Maria Mitchell");
-    assert.equal(fresh.activePackLabel, "Blocks");
     assert.equal(fresh.checkedShape, "Auto (native silhouettes)");
-    assert.equal(fresh.displayedJsx, `<Avatar name="Maria Mitchell" variant="blocks" interactive />`);
     assert.equal(fresh.librarySession, null);
 
-    // A recipient's cookie and tab state must not override any shared default.
+    // Links generated by the former Library playground still override saved preferences.
     await freshSession.waitFor(`!document.querySelector("main > script:not([type])")`, "Library hydration");
-    const shareLink = await freshSession.evalJson(`(() => {
-      let link;
-      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
-        writeText: async text => { link = text; },
-      } });
-      document.querySelector('[aria-label="Copy shareable link"]').click();
-      delete navigator.clipboard;
+    await freshSession.evalJson(`(() => {
       sessionStorage.setItem("winkfold:library:v1", JSON.stringify({
         rawName: "Previous", pack: "pixels", shape: "square", palette: "vivid",
       }));
       document.cookie = "wf_library=square.vivid.pixels; Path=/";
-      return link;
     })()`);
-    assert.deepEqual(Object.fromEntries(new URL(shareLink).searchParams), {
-      name: "Maria Mitchell", pack: "blocks", shape: "auto", palette: "default",
-    });
+    const shareLink = `${baseUrl}/library?name=Maria+Mitchell&pack=blocks&shape=auto&palette=default`;
     await browser.cdp.send("Page.navigate", { url: shareLink }, freshSession.sessionId);
     await freshSession.waitFor(
       `!location.search && !sessionStorage.getItem("winkfold:library:v1")
-        && document.querySelector(".wf-lib-snippet-code code")?.textContent.trim() === ${JSON.stringify(fresh.displayedJsx)}`,
+        && document.querySelector("[data-avatar-card] svg")?.dataset.wfShape === "auto"`,
       "shared defaults to replace saved preferences"
     );
 
@@ -802,7 +750,7 @@ try {
     }, freshSession.sessionId);
     await browser.cdp.send("Page.navigate", { url: `${baseUrl}/library?shape=squircle` }, freshSession.sessionId);
     await freshSession.waitFor(
-      `window.clickedDuringStartup && document.querySelector('.wf-lib-name-slot svg')?.dataset.wfShape === "square"`,
+      `window.clickedDuringStartup && document.querySelector('[data-avatar-card] svg')?.dataset.wfShape === "square"`,
       "the last early click to override the URL shape"
     );
     assert.deepEqual(freshSession.errors, [], `Unexpected fresh-session errors: ${freshSession.errors.join("; ")}`);
@@ -818,6 +766,27 @@ try {
   const pngBytes = new Uint8Array(await pngRes.arrayBuffer());
   assert.deepEqual([...pngBytes.slice(0, 4)], [137, 80, 78, 71], "Invalid PNG header magic bytes");
 
+  {
+    const pack = "bauhaus";
+    for (const shape of ["auto", "circle", "squircle", "square"]) {
+      const response = await fetch(`${baseUrl}/api/avatar?variant=${pack}&name=Ada&shape=${shape}`);
+      assert.equal(response.status, 200);
+      const svg = await response.text();
+      assert.ok(svg.includes(`data-wf-pack="${pack}"`) && svg.includes(`data-wf-shape="${shape}"`));
+      const { color, inkColor } = resolveAvatar({ name: "Ada", variant: pack, shape });
+      assert.ok(svg.includes(`fill="${color}"`));
+      if (shape !== "auto") assert.ok(svg.includes(`fill="${inkColor}"`) && svg.includes('-surface"') && svg.includes('-cut-1"'));
+    }
+    const portrait = await fetch(`${baseUrl}/api/avatar?variant=${pack}&name=Ada&shape=circle&size=32&format=png`);
+    assert.equal(portrait.status, 200);
+    const png = Buffer.from(await portrait.arrayBuffer());
+    assert.equal(png.readUInt32BE(16), 32);
+    assert.equal(png.readUInt32BE(20), 32);
+    const zip = await fetch(`${baseUrl}/api/avatars/zip?pack=${pack}&shape=squircle`);
+    assert.equal(zip.status, 200);
+    const bytes = Buffer.from(await zip.arrayBuffer());
+    assert.equal(bytes.readUInt16LE(bytes.length - 12), 50, pack);
+  }
   const blotsResponse = await fetch(`${baseUrl}/api/avatar?variant=blots&name=Ada`);
   assert.equal(blotsResponse.status, 200);
   assert.match(await blotsResponse.text(), /data-wf-pack="blots"/);
@@ -865,15 +834,13 @@ try {
       features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
     }, featureSession.sessionId);
     const feedback = await featureSession.evalJson(`(() => {
-      const shuffle = document.querySelector(".wf-lib-shuffle-btn");
       const zip = document.querySelector(".wf-lib-zip-btn");
-      zip.addEventListener("click", event => event.preventDefault(), { once: true });
-      shuffle.click();
-      shuffle.click();
+      zip.addEventListener("click", event => event.preventDefault());
       zip.click();
-      return [shuffle, zip].map(button => [...button.querySelectorAll("path")].map(path => path.getAnimations().length));
+      zip.click();
+      return [...zip.querySelectorAll("path")].map(path => path.getAnimations().length);
     })()`);
-    assert.deepEqual(feedback, [[1, 1], [1, 1]], "Each shuffle and download path moves once, even on repeat");
+    assert.deepEqual(feedback, [1, 1], "Each download path moves once, even on repeat");
     const bloomCardSelector = '[data-avatar-card="bloom/chuckle"]';
     const bloomCard = `document.querySelector(${JSON.stringify(bloomCardSelector)})`;
     const bloomFill = `${bloomCard}?.querySelector('svg rect[fill^="#"]')?.getAttribute('fill')`;
@@ -904,7 +871,7 @@ try {
         `document.querySelector(".wf-lib-palette-trigger-label").textContent.trim() === "${preset}"`,
         `${preset} selected`
       );
-      const code = await featureSession.evalJson(`document.querySelector(".wf-lib-snippet-code code").textContent`);
+      const code = await copyCardJsx(featureSession, "bloom/chuckle");
       const colors = JSON.parse(code.match(/colors=\{(\[.*?\])\}/)?.[1] ?? "null");
       assert.equal(new Set(colors).size, 6, "The snippet must work without new npm preset names");
       const expected = resolveAvatar({ avatar: "bloom/chuckle", name: "Chuckle", colors }).color;
@@ -921,14 +888,6 @@ try {
       if (!vividBtn) throw new Error("Vivid palette option not found");
       vividBtn.click();
     })()`);
-
-    await featureSession.waitFor(
-      `(() => {
-        const code = document.querySelector(".wf-lib-snippet-code code")?.textContent;
-        return code?.includes('variant="bloom"') && code.includes("PALETTES.vivid");
-      })()`,
-      "Vivid palette to update Bloom playground JSX"
-    );
 
     await featureSession.waitFor(
       `${bloomFill} === "${vividBloomFill}"`,
@@ -1189,12 +1148,12 @@ try {
     })()`);
     assert.equal(styles.outline, styles.foreground);
     assert.ok(styles.transitions.every(properties => !properties.includes("box-shadow") && !properties.includes("transform")));
-    const reducedShuffle = await featureSession.evalJson(`(() => {
-      const shuffle = document.querySelector(".wf-lib-shuffle-btn");
-      shuffle.click();
-      return shuffle.querySelector("svg").getAnimations({ subtree: true }).length;
+    const reducedDownload = await featureSession.evalJson(`(() => {
+      const zip = document.querySelector(".wf-lib-zip-btn");
+      zip.click();
+      return zip.querySelector("svg").getAnimations({ subtree: true }).length;
     })()`);
-    assert.equal(reducedShuffle, 0, "Shuffle should respect reduced motion");
+    assert.equal(reducedDownload, 0, "Download should respect reduced motion");
     await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, featureSession.sessionId);
 
     // Open a different pack before the old close timer fires.
