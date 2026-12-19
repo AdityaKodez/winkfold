@@ -278,8 +278,9 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           <div className="wf-sponsor-heading"><h2 id="product-access" className="wf-docs-section-title">Give me a product to try</h2><span className="wf-sponsor-price">Free</span></div>
           <p className="wf-docs-lead">If you’re building something I might use, send me a link and offer a trial, subscription, or license.</p>
           <ul className="wf-sponsor-slots">
-            <li><a href={productAccessHref} className="wf-sponsor-slot"><span className="wf-sponsor-action-label">Offer product access <LinkArrow /></span></a></li>
+            <li style={{ gridColumn: "1 / -1" }}><a href={productAccessHref} className="wf-sponsor-slot"><span className="wf-sponsor-action-label">Offer product access <LinkArrow /></span></a></li>
             <li><a href="https://talvess.app" className="wf-sponsor-slot"><span><Image src="/talvess-logo.svg" alt="" width={25} height={20} />Talvess</span></a></li>
+            <li><a href="https://tracwell.app" className="wf-sponsor-slot"><span><Image src="/tracwell-logo.svg" alt="" width={22} height={22} />Tracwell</span></a></li>
           </ul>
         </section>
 
