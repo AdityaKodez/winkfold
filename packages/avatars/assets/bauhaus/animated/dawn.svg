@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-dawn">
+  <title>Dawn</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-dawn"] [data-part="actor"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-dawn-actor 5.3s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-dawn-actor {
+        0%,100% { transform:none }
+        19% { transform:none }
+        27% { transform:translateY(6px) scale(1.03,.82) }
+        36% { transform:translateY(-6px) scale(.95,1.09) }
+        43% { transform:translateY(1px) scale(1.01,.96) }
+        51% { transform:none }
+      }
+      [data-avatar="bauhaus-dawn"] [data-part="eyes"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-dawn-eyes 5.3s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-dawn-eyes {
+        0%,24%,29%,100% { transform:none }
+        26% { transform:scaleY(.055) }
+      }
+      [data-avatar="bauhaus-dawn"] [data-part="gaze"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-dawn-gaze 5.3s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-dawn-gaze {
+        0%,100% { transform:none }
+        32% { transform:none }
+        38%,76% { transform:translate(5px,-2px) }
+        82% { transform:none }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#FF641B">
+    <g data-part="face">
+      <g data-part="actor">
+        <use href="#wf-bauhaus-dawn-1" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-dawn-1">
+          <path d="M27.5 71.1 6.0 62.5 7.9 56.4 30.0 64.6 4.6 45.0 9.0 38.6 34.3 59.2 13.4 29.7 19.9 24.7 40.0 55.3 27.4 17.2 35.7 14.1 46.7 53.2 46.0 13.1 54.8 12.7 53.6 53.3 64.7 15.8 73.1 17.9 60.2 55.4 79.4 27.1 86.2 31.3 65.9 59.4 89.6 40.8 94.5 46.3 70.1 64.8 91.9 57.1 94.6 62.9Z M6 78C6 38 94 35 94 78L94 81H6Z" fill-rule="nonzero"/>
+        </g>
+        <g data-part="eyes">
+          <ellipse cx="30" cy="66" rx="5.6" ry="9" fill="#FFFFFF"/>
+          <ellipse cx="43" cy="65" rx="6" ry="9.5" fill="#FFFFFF"/>
+          <g data-part="gaze">
+            <ellipse cx="27.4" cy="67" rx="3" ry="6.7" fill="#18161B"/>
+            <ellipse cx="40.4" cy="66" rx="3.1" ry="7" fill="#18161B"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-plop">
+  <title>Plop</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F6334A">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-plop-1" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-plop-1">
+            <path d="M10 64C1 39 15 10 39 9C61 8 54 28 70 29C95 30 103 54 80 76C58 98 20 94 10 64Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="38" cy="32" r="14.5"/>
+          <circle cx="65" cy="44.5" r="13.5"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="40" cy="37" r="8.4"/>
+            <circle cx="66.7" cy="49" r="8.2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

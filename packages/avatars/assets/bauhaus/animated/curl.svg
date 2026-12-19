@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-curl">
+  <title>Curl</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-curl"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-curl-mood 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-curl-mood {
+        0%,22%,71%,100% { transform:none }
+        32% { transform:translate(2px,1px) rotate(9deg) scale(.91,.94) }
+        44% { transform:translateY(-2px) rotate(-12deg) scale(.94,.91) }
+        53% { transform:rotate(4deg) scaleY(.96) }
+        62% { transform:rotate(-3deg) scaleY(.99) }
+      }
+      [data-avatar="bauhaus-curl"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-curl-eyes 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-curl-eyes {
+        0%,11%,18%,28%,57%,75%,82%,100% { transform:none }
+        14%,15%,78%,79% { transform:scaleY(.06) }
+        34% { transform:translate(2px,1px) rotate(7deg) }
+        44% { transform:translate(-3px,-3px) rotate(-10deg) scaleY(1.12) }
+      }
+      [data-avatar="bauhaus-curl"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-curl-gaze 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-curl-gaze {
+        0%,12%,69%,100% { transform:none }
+        18%,29% { transform:translate(6px,-1px) }
+        38%,50% { transform:translate(6px,4px) }
+        57% { transform:translateX(2px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#FF641B">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-curl-1" x="0.55" y="1.55" fill="#C93420" stroke="#C93420" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-curl-1">
+            <path d="M30 51C44 50 40 76 53 69C62 64 48 49 48 30C47 16 56 5 68 5C85 5 89 25 89 45C89 77 73 95 43 95C25 95 10 83 10 67C10 57 19 50 30 51Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="28" cy="71" r="10.9"/>
+          <circle cx="50.5" cy="77.5" r="11.4"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="24.5" cy="70" r="6.9"/>
+            <circle cx="47" cy="76" r="7.3"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

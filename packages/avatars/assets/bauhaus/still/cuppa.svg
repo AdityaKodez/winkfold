@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-cuppa">
+  <title>Cuppa</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F599B6">
+    <g data-part="body">
+      <g data-part="cup">
+        <use href="#wf-bauhaus-cuppa-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-cuppa-1">
+          <path d="M35 44C34 20 38 5 49 5C61 5 62 25 64 40C68 23 78 11 87 15C96 19 96 46 91 62C85 82 68 95 43 93C17 91 6 71 6 42C6 20 12 12 20 15C28 18 32 35 35 44Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <ellipse cx="33" cy="61" rx="16" ry="12.5"/>
+            <ellipse cx="64" cy="61" rx="15" ry="12.5"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="28" cy="63" r="8.7"/>
+              <circle cx="59" cy="63" r="8.5"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

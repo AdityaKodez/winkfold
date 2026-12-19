@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-vault">
+  <title>Vault</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-vault"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-vault-mood 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-vault-mood {
+        0%,20%,78%,100% { transform:none }
+        29% { transform:translateY(6px) scaleY(.85) skewX(4deg) }
+        38% { transform:translate(-3px,-1px) skewX(10deg) scale(.91,1.06) }
+        47% { transform:translateY(4px) scaleY(.9) }
+        56% { transform:translate(3px,-1px) skewX(-10deg) scale(.91,1.05) }
+        65% { transform:translateY(2px) scaleY(.96) }
+      }
+      [data-avatar="bauhaus-vault"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-vault-eyes 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-vault-eyes {
+        0%,12%,19%,44%,51%,75%,100% { transform:none }
+        15%,16%,47%,48% { transform:scaleY(.045) }
+        29% { transform:translate(-3px,1px) }
+        38% { transform:translateX(-11px) rotate(-4deg) }
+        57% { transform:translateX(3px) rotate(6deg) }
+      }
+      [data-avatar="bauhaus-vault"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-vault-gaze 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-vault-gaze {
+        0%,23%,69%,100% { transform:none }
+        30%,42% { transform:translateY(3.5px) }
+        49%,60% { transform:translate(3.5px,3.5px) }
+        74%,85% { transform:translateX(3.5px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-vault-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-vault-1">
+            <path d="M6 74C5 51 12 7 43 7C78 7 94 48 94 74C94 93 79 98 69 87C58 75 64 41 45 40C30 39 48 82 32 91C19 98 6 90 6 74Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="57" cy="29" rx="5.5" ry="7.5"/>
+          <ellipse cx="69.5" cy="28" rx="5.6" ry="7.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="55.25" cy="27.25" rx="3" ry="4"/>
+            <ellipse cx="67.75" cy="26.25" rx="3" ry="4"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

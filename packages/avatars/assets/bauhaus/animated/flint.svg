@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-flint">
+  <title>Flint</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-flint"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-flint-mood 4.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-flint-mood {
+        0%,24%,70%,100% { transform:none }
+        33% { transform:translateX(-3px) scaleX(.92) }
+        40% { transform:translateX(3px) scale(1,.84) }
+        49% { transform:translateX(2px) rotate(4deg) scale(.96,.98) }
+        58% { transform:rotate(-3deg) }
+      }
+      [data-avatar="bauhaus-flint"] [data-part="wing"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-flint-wing 4.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-flint-wing {
+        0%,12%,28%,51%,59%,100% { transform:none }
+        19%,40% { transform:translateY(6px) scaleY(.72) }
+        55% { transform:translateY(3px) scaleY(.86) }
+      }
+      [data-avatar="bauhaus-flint"] [data-part="fin"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-flint-fin 4.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-flint-fin {
+        0%,14%,29%,53%,61%,100% { transform:none }
+        21%,42% { transform:translateY(-6px) scaleY(.72) }
+        57% { transform:translateY(-3px) scaleY(.86) }
+      }
+      [data-avatar="bauhaus-flint"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-flint-eyes 4.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-flint-eyes {
+        0%,28%,35%,66%,74%,100% { transform:none }
+        31%,32%,69%,71% { transform:scaleY(.045) }
+        42% { transform:translateX(6px) scaleY(.8) }
+      }
+      [data-avatar="bauhaus-flint"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-flint-gaze 4.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-flint-gaze {
+        0%,9%,31%,100% { transform:none }
+        14%,24% { transform:translate(-4px,4px) }
+        54%,65% { transform:translateY(4px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#FF641B">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <g data-part="wing">
+            <use href="#wf-bauhaus-flint-1" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-flint-1">
+              <path d="M9 7L95 48L50 49Z"/>
+            </g>
+          </g>
+          <g data-part="fin">
+            <use href="#wf-bauhaus-flint-2" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-flint-2">
+              <path d="M6 92L95 48L51 46Z"/>
+            </g>
+          </g>
+          <use href="#wf-bauhaus-flint-3" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-flint-3">
+            <path d="M5 36L95 48L9 65L22 49Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="44" cy="45" rx="6" ry="10"/>
+          <ellipse cx="59" cy="42" rx="6.6" ry="10.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="46" cy="43" rx="3.4" ry="6"/>
+            <ellipse cx="61" cy="40" rx="3.7" ry="6.8"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

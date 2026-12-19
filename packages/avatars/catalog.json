@@ -1240,5 +1240,230 @@
     "still": "/art/blots/still/wink.svg",
     "slug": "wink",
     "defaultBg": "#FFD6A5"
+  },
+  {
+    "id": "bauhaus/dizzy",
+    "pack": "bauhaus",
+    "name": "Dizzy",
+    "src": "/art/bauhaus/animated/dizzy.svg",
+    "still": "/art/bauhaus/still/dizzy.svg",
+    "slug": "dizzy",
+    "defaultBg": "#FFD531"
+  },
+  {
+    "id": "bauhaus/clover",
+    "pack": "bauhaus",
+    "name": "Clover",
+    "src": "/art/bauhaus/animated/clover.svg",
+    "still": "/art/bauhaus/still/clover.svg",
+    "slug": "clover",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "bauhaus/cuppa",
+    "pack": "bauhaus",
+    "name": "Cuppa",
+    "src": "/art/bauhaus/animated/cuppa.svg",
+    "still": "/art/bauhaus/still/cuppa.svg",
+    "slug": "cuppa",
+    "defaultBg": "#F599B6"
+  },
+  {
+    "id": "bauhaus/fizz",
+    "pack": "bauhaus",
+    "name": "Fizz",
+    "src": "/art/bauhaus/animated/fizz.svg",
+    "still": "/art/bauhaus/still/fizz.svg",
+    "slug": "fizz",
+    "defaultBg": "#F6334A"
+  },
+  {
+    "id": "bauhaus/frill",
+    "pack": "bauhaus",
+    "name": "Frill",
+    "src": "/art/bauhaus/animated/frill.svg",
+    "still": "/art/bauhaus/still/frill.svg",
+    "slug": "frill",
+    "defaultBg": "#A1CAD7"
+  },
+  {
+    "id": "bauhaus/pip",
+    "pack": "bauhaus",
+    "name": "Pip",
+    "src": "/art/bauhaus/animated/pip.svg",
+    "still": "/art/bauhaus/still/pip.svg",
+    "slug": "pip",
+    "defaultBg": "#FF641B"
+  },
+  {
+    "id": "bauhaus/chime",
+    "pack": "bauhaus",
+    "name": "Chime",
+    "src": "/art/bauhaus/animated/chime.svg",
+    "still": "/art/bauhaus/still/chime.svg",
+    "slug": "chime",
+    "defaultBg": "#F599B6"
+  },
+  {
+    "id": "bauhaus/fiddle",
+    "pack": "bauhaus",
+    "name": "Fiddle",
+    "src": "/art/bauhaus/animated/fiddle.svg",
+    "still": "/art/bauhaus/still/fiddle.svg",
+    "slug": "fiddle",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "bauhaus/quill",
+    "pack": "bauhaus",
+    "name": "Quill",
+    "src": "/art/bauhaus/animated/quill.svg",
+    "still": "/art/bauhaus/still/quill.svg",
+    "slug": "quill",
+    "defaultBg": "#A1CAD7"
+  },
+  {
+    "id": "bauhaus/torch",
+    "pack": "bauhaus",
+    "name": "Torch",
+    "src": "/art/bauhaus/animated/torch.svg",
+    "still": "/art/bauhaus/still/torch.svg",
+    "slug": "torch",
+    "defaultBg": "#F6334A"
+  },
+  {
+    "id": "bauhaus/skip",
+    "pack": "bauhaus",
+    "name": "Skip",
+    "src": "/art/bauhaus/animated/skip.svg",
+    "still": "/art/bauhaus/still/skip.svg",
+    "slug": "skip",
+    "defaultBg": "#F6334A"
+  },
+  {
+    "id": "bauhaus/crimp",
+    "pack": "bauhaus",
+    "name": "Crimp",
+    "src": "/art/bauhaus/animated/crimp.svg",
+    "still": "/art/bauhaus/still/crimp.svg",
+    "slug": "crimp",
+    "defaultBg": "#F599B6"
+  },
+  {
+    "id": "bauhaus/flint",
+    "pack": "bauhaus",
+    "name": "Flint",
+    "src": "/art/bauhaus/animated/flint.svg",
+    "still": "/art/bauhaus/still/flint.svg",
+    "slug": "flint",
+    "defaultBg": "#FF641B"
+  },
+  {
+    "id": "bauhaus/notch",
+    "pack": "bauhaus",
+    "name": "Notch",
+    "src": "/art/bauhaus/animated/notch.svg",
+    "still": "/art/bauhaus/still/notch.svg",
+    "slug": "notch",
+    "defaultBg": "#A1CAD7"
+  },
+  {
+    "id": "bauhaus/prong",
+    "pack": "bauhaus",
+    "name": "Prong",
+    "src": "/art/bauhaus/animated/prong.svg",
+    "still": "/art/bauhaus/still/prong.svg",
+    "slug": "prong",
+    "defaultBg": "#FFD531"
+  },
+  {
+    "id": "bauhaus/slink",
+    "pack": "bauhaus",
+    "name": "Slink",
+    "src": "/art/bauhaus/animated/slink.svg",
+    "still": "/art/bauhaus/still/slink.svg",
+    "slug": "slink",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "bauhaus/curl",
+    "pack": "bauhaus",
+    "name": "Curl",
+    "src": "/art/bauhaus/animated/curl.svg",
+    "still": "/art/bauhaus/still/curl.svg",
+    "slug": "curl",
+    "defaultBg": "#FF641B"
+  },
+  {
+    "id": "bauhaus/drift",
+    "pack": "bauhaus",
+    "name": "Drift",
+    "src": "/art/bauhaus/animated/drift.svg",
+    "still": "/art/bauhaus/still/drift.svg",
+    "slug": "drift",
+    "defaultBg": "#F599B6"
+  },
+  {
+    "id": "bauhaus/plop",
+    "pack": "bauhaus",
+    "name": "Plop",
+    "src": "/art/bauhaus/animated/plop.svg",
+    "still": "/art/bauhaus/still/plop.svg",
+    "slug": "plop",
+    "defaultBg": "#F6334A"
+  },
+  {
+    "id": "bauhaus/vault",
+    "pack": "bauhaus",
+    "name": "Vault",
+    "src": "/art/bauhaus/animated/vault.svg",
+    "still": "/art/bauhaus/still/vault.svg",
+    "slug": "vault",
+    "defaultBg": "#A1CAD7"
+  },
+  {
+    "id": "bauhaus/flare",
+    "pack": "bauhaus",
+    "name": "Flare",
+    "src": "/art/bauhaus/animated/flare.svg",
+    "still": "/art/bauhaus/still/flare.svg",
+    "slug": "flare",
+    "defaultBg": "#FFD531"
+  },
+  {
+    "id": "bauhaus/dawn",
+    "pack": "bauhaus",
+    "name": "Dawn",
+    "src": "/art/bauhaus/animated/dawn.svg",
+    "still": "/art/bauhaus/still/dawn.svg",
+    "slug": "dawn",
+    "defaultBg": "#FF641B"
+  },
+  {
+    "id": "bauhaus/glint",
+    "pack": "bauhaus",
+    "name": "Glint",
+    "src": "/art/bauhaus/animated/glint.svg",
+    "still": "/art/bauhaus/still/glint.svg",
+    "slug": "glint",
+    "defaultBg": "#F599B6"
+  },
+  {
+    "id": "bauhaus/nova",
+    "pack": "bauhaus",
+    "name": "Nova",
+    "src": "/art/bauhaus/animated/nova.svg",
+    "still": "/art/bauhaus/still/nova.svg",
+    "slug": "nova",
+    "defaultBg": "#F6334A"
+  },
+  {
+    "id": "bauhaus/streak",
+    "pack": "bauhaus",
+    "name": "Streak",
+    "src": "/art/bauhaus/animated/streak.svg",
+    "still": "/art/bauhaus/still/streak.svg",
+    "slug": "streak",
+    "defaultBg": "#A1CAD7"
   }
 ]

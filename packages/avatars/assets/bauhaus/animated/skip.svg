@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-skip">
+  <title>Skip</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-skip"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-skip-mood 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-skip-mood {
+        0%,16%,61%,100% { transform:none }
+        22% { transform:translateY(6px) scale(1.05,.83) rotate(-4deg) }
+        30% { transform:translate(2px,-4px) scale(.91,1.04) rotate(6deg) }
+        37% { transform:translateY(4px) scale(1.04,.88) }
+        44% { transform:translate(-1px,-2px) rotate(-3deg) }
+        50% { transform:translateY(1px) scale(1.01,.97) }
+      }
+      [data-avatar="bauhaus-skip"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-skip-eyes 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-skip-eyes {
+        0%,18%,25%,69%,76%,100% { transform:none }
+        21%,22%,72%,73% { transform:translate(-5px,3px) scale(.67,.08) }
+        32% { transform:scaleY(1.12) }
+      }
+      [data-avatar="bauhaus-skip"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-skip-gaze 3.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-skip-gaze {
+        0%,8%,36%,100% { transform:none }
+        13%,23% { transform:translate(-6px,-4px) }
+        28% { transform:translate(0,-4px) }
+        63%,80% { transform:translateX(-4px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F6334A">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-skip-1" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-skip-1">
+            <path d="M5 29L79 7L90 35L56 52L95 50L61 93L29 80L49 66L12 66L11 49L45 30L9 40Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="58" cy="23" r="11.7"/>
+          <circle cx="81" cy="19.5" r="10.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="61.5" cy="25" r="7.3"/>
+            <circle cx="84.5" cy="21.5" r="6.1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

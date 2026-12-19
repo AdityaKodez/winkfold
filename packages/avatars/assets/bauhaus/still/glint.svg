@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-glint">
+  <title>Glint</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F599B6">
+    <g data-part="face">
+      <g data-part="actor">
+        <use href="#wf-bauhaus-glint-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-glint-1">
+          <path d="M44 5C51 34 55 46 87 52C59 58 52 66 43 96C36 68 33 62 5 54C32 46 37 38 44 5Z"/>
+        </g>
+        <g data-part="spark">
+          <use href="#wf-bauhaus-glint-2" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-glint-2">
+            <path d="M80 7Q82 23 95 25Q82 27 78 40Q76 28 64 25Q77 21 80 7Z"/>
+          </g>
+        </g>
+        <g data-part="eyes">
+          <ellipse cx="37" cy="50" rx="8.3" ry="9.8" fill="#FFFFFF"/>
+          <ellipse cx="54.3" cy="49.6" rx="9.3" ry="10.7" fill="#FFFFFF"/>
+          <g data-part="gaze">
+            <ellipse cx="39" cy="46.8" rx="5.1" ry="5.8" fill="#18161B"/>
+            <ellipse cx="56.3" cy="45.9" rx="5.6" ry="6" fill="#18161B"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

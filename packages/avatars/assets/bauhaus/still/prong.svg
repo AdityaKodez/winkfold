@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-prong">
+  <title>Prong</title>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#FFD531">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-prong-1" x="0.55" y="1.55" fill="#FA8815" stroke="#FA8815" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-prong-1">
+            <path d="M4 74L4 46L26 57L11 26L39 47L37 7L54 44L68 13L68 50L91 32L77 59L96 56L96 74Z"/>
+            <path d="M32 72H69L79 90H20Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="50" cy="61" rx="4.8" ry="8.3"/>
+          <ellipse cx="61" cy="61" rx="4.6" ry="8.2"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="49" cy="59" rx="3.2" ry="5.3"/>
+            <ellipse cx="60" cy="59" rx="3" ry="5.3"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

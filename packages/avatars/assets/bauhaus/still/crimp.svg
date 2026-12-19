@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-crimp">
+  <title>Crimp</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F599B6">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <g data-part="foot">
+            <use href="#wf-bauhaus-crimp-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-crimp-1">
+              <path d="M8 88L50 42L91 78Z"/>
+            </g>
+          </g>
+          <g data-part="fold">
+            <use href="#wf-bauhaus-crimp-2" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-crimp-2">
+              <path d="M6 17L93 8L51 59Z"/>
+            </g>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="29" cy="35" r="15.6"/>
+          <circle cx="61.7" cy="34" r="16.2"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="24.8" cy="39" r="9.4"/>
+            <circle cx="57.2" cy="38" r="9.8"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-nova">
+  <title>Nova</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-nova"] [data-part="actor"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-nova-actor 4.3s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-nova-actor {
+        0%,100% { transform:none }
+        17% { transform:none }
+        23% { transform:scale(.92) rotate(6deg) }
+        29% { transform:scale(1.045) rotate(-4deg) }
+        39% { transform:none }
+      }
+      [data-avatar="bauhaus-nova"] [data-part="eyes"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-nova-eyes 4.3s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-nova-eyes {
+        0%,100% { transform:none }
+        20% { transform:none }
+        28%,48% { transform:scaleY(1.86) }
+        56% { transform:none }
+        82% { transform:none }
+        84% { transform:scaleY(.08) }
+        87% { transform:none }
+      }
+      [data-avatar="bauhaus-nova"] [data-part="gaze"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-nova-gaze 4.3s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-nova-gaze {
+        0%,100% { transform:none }
+        21% { transform:none }
+        27%,53% { transform:translateX(-11px) }
+        58%,70% { transform:translateX(-7px) }
+        75% { transform:none }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F6334A">
+    <g data-part="face">
+      <g data-part="actor">
+        <use href="#wf-bauhaus-nova-1" x="0.4" y="1.15" fill="#A61040" stroke="#A61040" stroke-width="3.2" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-nova-1">
+          <path d="M48 29L58 5L61 29L83 13L73 37L96 35L76 50L95 62L70 61L80 88L59 70L51 96L43 70L20 89L29 63L4 68L22 52L5 35L31 39L22 11Z"/>
+        </g>
+        <g data-part="eyes">
+          <ellipse cx="36.5" cy="49" rx="13.7" ry="4.1" fill="#FFFFFF"/>
+          <ellipse cx="65" cy="47.7" rx="13.6" ry="4.2" fill="#FFFFFF"/>
+          <g data-part="gaze">
+            <ellipse cx="42" cy="49" rx="4" ry="4.1" fill="#18161B"/>
+            <ellipse cx="70.5" cy="47.7" rx="4.1" ry="4.2" fill="#18161B"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-frill">
+  <title>Frill</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-frill"] [data-part="ruffle"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-frill-ruffle 6.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-frill-ruffle {
+        0%,26%,66%,100% { transform:none }
+        39% { transform:translate(1px,2px) scale(.92,1.04) rotate(9deg) }
+        43% { transform:rotate(6deg) }
+        47% { transform:translate(-1px,3px) rotate(-9deg) scale(1.04,.9) }
+        53% { transform:rotate(4deg) scale(.97,1.03) }
+        58% { transform:rotate(-3deg) }
+      }
+      [data-avatar="bauhaus-frill"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-frill-eyes 6.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-frill-eyes {
+        0%,11%,15%,27%,53%,75%,79%,100% { transform:none }
+        13% { transform:scaleY(.08) }
+        39% { transform:translate(4px,-3px) scaleY(.6) }
+        45%,48% { transform:translate(0,7px) scaleY(.07) }
+        75.5% { transform:scaleY(.4) }
+        77% { transform:scaleY(.05) }
+      }
+      [data-avatar="bauhaus-frill"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-frill-gaze 6.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-frill-gaze {
+        0%,18%,72%,100% { transform:none }
+        20%,27% { transform:translate(4px,2px) }
+        40% { transform:translate(2px,-1px) }
+        48%,66% { transform:translate(-1px,5px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="body">
+      <g data-part="ruffle">
+        <use href="#wf-bauhaus-frill-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-frill-1">
+          <path d="M18 43C1 27 18 10 35 20C34 2 62 0 64 19C81 6 98 30 82 42C102 41 100 70 79 66C91 86 65 98 55 80C50 102 22 97 26 76C4 85 -5 49 18 43Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <circle cx="26" cy="40" r="7"/>
+            <circle cx="44" cy="35" r="8"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="25" cy="38" r="2.6"/>
+              <circle cx="43" cy="33" r="2.8"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

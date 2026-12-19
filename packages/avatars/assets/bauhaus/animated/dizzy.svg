@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-dizzy">
+  <title>Dizzy</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-dizzy"] [data-part="whirl"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-dizzy-whirl 5.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-dizzy-whirl {
+        0%,14% { transform:none }
+        25% { transform:rotate(-26deg) scale(.94) }
+        48% { transform:rotate(372deg) }
+        55% { transform:rotate(356deg) }
+        63%,100% { transform:rotate(360deg) }
+      }
+      [data-avatar="bauhaus-dizzy"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-dizzy-eyes 5.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-dizzy-eyes {
+        0%,9%,14%,28%,53%,71%,77%,100% { transform:none }
+        11% { transform:scaleY(.07) }
+        35% { transform:translateY(-2px) rotate(-14deg) scale(1.13) }
+        46% { transform:rotate(10deg) }
+        74% { transform:scaleY(.06) }
+      }
+      [data-avatar="bauhaus-dizzy"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-dizzy-gaze 5.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-dizzy-gaze {
+        0%,16%,66%,100% { transform:none }
+        22%,30% { transform:translate(-5px,2px) }
+        37% { transform:translate(-1px,6px) }
+        44% { transform:translate(0,2px) }
+        50% { transform:translate(-5px,1px) }
+        57% { transform:translate(-3px,5px) }
+      }
+    }
+  </style>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#FFD531">
+    <g data-part="body">
+      <g data-part="whirl">
+        <use href="#wf-bauhaus-dizzy-1" x="0.4" y="1.15" fill="#FA8815" stroke="#FA8815" stroke-width="3.2" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-dizzy-1">
+          <path d="M41 39C32 25 27 9 34 6C43 2 47 18 49 35C53 10 63 2 69 8C75 14 64 30 57 39C73 26 91 21 94 30C98 41 74 45 62 47C80 49 99 57 95 66C91 76 69 65 58 57C68 72 73 90 64 94C55 98 50 78 49 63C45 78 32 97 24 90C16 83 31 66 39 57C23 67 6 72 4 62C2 52 23 49 35 48C18 44 5 32 10 25C16 16 31 29 41 39Z"/>
+        </g>
+      </g>
+      <g data-part="face">
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="38" cy="46" r="11"/>
+          <circle cx="59" cy="49" r="10.5"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="41" cy="43" r="6.6"/>
+            <circle cx="62" cy="46" r="6.2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

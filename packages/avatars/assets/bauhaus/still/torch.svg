@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-torch">
+  <title>Torch</title>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#F6334A">
+    <g data-part="body">
+      <use href="#wf-bauhaus-torch-1" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+      <g id="wf-bauhaus-torch-1">
+        <path d="M50 92C45 80 28 70 29 47L36 45C32 64 55 75 57 92Z"/>
+      </g>
+      <g data-part="blade">
+        <use href="#wf-bauhaus-torch-2" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-torch-2">
+          <path d="M53 92C46 68 56 46 91 40C92 64 78 83 53 92Z"/>
+        </g>
+      </g>
+      <use href="#wf-bauhaus-torch-3" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+      <g id="wf-bauhaus-torch-3">
+        <path d="M60 95C33 100 15 86 8 68Q39 65 60 95Z"/>
+      </g>
+      <g data-part="bud">
+        <use href="#wf-bauhaus-torch-4" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-torch-4">
+          <path d="M31 56C12 53 6 36 8 12L24 29Q24 13 35 4Q44 13 42 28L64 10C64 34 55 56 31 56Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <ellipse cx="28" cy="39" rx="4.9" ry="10"/>
+            <ellipse cx="40" cy="38" rx="4.8" ry="10"/>
+            <g data-part="gaze" fill="#18161B">
+              <ellipse cx="29" cy="42" rx="3.1" ry="6.1"/>
+              <ellipse cx="41" cy="41" rx="3" ry="6.1"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-quill">
+  <title>Quill</title>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#A1CAD7">
+    <g data-part="body">
+      <g data-part="fan">
+        <use href="#wf-bauhaus-quill-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-quill-1">
+          <path d="M27 94Q50 54 59 20L64 21Q53 61 33 96Z"/>
+          <path d="M34 86C16 83 9 66 11 46C28 52 35 67 34 86ZM34 86C43 69 62 66 80 75C68 88 50 93 34 86Z"/>
+          <path d="M45 64C26 58 20 41 24 23C42 31 47 48 45 64ZM44 64C50 48 72 43 90 49C80 64 60 71 44 64Z"/>
+          <path d="M54 44C38 36 35 15 46 5C58 11 60 29 54 44ZM53 44C50 19 67 6 83 6C85 28 72 43 53 44Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <circle cx="50" cy="33" r="8.2"/>
+            <circle cx="68" cy="28" r="8.5"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="51" cy="31" r="4.8"/>
+              <circle cx="69" cy="26" r="4.8"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

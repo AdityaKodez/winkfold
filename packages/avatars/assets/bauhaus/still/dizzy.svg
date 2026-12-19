@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-dizzy">
+  <title>Dizzy</title>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#FFD531">
+    <g data-part="body">
+      <g data-part="whirl">
+        <use href="#wf-bauhaus-dizzy-1" x="0.4" y="1.15" fill="#FA8815" stroke="#FA8815" stroke-width="3.2" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-dizzy-1">
+          <path d="M41 39C32 25 27 9 34 6C43 2 47 18 49 35C53 10 63 2 69 8C75 14 64 30 57 39C73 26 91 21 94 30C98 41 74 45 62 47C80 49 99 57 95 66C91 76 69 65 58 57C68 72 73 90 64 94C55 98 50 78 49 63C45 78 32 97 24 90C16 83 31 66 39 57C23 67 6 72 4 62C2 52 23 49 35 48C18 44 5 32 10 25C16 16 31 29 41 39Z"/>
+        </g>
+      </g>
+      <g data-part="face">
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="38" cy="46" r="11"/>
+          <circle cx="59" cy="49" r="10.5"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="41" cy="43" r="6.6"/>
+            <circle cx="62" cy="46" r="6.2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

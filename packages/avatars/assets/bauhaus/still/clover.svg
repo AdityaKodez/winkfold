@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-clover">
+  <title>Clover</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#C5DA62">
+    <g data-part="body">
+      <g data-part="fold">
+        <use href="#wf-bauhaus-clover-1" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-clover-1">
+          <path d="M49 42C41 23 57 1 70 7C76 10 76 17 75 23C82 16 92 18 95 26C100 40 77 51 59 49C80 52 96 74 83 82C78 85 72 83 68 80C69 89 62 97 53 94C40 90 40 70 44 58C30 76 12 83 6 70C3 64 8 57 15 53C6 51 0 44 6 36C12 27 31 35 40 41C22 26 20 10 32 7C43 4 49 19 49 42Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <ellipse cx="38" cy="50" rx="13" ry="4.7"/>
+            <ellipse cx="66" cy="48" rx="13" ry="4.7"/>
+            <g data-part="gaze" fill="#18161B">
+              <ellipse cx="31.5" cy="50" rx="4" ry="3.9"/>
+              <ellipse cx="59.5" cy="48" rx="4" ry="3.9"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

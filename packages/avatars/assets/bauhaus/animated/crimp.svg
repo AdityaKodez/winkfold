@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-crimp">
+  <title>Crimp</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-crimp"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-crimp-mood 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-crimp-mood {
+        0%,24%,77%,100% { transform:none }
+        34% { transform:translateY(5px) scaleY(.87) }
+        42% { transform:translateY(-2px) scaleY(1.05) }
+        56% { transform:translateY(3px) scaleY(.94) }
+      }
+      [data-avatar="bauhaus-crimp"] [data-part="foot"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-crimp-foot 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-crimp-foot {
+        0%,24%,70%,100% { transform:none }
+        33% { transform:rotate(7deg) }
+        45%,54% { transform:rotate(-10deg) }
+        62% { transform:rotate(3deg) }
+      }
+      [data-avatar="bauhaus-crimp"] [data-part="fold"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-crimp-fold 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-crimp-fold {
+        0%,18%,74%,100% { transform:none }
+        30% { transform:translateY(5px) rotate(-7deg) }
+        43%,54% { transform:translateY(1px) rotate(8deg) }
+        64% { transform:rotate(-2deg) }
+      }
+      [data-avatar="bauhaus-crimp"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-crimp-eyes 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-crimp-eyes {
+        0%,19%,74%,87%,93%,100% { transform:none }
+        29% { transform:translateY(6px) rotate(-7deg) }
+        33% { transform:translateY(-1px) rotate(-5deg) scale(.56,.075) }
+        39%,54% { transform:translateY(1px) rotate(8deg) }
+        65% { transform:rotate(-2deg) }
+        90% { transform:translateY(-4px) scale(.6,.075) }
+      }
+      [data-avatar="bauhaus-crimp"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-crimp-gaze 4.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-crimp-gaze {
+        0%,11%,67%,100% { transform:none }
+        17%,31% { transform:translateY(-8px) }
+        37%,54% { transform:translate(9px,-1px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F599B6">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <g data-part="foot">
+            <use href="#wf-bauhaus-crimp-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-crimp-1">
+              <path d="M8 88L50 42L91 78Z"/>
+            </g>
+          </g>
+          <g data-part="fold">
+            <use href="#wf-bauhaus-crimp-2" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-crimp-2">
+              <path d="M6 17L93 8L51 59Z"/>
+            </g>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="29" cy="35" r="15.6"/>
+          <circle cx="61.7" cy="34" r="16.2"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="24.8" cy="39" r="9.4"/>
+            <circle cx="57.2" cy="38" r="9.8"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

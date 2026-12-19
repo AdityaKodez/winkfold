@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-fiddle">
+  <title>Fiddle</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-fiddle"] [data-part="curl"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-fiddle-curl 6.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-fiddle-curl {
+        0%,22%,71%,100% { transform:none }
+        34%,42% { transform:translate(1px,2px) rotate(-9deg) }
+        51% { transform:translate(-1px,-2px) rotate(11deg) }
+        60% { transform:translate(0,1px) rotate(-6deg) }
+      }
+      [data-avatar="bauhaus-fiddle"] [data-part="leaf"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-fiddle-leaf 6.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-fiddle-leaf {
+        0%,15%,62%,100% { transform:none }
+        28% { transform:translate(-2px,-3px) rotate(-9deg) }
+        36% { transform:translate(-1px,-2px) rotate(-5deg) }
+        46% { transform:translate(-1px,-3px) rotate(-8deg) }
+        54% { transform:translate(0,1px) rotate(3deg) }
+      }
+      [data-avatar="bauhaus-fiddle"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-fiddle-eyes 6.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-fiddle-eyes {
+        0%,17%,22%,43%,48%,52%,57%,82%,100% { transform:none }
+        19% { transform:scaleY(.07) }
+        33% { transform:translateY(2px) scaleY(.83) }
+        45% { transform:scaleY(.08) }
+        54% { transform:scaleY(.08) }
+      }
+      [data-avatar="bauhaus-fiddle"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-fiddle-gaze 6.7s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-fiddle-gaze {
+        0%,14%,70%,100% { transform:none }
+        20%,40% { transform:translate(5px,.5px) }
+        50% { transform:translate(4px,-3px) }
+        55%,61% { transform:translate(2px,-5px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#C5DA62">
+    <g data-part="body">
+      <use href="#wf-bauhaus-fiddle-1" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+      <g id="wf-bauhaus-fiddle-1">
+        <path d="M31 93C34 80 31 73 20 61C-3 36 14 4 46 4C69 4 85 19 84 37C83 46 67 46 66 39C67 27 60 18 45 18C25 18 19 38 30 54C41 70 44 79 40 94Z"/>
+      </g>
+      <g data-part="leaf">
+        <use href="#wf-bauhaus-fiddle-2" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-fiddle-2">
+          <path d="M36 94C43 77 63 68 88 72C78 89 57 97 36 94Z"/>
+        </g>
+      </g>
+      <g data-part="curl">
+        <use href="#wf-bauhaus-fiddle-3" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-fiddle-3">
+          <path d="M83 31C90 49 77 65 57 64C30 63 26 29 52 25C64 23 72 30 75 38L83 31Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <circle cx="52" cy="45" r="10.5"/>
+            <circle cx="70" cy="42" r="8.5"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="49" cy="47" r="6.3"/>
+              <circle cx="67" cy="44" r="4.6"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

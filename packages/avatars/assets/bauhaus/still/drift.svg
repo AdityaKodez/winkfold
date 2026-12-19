@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-drift">
+  <title>Drift</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F599B6">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-drift-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-drift-1">
+            <path d="M5 54C4 42 17 39 25 32C35 22 46 15 52 22C59 30 42 42 49 45C57 48 72 17 85 27C97 36 68 52 77 55C83 57 90 48 94 55C101 68 77 85 63 80C49 75 64 61 56 61C50 61 39 84 28 77C19 71 32 59 26 57C21 55 6 69 5 54Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="21" cy="47" rx="13.5" ry="4.5"/>
+          <ellipse cx="50.5" cy="47" rx="14" ry="4.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="28" cy="47" rx="4.3" ry="3.35"/>
+            <ellipse cx="57.5" cy="47" rx="4.4" ry="3.35"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

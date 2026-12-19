@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-flare">
+  <title>Flare</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-flare"] [data-part="wheel"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-flare-wheel 4.8s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-flare-wheel {
+        0%,100% { transform:none }
+        13% { transform:none }
+        21% { transform:rotate(-9deg) scale(.92) }
+        47% { transform:rotate(62deg) scale(1.035) }
+        59% { transform:rotate(52deg) }
+        82% { transform:rotate(52deg) }
+      }
+      [data-avatar="bauhaus-flare"] [data-part="eyes"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-flare-eyes 4.8s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-flare-eyes {
+        0%,61%,66%,100% { transform:none }
+        63% { transform:scaleY(.055) }
+      }
+      [data-avatar="bauhaus-flare"] [data-part="gaze"] { transform-box:fill-box;transform-origin:center; animation:bauhaus-flare-gaze 4.8s cubic-bezier(.35,0,.24,1) infinite }
+      @keyframes bauhaus-flare-gaze {
+        0%,100% { transform:none }
+        15% { transform:none }
+        21%,40% { transform:translate(-6px,-5px) }
+        47%,75% { transform:translate(-6px,0) }
+        80% { transform:none }
+      }
+    }
+  </style>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#FFD531">
+    <g data-part="face">
+      <g data-part="actor">
+        <g data-part="wheel">
+          <use href="#wf-bauhaus-flare-1" x="0.4" y="1.15" fill="#FA8815" stroke="#FA8815" stroke-width="3.2" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-flare-1">
+            <path d="M45.1 31.6Q39.2 14.6 51.6 3.0Q53.0 21.2 59.5 33.5Q67.4 17.3 84.4 17.9Q72.5 31.7 68.4 45.1Q85.4 39.2 97.0 51.6Q78.8 53.0 66.5 59.5Q82.7 67.4 82.1 84.4Q68.3 72.5 54.9 68.4Q60.8 85.4 48.4 97.0Q47.0 78.8 40.5 66.5Q32.6 82.7 15.6 82.1Q27.5 68.3 31.6 54.9Q14.6 60.8 3.0 48.4Q21.2 47.0 33.5 40.5Q17.3 32.6 17.9 15.6Q31.7 27.5 45.1 31.6Z"/>
+          </g>
+        </g>
+        <g data-part="eyes">
+          <ellipse cx="40" cy="48" rx="10" ry="10.7" fill="#FFFFFF"/>
+          <ellipse cx="61" cy="47" rx="10.6" ry="10" fill="#FFFFFF"/>
+          <g data-part="gaze">
+            <ellipse cx="43" cy="51" rx="5.9" ry="6.4" fill="#18161B"/>
+            <ellipse cx="64.3" cy="49.8" rx="6.1" ry="5.7" fill="#18161B"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-vault">
+  <title>Vault</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-vault-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-vault-1">
+            <path d="M6 74C5 51 12 7 43 7C78 7 94 48 94 74C94 93 79 98 69 87C58 75 64 41 45 40C30 39 48 82 32 91C19 98 6 90 6 74Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="57" cy="29" rx="5.5" ry="7.5"/>
+          <ellipse cx="69.5" cy="28" rx="5.6" ry="7.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="55.25" cy="27.25" rx="3" ry="4"/>
+            <ellipse cx="67.75" cy="26.25" rx="3" ry="4"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

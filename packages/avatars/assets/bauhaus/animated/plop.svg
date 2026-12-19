@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-plop">
+  <title>Plop</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-plop"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-plop-mood 4.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-plop-mood {
+        0%,14%,73%,100% { transform:none }
+        23% { transform:translateY(6px) scale(1.03,.82) rotate(8deg) }
+        32% { transform:translate(-2px,-4px) scale(.93,1.03) rotate(-16deg) }
+        44% { transform:translate(1px,4px) scale(1.04,.87) rotate(14deg) }
+        54% { transform:translateY(-2px) rotate(-6deg) }
+        63% { transform:translateY(1px) rotate(3deg) }
+      }
+      [data-avatar="bauhaus-plop"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-plop-eyes 4.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-plop-eyes {
+        0%,19%,27%,58%,83%,90%,100% { transform:none }
+        22%,23%,86%,87% { transform:scaleY(.04) }
+        33% { transform:translate(-2px,-4px) scale(1.04,1.09) }
+        44% { transform:translateY(5px) scaleY(.75) }
+      }
+      [data-avatar="bauhaus-plop"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-plop-gaze 4.1s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-plop-gaze {
+        0%,10%,58%,100% { transform:none }
+        16%,23% { transform:translate(-5px,-1px) }
+        29%,38% { transform:translate(-1px,-9px) }
+        45% { transform:translate(2px,-3px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F6334A">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-plop-1" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-plop-1">
+            <path d="M10 64C1 39 15 10 39 9C61 8 54 28 70 29C95 30 103 54 80 76C58 98 20 94 10 64Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="38" cy="32" r="14.5"/>
+          <circle cx="65" cy="44.5" r="13.5"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="40" cy="37" r="8.4"/>
+            <circle cx="66.7" cy="49" r="8.2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

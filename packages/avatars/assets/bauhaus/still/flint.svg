@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-flint">
+  <title>Flint</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#FF641B">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <g data-part="wing">
+            <use href="#wf-bauhaus-flint-1" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-flint-1">
+              <path d="M9 7L95 48L50 49Z"/>
+            </g>
+          </g>
+          <g data-part="fin">
+            <use href="#wf-bauhaus-flint-2" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+            <g id="wf-bauhaus-flint-2">
+              <path d="M6 92L95 48L51 46Z"/>
+            </g>
+          </g>
+          <use href="#wf-bauhaus-flint-3" x="0.4" y="1.15" fill="#C93420" stroke="#C93420" stroke-width="3.2" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-flint-3">
+            <path d="M5 36L95 48L9 65L22 49Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="44" cy="45" rx="6" ry="10"/>
+          <ellipse cx="59" cy="42" rx="6.6" ry="10.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="46" cy="43" rx="3.4" ry="6"/>
+            <ellipse cx="61" cy="40" rx="3.7" ry="6.8"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

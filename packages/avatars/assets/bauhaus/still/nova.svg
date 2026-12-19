@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-nova">
+  <title>Nova</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F6334A">
+    <g data-part="face">
+      <g data-part="actor">
+        <use href="#wf-bauhaus-nova-1" x="0.4" y="1.15" fill="#A61040" stroke="#A61040" stroke-width="3.2" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-nova-1">
+          <path d="M48 29L58 5L61 29L83 13L73 37L96 35L76 50L95 62L70 61L80 88L59 70L51 96L43 70L20 89L29 63L4 68L22 52L5 35L31 39L22 11Z"/>
+        </g>
+        <g data-part="eyes">
+          <ellipse cx="36.5" cy="49" rx="13.7" ry="4.1" fill="#FFFFFF"/>
+          <ellipse cx="65" cy="47.7" rx="13.6" ry="4.2" fill="#FFFFFF"/>
+          <g data-part="gaze">
+            <ellipse cx="42" cy="49" rx="4" ry="4.1" fill="#18161B"/>
+            <ellipse cx="70.5" cy="47.7" rx="4.1" ry="4.2" fill="#18161B"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

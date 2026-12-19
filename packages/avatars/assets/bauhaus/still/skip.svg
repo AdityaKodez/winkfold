@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-skip">
+  <title>Skip</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F6334A">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-skip-1" x="0.55" y="1.55" fill="#A61040" stroke="#A61040" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-skip-1">
+            <path d="M5 29L79 7L90 35L56 52L95 50L61 93L29 80L49 66L12 66L11 49L45 30L9 40Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="58" cy="23" r="11.7"/>
+          <circle cx="81" cy="19.5" r="10.6"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="61.5" cy="25" r="7.3"/>
+            <circle cx="84.5" cy="21.5" r="6.1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

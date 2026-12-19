@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-cuppa">
+  <title>Cuppa</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-cuppa"] [data-part="cup"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-cuppa-cup 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-cuppa-cup {
+        0%,18%,57%,100% { transform:none }
+        30% { transform:translateY(5px) scale(1.05,.87) }
+        37% { transform:translateY(-2px) scale(.91,1.04) rotate(-5deg) }
+        45% { transform:translateY(2px) scale(1.02,.95) rotate(3deg) }
+      }
+      [data-avatar="bauhaus-cuppa"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-cuppa-eyes 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-cuppa-eyes {
+        0%,13%,17%,31%,50%,72%,78%,100% { transform:none }
+        15% { transform:scaleY(.06) }
+        36% { transform:translateY(-5px) scaleY(1.28) }
+        75% { transform:scaleY(.06) }
+      }
+      [data-avatar="bauhaus-cuppa"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-cuppa-gaze 4.9s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-cuppa-gaze {
+        0%,12%,64%,100% { transform:none }
+        17%,28% { transform:translate(10px,-1px) }
+        36%,51% { transform:translate(7px,-5px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#F599B6">
+    <g data-part="body">
+      <g data-part="cup">
+        <use href="#wf-bauhaus-cuppa-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-cuppa-1">
+          <path d="M35 44C34 20 38 5 49 5C61 5 62 25 64 40C68 23 78 11 87 15C96 19 96 46 91 62C85 82 68 95 43 93C17 91 6 71 6 42C6 20 12 12 20 15C28 18 32 35 35 44Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <ellipse cx="33" cy="61" rx="16" ry="12.5"/>
+            <ellipse cx="64" cy="61" rx="15" ry="12.5"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="28" cy="63" r="8.7"/>
+              <circle cx="59" cy="63" r="8.5"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

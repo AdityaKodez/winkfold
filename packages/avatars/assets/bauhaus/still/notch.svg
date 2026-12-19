@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-notch">
+  <title>Notch</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-notch-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-notch-1">
+            <path d="M6 20L29 19L29 40L40 40L40 9L61 9L61 40L73 40L73 25L94 25L94 83L65 83L65 68L31 68L31 91L6 91Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="27" cy="56" rx="17" ry="5.4"/>
+          <ellipse cx="64" cy="56" rx="17" ry="5.4"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="19" cy="56" rx="4.8" ry="4.3"/>
+            <ellipse cx="56" cy="56" rx="4.8" ry="4.3"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-fizz">
+  <title>Fizz</title>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#F6334A">
+    <g data-part="body">
+      <g data-part="rays">
+        <use href="#wf-bauhaus-fizz-1" x="0.4" y="1.15" fill="#A61040" stroke="#A61040" stroke-width="3.2" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-fizz-1">
+          <path d="M42 30L40 5L52 4L51 29L61 5L72 10L60 31L79 14L87 24L67 38L92 30L95 42L71 46L96 50L94 62L70 55L90 70L83 80L64 62L76 86L65 91L57 67L58 95L45 96L47 70L36 95L25 89L39 67L18 84L11 74L33 60L7 68L4 55L30 52L4 47L7 35L31 43L10 28L18 18L36 36L24 12L36 8Z"/>
+        </g>
+      </g>
+      <g data-part="face">
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="44" cy="48" rx="10" ry="17"/>
+          <ellipse cx="62" cy="44" rx="8" ry="11"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="46" cy="53" rx="6.7" ry="10.1"/>
+            <ellipse cx="63.5" cy="47.5" rx="5.2" ry="6.5"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-slink">
+  <title>Slink</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-slink"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-slink-mood 5.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-slink-mood {
+        0%,14%,78%,100% { transform:none }
+        23% { transform:translateX(-3px) skewX(8deg) scale(.94,1.02) }
+        34% { transform:translateY(5px) scale(1.08,.81) }
+        45% { transform:translateX(3px) skewX(-12deg) scale(.96,1.04) }
+        55% { transform:translateY(2px) skewX(5deg) scale(1.02,.95) }
+        65% { transform:skewX(-4deg) }
+      }
+      [data-avatar="bauhaus-slink"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-slink-eyes 5.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-slink-eyes {
+        0%,13%,19%,56%,63%,76%,100% { transform:none }
+        16%,59%,60% { transform:scaleY(.055) }
+        24% { transform:translateX(-5px) rotate(-7deg) }
+        34% { transform:translate(-2px,3px) scaleY(.73) }
+        45% { transform:translate(3px,-1px) rotate(6deg) }
+      }
+      [data-avatar="bauhaus-slink"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-slink-gaze 5.3s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-slink-gaze {
+        0%,7%,41%,100% { transform:none }
+        11%,26% { transform:translate(-5px,-3px) }
+        32% { transform:translateX(-3px) }
+        66%,82% { transform:translateY(-3.5px) }
+      }
+    }
+  </style>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#C5DA62">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-slink-1" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-slink-1">
+            <path d="M54 6C70 5 80 18 78 29C75 42 55 34 42 40C32 45 39 51 51 47C80 37 96 48 90 68C85 84 67 96 51 94C38 92 32 80 47 73C59 67 61 60 47 65C24 74 7 68 8 48C9 29 31 8 54 6Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <circle cx="52" cy="22" r="8"/>
+          <circle cx="69.5" cy="23" r="8.3"/>
+          <g data-part="gaze" fill="#18161B">
+            <circle cx="54.5" cy="23.5" r="4.5"/>
+            <circle cx="72" cy="24.5" r="4.8"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

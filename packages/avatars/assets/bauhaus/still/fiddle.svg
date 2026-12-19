@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-fiddle">
+  <title>Fiddle</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#C5DA62">
+    <g data-part="body">
+      <use href="#wf-bauhaus-fiddle-1" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+      <g id="wf-bauhaus-fiddle-1">
+        <path d="M31 93C34 80 31 73 20 61C-3 36 14 4 46 4C69 4 85 19 84 37C83 46 67 46 66 39C67 27 60 18 45 18C25 18 19 38 30 54C41 70 44 79 40 94Z"/>
+      </g>
+      <g data-part="leaf">
+        <use href="#wf-bauhaus-fiddle-2" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-fiddle-2">
+          <path d="M36 94C43 77 63 68 88 72C78 89 57 97 36 94Z"/>
+        </g>
+      </g>
+      <g data-part="curl">
+        <use href="#wf-bauhaus-fiddle-3" x="0.55" y="1.55" fill="#689E44" stroke="#689E44" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-fiddle-3">
+          <path d="M83 31C90 49 77 65 57 64C30 63 26 29 52 25C64 23 72 30 75 38L83 31Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <circle cx="52" cy="45" r="10.5"/>
+            <circle cx="70" cy="42" r="8.5"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="49" cy="47" r="6.3"/>
+              <circle cx="67" cy="44" r="4.6"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

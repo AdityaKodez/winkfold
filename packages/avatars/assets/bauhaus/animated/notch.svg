@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-notch">
+  <title>Notch</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="bauhaus-notch"] [data-part="mood"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-notch-mood 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-notch-mood {
+        0%,19%,75%,100% { transform:none }
+        26%,40% { transform:skewX(-7deg) scaleX(.94) }
+        48% { transform:translateY(3px) scaleY(.9) }
+        54%,62% { transform:skewX(6deg) scaleX(.95) }
+        69% { transform:skewX(-2deg) }
+      }
+      [data-avatar="bauhaus-notch"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-notch-eyes 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-notch-eyes {
+        0%,16%,22%,44%,50%,83%,89%,100% { transform:none }
+        19%,47%,86% { transform:scaleY(.08) }
+        30%,39% { transform:translateX(5px) scaleY(.68) }
+        55%,65% { transform:translateX(10px) scaleY(1.33) }
+      }
+      [data-avatar="bauhaus-notch"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:bauhaus-notch-gaze 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes bauhaus-notch-gaze {
+        0%,11%,71%,100% { transform:none }
+        17%,40% { transform:translateX(16px) }
+        46%,60% { transform:translateX(7px) }
+      }
+    }
+  </style>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="face">
+      <g data-part="mood">
+        <g data-part="body">
+          <use href="#wf-bauhaus-notch-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+          <g id="wf-bauhaus-notch-1">
+            <path d="M6 20L29 19L29 40L40 40L40 9L61 9L61 40L73 40L73 25L94 25L94 83L65 83L65 68L31 68L31 91L6 91Z"/>
+          </g>
+        </g>
+        <g data-part="eyes" fill="#FFFFFF">
+          <ellipse cx="27" cy="56" rx="17" ry="5.4"/>
+          <ellipse cx="64" cy="56" rx="17" ry="5.4"/>
+          <g data-part="gaze" fill="#18161B">
+            <ellipse cx="19" cy="56" rx="4.8" ry="4.3"/>
+            <ellipse cx="56" cy="56" rx="4.8" ry="4.3"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

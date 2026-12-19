@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-frill">
+  <title>Frill</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="body">
+      <g data-part="ruffle">
+        <use href="#wf-bauhaus-frill-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-frill-1">
+          <path d="M18 43C1 27 18 10 35 20C34 2 62 0 64 19C81 6 98 30 82 42C102 41 100 70 79 66C91 86 65 98 55 80C50 102 22 97 26 76C4 85 -5 49 18 43Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <circle cx="26" cy="40" r="7"/>
+            <circle cx="44" cy="35" r="8"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="25" cy="38" r="2.6"/>
+              <circle cx="43" cy="33" r="2.8"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

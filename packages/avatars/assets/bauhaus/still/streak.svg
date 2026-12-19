@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-streak">
+  <title>Streak</title>
+  <g transform="translate(2 1.25) scale(0.96)" fill="#A1CAD7">
+    <g data-part="face">
+      <g data-part="actor">
+        <use href="#wf-bauhaus-streak-1" x="0.55" y="1.55" fill="#4486AB" stroke="#4486AB" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-streak-1">
+          <path d="M93 53C97 71 83 85 66 87C45 89 24 81 5 73L39 66L6 42L49 49L27 13L63 37L62 10C75 18 89 36 93 53Z"/>
+        </g>
+        <g data-part="eyes">
+          <ellipse cx="60" cy="63.5" rx="10.3" ry="11" fill="#FFFFFF"/>
+          <ellipse cx="81" cy="60" rx="10" ry="10.8" fill="#FFFFFF"/>
+          <g data-part="gaze">
+            <ellipse cx="55.9" cy="61" rx="5.7" ry="6.7" fill="#18161B"/>
+            <ellipse cx="77" cy="57.9" rx="5.8" ry="6.5" fill="#18161B"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

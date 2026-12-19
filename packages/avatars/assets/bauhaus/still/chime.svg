@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="bauhaus-chime">
+  <title>Chime</title>
+  <g transform="translate(3 2.25) scale(0.94)" fill="#F599B6">
+    <g data-part="body">
+      <use href="#wf-bauhaus-chime-1" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+      <g id="wf-bauhaus-chime-1">
+        <path d="M27 95C23 61 26 6 55 5C70 4 76 18 75 31L69 31C68 18 64 10 55 11C36 12 31 61 34 93L30 95Z"/>
+        <path d="M31 72C11 68 5 51 6 31C26 37 31 53 31 72ZM27 95C31 80 44 68 63 69C62 81 50 96 27 95Z"/>
+      </g>
+      <g data-part="bell">
+        <use href="#wf-bauhaus-chime-2" x="0.55" y="1.55" fill="#DD487A" stroke="#DD487A" stroke-width="4.4" stroke-linejoin="round"/>
+        <g id="wf-bauhaus-chime-2">
+          <path d="M72 21C51 21 58 43 43 52C45 60 58 63 64 55C66 66 81 66 83 55C87 63 96 58 96 53C82 43 93 21 72 21Z"/>
+        </g>
+        <g data-part="face">
+          <g data-part="eyes" fill="#FFFFFF">
+            <ellipse cx="64" cy="44" rx="8" ry="6"/>
+            <ellipse cx="80" cy="44" rx="8" ry="6"/>
+            <g data-part="gaze" fill="#18161B">
+              <circle cx="61.8" cy="45" r="4.1"/>
+              <circle cx="77.8" cy="45" r="4.1"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
