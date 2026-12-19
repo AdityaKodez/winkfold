@@ -4,7 +4,7 @@ import type { DocsTocItem } from "@/components/docs-demos";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import LibrarySessionPage from "@/components/library-session-page";
-import { PACKS } from "@/lib/avatar-packs";
+import { PACKS, LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -12,7 +12,7 @@ import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./library.css";
 
 const LIBRARY_TITLE = `SVG Avatar Library — ${catalog.length} Free Avatars`;
-const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} free animated and still Winkfold SVG avatars across Doodles, Blocks, Profiles, Bloom, Stamps, Pixels, and Blots. Test names, compare shapes, and download ZIP packs.`;
+const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} free animated and still Winkfold SVG avatars across ${PACKS.length} packs. Compare shapes and download ZIP packs.`;
 
 export const metadata: Metadata = buildPageMetadata({
   title: LIBRARY_TITLE,
@@ -51,7 +51,7 @@ const LIBRARY_JSON_LD = {
         "@type": "ItemList",
         name: "Winkfold SVG Avatar Packs",
         numberOfItems: PACKS.length,
-        itemListElement: PACKS.map((pack, index) => ({
+        itemListElement: LIBRARY_PACKS.map((pack, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: `${pack.label} (${PACK_COUNTS[pack.id] ?? 0} ${pack.unit})`,
@@ -63,13 +63,7 @@ const LIBRARY_JSON_LD = {
   ],
 };
 
-const TOC_ITEMS: readonly DocsTocItem[] = [
-  { id: "try-a-name", label: "Try a name" }, { id: "shapes", label: "Shapes" },
-  { id: "doodles", label: "Doodles" }, { id: "blocks", label: "Blocks" },
-  { id: "profiles", label: "Profiles" }, { id: "bloom", label: "Bloom" },
-  { id: "stamps", label: "Stamps" }, { id: "pixels", label: "Pixels" },
-  { id: "blots", label: "Blots" },
-];
+const TOC_ITEMS: readonly DocsTocItem[] = LIBRARY_PACKS.map(({ id, label }) => ({ id, label }));
 
 export default async function LibraryPage({ searchParams }: PageProps<"/library">) {
   const [{ titleSponsor, packSponsors }, session] = await Promise.all([

@@ -21,7 +21,7 @@ function restoreScript(initial: LibrarySessionState, query: Partial<LibrarySessi
     var changed=Object.keys(expected).filter(function(k){return tab[k]!==expected[k]});
     if(changed.length) document.currentScript.dataset.restore=changed.includes("shape")||changed.includes("palette")?"display":"identity";
     var script=document.currentScript,main=script.parentElement,shape;
-    if(!main.classList.contains("wf-lib-page")) return;
+    if(!main.classList.contains("wf-lib-page") && !main.classList.contains("wf-lib-pack-page")) return;
     function remember(e){
       var button=e.target.closest?.("button.wf-lib-shape-pill");
       if(button && main.contains(button)) shape=button.value;
