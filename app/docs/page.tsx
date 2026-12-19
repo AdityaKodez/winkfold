@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Avatar from "@winkfold/avatars/server";
 import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
-import type { AvatarPack } from "@winkfold/avatars/core";
+import { PACKS } from "@/lib/avatar-packs";
+import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
@@ -121,23 +122,10 @@ const GROUP_SNIPPET = `import { AvatarGroup } from "@winkfold/avatars";
   interactive
 />`;
 
-const PACK_COUNTS = catalog.reduce<Record<AvatarPack, number>>(
-  (acc, item) => {
-    if (item.pack in acc) acc[item.pack as AvatarPack] += 1;
-    return acc;
-  },
-  { doodles: 0, blocks: 0, profiles: 0, bloom: 0, stamps: 0, pixels: 0, blots: 0 }
-);
-
-const SUBPATH_PACKS = [
-  { id: "blocks", label: "Blocks", comp: "BlocksAvatar", desc: `${PACK_COUNTS.blocks} blocks`, meta: "~15 KB gz", avatar: "blocks/cheeky-bleb" },
-  { id: "profiles", label: "Profiles", comp: "ProfilesAvatar", desc: `${PACK_COUNTS.profiles} portraits`, meta: "~30 KB gz", avatar: "profiles/tabby-cat" },
-  { id: "doodles", label: "Doodles", comp: "DoodlesAvatar", desc: `${PACK_COUNTS.doodles} faces`, meta: "~34 KB gz", avatar: "doodles/starry-grin" },
-  { id: "bloom", label: "Bloom", comp: "BloomAvatar", desc: `${PACK_COUNTS.bloom} gradient faces`, meta: "custom palettes", avatar: "bloom/chuckle" },
-  { id: "stamps", label: "Stamps", comp: "StampsAvatar", desc: `${PACK_COUNTS.stamps} perforated stamps`, meta: "~3 KB gz", avatar: "stamps/wink" },
-  { id: "pixels", label: "Pixels", comp: "PixelsAvatar", desc: `${PACK_COUNTS.pixels} pixel sprites`, meta: "~7 KB gz", avatar: "pixels/beret" },
-  { id: "blots", label: "Blots", comp: "BlotsAvatar", desc: `${PACK_COUNTS.blots} ink faces`, meta: "~7 KB gz", avatar: "blots/mlem" },
-] as const satisfies readonly { id: AvatarPack; label: string; comp: string; desc: string; meta: string; avatar: string }[];
+const SUBPATH_PACKS = PACKS.map(({ id, label, component, unit, sampleId, bundleSize }) => ({
+  id, label, comp: component, avatar: sampleId, meta: bundleSize,
+  desc: `${catalog.filter(item => item.pack === id).length} ${unit}`,
+}));
 
 const EXTRA_SUBPATHS = [
   { subpath: "server", copy: 'import Avatar, { BlocksAvatar } from "@winkfold/avatars/server";', meta: "0 KB client", avatar: "blocks/zen-bliss", shape: "squircle" as const, motion: "off" as const, desc: <>React Server Components · zero client JS</> },
@@ -194,7 +182,7 @@ export default async function DocsPage() {
       <div className="wf-docs-sections">
         <DocsToc items={TOC_ITEMS} />
 
-        <section className="wf-docs-section" aria-label="Try a name"><NamePlayground /></section>
+        <section className="wf-docs-section" aria-label="Try a name"><NamePlayground packSponsors={packSponsors} /></section>
 
         <section className="wf-docs-section" aria-labelledby="installation">
           <h2 id="installation" className="wf-docs-section-title">Installation</h2>
@@ -244,7 +232,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Variant</h3><span className="wf-docs-prop-default">default &quot;all&quot;</span></div>
-              <p className="wf-docs-lead">Chooses the collection: <code>doodles</code>, <code>blocks</code>, <code>profiles</code>, <code>bloom</code>, <code>stamps</code>, <code>pixels</code>, or <code>blots</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
+              <p className="wf-docs-lead">Choose any pack listed under <a className="wf-docs-link" href="#subpaths">Subpaths</a>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
               <IdentityExample kind="variant" />
             </div>
 
@@ -256,7 +244,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Shape</h3><span className="wf-docs-prop-default">default &quot;auto&quot;</span></div>
-              <p className="wf-docs-lead">Clips the avatar to <code>circle</code>, <code>squircle</code>, <code>square</code>, or <code>auto</code> (native silhouette).</p>
+              <p className="wf-docs-lead">Choose <code>circle</code>, <code>squircle</code> or <code>square</code> for a framed avatar. Bauhaus avatars add a third shade along the lower rim. Use <code>auto</code> for the original silhouette.</p>
               <IdentityExample kind="shape" />
             </div>
 
@@ -280,7 +268,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
-              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks and stamps, ink-press beats on stamps, reactions on profiles, and tilt on doodles, bloom, pixels, and blots.</p>
+              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks and stamps, ink-press beats on stamps, reactions on profiles, and tilt on the other packs.</p>
               <IdentityExample kind="interactive" />
             </div>
           </div>
@@ -302,7 +290,7 @@ export default async function DocsPage() {
           </div>
           <ul className="wf-docs-list">
             {SUBPATH_PACKS.map((p) => (
-              <CopyImportRow key={p.id} copy={`import { ${p.comp} } from "@winkfold/avatars/${p.id}";`} meta={p.meta} sponsor={packSponsors[p.id]} sponsorHref={`/sponsor/checkout/${p.id}`} sponsorLabel={p.label}>
+              <CopyImportRow key={p.id} copy={`import { ${p.comp} } from "@winkfold/avatars/${p.id}";`} meta={p.meta} sponsor={packSponsors[p.id]} sponsorHref={hasSponsorProduct(p.id) ? `/sponsor/checkout/${p.id}` : undefined} sponsorLabel={p.label}>
                 <span className="wf-docs-row-main">
                   <Avatar avatar={p.avatar} size={28} motion="hover" embedStyles={false} />
                   <span className="wf-docs-row-text">

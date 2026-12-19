@@ -21,7 +21,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **138 handcrafted characters** across seven packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, and **Blots**), all rendered as crisp inline SVG.
+- **163 handcrafted characters** across eight packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, **Blots**, and **Bauhaus**), all rendered as crisp inline SVG.
 - **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -91,10 +91,23 @@ When `src` is provided, `<Avatar />` renders the user's photo and falls back aut
 | **Stamps** | 16 | Perforated postage stamps | Gaze tracking and ink press | `@winkfold/avatars/stamps` |
 | **Pixels** | 16 | Pixel sprites | Tracking and click pop | `@winkfold/avatars/pixels` |
 | **Blots** | 20 | Minimal ink faces | Tilt and click pop | `@winkfold/avatars/blots` |
+| **Bauhaus** | 25 | Geometric silhouettes | Tilt and click pop | `@winkfold/avatars/bauhaus` |
 
 > `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
 
 ---
+
+## Bauhaus
+
+The 25 Bauhaus characters have a shaded edge and a transparent background with `shape="auto"`. Choose `circle`, `squircle` or `square` for a portrait with a shaded lower rim. Set `colors` for the primary color and `background` to override the second tone. The rim automatically picks up a third shade from that tone. In `auto`, a custom background adds a circle behind the silhouette.
+
+```tsx
+import { BauhausAvatar } from "@winkfold/avatars/bauhaus";
+
+<BauhausAvatar avatar="bauhaus/dizzy" shape="squircle" size={48} motion="auto" interactive />
+```
+
+The URL API accepts the same IDs, such as `/api/avatar?avatar=bauhaus/slink&shape=circle&size=64`.
 
 ## Seasonal editions
 
@@ -115,7 +128,7 @@ import Avatar, { AvatarGroup } from "@winkfold/avatars";
 
 Open any avatar in the [Library](https://winkfold.akoder.xyz/library) to compare all four seasons. Select **Auto** for a live snippet or **Original** to clear the setting. SVG and PNG downloads capture the selected look.
 
-The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all seven packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
+The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all eight packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
 
 React applies the current edition after hydration. The `useAvatarSeason("auto")` hook from `@winkfold/avatars` returns the active season for matching UI, starting with `undefined` during server rendering and hydration. Mounted React avatars and web components update while the page stays open. The `/server` and `/core` renderers resolve `auto` when they render. Cached pages and downloaded files keep that image until regenerated. Add `&season=auto` or a fixed season to `/api/avatar` and `/api/avatars/zip` to choose artwork at request time.
 
@@ -220,11 +233,12 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/stamps` | `StampsAvatar`, `StampsAvatarGroup`, `renderStampsSvg`, `renderStampsDataUri`, `resolveStampsAvatar` |
 | `@winkfold/avatars/pixels` | `PixelsAvatar`, `PixelsAvatarGroup`, `renderPixelsSvg`, `renderPixelsDataUri`, `resolvePixelsAvatar` |
 | `@winkfold/avatars/blots` | `BlotsAvatar`, `BlotsAvatarGroup`, `renderBlotsSvg`, `renderBlotsDataUri`, `resolveBlotsAvatar` |
+| `@winkfold/avatars/bauhaus` | `BauhausAvatar`, `BauhausAvatarGroup`, `renderBauhausSvg`, `renderBauhausDataUri`, `resolveBauhausAvatar` |
 | `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 138 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 163 avatars |
 
 ---
 
@@ -237,7 +251,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
-| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots"` | `"all"` | Selects a character pack. |
+| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus"` | `"all"` | Selects a character pack. |
 | `avatar` | `AvatarId \| string` | — | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
 | `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
@@ -248,7 +262,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `interactive` | `boolean` | `false` | Enables eye-tracking, face tilt, click/keyboard reactions, and focus styles. |
 | `reaction` | `"delight" \| "curious" \| "sleepy" \| null` | — | Controlled reaction state for `profiles` avatars. |
 | `onReaction` | `(reaction: ProfileReaction) => void` | — | Fired when an interactive `profiles` avatar triggers a reaction. |
-| `background` | `string` | — | Explicit backdrop color behind the avatar. |
+| `background` | `string` | — | Backdrop color, or the secondary ink for framed silhouettes. |
 | `title` | `boolean \| string` | `false` | Adds an accessible `<title>`. Pass `true` to use `name`, or a custom string. |
 | `src` | `string \| null` | — | Optional photo URL; falls back to the SVG if missing or on load error. |
 | `alt` | `string` | — | Alt text for the `<img>` when `src` is active. |
@@ -286,7 +300,7 @@ Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
 
 ## Migrating from `boring-avatars`
 
-Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, or `all`):
+Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`, or `all`):
 
 ```diff
 - import Avatar from "boring-avatars";
@@ -304,7 +318,7 @@ Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `pr
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
-| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
+| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
 | — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
@@ -401,7 +415,7 @@ The `winkfold` Pages project forwards requests to the Worker through a service b
 
 The checkout form at `/sponsor/checkout/[placement]` sends buyers to Dodo's hosted checkout:
 - **Title Sponsor:** $49 USD one-time pass for 3 calendar months (no auto-renew), displayed in the home hero, `/docs` & `/library` headers (with tagline), and `/sponsor`.
-- **Pack Sponsors (Doodles, Blocks, Profiles, Bloom):** $9 USD monthly subscription per pack, displayed in the 4-pack preview grid on `/library`, on a featured card (with tagline) and beside the pack heading, and in the `/docs` subpaths list.
+- **Pack Sponsors:** $9 USD monthly subscription per pack, featured in the Library bottom bar, beside the pack heading, on a card with a tagline in the pack grid, and in the Docs playground and subpaths list.
 
 Setup steps:
 1. Configure server environment variables from `.env.example`. The listed product IDs are for Dodo Live mode. For test deployments, set `DODO_PAYMENTS_MODE=test` with test product IDs, a test API key, and a test webhook signing key, and set `SPONSOR_SITE_URL` to the site origin.

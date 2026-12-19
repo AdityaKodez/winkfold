@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import WinkfoldAvatar from "@winkfold/avatars/art/react";
-import { PALETTES, SEASONS, resolveArtAvatar as resolveAvatar, type AvatarSeason, type ProfileReaction } from "@winkfold/avatars/art";
+import { PALETTES, SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type ProfileReaction } from "@winkfold/avatars/art";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
 import { paletteColors } from "@/lib/library-palettes";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
@@ -10,12 +10,13 @@ import { useCopied } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
 import { CopyIcon } from "./icons";
+import PackSponsorStrip from "./pack-sponsor-strip";
 import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
 const Avatar = memo(WinkfoldAvatar);
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"] as const;
+const PLAYGROUND_VARIANTS = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus"] as const;
 const SIZES = [24, 32, 40, 56, 80] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
 const EXAMPLES = {
@@ -37,7 +38,7 @@ function useIdentity() {
   return { rawName, props, attrs, palette };
 }
 
-export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
+function TryNameLabel({ htmlFor }: { htmlFor: string }) {
   return (
     <label htmlFor={htmlFor} className="wf-docs-try-callout">
       <span className="wf-docs-try-callout-text">Try a name</span>
@@ -53,7 +54,7 @@ export function TryNameLabel({ htmlFor }: { htmlFor: string }) {
   );
 }
 
-export function NamePlayground() {
+export function NamePlayground({ packSponsors }: { packSponsors: Partial<Record<AvatarPack, Sponsor>> }) {
   const { rawName, props, attrs } = useIdentity();
   return (
     <div className="wf-docs-try">
@@ -71,6 +72,7 @@ export function NamePlayground() {
           spellCheck={false}
           maxLength={MAX_NAME_LENGTH}
         />
+        <PackSponsorStrip packSponsors={packSponsors} compact />
       </div>
 
       <div className="wf-docs-preview-row wf-docs-try-row" role="group" aria-label="Avatar style">
@@ -232,7 +234,7 @@ export function DocsToc({ items, onActiveChange }: {
 
     const update = () => {
       frame = 0;
-      let current = headings[0].id;
+      let current = "";
       const offset = 148;
       for (const h of headings) {
         if (h.getBoundingClientRect().top <= offset) current = h.id;
@@ -241,7 +243,8 @@ export function DocsToc({ items, onActiveChange }: {
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
         current = headings[headings.length - 1].id;
       }
-      setActiveId((prev) => (prev === current ? prev : current));
+      // Before the first heading, keep the first link highlighted while the Library dock rotates sponsors.
+      setActiveId(current || headings[0].id);
       onActiveChange?.(current);
     };
 
