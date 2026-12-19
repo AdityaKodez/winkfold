@@ -5,6 +5,7 @@ import {
   BLOCKS_AVATARS,
   BLOOM_AVATARS,
   BLOTS_AVATARS,
+  BAUHAUS_AVATARS,
   DOODLES_AVATARS,
   PIXELS_AVATARS,
   PROFILES_AVATARS,
@@ -32,6 +33,7 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   stamps: STAMPS_AVATARS,
   pixels: PIXELS_AVATARS,
   blots: BLOTS_AVATARS,
+  bauhaus: BAUHAUS_AVATARS,
 };
 
 const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string; index?: ZipIndex }>(64);

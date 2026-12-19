@@ -5,7 +5,7 @@ import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
 import { renderAvatarSvg } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
-import { avatarAnchorId } from "@/lib/avatar-packs";
+import { PACKS, avatarAnchorId } from "@/lib/avatar-packs";
 import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/tracwell";
@@ -36,8 +36,7 @@ const SEASON_OPTIONS = [undefined, ...SEASONS] as const;
 const PREVIEW_SIZES = [16, 24, 32, 48] as const;
 type PreviewSize = (typeof PREVIEW_SIZES)[number];
 
-const PACK_LABELS: Record<AvatarPack, string> = { doodles: "Doodles", blocks: "Blocks", profiles: "Profiles", bloom: "Bloom", stamps: "Stamps", pixels: "Pixels", blots: "Blots" };
-const SUBPATH_EXPORT: Record<AvatarPack, string> = { doodles: "DoodlesAvatar", blocks: "BlocksAvatar", profiles: "ProfilesAvatar", bloom: "BloomAvatar", stamps: "StampsAvatar", pixels: "PixelsAvatar", blots: "BlotsAvatar" };
+const PACK_BY_ID = Object.fromEntries(PACKS.map(pack => [pack.id, pack]));
 const EXPORT_TABS: readonly { readonly id: ExportTab; readonly label: string; readonly language: CodeLanguage; readonly codeLabel: string; readonly filename: string }[] = [
   { id: "react", label: "React", language: "tsx", codeLabel: "TSX", filename: "subpath" },
   { id: "rsc", label: "RSC", language: "tsx", codeLabel: "TSX", filename: "server" },
@@ -80,7 +79,7 @@ function buildSnippet(
   const shapeAttr = shape !== "auto" ? ` shape="${shape}"` : "";
   const seasonAttr = season ? ` season="${season}"` : "";
   const palJsx = palette !== "default" ? ` colors={${paletteExpression(palette)}}` : "";
-  const comp = SUBPATH_EXPORT[target.pack];
+  const comp = PACK_BY_ID[target.pack].component;
   const palImport = typeof pal === "string" ? ", PALETTES" : "";
 
   if (tab === "react") return `import { ${comp}${palImport} } from "@winkfold/avatars/${target.pack}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} interactive />`;
@@ -249,7 +248,7 @@ const InspectorHeader = memo(function InspectorHeader({
   return (
     <div className="wf-inspector-head">
       <div className="wf-inspector-breadcrumb">
-        <span>{PACK_LABELS[target.pack]}</span>
+        <span>{PACK_BY_ID[target.pack].label}</span>
         <ChevronIcon />
         <span className="wf-inspector-slug">{target.slug}</span>
       </div>
@@ -834,7 +833,7 @@ function AvatarInspectorDialog({
   }, [isMobile, reducedMotion, requestClose]);
 
   const browse = useMemo(() => (
-    <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_LABELS[target.pack]}`}>
+    <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_BY_ID[target.pack].label}`}>
       <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><BrowseArrow /></button>
       <div className="wf-inspector-strip">
         {/* Two offscreen slots on either side cover the longest thumbnail jump. */}

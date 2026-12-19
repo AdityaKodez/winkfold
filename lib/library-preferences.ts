@@ -1,4 +1,5 @@
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/core";
+import { findAvatarPack } from "./avatar-packs";
 import { isLibraryPalette, type PaletteSelection } from "./library-palettes";
 
 export interface LibrarySessionState {
@@ -20,7 +21,7 @@ export const DEFAULT_SESSION: LibrarySessionState = {
   palette: "default",
 };
 
-export const isPack = (v: unknown): v is AvatarPack => v === "doodles" || v === "blocks" || v === "profiles" || v === "bloom" || v === "stamps" || v === "pixels" || v === "blots";
+export const isPack = (v: unknown): v is AvatarPack => typeof v === "string" && !!findAvatarPack(v);
 export const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
 export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || isLibraryPalette(v);
 

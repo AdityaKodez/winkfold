@@ -1,7 +1,8 @@
 import { SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/art";
+import { PACKS } from "./avatar-packs";
 import { isLibraryPalette, paletteColors, type LibraryPalette, type PaletteSelection } from "./library-palettes";
 
-export const VALID_VARIANTS = new Set<AvatarVariant>(["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"]);
+export const VALID_VARIANTS = new Set<AvatarVariant>(["all", ...PACKS.map(pack => pack.id)]);
 export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);

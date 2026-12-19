@@ -122,6 +122,32 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Blots SVG Avatars — Minimal Animated Ink Faces",
     seoKeywords: ["minimal svg avatars", "animated ink faces", "expression avatars", "reaction faces"],
   },
+  {
+    id: "bauhaus",
+    label: "Bauhaus",
+    unit: "characters",
+    sampleId: "bauhaus/dizzy",
+    component: "BauhausAvatar",
+    groupComponent: "BauhausAvatarGroup",
+    bundleSize: "custom palettes",
+    shortSummary: "Geometric cutouts with animated eyes and shaded edges.",
+    description: "Flowers spin, coils stretch and a comet winds up for a dash. All 25 Bauhaus characters have a transparent silhouette or a framed portrait with a shaded lower rim.",
+    interaction: "Animated eyes, cursor tilt and click pop",
+    bestFor: "Creative tools, team profiles and chat",
+    seoTitle: "Bauhaus SVG Avatars — Animated Geometric Characters",
+    seoKeywords: ["bauhaus svg avatars", "animated geometric avatars", "geometric character avatars"],
+  },
+];
+
+const LIBRARY_RANK = ["bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+
+export const LIBRARY_PACKS: readonly PackMeta[] = [
+  ...LIBRARY_RANK.map((id) => {
+    const pack = PACKS.find((item) => item.id === id);
+    if (!pack) throw new Error(`Missing library pack: ${id}`);
+    return pack;
+  }),
+  ...PACKS.filter((pack) => !(LIBRARY_RANK as readonly string[]).includes(pack.id)),
 ];
 
 export function findAvatarPack(id: string): PackMeta | undefined {

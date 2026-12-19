@@ -5,8 +5,6 @@ import {
   REACTION_CYCLE, REACTION_DURATIONS_MS, applyPointerTracking, resetPointerTracking,
 } from "@winkfold/avatars/interact";
 
-const TRACKED_PACKS = new Set(["blocks", "doodles", "bloom", "stamps", "pixels", "blots"]);
-
 interface SvgState {
   popTimer?: number;
   reactionTimer?: number;
@@ -81,7 +79,7 @@ export default function InteractiveAvatarZone({ children, className }: { childre
       if (svg !== trackedSvg) resetTracked();
       if (!svg) return;
       const pack = svg.getAttribute("data-wf-pack") ?? "";
-      if (!TRACKED_PACKS.has(pack)) return;
+      if (!pack || pack === "profiles") return;
       trackedSvg = svg;
       trackedPack = pack;
       applyPointerTracking(svg, pack, event.clientX, event.clientY);

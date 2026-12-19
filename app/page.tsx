@@ -45,7 +45,7 @@ const HOME_JSON_LD = {
       license: "https://opensource.org/licenses/MIT",
       sameAs: [GITHUB_URL, NPM_URL],
       featureList: [
-        `${catalog.length} handcrafted animated SVG avatars across 7 packs`,
+        `${catalog.length} handcrafted animated SVG avatars across 8 packs`,
         "Drop-in replacement for boring-avatars",
         "Zero runtime dependencies and MIT licensed",
         "React Server Components with 0 KB client JS",
