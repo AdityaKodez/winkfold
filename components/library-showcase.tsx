@@ -9,7 +9,7 @@ import {
 } from "@winkfold/avatars/art";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
-import { PACKS } from "@/lib/avatar-packs";
+import { PACKS, avatarAnchorId } from "@/lib/avatar-packs";
 import { packPrice } from "@/lib/sponsor-placements";
 import { copyText } from "@/lib/clipboard";
 import {
@@ -125,6 +125,12 @@ const itemsByPack: Record<AvatarPack, LibraryAvatarItem[]> = { doodles: [], bloc
 for (const item of ALL_AVATARS) itemsByPack[item.pack].push(item);
 const totalCount = ALL_AVATARS.length;
 
+function linkedAvatar() {
+  const { hash } = window.location;
+  if (!hash.startsWith("#avatar-")) return;
+  return ALL_AVATARS.find(item => avatarAnchorId(item.id) === hash.slice(1));
+}
+
 const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; readonly title: string; readonly tooltip: string }[] = [
   { id: "auto", label: "auto", title: "Auto", tooltip: "Auto (native silhouettes)" },
   { id: "circle", label: "circle", title: "Circle", tooltip: "Circle" },
@@ -202,7 +208,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
 
   return (
     <li
-      id={`avatar-${item.id.replace("/", "-")}`}
+      id={avatarAnchorId(item.id)}
       className="wf-lib-card"
       data-avatar-card={item.id}
       data-copied={isCopied ? "true" : undefined}
@@ -735,13 +741,44 @@ export default function LibraryShowcase({
   }, []);
 
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
-  const openInspector = useCallback<OpenInspector>((target, opener) => {
-    inspectorOpener.current = opener;
+  const inspectorScrollY = useRef<number | null>(null);
+  const showInspector = useCallback((target: InspectorTarget) => {
+    inspectorScrollY.current = window.history.state?.wfInspectorScrollY ?? null;
     closePalette(true);
     setInspectorSession((session) => session + 1);
     setInspected(target);
   }, [closePalette]);
-  const closeInspector = useCallback(() => setInspected(null), []);
+
+  const openInspector = useCallback<OpenInspector>((target, opener) => {
+    inspectorOpener.current = opener;
+    const hash = `#${avatarAnchorId(target.id)}`;
+    if (linkedAvatar()) window.history.replaceState(window.history.state, "", hash);
+    else window.history.pushState({ wfInspectorScrollY: window.scrollY }, "", hash);
+    showInspector(target);
+  }, [showInspector]);
+
+  const closeInspector = useCallback(() => {
+    // Only go back for entries we pushed. Shared links may have no library entry behind them.
+    if (inspectorScrollY.current !== null) return window.history.back();
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    setInspected(null);
+  }, []);
+
+  useEffect(() => {
+    function syncInspector() {
+      const target = linkedAvatar();
+      if (target) return showInspector(target);
+      // Going back to a pack hash can scroll to its heading instead of the opener.
+      if (window.location.hash && inspectorScrollY.current !== null) {
+        window.scrollTo({ top: inspectorScrollY.current, behavior: "instant" });
+      }
+      inspectorScrollY.current = null;
+      setInspected(null);
+    }
+    syncInspector();
+    window.addEventListener("hashchange", syncInspector);
+    return () => window.removeEventListener("hashchange", syncInspector);
+  }, [showInspector]);
 
   // A keyed dialog can unmount while its replacement is opening.
   useEffect(() => {

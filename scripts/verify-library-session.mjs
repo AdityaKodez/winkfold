@@ -966,6 +966,7 @@ try {
       `Boolean(document.querySelector(".wf-inspector-panel[role='dialog']"))`,
       "Avatar Inspector dialog to open on clicking avatar"
     );
+    assert.equal(await featureSession.evalJson("location.hash"), "#avatar-bloom-chuckle");
 
     const inspectorInfo = await featureSession.evalJson(`(() => {
       const tabs = [...document.querySelectorAll(".wf-inspector-tab")].map((el) => el.textContent?.trim());
@@ -1098,6 +1099,23 @@ try {
       "pinned and selected previews to appear side by side"
     );
     const nextBloomId = await featureSession.evalJson(`document.querySelector('.wf-inspector-browse [aria-current] svg').dataset.wfId`);
+    const dialogLink = await featureSession.evalJson("location.href");
+    assert.equal(new URL(dialogLink).hash, `#avatar-${nextBloomId.replace("/", "-")}`);
+    const recipient = await openSessionPage(browser.cdp, dialogLink);
+    try {
+      await recipient.waitFor(
+        `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === ${JSON.stringify(nextBloomId)}`,
+        "a shared link to open the browsed avatar in a fresh tab"
+      );
+      await recipient.evalJson(`document.querySelector(".wf-inspector-close").click()`);
+      await recipient.waitFor(
+        `location.pathname === "/library" && !location.hash && !document.querySelector(".wf-inspector-panel")`,
+        "closing a shared dialog to stay in the library"
+      );
+      assert.deepEqual(recipient.errors, []);
+    } finally {
+      await recipient.dispose();
+    }
     assert.match(nextBloomId, /^bloom\//);
     assert.notEqual(nextBloomId, "bloom/chuckle");
     const pinButton = `document.querySelector(".wf-inspector-tools button[aria-pressed]")`;
@@ -1201,6 +1219,7 @@ try {
     await featureSession.waitFor(`document.querySelectorAll(".wf-inspector-hero").length === 1`, "remove the comparison pin");
     await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
     await featureSession.waitFor(`!document.querySelector(".wf-inspector-panel")`, "close the second inspector");
+    await featureSession.waitFor(`!location.hash`, "closing a replacement dialog to restore the library URL");
     await featureSession.waitFor(
       `document.activeElement.matches('[data-avatar-card="blocks/bright-eyed"] .wf-lib-avatar-trigger')`,
       "focus to return to the second inspector's opener"
@@ -1254,6 +1273,17 @@ try {
     await featureSession.waitFor(
       `!document.querySelector(".wf-inspector-panel")`,
       "Avatar Inspector to close on Escape"
+    );
+    await featureSession.waitFor(`!location.hash`, "Escape to restore the library URL");
+    await featureSession.evalJson("history.forward()");
+    await featureSession.waitFor(
+      `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId === ${JSON.stringify(nextBloomId)}`,
+      "Forward to reopen the avatar selected by swipe"
+    );
+    await featureSession.evalJson("history.back()");
+    await featureSession.waitFor(
+      `!location.hash && !document.querySelector(".wf-inspector-panel")`,
+      "one Back to close the dialog after browsing"
     );
 
     await featureSession.evalJson(`(() => {

@@ -13,7 +13,7 @@ import PackSponsorCard from "@/components/pack-sponsor-card";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { buildAvatarHref, buildZipHref } from "@/lib/avatar-api";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { PACKS, findAvatarPack } from "@/lib/avatar-packs";
+import { PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
@@ -111,7 +111,7 @@ export function ServerAvatar({ name }: { name: string }) {
             "@type": "ListItem",
             position: index + 1,
             name: item.name,
-            url: `${SITE_URL}/library#avatar-${item.id.replace("/", "-")}`,
+            url: `${SITE_URL}/library#${avatarAnchorId(item.id)}`,
           })),
         },
       },

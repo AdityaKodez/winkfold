@@ -5,6 +5,7 @@ import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
 import { renderAvatarSvg } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
+import { avatarAnchorId } from "@/lib/avatar-packs";
 import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/tracwell";
@@ -465,6 +466,10 @@ function AvatarInspectorDialog({
   const target = useMemo(() => ({
     ...items[index], seedName: initial.seedName, shapeOverride: initial.shapeOverride,
   }), [index, items, initial]);
+  useEffect(() => {
+    const hash = `#${avatarAnchorId(target.id)}`;
+    if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", hash);
+  }, [target.id]);
   const reducedMotion = useReducedMotion();
   const [reaction, setReaction] = useState<ProfileReaction | null>(null);
   const [reactionTick, setReactionTick] = useState(0);

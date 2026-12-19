@@ -127,3 +127,7 @@ export const PACKS: readonly PackMeta[] = [
 export function findAvatarPack(id: string): PackMeta | undefined {
   return PACKS.find((pack) => pack.id === id);
 }
+
+export function avatarAnchorId(id: string) {
+  return `avatar-${id.replace("/", "-")}`;
+}
