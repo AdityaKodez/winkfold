@@ -152,6 +152,31 @@ export function tintColor(color: string, whiteRatio = 0.82): string {
   return `#${mix((rgb >> 16) & 255)}${mix((rgb >> 8) & 255)}${mix(rgb & 255)}`.toUpperCase();
 }
 
+const silhouetteRims = new Map([
+  ["#FA8815", "#D45113"], ["#C93420", "#942039"], ["#A61040", "#6C1136"],
+  ["#689E44", "#356943"], ["#DD487A", "#A3235B"], ["#4486AB", "#285579"],
+]);
+
+function shadeSilhouette(rgb: readonly number[]): string {
+  return "#" + rgb.map(c => Math.round(c * 0.64).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+// Custom and seasonal colors need their own edge ink. Lift very dark swatches.
+export function silhouetteInk(color: string): string {
+  const rgb = parseHexRgb(color);
+  if (!rgb) return "#27233D";
+  if ((relativeLuminance(color) ?? 0) < 0.16) return tintColor(color, 0.38);
+  return shadeSilhouette(rgb);
+}
+
+export function silhouetteRim(ink: string): string | undefined {
+  const original = silhouetteRims.get(ink);
+  if (original) return original;
+  const rgb = parseHexRgb(ink);
+  if (!rgb) return undefined;
+  return (relativeLuminance(ink) ?? 0) < 0.02 ? tintColor(ink, 0.2) : shadeSilhouette(rgb);
+}
+
 export function resolvePalette(colors?: readonly string[] | PaletteName): readonly string[] | undefined {
   if (!colors) return undefined;
   if (typeof colors === "string") return PALETTES[colors];

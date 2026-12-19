@@ -25,9 +25,9 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
 
 - **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
 - **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
-- **138 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), and **Blots** (20). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
-- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, and `blots`.
-- **Tree-shakeable subpaths & first-class strict CSP** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
+- **163 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), **Blots** (20), and **Bauhaus** (25). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
+- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`.
+- **Tree-shakeable subpaths & first-class strict CSP** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots`, `/bauhaus` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
 
@@ -65,6 +65,18 @@ export function UserBadge({ photoUrl }: { photoUrl?: string }) {
 
 Use `<AvatarGroup names={users} avoidDuplicates />` to give matching visible faces and colors a deterministic alternative in the same variant. Photos and explicit avatar IDs stay fixed. Results depend on visible order and can repeat when choices run out. This also works on pack and server groups.
 
+## Bauhaus
+
+The 25 Bauhaus characters have a shaded edge and a transparent background with `shape="auto"`. Choose `circle`, `squircle` or `square` for a portrait with a shaded lower rim. Set `colors` for the primary color and `background` to override the second tone. The rim automatically picks up a third shade from that tone. In `auto`, a custom background adds a circle behind the silhouette.
+
+```tsx
+import { BauhausAvatar } from "@winkfold/avatars/bauhaus";
+
+<BauhausAvatar avatar="bauhaus/dizzy" shape="squircle" size={48} motion="auto" interactive />
+```
+
+The URL API accepts the same IDs, such as `/api/avatar?avatar=bauhaus/slink&shape=circle&size=64`.
+
 ## Seasonal editions
 
 <p align="center">
@@ -82,13 +94,13 @@ import Avatar, { AvatarGroup } from "@winkfold/avatars";
 <AvatarGroup names={["Ada", "Grace", "Alan"]} variant="bloom" season="spring" />
 ```
 
-The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all seven packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
+The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all eight packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
 
 React applies the current edition after hydration. The `useAvatarSeason("auto")` hook from `@winkfold/avatars` returns the active season for matching UI, starting with `undefined` during server rendering and hydration. Mounted React avatars and web components update while the page stays open. The `/server` and `/core` renderers resolve `auto` when they render. Cached pages and downloaded files keep that image until regenerated. Add `&season=auto` or a fixed season to `/api/avatar` and `/api/avatars/zip` to choose artwork at request time.
 
 ## Migrating from `boring-avatars`
 
-Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, or `blots`):
+Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`):
 
 ```diff
 - import Avatar from "boring-avatars";
@@ -106,7 +118,7 @@ Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `prof
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors="boring"` matches the default `boring-avatars` palette). |
-| `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
+| `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
 | `square` | `square` or `shape` | `square={true}` → `"square"`, `square={false}` → `"circle"`, omitted → `"auto"`. |
 | — | `avatar="blocks/sunny-grin"` | Pin a specific character by ID or slug. |
 | — | `motion`, `interactive`, `reaction`, `src`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
@@ -162,6 +174,7 @@ import { BloomAvatar, BloomAvatarGroup } from "@winkfold/avatars/bloom";
 import { StampsAvatar, StampsAvatarGroup } from "@winkfold/avatars/stamps";
 import { PixelsAvatar, PixelsAvatarGroup } from "@winkfold/avatars/pixels";
 import { BlotsAvatar, BlotsAvatarGroup } from "@winkfold/avatars/blots";
+import { BauhausAvatar, BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import { Avatar } from "@winkfold/avatars/server";
 import { defineWinkfoldAvatar, mountAvatar } from "@winkfold/avatars/web";
 import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";
@@ -174,4 +187,4 @@ import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@wi
 
 ## Artwork Provenance & License
 
-Both the source code and all 138 bundled SVG avatars are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).
+Both the source code and all 163 bundled SVG avatars are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).

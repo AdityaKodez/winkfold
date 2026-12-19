@@ -106,9 +106,9 @@ const requiredPaths = [
   "dist/bloom.d.ts",
   "dist/stamps.js",
   "dist/stamps.d.ts",
-  "dist/blots.js",
-  "dist/blots.d.ts",
-  "dist/styles/blots.css",
+  ...["blots", "bauhaus"].flatMap(pack => [
+    `dist/${pack}.js`, `dist/${pack}.d.ts`, `dist/styles/${pack}.css`,
+  ]),
   "dist/pixels.js",
   "dist/pixels.d.ts",
   "dist/styles.css",

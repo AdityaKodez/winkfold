@@ -1,6 +1,6 @@
 {
   "name": "@winkfold/avatars",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -113,6 +113,10 @@
     "./blots": {
       "types": "./dist/blots.d.ts",
       "import": "./dist/blots.js"
+    },
+    "./bauhaus": {
+      "types": "./dist/bauhaus.d.ts",
+      "import": "./dist/bauhaus.js"
     },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",

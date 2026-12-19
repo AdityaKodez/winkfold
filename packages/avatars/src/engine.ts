@@ -16,6 +16,8 @@ import {
   pickStampInk,
   relativeLuminance,
   resolvePalette,
+  silhouetteInk,
+  silhouetteRim,
   solveStampHalftone,
   tintColor,
   type PaletteName,
@@ -118,9 +120,14 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
     el.style.setProperty("--wf-shift-y", `${(ny * 3.0).toFixed(2)}px`);
     el.style.setProperty("--wf-tilt", `${(nx * 4.5).toFixed(2)}deg`);
   } else {
-    el.style.setProperty("--wf-shift-x", `${(nx * 2.4).toFixed(2)}px`);
-    el.style.setProperty("--wf-shift-y", `${(ny * 2.0).toFixed(2)}px`);
-    el.style.setProperty("--wf-tilt", `${(nx * 5.5).toFixed(2)}deg`);
+    // These eyes already swing close to the inset at the peak of their animation.
+    const { wfId, wfShape } = el.dataset;
+    const tight = (wfShape !== "auto" && wfId === "bauhaus/flint")
+      || (wfShape === "circle" && (wfId === "bauhaus/drift" || wfId === "bauhaus/streak"));
+    const reach = tight ? 0.5 : 1;
+    el.style.setProperty("--wf-shift-x", `${(nx * 2.4 * reach).toFixed(2)}px`);
+    el.style.setProperty("--wf-shift-y", `${(ny * 2.0 * reach).toFixed(2)}px`);
+    el.style.setProperty("--wf-tilt", `${(nx * 5.5 * reach).toFixed(2)}deg`);
   }
 }
 
@@ -191,10 +198,12 @@ export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape
   return shape ?? (square === true ? "square" : square === false ? "circle" : "auto");
 }
 
+const usesTilt = (pack: AvatarPack) => pack === "pixels" || pack === "blots" || pack === "bauhaus";
+
 interface PoolIndex {
   byId: Map<string, CompiledAvatar>;
   bySlug: Map<string, CompiledAvatar>;
-  byVariant: Record<AvatarVariant, readonly CompiledAvatar[]>;
+  byVariant: Partial<Record<AvatarVariant, readonly CompiledAvatar[]>> & { all: readonly CompiledAvatar[] };
 }
 
 const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
@@ -205,7 +214,8 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
 
   const byId = new Map<string, CompiledAvatar>();
   const bySlug = new Map<string, CompiledAvatar>();
-  const buckets: Record<AvatarVariant, CompiledAvatar[]> = { all: [], doodles: [], blocks: [], profiles: [], bloom: [], stamps: [], pixels: [], blots: [] };
+  const buckets: Partial<Record<AvatarPack, CompiledAvatar[]>> = {};
+  const defaults: CompiledAvatar[] = [];
 
   for (let i = 0; i < pool.length; i++) {
     const entry = pool[i];
@@ -213,23 +223,14 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
     const slugLower = entry.slug.toLowerCase();
     byId.set(idLower, entry);
     if (!bySlug.has(slugLower)) bySlug.set(slugLower, entry);
-    buckets[entry.pack].push(entry);
-    if (entry.pack === "doodles" || entry.pack === "blocks" || entry.pack === "profiles") buckets.all.push(entry);
+    (buckets[entry.pack] ??= []).push(entry);
+    if (entry.pack === "doodles" || entry.pack === "blocks" || entry.pack === "profiles") defaults.push(entry);
   }
 
   index = {
     byId,
     bySlug,
-    byVariant: {
-      all: buckets.all.length ? buckets.all : pool,
-      doodles: buckets.doodles.length ? buckets.doodles : pool,
-      blocks: buckets.blocks.length ? buckets.blocks : pool,
-      profiles: buckets.profiles.length ? buckets.profiles : pool,
-      bloom: buckets.bloom.length ? buckets.bloom : pool,
-      stamps: buckets.stamps.length ? buckets.stamps : pool,
-      blots: buckets.blots.length ? buckets.blots : pool,
-      pixels: buckets.pixels.length ? buckets.pixels : pool,
-    },
+    byVariant: { ...buckets, all: defaults.length ? defaults : pool },
   };
   poolIndexCache.set(pool, index);
   return index;
@@ -309,7 +310,10 @@ export function resolveFromPool(
 
   let color = paletteColor ?? item.defaultBg;
   let inkColor = item.defaultInk;
-  if (item.pack === "doodles") {
+  if (item.framedBody) {
+    if (paletteColor || season) inkColor = silhouetteInk(color);
+    if (shape !== "auto" && backdropColor) inkColor = backdropColor;
+  } else if (item.pack === "doodles") {
     inkColor = paletteColor ? pickContrastInk(paletteColor, item.defaultInk ?? "#22204F") : (item.defaultInk ?? "#22204F");
   } else if (item.pack === "blots") {
     color = backdropColor ?? color;
@@ -333,12 +337,14 @@ export function resolveFromPool(
   return { id: item.id, slug: item.slug, pack: item.pack, name: item.name, seed, shape, color, inkColor, backdropColor, viewBox, item, ...(season && { season }) };
 }
 
+const centeredParts = "{R} [data-part]{transform-box:fill-box;transform-origin:center}";
 const PACK_BASE_RULES: Record<AvatarPack, string> = {
   doodles: "{R} [data-part]{transform-box:fill-box}",
   bloom: "{R} [data-part]{transform-box:fill-box}",
   stamps: "{R} [data-part]{transform-box:fill-box}",
-  blots: "{R} [data-part]{transform-box:fill-box;transform-origin:center}",
-  pixels: "{R} [data-part]{transform-box:fill-box;transform-origin:center}",
+  blots: centeredParts,
+  pixels: centeredParts,
+  bauhaus: centeredParts,
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -421,7 +427,7 @@ export function buildAvatarCss(
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
-    else if ((item.pack === "pixels" || item.pack === "blots") && motion !== "off") parts.push(tiltInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
+    else if (usesTilt(item.pack) && motion !== "off") parts.push(tiltInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -435,8 +441,8 @@ export function buildAvatarCss(
   return css;
 }
 
-const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL|HALFTONE|CONTOUR)__/g;
-const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8, HALFTONE: 9, CONTOUR: 10 };
+const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL|HALFTONE|CONTOUR|RIM)__/g;
+const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8, HALFTONE: 9, CONTOUR: 10, RIM: 11 };
 
 function buildStampAutoPath(isSmall: boolean): string {
   const min = 4, max = 124, ch = isSmall ? 4 : 3, r = isSmall ? 7.2 : 6;
@@ -541,6 +547,7 @@ function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): 
 interface CompiledTemplate { parts: string[]; tokens: number[] }
 interface BodyVariants {
   base?: CompiledTemplate;
+  framed?: CompiledTemplate;
   framedCircle?: CompiledTemplate;
   framedBox?: CompiledTemplate;
   bloomRecolored?: CompiledTemplate;
@@ -575,6 +582,9 @@ function recolorBloomStops(markup: string): string {
 function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
+  if (item.framedBody && shape !== "auto") {
+    return variants.framed ??= compileTemplate(item.framedBody);
+  }
   if (item.pack === "bloom" && inkColor) {
     return variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body));
   }
@@ -659,9 +669,10 @@ export function buildAvatarStylesheet(
         : packs.has("doodles") ? '[data-wf-pack="doodles"]' : '[data-wf-pack="bloom"]';
       parts.push(faceInteractiveCss(sel));
     }
-    if (packs.has("blots")) parts.push(tiltInteractiveCss('[data-wf-pack="blots"]'));
-    if (packs.has("pixels")) parts.push(tiltInteractiveCss('[data-wf-pack="pixels"]'));
-    if (packs.has("blocks") || packs.has("doodles") || packs.has("bloom") || packs.has("pixels") || packs.has("blots")) parts.push(POP_KEYFRAME_BLOCKS);
+    for (const pack of packs) {
+      if (usesTilt(pack)) parts.push(tiltInteractiveCss(`[data-wf-pack="${pack}"]`));
+    }
+    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps")) parts.push(POP_KEYFRAME_BLOCKS);
     if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
@@ -708,6 +719,7 @@ export function buildAvatarSvg(
   let framedFill = isBoxFramed && item.framedFill ? item.framedFill : "";
   let stampHalftone = "";
   let stampContour = "";
+  let rimFill = "";
   let clipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
   if (item.pack === "profiles" && shape !== "auto") {
     if (item.clipTopY !== undefined) {
@@ -728,6 +740,13 @@ export function buildAvatarSvg(
       : shape === "squircle" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="28"/>`
       : shape === "square" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`
       : (item.defaultClip ?? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`);
+  } else if (item.framedBody && shape !== "auto") {
+    // Offset the inset toward the light, leaving 4.5 units at the lower edge.
+    clipShape = shape === "circle" ? '<circle cx="49.4" cy="47.9" r="47.6"/>'
+      : `<rect x="1.8" y="0.3" width="95.2" height="95.2" rx="${shape === "square" ? 0 : 21.6}"/>`;
+    const rim = silhouetteRim(inkColor ?? "#22204F");
+    // Named and functional CSS inks can be shaded directly over the ink layer.
+    rimFill = rim ? `fill="${rim}"` : 'fill="#000000" opacity="0.36"';
   } else if (item.pack === "stamps") {
     const isStampSmall = typeof options.size === "number" && options.size <= 28;
     const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
@@ -755,6 +774,7 @@ export function buildAvatarSvg(
     framedFill,
     stampHalftone,
     stampContour,
+    rimFill,
   ]);
 
   let innerMarkup = body;
@@ -793,6 +813,14 @@ export function buildAvatarSvg(
       ? `<rect width="100" height="100" rx="${shape === "square" ? 0 : 24}" fill="${color}"/>`
       : `<circle cx="50" cy="50" r="50" fill="${color}"/>`;
     innerMarkup = frame + body;
+  } else if (item.framedBody) {
+    if (shape === "auto") {
+      if (backdropColor) innerMarkup = `<circle cx="50" cy="50" r="50" fill="${backdropColor}"/><g transform="translate(10 10) scale(0.8)">${body}</g>`;
+    } else {
+      const frame = shape === "circle" ? '<circle cx="50" cy="50" r="50"/>'
+        : `<rect width="100" height="100" rx="${shape === "square" ? 0 : 24}"/>`;
+      innerMarkup = wrapClip(frameClipId, frame, body);
+    }
   } else if (item.pack === "pixels" && backdropColor) {
     const bgEl = shape === "squircle" ? `<rect width="160" height="160" rx="38" fill="${backdropColor}"/>`
       : shape === "square" ? `<rect width="160" height="160" fill="${backdropColor}"/>`

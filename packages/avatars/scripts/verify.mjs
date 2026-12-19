@@ -43,7 +43,8 @@ import { PixelsAvatar, PixelsAvatarGroup, PIXELS_AVATARS, renderPixelsSvg } from
 import { BlotsAvatar, BlotsAvatarGroup, BLOTS_AVATARS, renderBlotsSvg } from "../dist/blots.js";
 
 // 1. Catalog counts
-assert.equal(ALL_AVATARS.length, 138);
+const bauhaus = await import("@winkfold/avatars/bauhaus");
+assert.equal(ALL_AVATARS.length, 163);
 assert.equal(BLOOM_AVATARS.length, 8);
 assert.equal(STAMPS_AVATARS.length, 16);
 assert.equal(PIXELS_AVATARS.length, 16);
@@ -121,7 +122,7 @@ for (const item of ALL_AVATARS) {
     assert.equal(renderAvatarSvg(opts), original, "An edition must never modify the original");
   }
 }
-for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots"]) {
+for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus"]) {
   const opts = { name: "Aditya", variant, colors: "ocean" };
   const base = resolveAvatar(opts);
   for (const season of ["auto", ...SEASONS]) {
@@ -202,6 +203,74 @@ for (const component of [ServerBlotsAvatar, BlotsAvatar]) {
 for (const component of [ServerBlotsAvatarGroup, BlotsAvatarGroup]) {
   assert.match(renderToStaticMarkup(React.createElement(component, { names: ["Ada", "Grace"] })), /data-wf-pack="blots"/);
 }
+
+const server = await import("../dist/server.js");
+assert.equal(bauhaus.BAUHAUS_AVATARS.length, 25);
+assert.equal(new Set(bauhaus.BAUHAUS_AVATARS.map(item => item.id)).size, 25);
+assert.equal(resolveAvatar({ name: "Ada", variant: "bauhaus" }).pack, "bauhaus");
+for (const mod of [server, bauhaus]) {
+  for (const suffix of ["Avatar", "AvatarGroup"]) {
+    const props = suffix === "Avatar" ? { name: "Ada" } : { names: ["Ada", "Grace"] };
+    const markup = renderToStaticMarkup(React.createElement(mod["Bauhaus" + suffix], props));
+    assert.ok(markup.includes(`data-wf-pack="bauhaus"`));
+  }
+}
+for (const { id: avatar, slug, defaultBg } of bauhaus.BAUHAUS_AVATARS) {
+  const render = bauhaus.renderBauhausSvg;
+  const auto = render({ avatar, interactive: true });
+  assert.ok(auto.includes(`@keyframes bauhaus-${slug}-`));
+  assert.ok(auto.includes("--wf-tilt"));
+  assert.equal(auto.match(/data-part="face">/g)?.length, 1);
+  assert.doesNotMatch(auto, /<rect width="100"|<circle cx="50" cy="50" r="50"/);
+  const opts = { avatar, colors: ["#AEDC34"], background: "#184562", motion: "off" };
+  const round = render({ ...opts, shape: "circle" });
+  assert.match(round, /<circle cx="50" cy="50" r="50"\/>/);
+  assert.match(round, /<rect width="100" height="100" fill="#AEDC34"\/><g fill="#184562">/);
+  assert.match(round, /<rect width="100" height="100" fill="#184562"\/><g fill="#0F2C3F">/);
+  assert.doesNotMatch(round, /@keyframes/);
+  assert.match(render({ ...opts, shape: "squircle" }), /rx="24"\/>/);
+  assert.match(render({ ...opts, square: true }), /rx="0"\/>/);
+  assert.match(render(opts), /<circle cx="50" cy="50" r="50" fill="#184562"/);
+  for (const colors of [undefined, ["#F6B978"], ["#121214"]]) {
+    const { color, inkColor } = resolveAvatar({ avatar, colors });
+    const cutout = render({ avatar, colors, idPrefix: "edge", motion: "off" });
+    assert.notEqual(inkColor, color);
+    assert.ok(cutout.includes(`stroke="${inkColor}"`) && cutout.includes(`fill="${color}"`));
+    assert.match(cutout, /<use href="#edge-1"/);
+    assert.match(cutout, /<g id="edge-1">/);
+    assert.doesNotMatch(cutout, /-surface|-cut-/);
+  }
+  for (const shape of ["circle", "squircle", "square"]) {
+    const framed = render({ avatar, shape, idPrefix: "portrait" });
+    const { inkColor } = resolveAvatar({ avatar, shape });
+    assert.match(inkColor, /^#[A-F0-9]{6}$/);
+    assert.notEqual(inkColor, defaultBg);
+    assert.ok(framed.includes(`fill="${inkColor}"`) && framed.includes(`fill="${defaultBg}"`));
+    const inset = shape === "circle" ? '<circle cx="49.4" cy="47.9" r="47.6"/>'
+      : `<rect x="1.8" y="0.3" width="95.2" height="95.2" rx="${shape === "square" ? 0 : 21.6}"/>`;
+    assert.ok(framed.includes(`<clipPath id="portrait-surface">${inset}</clipPath>`));
+    assert.ok(framed.includes('clip-path="url(#portrait-surface)"') && framed.includes('data-part="gaze"'));
+    const rim = framed.match(/<rect width="100" height="100" fill="#[A-F0-9]{6}"\/><g fill="(#[A-F0-9]{6})">/)?.[1];
+    assert.ok(rim && relativeLuminance(rim) < relativeLuminance(inkColor), `Missing lower shade on ${avatar}`);
+    assert.match(framed, /<use href="#portrait-cut-1"/);
+    for (const [, ref] of framed.matchAll(/<use href="#([^"]+)"/g)) {
+      assert.ok(framed.includes(`id="${ref}"`), `Missing rim geometry ${ref} on ${avatar}`);
+    }
+    assert.equal(framed.match(/data-part="face">/g)?.length, 1);
+    for (const [, part] of auto.matchAll(/\[data-part="([a-z]+)"\]/g)) {
+      assert.ok(framed.includes(`data-part="${part}"`), `Missing ${avatar} motion layer: ${part}`);
+    }
+  }
+  assert.equal(render({ avatar, interactive: true }), auto, "Changing shape must preserve native art");
+}
+
+const dizzyFrame = { avatar: "bauhaus/dizzy", shape: "circle", motion: "off", idPrefix: "rim" };
+assert.match(renderAvatarSvg(dizzyFrame), /fill="#D45113"/);
+assert.match(renderAvatarSvg({ ...dizzyFrame, background: "navy" }), /fill="#000000" opacity="0.36"/);
+assert.match(renderAvatarSvg({ ...dizzyFrame, background: "#000000" }), /fill="#333333"/);
+const winterFrame = renderAvatarSvg({ ...dizzyFrame, season: "winter" });
+assert.match(winterFrame, /href="#rim-winter-cut-1"/);
+assert.doesNotMatch(winterFrame, /#D45113|#FA8815|#FFD531/);
 
 // Pixels reshapes cleanly across auto/circle/squircle/square, keeps crispEdges, and flips contrast ink on dark palettes.
 const pixelAuto = renderPixelsSvg({ avatar: "pixels/beret", shape: "auto", motion: "off" });
@@ -585,7 +654,7 @@ assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include
 assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 assert.ok(distStyles.includes('img[data-wf-image]') && distStyles.includes('svg[data-wf-photo] img'), "Static CSS must size and crop web photos");
-for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots"]) {
+for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
@@ -700,7 +769,9 @@ const budgets = [
   ["../dist/generated/pixels.js", 7 * 1024],
   ["../dist/generated/doodles.js", 30 * 1024],
   ["../dist/generated/profiles.js", 25 * 1024],
-  ["../dist/styles.css", 26 * 1024],
+  // Preserve the original 26 KiB allowance plus 4 KiB for the 25 silhouette animations.
+  ["../dist/styles.css", 30 * 1024],
+  ["../dist/styles/bauhaus.css", 5 * 1024],
 ];
 for (const [rel, maxGz] of budgets) {
   const gz = gzipSync(readFileSync(new URL(rel, import.meta.url))).byteLength;

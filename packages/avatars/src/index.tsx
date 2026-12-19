@@ -11,6 +11,7 @@ import {
   type AvatarShape, type AvatarVariant, type BlockAvatarId, type BloomAvatarId, type CompiledAvatar,
   type DoodleAvatarId, type BlotAvatarId, type PixelAvatarId, type ProfileAvatarId, type ProfileReaction, type RenderAvatarSvgOptions,
   type ResolvedAvatar, type StampAvatarId,
+  type BauhausAvatarId,
 } from "./core.js";
 
 export const Avatar = createAvatarComponent(ALL_AVATARS, "Avatar", PROFILES_REACTION_CSS);
@@ -28,4 +29,5 @@ export type {
   AvatarProps, AvatarShape, AvatarStylesheetOptions, AvatarVariant, BlockAvatarId, BloomAvatarId,
   CompiledAvatar, DoodleAvatarId, PaletteName, BlotAvatarId, PixelAvatarId, ProfileAvatarId, ProfileReaction, RenderAvatarSvgOptions,
   ResolvedAvatar, StampAvatarId, WinkfoldConfig, WinkfoldProviderProps,
+  BauhausAvatarId,
 };
