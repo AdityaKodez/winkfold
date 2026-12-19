@@ -214,7 +214,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             Adopt one of the {packPlacements.length} available packs. Your sponsorship includes the following placements.
           </p>
           <ul className="wf-sponsor-perks">
-            <li>Your mark and name in the rotating sponsor slot beside ?Try a name? in <IntentLink href="/docs" className="wf-docs-link">Docs</IntentLink> and in the bottom bar of the <IntentLink href="/library" className="wf-docs-link">Library</IntentLink></li>
+            <li>Your mark and name in the rotating sponsor slot beside &ldquo;Try a name&rdquo; in <IntentLink href="/docs" className="wf-docs-link">Docs</IntentLink> and in the bottom bar of the <IntentLink href="/library" className="wf-docs-link">Library</IntentLink></li>
             <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus beside its heading and ZIP download</li>
             <li>Next to your pack in the <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink> subpaths list (mark &amp; brand name)</li>
           </ul>

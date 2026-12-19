@@ -84,5 +84,3 @@ export const GridAvatar = memo(function GridAvatar({
     />
   );
 });
-
-
