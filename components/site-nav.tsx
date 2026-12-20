@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import IntentLink from "@/components/intent-link";
 import { usePathname } from "next/navigation";
@@ -171,6 +172,55 @@ function useGitHubStarNudge(pathname: string, reducedMotion: boolean) {
       beginCloseHint();
     },
   };
+}
+
+function MotionVideoSponsor() {
+  const [state, setState] = useState<"idle" | "open" | "closed">("idle");
+  const descriptionId = useId();
+  const open = state === "open";
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setState("closed");
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [open]);
+
+  return (
+    <a
+      className="wf-nav-sponsor"
+      href="https://motionvideo.xyz/?utm_source=winkfold&utm_medium=sponsor"
+      target="_blank"
+      rel="sponsored noopener noreferrer"
+      aria-label="Sponsored by MotionVideo"
+      aria-describedby={descriptionId}
+      data-open={open}
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setState("open"); }}
+      onPointerLeave={() => { if (open) setState("closed"); }}
+      onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setState("open"); }}
+      onBlur={() => setState("closed")}
+      onClick={() => setState("closed")}
+    >
+      <Image src="/motionvideo-logo.svg" alt="" width={30} height={30} />
+      <span className="wf-nav-sponsor-card">
+        <span className="wf-nav-sponsor-surface">
+          {state !== "idle" && (
+            <Image className="wf-nav-sponsor-preview" src="/motionvideo-preview.jpg" alt="" width={1200} height={630} unoptimized />
+          )}
+          <span className="wf-nav-sponsor-body">
+            <span className="wf-nav-sponsor-heading">
+              <Image src="/motionvideo-logo.svg" alt="" width={22} height={22} />
+              MotionVideo
+              <span>Sponsored</span>
+            </span>
+            <span id={descriptionId}>Browse AI motion videos and see the prompts their creators used.</span>
+          </span>
+        </span>
+      </span>
+    </a>
+  );
 }
 
 function GitHubStarControl({
@@ -761,8 +811,9 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         </nav>
 
         <div className="wf-nav-actions">
+          <MotionVideoSponsor />
           <GitHubStarControl initialStars={initialStars} pathname={pathname} reducedMotion={reducedMotion} />
-          <ThemeToggleButton />
+          {!menuOpen && <ThemeToggleButton />}
           <button
             ref={menuToggleRef}
             type="button"
@@ -788,7 +839,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         aria-hidden={!menuOpen}
         inert={!menuOpen}
         onClick={(e) => {
-          if (!(e.target instanceof Element && e.target.closest("a"))) closeMenu();
+          if (!(e.target instanceof Element && e.target.closest("a, button"))) closeMenu();
         }}
       >
         <nav className="wf-nav-mobile-links" aria-label="Mobile navigation">
@@ -811,6 +862,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
             );
           })}
         </nav>
+        {menuOpen && <ThemeToggleButton />}
       </div>
     </header>
   );
