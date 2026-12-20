@@ -29,6 +29,7 @@ const projects = [
   { name: "MarkLayer", logo: "marklayer.svg", href: "https://marklayer.app" },
   { name: "AI Dosa", logo: "ai-dosa.webp", href: "https://ai.dosa.dev" },
   { name: "uilab", logo: "uilab.webp", href: "https://uilab.tmih06.com" },
+  { name: "Openinary", logo: "openinary.svg", href: "https://openinary.dev/?utm_source=winkfold&utm_medium=sponsor" },
 ];
 
 export const metadata: Metadata = buildPageMetadata({
