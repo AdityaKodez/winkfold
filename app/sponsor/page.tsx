@@ -7,8 +7,8 @@ import AskChatGPT from "@/components/ask-chatgpt";
 import DocsFaq from "@/components/docs-faq";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
-import SponsorGardenFooter from "@/components/sponsor-garden-footer";
 import SponsorPill from "@/components/sponsor-pill";
+import SponsorThanks from "@/components/sponsor-thanks";
 import WallOfFame from "@/components/wall-of-fame";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -21,6 +21,7 @@ import "../docs/docs.css";
 import "./sponsor.css";
 
 const contactEmail = "adityakodez@gmail.com";
+const supportHref = "https://buymeacoffee.com/adikodez";
 const SPONSOR_DESCRIPTION = `Become Winkfold’s Title Sponsor for ${titlePlacement.price} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`;
 
 const SPONSOR_TITLE = "Sponsor — Reach React & Next.js Builders";
@@ -162,8 +163,20 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
     <main className="wf-docs wf-sponsor">
       <JsonLd data={SPONSOR_JSON_LD} />
       <header className="wf-docs-intro">
-        <h1 className="wf-docs-title">Sponsor Winkfold</h1>
-        <p className="wf-docs-summary">Support Winkfold and get your product in front of people browsing for avatars.</p>
+        <h1 className="wf-docs-section-title">Hey, I’m Aditya <span aria-hidden="true">👋</span></h1>
+        <p className="wf-docs-summary">I’m a student and I built Winkfold in my spare&nbsp;time&nbsp;:)</p>
+        <p className="wf-docs-summary">
+          I cover the hosting and deployment costs myself. If you’ve used Winkfold in a project,
+          your support helps me pay those bills and keep Winkfold free for everyone.
+        </p>
+        <div className="wf-sponsor-intro-links">
+          <a href={supportHref} className="wf-docs-link wf-sponsor-action-label">
+            Support me personally <span aria-hidden="true">♡</span>
+          </a>
+          <a href="#sponsor-packs" className="wf-docs-link wf-sponsor-action-label">
+            Sponsor a pack <LinkArrow />
+          </a>
+        </div>
       </header>
 
       {checkoutNotice && (
@@ -294,12 +307,24 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
         </section>
 
         <section className="wf-docs-section" aria-labelledby="buy-me-a-coffee">
-          <h2 id="buy-me-a-coffee" className="wf-docs-section-title">Buy me a coffee</h2>
-          <p className="wf-docs-lead">If you enjoy using Winkfold, a tip helps me keep making avatars.</p>
-          <a href="https://buymeacoffee.com/adikodez" className="wf-sponsor-slot"><span className="wf-sponsor-action-label">Leave a tip <LinkArrow /></span></a>
+          <h2 id="buy-me-a-coffee" className="wf-docs-section-title">
+            Buy me a coffee{" "}
+            <svg aria-hidden="true" viewBox="0 0 26 24" width="1.3em" height="1.2em" fill="none" strokeLinecap="round" style={{ verticalAlign: "-0.22em" }}>
+              <path d="M8 5C6 3 9 3 8 1M13 5c-2-2 1-2 0-4" stroke="currentColor" strokeWidth="1.6" opacity=".6" />
+              <path d="M18 10c8-2 7 7-1 7" stroke="#efa31d" strokeWidth="3" />
+              <path d="M2 9c0-3.5 17-3.5 17 0l-1 8c-.9 7-14.1 7-15 0Z" fill="#ffca35" />
+              <ellipse cx="10.5" cy="9" rx="7" ry="1.5" fill="#633719" />
+              <path d="M7 14v1m5.5-.5 1.5-.8M9 17q1.5 1.7 3 0" stroke="#33251a" strokeWidth="1.65" />
+            </svg>
+          </h2>
+          <p className="wf-docs-lead">If you’ve used Winkfold in a project, feel free to leave a link in your note. I’d love to see what you made.</p>
+          <div className="wf-sponsor-intro-links">
+            <a href={supportHref} className="wf-docs-link wf-sponsor-action-label">Leave a tip <LinkArrow /></a>
+            <a href={`${supportHref}/membership`} className="wf-docs-link wf-sponsor-action-label">Support me monthly <LinkArrow /></a>
+          </div>
         </section>
       </div>
-      <SponsorGardenFooter />
+      <SponsorThanks contactEmail={contactEmail} />
     </main>
   );
 }

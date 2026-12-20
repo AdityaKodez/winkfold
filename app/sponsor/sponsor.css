@@ -1,3 +1,7 @@
+.wf-sponsor-intro-links {
+  display: flex; flex-wrap: wrap; gap: 4px 20px; font: 700 0.9375rem/1.4 var(--font-display);
+}
+.wf-sponsor-intro-links a { min-height: 36px; font-weight: inherit; }
 .wf-sponsor-projects p { margin: 0 0 8px; color: var(--muted-ink); font: 600 0.8125rem/1.4 var(--font-display); }
 .wf-sponsor-projects ul {
   display: flex; align-items: center; flex-wrap: wrap; gap: clamp(6px, 3vw, 20px);
@@ -130,4 +134,73 @@ a.wf-sponsor-slot:focus-visible { background: var(--docs-surface); border-color:
   .wf-sponsor-slot-arrow { transition: color 140ms var(--ease-out); }
   a.wf-sponsor-slot:active, a.wf-sponsor-slot-active:hover .wf-sponsor-slot-arrow { transform: none; }
   .wf-sponsor-pack, .wf-sponsor-slot-placeholder { filter: none !important; transform: none !important; }
+}
+
+.wf-sponsor-thanks { margin-top: clamp(36px, 7vw, 56px); text-align: center; }
+.wf-sponsor-thanks p { position: relative; text-wrap: balance; }
+.wf-sponsor-thanks p span { display: inline-block; }
+.wf-sponsor-heart { width: 0.9em; vertical-align: -0.08em; }
+.wf-sponsor-project-link {
+  position: absolute; inset: 100% 0 auto; width: max-content; margin: 18px auto 0; min-height: 36px;
+  font: 700 0.9375rem/1.4 var(--font-display); letter-spacing: normal;
+}
+.wf-sponsor-project-arrow {
+  position: absolute; left: 100%; opacity: 0; transform: translate(-2px, 2px);
+  transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.wf-sponsor-project-link:focus-visible .wf-sponsor-project-arrow { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-project-link:hover .wf-sponsor-project-arrow { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-sponsor-project-arrow { transform: none; transition: opacity 140ms var(--ease-out); }
+}
+.wf-sponsor-plane { position: absolute; top: 33px; left: 50%; width: 127px; translate: -50% 0; }
+@media (max-width: 540px) {
+  .wf-sponsor-project-link { margin-top: 10px; }
+  .wf-sponsor-thanks p { margin-bottom: 44px; }
+}
+/* Crop at the page edges, outside the text column. */
+.wf-sponsor-peek {
+  --face-size: min(56vw, clamp(280px, 32vw, 400px));
+  position: relative; height: calc(var(--face-size) * 0.68); overflow: clip;
+  margin-inline: calc(50% - 50vw); pointer-events: none;
+  margin-top: clamp(-120px, 450px - 50vw, 0px);
+}
+.wf-sponsor-peek svg {
+  position: absolute; bottom: 0; width: var(--face-size); height: auto; pointer-events: auto;
+}
+.wf-sponsor-peek [data-wf-id="bauhaus/frill"] { left: 0; translate: -28% 46%; }
+.wf-sponsor-peek [data-wf-id="bauhaus/frill"] [data-part="eyes"] { translate: 29px 0; scale: -1 1; }
+.wf-sponsor-peek [data-wf-id="bauhaus/dawn"] { right: 0; translate: 26% 30%; }
+/* Follow the silhouettes instead of clipping a rectangular focus ring. */
+.wf-sponsor-peek svg[data-wf-interactive]:focus { outline: none; }
+.wf-sponsor-peek svg:focus-visible use { stroke: var(--ink); stroke-width: 4.5; }
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .wf-sponsor-thanks p[data-waiting]:not(:focus-within) > * { opacity: 0; transform: translateY(6px); }
+  .wf-sponsor-thanks p:not([data-waiting]) > * {
+    transition: opacity 320ms ease-out, transform 440ms var(--ease-out);
+  }
+  .wf-sponsor-thanks p:not([data-waiting]) span:nth-child(2) { transition-delay: 90ms; }
+  .wf-sponsor-thanks p:not([data-waiting]) .wf-sponsor-project-link { transition-delay: 180ms; }
+  /* Keep transform free for the avatars' built-in press animation. */
+  .wf-sponsor-peek[data-waiting]:not(:focus-within) [data-wf-id="bauhaus/frill"] { translate: -28% 110%; rotate: -14deg; }
+  .wf-sponsor-peek[data-waiting]:not(:focus-within) [data-wf-id="bauhaus/dawn"] { translate: 26% 110%; rotate: 14deg; }
+  .wf-sponsor-peek:not([data-waiting]) svg {
+    transition: translate 630ms var(--ease-spring-soft), rotate 760ms cubic-bezier(.25, 1.5, .42, 1);
+  }
+  .wf-sponsor-peek:not([data-waiting]) svg:last-child { transition-delay: 100ms; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .wf-sponsor-heart { transition: fill 160ms ease-out; }
+  .wf-sponsor-heart:hover { fill: #f3576b; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wf-sponsor-heart:hover { animation: wf-sponsor-heartbeat 620ms ease-in-out; }
+}
+@keyframes wf-sponsor-heartbeat {
+  20% { transform: scale(1.32) rotate(-8deg); }
+  40% { transform: scale(1.02); }
+  60% { transform: scale(1.2) rotate(5deg); }
 }

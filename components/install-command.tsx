@@ -5,6 +5,8 @@ import { copyText } from "@/lib/clipboard";
 import { triggerGitHubStarNudge } from "@/lib/github";
 import { trackEvent } from "@/lib/tracwell";
 import { CopyIcon } from "./icons";
+import IntentLink from "./intent-link";
+import LinkArrow from "./link-arrow";
 
 export default memo(function InstallCommand({ packageName, onHoverChange, onCopied }: {
   packageName: string;
@@ -16,6 +18,7 @@ export default memo(function InstallCommand({ packageName, onHoverChange, onCopi
   const reset = useRef<number | undefined>(undefined);
   const attempt = useRef(0);
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [nudge, setNudge] = useState<"star" | "heart" | null>(null);
 
   useEffect(() => () => { attempt.current++; window.clearTimeout(reset.current); }, []);
 
@@ -28,7 +31,12 @@ export default memo(function InstallCommand({ packageName, onHoverChange, onCopi
     if (result === "copied") {
       trackEvent("install_command_copied", { package_name: packageName });
       onCopied?.();
-      triggerGitHubStarNudge();
+      if (!nudge) {
+        setNudge("star");
+        triggerGitHubStarNudge();
+      } else if (nudge === "star" && status !== "copied") {
+        setNudge("heart");
+      }
     }
     setStatus(result);
     window.clearTimeout(reset.current);
@@ -59,6 +67,12 @@ export default memo(function InstallCommand({ packageName, onHoverChange, onCopi
           </span>
         </span>
       </button>
+      {nudge === "heart" && (
+        <IntentLink className="wf-install-sponsor" href="/sponsor" aria-label="Sponsor Winkfold">
+          <span className="wf-install-heart" aria-hidden="true" />
+          <span className="wf-install-sponsor-tip" aria-hidden="true">Sponsor Winkfold <LinkArrow /></span>
+        </IntentLink>
+      )}
       <span className="wf-copy-status" role="status">
         {status === "copied" ? "Copied" : status === "error" ? "Command selected. Copy it manually." : ""}
       </span>

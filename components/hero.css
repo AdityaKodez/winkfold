@@ -27,6 +27,7 @@
   --copy-badge-inset: rgb(255 255 255 / 0.55);
   --copy-check-color: #2f6b47;
   --copy-copied-bg: #d7efe0;
+  --install-blush: #ffe4e7;
   position: relative; isolation: isolate; display: grid; height: 100%; max-height: 100dvh;
   overflow: hidden; user-select: none; -webkit-user-select: none;
 }
@@ -58,6 +59,7 @@ html.dark .wf-hero {
   --copy-badge-inset: rgb(255 255 255 / 0.08);
   --copy-check-color: #6ee7a8;
   --copy-copied-bg: rgb(47 107 71 / 0.34);
+  --install-blush: #552832;
 }
 .wf-surface {
   position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; background: var(--paper);
@@ -278,6 +280,45 @@ html.dark .wf-hero {
   opacity: 1; transform: translateY(0) scale(1);
   transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
+.wf-install-sponsor {
+  position: absolute; left: calc(100% + 10px); top: 0; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%; transform-origin: -14px 50%;
+  pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  color: var(--ink); text-decoration: none;
+}
+.wf-install-sponsor::before {
+  content: ""; position: absolute; z-index: -1; right: calc(100% - 10px); width: 31px; height: 40px; pointer-events: none;
+  clip-path: path("M1 4Q15 19 30 4V36Q15 21 1 36Z");
+  background: var(--install-blush);
+}
+.wf-install-heart {
+  position: relative; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  background: var(--install-blush);
+}
+.wf-install-heart::before {
+  content: ""; width: 28px; height: 28px; background: url("../public/winking-heart.webp") center / contain no-repeat;
+  transform: rotate(-9deg);
+}
+.wf-install-sponsor-tip {
+  position: absolute; top: calc(100% + 8px); right: 0; display: flex; align-items: center; gap: 4px;
+  padding: 7px 9px 7px 11px; border-radius: 10px; background: var(--paper); white-space: nowrap;
+  font: 680 0.8125rem/1.2 var(--font-display); letter-spacing: -0.025em;
+  visibility: hidden; opacity: 0; transition: opacity 140ms var(--ease-out);
+}
+.wf-install-sponsor:is(:hover, :focus-visible) .wf-install-sponsor-tip { visibility: visible; opacity: 1; }
+.wf-install[data-status="copied"] .wf-install-sponsor:is(:hover, :focus-visible) + .wf-copy-status { opacity: 0; }
+.wf-install[data-status="error"] .wf-install-sponsor { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-install-sponsor { animation: wf-heart-join 490ms 740ms var(--ease-spring-soft) backwards; }
+  .wf-install-sponsor:focus-visible { animation-delay: -490ms; }
+  .wf-install-heart::before { transition: transform 260ms var(--ease-spring-soft); }
+  .wf-install-sponsor:is(:hover, :focus-visible) .wf-install-heart::before { transform: translateY(-2px) rotate(7deg) scale(1.1); }
+}
+@keyframes wf-heart-join {
+  from { opacity: 0; transform: translateX(-22px) scale(0.4, 0.2); pointer-events: none; }
+  50% { opacity: 1; transform: translateX(3px) scale(1.1, 0.96); pointer-events: auto; }
+  to { transform: none; }
+}
 .wf-actions-impact { position: relative; display: inline-flex; justify-content: center; max-width: 100%; will-change: transform; }
 .wf-bridge-walker {
   position: absolute; top: 0; left: 50%; width: 64px; height: 88px;
@@ -306,6 +347,18 @@ html.dark .wf-hero {
   .wf-goo-svg-h { display: none; }
   .wf-goo-svg-v { display: block; width: 44px; height: 28px; margin-block: -8px; }
   .wf-command-code { font-size: 0.6875rem; }
+}
+@media (max-width: 340px) {
+  .wf-install { max-width: min(100%, 100vw - 94px); }
+  .wf-install-sponsor { width: 36px; height: 36px; left: calc(100% + 6px); top: 4px; }
+  .wf-install-sponsor::before { right: calc(100% - 12px); }
+  .wf-install-heart { width: 36px; height: 36px; }
+  .wf-install-heart::before { width: 25px; height: 25px; }
+}
+@media (max-width: 310px) {
+  .wf-command { padding-left: 9px; }
+  .wf-command-inner { gap: 5px; }
+  .wf-command-code { font-size: 0.625rem; gap: 0.35em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wf-nav[data-home="true"] .wf-nav-inner,
