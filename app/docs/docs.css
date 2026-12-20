@@ -63,6 +63,36 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
   text-underline-offset: 4px; transition: text-decoration-color 150ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) { .wf-docs-link:hover { text-decoration-color: var(--ink); } }
+.wf-docs-ask { --ask-reveal: 0; color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .wf-docs-ask:hover { --ask-reveal: 1; }
+}
+.wf-docs-ask:is(:focus-visible, :active) { --ask-reveal: 1; }
+.wf-docs-ask-action { white-space: nowrap; }
+.wf-docs-ask-action .wf-docs-link { position: relative; }
+.wf-docs-ask-action .wf-docs-link::after {
+  content: ""; position: absolute; inset: auto 0 -2px; height: 1px; background: currentColor;
+  transform: scaleX(var(--ask-reveal)); transform-origin: left;
+}
+.wf-docs-ask-icon {
+  display: inline-block; position: relative; width: 1.25em; height: 1.25em; vertical-align: -0.28em; color: var(--ink);
+}
+.wf-docs-ask-icon svg { display: block; opacity: calc(1 - var(--ask-reveal)); }
+.wf-docs-ask-icon::after {
+  content: ""; position: absolute; inset: 0 -2px 0 2px; opacity: var(--ask-reveal); background: currentColor;
+  mask: url("/chatgpt.svg") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wf-docs-ask-action .wf-docs-link::after { transition: transform 250ms var(--ease-out); }
+  .wf-docs-ask-icon svg {
+    transform: translate(calc(45% * var(--ask-reveal)), calc(-45% * var(--ask-reveal)));
+    transition: transform 200ms var(--ease-out), opacity 120ms ease;
+  }
+  .wf-docs-ask-icon::after {
+    transform: scale(calc(0.4 + 0.6 * var(--ask-reveal)));
+    transition: transform 300ms var(--ease-spring-soft), opacity 150ms ease;
+  }
+}
 .wf-docs code:not(.wf-code-body) {
   padding: 2px 6px; border-radius: 6px; background: var(--docs-inline-code-bg); color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 0.8125em;

@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import IntentLink from "@/components/intent-link";
 import catalog from "@winkfold/avatars/catalog";
+import AskChatGPT from "@/components/ask-chatgpt";
 import DocsFaq from "@/components/docs-faq";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
@@ -145,6 +146,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
   const { states, liveSponsors } = availability;
   const activeTitle = isSponsorActive(liveSponsors.titleSponsor) ? liveSponsors.titleSponsor : null;
   const { packSponsors } = liveSponsors;
+  const hasOpenPack = packPlacements.some(({ id }) => states[id].status === "open" && !isSponsorActive(packSponsors[id]));
 
   const returnedPlacement = findSponsorPlacement(firstParam(params.placement));
   const confirmed = Boolean(
@@ -212,13 +214,19 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <span className="wf-sponsor-price"><strong>{packPrice}</strong> / month</span>
           </div>
           <p className="wf-docs-lead">
-            Adopt one of the {packPlacements.length} available packs. Your sponsorship includes the following placements.
+            Your pack sponsorship includes the following placements.
           </p>
           <ul className="wf-sponsor-perks">
             <li>Your mark and name in the rotating sponsor slot beside &ldquo;Try a name&rdquo; in <IntentLink href="/docs" className="wf-docs-link">Docs</IntentLink> and in the bottom bar of the <IntentLink href="/library" className="wf-docs-link">Library</IntentLink></li>
             <li>Featured sponsor card with your mark, brand name, and visible tagline inside your pack’s grid on <IntentLink href="/library" className="wf-docs-link">/library</IntentLink>, plus beside its heading and ZIP download</li>
             <li>Next to your pack in the <IntentLink href="/docs#subpaths" className="wf-docs-link">/docs</IntentLink> subpaths list (mark &amp; brand name)</li>
           </ul>
+          {hasOpenPack && (
+            <AskChatGPT
+              question="Which pack should I sponsor?"
+              prompt={`Ask about my product, audience and goals first. After I reply, check ${SITE_URL}/sponsor#sponsor-packs and explain which pack fits, if any. Only recommend a pack you can verify is available.`}
+            />
+          )}
           <ul className="wf-sponsor-slots">
             {PACK_SAMPLES.map((pack) => {
               const active = isSponsorActive(packSponsors[pack.id]) ? packSponsors[pack.id] : undefined;

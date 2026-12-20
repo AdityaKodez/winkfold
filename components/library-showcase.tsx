@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -349,6 +350,10 @@ export default function LibraryShowcase({
           <a href={buildZipHref("all", selectedShape, selectedPalette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
           or jump to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>.
         </p>
+        <AskChatGPT
+          question="Which pack fits my app?"
+          prompt="Ask about my app and visual style first. After I reply, recommend one pack, explain why it fits and link to its preview."
+        />
         <div className="wf-docs-intro-sponsor">
           <SponsorSlot
             sponsor={titleSponsor}

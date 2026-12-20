@@ -5,6 +5,7 @@ import { PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
+import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
 import { CopyImportRow, DocsToc, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
@@ -174,6 +175,10 @@ export default async function DocsPage() {
           <a href={packageDownload} className="wf-docs-link">tarball</a>, or hit{" "}
           <UrlApiLink /> directly.
         </p>
+        <AskChatGPT
+          question="Why use Winkfold?"
+          prompt="Ask about my stack and current avatar setup first. After I reply, explain the tradeoffs and whether switching makes sense."
+        />
         <div className="wf-docs-intro-sponsor">
           <SponsorSlot sponsor={titleSponsor} href="/sponsor/checkout/title" label={titleSponsor ? "Sponsor" : "Title sponsor"} placeholder="Your brand" placeholderTagline="A short one-line tagline about what you’re building." hint="Become the Title Sponsor · $49 for 3 months" variant="banner" />
         </div>

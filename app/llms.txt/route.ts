@@ -12,7 +12,7 @@ const countByPack = catalog.reduce<Record<string, number>>((acc, item) => {
 
 const packLines = PACKS.map(
   (pack) =>
-    `- ${pack.label} (${countByPack[pack.id] ?? 0} ${pack.unit}): ${pack.shortSummary} — \`${packageName}/${pack.id}\` (${SITE_URL}/library/${pack.id})`
+    `- ${pack.label} (${countByPack[pack.id] ?? 0} ${pack.unit}): ${pack.shortSummary} Best for: ${pack.bestFor}.\n  \`${packageName}/${pack.id}\` (${SITE_URL}/library/${pack.id})`
 ).join("\n");
 
 const body = `# Winkfold (${packageName})
@@ -38,6 +38,9 @@ npm install ${packageName}
 
 ## Avatar Packs (${catalog.length} total)
 ${packLines}
+
+## Pack sponsorship
+See ${SITE_URL}/sponsor#sponsor-packs for current pricing, placements and availability. Only packs with a sponsorship checkout link are open. The suggested uses above describe where each style fits. They do not measure audience or traffic.
 
 ## Migrating from boring-avatars
 Swap the import from \`boring-avatars\` to \`${packageName}\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\` or pin a character with \`avatar="blocks/sunny-grin"\`.
