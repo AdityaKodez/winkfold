@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import IntentLink from "@/components/intent-link";
-import { usePathname, useSelectedLayoutSegment } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useTheme } from "next-themes";
 import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
@@ -700,8 +700,8 @@ function NavLabel({ label, active, indicatorRef }: {
 
 export default function SiteNav({ initialStars = null }: { initialStars?: number | null }) {
   const pathname = usePathname();
-  // The prerendered homepage can report /index while the browser is at /.
-  const isHome = useSelectedLayoutSegment() === null;
+  // The production 404 also has no selected layout segment.
+  const isHome = pathname === "/";
   const reducedMotion = useReducedMotion();
   const mobileMenuId = useId();
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);

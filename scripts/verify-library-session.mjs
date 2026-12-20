@@ -424,6 +424,18 @@ try {
     await home.dispose();
   }
 
+  // Unmatched routes can have no selected layout segment, just like the homepage.
+  const missing = await openSessionPage(browser.cdp, `${baseUrl}/lost-in-space`, ".wf-missing-page");
+  try {
+    const belowNav = await missing.evalJson(`
+      document.querySelector(".wf-missing-page").getBoundingClientRect().top >=
+      document.querySelector(".wf-nav").getBoundingClientRect().bottom
+    `);
+    assert.ok(belowNav, "The 404 page must start below the navbar");
+  } finally {
+    await missing.dispose();
+  }
+
   // 1. Fresh session starts with existing defaults
   const session = await openSessionPage(browser.cdp, `${baseUrl}/library`);
   try {
