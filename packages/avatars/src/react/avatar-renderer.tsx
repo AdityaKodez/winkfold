@@ -192,7 +192,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
 ) {
   const AvatarComponent = forwardRef<SVGSVGElement, P>(function WinkfoldAvatar(props, forwardedRef) {
     const {
-      name, variant, avatar, size = 40, colors, shape, square, season,
+      name, variant, collection, avatar, size = 40, colors, shape, square, season,
       motion = "auto", interactive = false, reaction, background, title = false,
       embedStyles, nonce, src, alt, imgProps, onImageError, onReaction,
       className, style, onPointerMove, onPointerEnter, onPointerLeave,
@@ -220,14 +220,14 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
           : buildAvatarSvg(
               pool,
               {
-                name, variant, avatar, size, colors, shape, square, motion, interactive, season: edition,
+                name, variant, collection, avatar, size, colors, shape, square, motion, interactive, season: edition,
                 reaction: interactive || Boolean(reaction) ? "delight" : null,
                 background, title, idPrefix: `wf${reactId}`,
               },
               profileReactionCss,
               wantsCss
             ),
-      [showImage, name, variant, avatar, size, colors, shape, square, edition, motion, interactive, reaction, background, title, wantsCss, reactId]
+      [showImage, name, variant, collection, avatar, size, colors, shape, square, edition, motion, interactive, reaction, background, title, wantsCss, reactId]
     );
 
     const pack = built?.resolved.pack ?? null;
@@ -262,7 +262,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     }, [src, imgProps, onImageError]);
 
     if (showImage && src) {
-      const fallbackAlt = name?.trim() || (alt === undefined && title === true ? resolveFromPool(pool, { name, variant, avatar }).name : "Avatar");
+      const fallbackAlt = name?.trim() || (alt === undefined && title === true ? resolveFromPool(pool, { name, variant, collection, avatar }).name : "Avatar");
       const imageProps = buildAvatarImageProps({
         src, alt, title, fallbackAlt, size,
         resolvedShape: resolveShape(shape, square),

@@ -1,3 +1,4 @@
+import { AVATAR_COLLECTIONS } from "./collections.js";
 import { SEASONS, type AvatarSeason } from "./seasons/calendar.js";
 import { subscribeSeason } from "./seasons/clock.js";
 import { ALL_AVATARS, PROFILES_REACTION_CSS } from "./generated/index.js";
@@ -16,6 +17,7 @@ import {
 import { PALETTES, type PaletteName } from "./palettes.js";
 import type { AvatarMotion, AvatarPack, AvatarShape, AvatarVariant, ProfileReaction } from "./generated/types.js";
 
+const VALID_COLLECTIONS = new Set(AVATAR_COLLECTIONS);
 const VALID_SEASONS = new Set<AvatarSeason>(["auto", ...SEASONS]);
 const VALID_VARIANTS = new Set<AvatarVariant>(["all", ...ALL_AVATARS.map(item => item.pack)]);
 const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
@@ -245,7 +247,7 @@ const BaseHTMLElement = typeof HTMLElement !== "undefined" ? HTMLElement : (clas
 
 export class WinkfoldAvatarElement extends BaseHTMLElement {
   static observedAttributes = [
-    "name", "variant", "avatar", "size", "colors", "season", "shape", "square",
+    "name", "variant", "collection", "avatar", "size", "colors", "season", "shape", "square",
     "motion", "interactive", "reaction", "background", "title", "src", "alt",
     "embed-styles", "nonce",
   ] as const;
@@ -265,6 +267,7 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
     return {
       name: this.getAttribute("name") ?? undefined,
       variant: parseEnum(this.getAttribute("variant"), VALID_VARIANTS),
+      collection: parseEnum(this.getAttribute("collection"), VALID_COLLECTIONS),
       avatar: this.getAttribute("avatar") ?? undefined,
       size: parseSizeAttr(this.getAttribute("size")),
       colors: parseColorsAttr(this.getAttribute("colors")),

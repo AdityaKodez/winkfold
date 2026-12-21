@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import WinkfoldAvatar from "@winkfold/avatars/art/react";
-import { PALETTES, SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type ProfileReaction } from "@winkfold/avatars/art";
+import { AVATAR_COLLECTIONS, PALETTES, SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type ProfileReaction } from "@winkfold/avatars/art";
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
 import { paletteColors } from "@/lib/library-palettes";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
@@ -24,7 +24,10 @@ const EXAMPLES = {
   shape: SHAPES.map((shape) => ({ label: shape, override: { shape } })),
   size: SIZES.map((size) => ({ label: size, override: { size } })),
 };
-const SEASON_OPTIONS = ["auto", ...SEASONS] as const;
+const CHOICES = {
+  collection: AVATAR_COLLECTIONS.map(collection => ({ label: collection, override: { collection } })),
+  season: (["auto", ...SEASONS] as const).map(season => ({ label: season, override: { season } })),
+};
 
 function useIdentity() {
   const { rawName, previewName, pack } = useLibraryPlaygroundSession();
@@ -32,10 +35,11 @@ function useIdentity() {
   const name = previewName.trim() || FALLBACK_NAME;
   const colors = paletteColors(palette);
   const props = { name, variant: pack, shape, colors };
-  const attrs = `name=${toJsxAttr(rawName.trim() || FALLBACK_NAME)} variant="${pack}"`
+  const nameAttr = `name=${toJsxAttr(rawName.trim() || FALLBACK_NAME)}`;
+  const attrs = `${nameAttr} variant="${pack}"`
     + (shape === "auto" ? "" : ` shape="${shape}"`)
     + (typeof colors === "object" ? ` colors={${JSON.stringify(colors)}}` : colors ? ` colors="${colors}"` : "");
-  return { rawName, props, attrs, palette };
+  return { rawName, props, attrs, nameAttr, palette };
 }
 
 function TryNameLabel({ htmlFor }: { htmlFor: string }) {
@@ -312,18 +316,21 @@ function InteractivePreview({ props }: Pick<ReturnType<typeof useIdentity>, "pro
   );
 }
 
-export function SeasonExample() {
-  const { props, attrs } = useIdentity();
-  const [season, setSeason] = useState<AvatarSeason>("auto");
+export function ChoiceExample({ kind }: { kind: keyof typeof CHOICES }) {
+  const { props, attrs, nameAttr } = useIdentity();
+  const [selected, setSelected] = useState(0);
+  const choices = CHOICES[kind];
+  const acrossPacks = kind === "collection";
+  const code = `<Avatar ${acrossPacks ? nameAttr : attrs} ${kind}="${choices[selected].label}" />`;
   return (
     <>
-      <CodeBlock language="tsx" code={`<Avatar ${attrs} season="${season}" />`} compact />
-      <div className="wf-docs-preview-row wf-docs-seasons" role="group" aria-label="Avatar season">
-        {SEASON_OPTIONS.map(option => (
-          <button key={option} type="button" className="wf-docs-preview-item wf-docs-try-pick"
-            aria-pressed={season === option} onClick={() => setSeason(option)}>
-            <Avatar {...props} season={option} size={48} motion="hover" embedStyles={false} role="presentation" />
-            <span className="wf-docs-caption">{option}</span>
+      <CodeBlock language="tsx" code={code} compact />
+      <div className={`wf-docs-preview-row wf-docs-${kind}s`} role="group" aria-label={`Avatar ${kind}`}>
+        {choices.map(({ label, override }, index) => (
+          <button key={label} type="button" className="wf-docs-preview-item wf-docs-try-pick"
+            aria-pressed={selected === index} onClick={() => setSelected(index)}>
+            <Avatar {...(acrossPacks ? { name: props.name } : props)} {...override} size={48} motion="hover" embedStyles={false} role="presentation" />
+            <span className="wf-docs-caption">{label}</span>
           </button>
         ))}
       </div>

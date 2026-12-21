@@ -134,7 +134,8 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
 }
 .wf-docs-preview-row-baseline { align-items: flex-end; }
 .wf-docs-seasons { max-width: 356px; justify-content: space-between; gap: 12px 4px; }
-.wf-docs-seasons [aria-pressed="true"] .wf-docs-caption { text-decoration: underline 2px #ffca3a; text-underline-offset: 4px; }
+.wf-docs-collections { max-width: 400px; justify-content: space-between; gap: 12px 4px; }
+:is(.wf-docs-seasons, .wf-docs-collections) [aria-pressed="true"] .wf-docs-caption { text-decoration: underline 2px #ffca3a; text-underline-offset: 4px; }
 .wf-docs-preview-item { display: grid; justify-items: center; gap: 7px; }
 .wf-docs-caption {
   color: var(--muted-ink); font-family: var(--font-display); font-size: 0.78125rem; font-weight: 560;
@@ -149,7 +150,7 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
 }
 .wf-docs-bare-btn:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-docs-live-img { display: block; }
-.wf-docs-section-title { scroll-margin-top: 72px; }
+.wf-docs-section-title, .wf-docs-prop[id] { scroll-margin-top: 72px; }
 .wf-docs-try { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
 .wf-docs-try-input-wrap {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 220px;

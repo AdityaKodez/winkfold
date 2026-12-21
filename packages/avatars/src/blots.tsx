@@ -1,7 +1,7 @@
 "use client";
 
 import { BLOTS_AVATARS } from "./generated/blots.js";
-import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type AvatarBaseOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
+import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type ResolveAvatarOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
 import { createAvatarGroupComponent, type AvatarGroupItem, type AvatarGroupProps } from "./react/avatar-group.js";
 import { WinkfoldProvider, useWinkfoldConfig, type WinkfoldConfig, type WinkfoldProviderProps } from "./react/config.js";
@@ -15,7 +15,7 @@ export const BlotsAvatar = createAvatarComponent<BlotsAvatarProps>(BLOTS_AVATARS
 export const BlotsAvatarGroup = createAvatarGroupComponent<BlotsAvatarGroupProps>(BLOTS_AVATARS, BlotsAvatar as ReturnType<typeof createAvatarComponent>, "BlotsAvatarGroup");
 export default BlotsAvatar;
 
-export const resolveBlotsAvatar = (options: Omit<Pick<AvatarBaseOptions, "name" | "avatar" | "colors" | "season" | "shape" | "square" | "background">, "variant"> = {}): ResolvedAvatar =>
+export const resolveBlotsAvatar = (options: Omit<ResolveAvatarOptions, "variant"> = {}): ResolvedAvatar =>
   resolveFromPool(BLOTS_AVATARS, { ...options, variant: "blots" });
 
 export const renderBlotsSvg = (options: Omit<RenderAvatarSvgOptions, "variant" | "reaction"> = {}): string =>
@@ -25,5 +25,6 @@ export const renderBlotsDataUri = (options: Omit<RenderAvatarSvgOptions, "varian
   toSvgDataUri(renderBlotsSvg(options));
 
 export { BLOTS_AVATARS, PALETTES, WinkfoldProvider, useWinkfoldConfig };
+export type { AvatarCollection } from "./collections.js";
 export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type { AvatarGroupItem, AvatarMotion, AvatarShape, CompiledAvatar, BlotAvatarId, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar, WinkfoldConfig, WinkfoldProviderProps };

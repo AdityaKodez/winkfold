@@ -114,7 +114,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
   displayName = "AvatarGroup"
 ) {
   function AvatarGroup({
-    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, season, shape = "circle",
+    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, collection, colors, season, shape = "circle",
     motion = "hover", background, embedStyles, nonce, interactive = false,
     onMemberClick, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
     className, style, ...rest
@@ -136,8 +136,8 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
       [names, max]
     );
     const overrides = useMemo(
-      () => avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors) : undefined,
-      [avoidDuplicates, visible, variant, colors]
+      () => avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors, collection) : undefined,
+      [avoidDuplicates, visible, variant, colors, collection]
     );
     const visibleKeys = useMemo(
       () => buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`),
@@ -163,6 +163,7 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
             <AvatarComp
               name={item.name}
               variant={item.variant ?? variant}
+              collection={item.collection ?? collection}
               avatar={overrides?.[index] ?? item.avatar}
               colors={item.colors ?? colors}
               season={item.season ?? season}

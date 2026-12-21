@@ -49,6 +49,7 @@ import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
 ## <Avatar /> Props
 - \`name?: string\` (default \`"Winkfold"\`): Deterministic seed.
 - \`variant?: "all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\` (default \`"all"\`).
+- \`collection?: "friendly" | "professional" | "playful" | "calm" | "all"\`: Select across all packs or within a variant. Omit to keep legacy name assignments. A pinned avatar takes priority.
 - \`avatar?: AvatarId | string\`: Pin a specific character by ID (e.g. \`"blocks/sunny-grin"\`) or slug.
 - \`size?: number | string\` (default \`40\`).
 - \`colors?: readonly string[] | PaletteName\`: Hex/CSS array or preset (\`sunny\`, \`vivid\`, \`pastel\`, \`editorial\`, \`ocean\`, \`candy\`, \`earth\`, \`mono\`, \`boring\`).
@@ -65,9 +66,9 @@ import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
 - \`nonce?: string\`: CSP nonce applied to injected \`<style>\` tags.
 
 ## <AvatarGroup /> Props
-- \`names\`: Array of strings or \`{ name, variant?, avatar?, colors?, season?, title?, src?, alt? }\`.
+- \`names\`: Array of strings or \`{ name, variant?, collection?, avatar?, colors?, season?, title?, src?, alt? }\`.
 - \`max?: number\` (default \`5\`), \`size?: number\` (default \`36\`), \`overlap?: number\` (default 20%).
-- \`shape\`, \`season\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
+- \`collection\`, \`shape\`, \`season\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
 
 ## React Server Components (0 KB Client JS) & Strict CSP
 \`\`\`tsx
@@ -96,7 +97,7 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
 
 ## Hosted Image API
 - Endpoint: \`GET https://winkfold.akoder.xyz/api/avatar\`
-- Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
+- Query params: \`name\`, \`variant\` (or \`pack\`), \`collection\`, \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
 - Catalog JSON: \`GET https://winkfold.akoder.xyz/api/avatars\`
 `;
 

@@ -4,14 +4,15 @@ import {
 } from "./generated/art-index.js";
 import {
   REACTION_CYCLE, REACTION_DURATIONS_MS, applyPointerTracking, buildAvatarSvg, escapeXml,
-  resetPointerTracking, resolveFromPool, resolveShape, type AvatarBaseOptions, type BuiltAvatarSvg, type ResolvedAvatar,
+  resetPointerTracking, resolveFromPool, resolveShape, type AvatarBaseOptions, type ResolveAvatarOptions, type BuiltAvatarSvg, type ResolvedAvatar,
 } from "./engine.js";
 import { PALETTES, type PaletteName } from "./palettes.js";
 import { BASE_AVATAR_STYLE, resolveSvgA11yProps } from "./react/shared.js";
+export { AVATAR_COLLECTIONS, type AvatarCollection } from "./collections.js";
 export { SEASONS, resolveSeason, type AvatarSeason, type Season } from "./seasons/calendar.js";
 
 export const resolveArtAvatar = (
-  options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "season" | "shape" | "square" | "background"> = {}
+  options: ResolveAvatarOptions = {}
 ): ResolvedAvatar => resolveFromPool(ALL_AVATAR_ART, options);
 
 export {

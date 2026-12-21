@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import {
   ALL_AVATARS,
+  AVATAR_COLLECTIONS,
+  resolveFromPool,
   SEASONS,
   resolveSeason,
   buildAvatarStylesheet,
@@ -17,6 +19,7 @@ import {
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
+import { resolveArtAvatar } from "../dist/art.js";
 import { currentSeason } from "../dist/seasons/calendar.js";
 import ServerAvatar, {
   AvatarGroup as ServerAvatarGroup,
@@ -35,7 +38,7 @@ import {
   mountAvatar,
 } from "../dist/web.js";
 import { BloomAvatar, BloomAvatarGroup, BLOOM_AVATARS, renderBloomSvg } from "../dist/bloom.js";
-import { BlocksAvatar, BlocksAvatarGroup, BLOCKS_AVATARS, renderBlocksSvg } from "../dist/blocks.js";
+import { BlocksAvatar, BlocksAvatarGroup, BLOCKS_AVATARS, renderBlocksSvg, resolveBlocksAvatar } from "../dist/blocks.js";
 import { DoodlesAvatar, DoodlesAvatarGroup, DOODLES_AVATARS, renderDoodlesSvg } from "../dist/doodles.js";
 import { ProfilesAvatar, ProfilesAvatarGroup, PROFILES_AVATARS, renderProfilesSvg } from "../dist/profiles.js";
 import { StampsAvatar, StampsAvatarGroup, STAMPS_AVATARS, renderStampsSvg } from "../dist/stamps.js";
@@ -185,6 +188,32 @@ for (const name of ["Maria Mitchell", "Ada Lovelace", "Grace Hopper", "Mina"]) {
   assert.equal(resolveAvatar({ name, variant: "stamps" }).pack, "stamps");
   assert.equal(resolveAvatar({ name, variant: "pixels" }).pack, "pixels");
   assert.equal(resolveAvatar({ name, variant: "blots" }).pack, "blots");
+}
+
+// Collections are opt-in; the explicit "all" includes packs outside the legacy pool.
+assert.deepEqual(AVATAR_COLLECTIONS, ["friendly", "professional", "playful", "calm", "all"]);
+for (const collection of AVATAR_COLLECTIONS) {
+  const options = { name: "Ada", collection };
+  const id = resolveAvatar(options).id;
+  assert.equal(resolveArtAvatar(options).id, id);
+  assert.equal(resolveAvatar({ ...options, variant: "all", season: "winter", colors: "ocean" }).id, id);
+  for (const variant of new Set(ALL_AVATARS.map(item => item.pack))) {
+    const pack = ALL_AVATARS.filter(item => item.pack === variant);
+    const match = resolveAvatar({ ...options, variant });
+    assert.equal(match.pack, variant);
+    assert.equal(resolveFromPool(pack, options).id, match.id);
+  }
+}
+const friendlyBlocks = { name: "Ada", variant: "blocks", collection: "friendly" };
+assert.equal(resolveBlocksAvatar(friendlyBlocks).id, "blocks/ecstatic-pop");
+assert.equal(resolveAvatar({ ...friendlyBlocks, avatar: "blocks/furious-furnace" }).id, "blocks/furious-furnace");
+assert.throws(() => resolveAvatar({ collection: "invalid" }), RangeError);
+assert.throws(() => resolveFromPool([ALL_AVATARS[0]], { collection: "friendly" }), /No avatars/);
+assert.equal(resolveAvatar({ name: "Winkfold", collection: "all" }).id, ALL_AVATARS[hashSeed("Winkfold") % ALL_AVATARS.length].id);
+for (const Component of [Avatar, ServerAvatar, BlocksAvatar, ServerBlocksAvatar]) {
+  const html = renderToStaticMarkup(React.createElement(Component, friendlyBlocks));
+  assert.match(html, /data-wf-id="blocks\/ecstatic-pop"/);
+  assert.doesNotMatch(html, / collection=/);
 }
 
 for (const { id: avatar } of BLOTS_AVATARS) {
@@ -518,6 +547,17 @@ for (const Group of [BlocksAvatarGroup, ServerBlocksAvatarGroup, AvatarGroup, Se
   assert.deepEqual(groupIds(Group, [{ name: pair[0], src: "/photo.png" }, pair[1]], options), [original]);
   assert.deepEqual(groupIds(Group, [pair[0], { name: pair[1], colors: ["#ABCDEF"] }], options), [original, original]);
 }
+for (const Group of [AvatarGroup, ServerAvatarGroup, BlocksAvatarGroup, ServerBlocksAvatarGroup]) {
+  const options = { variant: "blocks", collection: "friendly", avoidDuplicates: true };
+  const ids = groupIds(Group, ["Ada", "Ada", { name: "Ada", collection: "calm" }], options);
+  assert.deepEqual(ids, ["blocks/ecstatic-pop", "blocks/sunny-grin", "blocks/zen-bliss"]);
+}
+const limited = groupIds(AvatarGroup, ["Ada", "Ada", "Ada"], {
+  variant: "stamps", collection: "friendly", avoidDuplicates: true,
+});
+assert.deepEqual(new Set(limited), new Set(["stamps/beaming", "stamps/delighted"]));
+assert.equal(limited[2], limited[0]);
+
 const exhausted = groupIds(BloomAvatarGroup, Array(9).fill("Ada"), { avoidDuplicates: true, max: 9 });
 assert.equal(new Set(exhausted).size, 8);
 assert.equal(exhausted[8], exhausted[0]);
@@ -694,6 +734,12 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
   assert.equal(light.getShadow(), null, "embed-styles=false must not attach a ShadowRoot");
   assert.ok(light.el.innerHTML.includes("<svg "), "embed-styles=false must render SVG in light DOM");
   assert.ok(!light.el.innerHTML.includes("<style"), "embed-styles=false must emit zero <style> tags");
+
+  assert.ok(WinkfoldAvatarElement.observedAttributes.includes("collection"));
+  const curated = makeElement(friendlyBlocks);
+  curated.el.connectedCallback();
+  assert.match(curated.getShadow().innerHTML, /data-wf-id="blocks\/ecstatic-pop"/);
+  curated.el.disconnectedCallback();
 
   const seasonal = makeElement({ avatar: "pixels/sprout", season: "spring" });
   seasonal.el.connectedCallback();

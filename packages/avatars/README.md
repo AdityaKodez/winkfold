@@ -65,6 +65,28 @@ export function UserBadge({ photoUrl }: { photoUrl?: string }) {
 
 Use `<AvatarGroup names={users} avoidDuplicates />` to give matching visible faces and colors a deterministic alternative in the same variant. Photos and explicit avatar IDs stay fixed. Results depend on visible order and can repeat when choices run out. This also works on pack and server groups.
 
+## Collections
+
+Choose a mood across all eight packs with `friendly`, `professional`, `playful` or `calm`. Add a `variant` or use a pack import to stay in one art style.
+
+```tsx
+import Avatar, { AvatarGroup } from "@winkfold/avatars";
+
+export function Team() {
+  return (
+    <>
+      <Avatar name="Sarah" collection="friendly" />
+      <Avatar name="Alex" variant="blocks" collection="calm" />
+      <AvatarGroup names={["Ada", "Grace", "Alan"]} collection="professional" avoidDuplicates />
+    </>
+  );
+}
+```
+
+Use `collection="all"` for every character in the selected pack or, without a pack, the full catalog. Omit `collection` to keep existing name assignments (Doodles, Blocks and Profiles by default). A pinned `avatar` wins. Group members can override the collection; `avoidDuplicates` stays within each member’s selection and may repeat when it runs out.
+
+The same option works with `/server`, `/core`, `<winkfold-avatar>` and [the image API](https://winkfold.akoder.xyz/api/avatar?name=Sarah&collection=friendly). Import `AVATAR_COLLECTIONS` and the `AvatarCollection` type from `@winkfold/avatars/core` for custom controls.
+
 ## Bauhaus
 
 The 25 Bauhaus characters have a shaded edge and a transparent background with `shape="auto"`. Choose `circle`, `squircle` or `square` for a portrait with a shaded lower rim. Set `colors` for the primary color and `background` to override the second tone. The rim automatically picks up a third shade from that tone. In `auto`, a custom background adds a circle behind the silhouette.
