@@ -6,7 +6,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALL_AVATARS, resolveAvatar, resolveSeason } from "@winkfold/avatars/core";
+import { ALL_AVATARS, AVATAR_COLLECTIONS, resolveAvatar, resolveSeason } from "@winkfold/avatars/core";
 
 const ROOT_DIR = fileURLToPath(new URL("..", import.meta.url));
 const NEXT_BIN = path.join(ROOT_DIR, "node_modules", "next", "dist", "bin", "next");
@@ -777,6 +777,31 @@ try {
   assert.ok(pngRes.headers.get("etag"), "Expected ETag header on PNG response");
   const pngBytes = new Uint8Array(await pngRes.arrayBuffer());
   assert.deepEqual([...pngBytes.slice(0, 4)], [137, 80, 78, 71], "Invalid PNG header magic bytes");
+
+  {
+    const name = "Kai";
+    for (const options of [
+      { name },
+      ...AVATAR_COLLECTIONS.map(collection => ({ name, collection })),
+      { name, collection: "professional", avatar: "pixels/sprout" },
+    ]) {
+      const params = new URLSearchParams(options);
+      const response = await fetch(`${baseUrl}/api/avatar?${params}`);
+      assert.equal(response.status, 200);
+      const { id } = resolveAvatar(options);
+      assert.ok((await response.text()).includes(`data-wf-id="${id}"`), `Expected ${id} for ${params}`);
+    }
+    const pngUrl = `${baseUrl}/api/avatar?name=${name}&format=png`;
+    const { id } = resolveAvatar({ name, collection: "all" });
+    const collectionPng = await fetch(`${pngUrl}&collection=+ALL+`);
+    const explicitPng = await fetch(`${pngUrl}&avatar=${id}`);
+    assert.equal(collectionPng.status, 200);
+    assert.equal(explicitPng.status, 200);
+    assert.deepEqual(await collectionPng.arrayBuffer(), await explicitPng.arrayBuffer());
+    for (const invalid of ["", "other"]) {
+      assert.equal((await fetch(`${baseUrl}/api/avatar?collection=${invalid}`)).status, 400);
+    }
+  }
 
   {
     const pack = "bauhaus";

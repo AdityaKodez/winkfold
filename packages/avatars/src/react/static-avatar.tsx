@@ -17,6 +17,7 @@ export interface StaticAvatarProps
 export interface StaticAvatarGroupItem {
   name: string;
   variant?: AvatarVariant;
+  collection?: AvatarBaseOptions["collection"];
   avatar?: AvatarId | (string & {});
   colors?: readonly string[] | PaletteName;
   season?: AvatarBaseOptions["season"];
@@ -33,6 +34,7 @@ export interface StaticAvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   size?: number;
   overlap?: number;
   variant?: AvatarVariant;
+  collection?: AvatarBaseOptions["collection"];
   colors?: readonly string[] | PaletteName;
   season?: AvatarBaseOptions["season"];
   shape?: AvatarShape;
@@ -51,7 +53,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
 ) {
   function WinkfoldServerAvatar(props: P) {
     const {
-      name, variant, avatar, size = 40, colors, shape, square, season,
+      name, variant, collection, avatar, size = 40, colors, shape, square, season,
       motion = "auto", reaction, background, title = false, embedStyles = true,
       nonce, src, alt, imgProps, className, style, ...svgProps
     } = props as StaticAvatarProps;
@@ -73,7 +75,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
     const activeReaction = reaction ?? null;
     const built = buildAvatarSvg(
       pool,
-      { name, variant, avatar, size, colors, shape, square, season, motion, interactive: false, reaction: activeReaction, background, title, idPrefix: `wfs${reactId}` },
+      { name, variant, collection, avatar, size, colors, shape, square, season, motion, interactive: false, reaction: activeReaction, background, title, idPrefix: `wfs${reactId}` },
       profileReactionCss,
       embedStyles
     );
@@ -112,12 +114,12 @@ export function createStaticAvatarGroupComponent(
   displayName = "AvatarGroup"
 ) {
   function StaticAvatarGroup({
-    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, season, shape = "circle",
+    names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, collection, colors, season, shape = "circle",
     motion = "hover", background, embedStyles = true, nonce, ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2, className, style, ...rest
   }: StaticAvatarGroupProps) {
     const visible = names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry));
-    const overrides = avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors) : undefined;
+    const overrides = avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors, collection) : undefined;
     const visibleKeys = buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`);
     const overflow = Math.max(0, names.length - visible.length);
     const overlapPx = overlap ?? Math.round(size * 0.2);
@@ -130,6 +132,7 @@ export function createStaticAvatarGroupComponent(
             <AvatarComp
               name={item.name}
               variant={item.variant ?? variant}
+              collection={item.collection ?? collection}
               avatar={overrides?.[index] ?? item.avatar}
               colors={item.colors ?? colors}
               season={item.season ?? season}

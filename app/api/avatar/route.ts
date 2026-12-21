@@ -2,13 +2,13 @@ import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import {
   ALL_AVATARS,
+  AVATAR_COLLECTIONS,
   PROFILES_REACTION_CSS,
   buildAvatarSvg,
   resolveFromPool,
   serializeBuiltSvg,
   type AvatarMotion,
   type AvatarShape,
-  type AvatarVariant,
   type ProfileReaction,
 } from "@winkfold/avatars/core";
 import {
@@ -26,6 +26,7 @@ import { LruCache } from "@/lib/lru-cache";
 
 export const runtime = "nodejs";
 
+const VALID_COLLECTIONS = new Set(AVATAR_COLLECTIONS);
 const svgCache = new LruCache<string, { svg: string; etag: string }>(256);
 const pngCache = new LruCache<string, { bytes: Uint8Array<ArrayBuffer>; etag: string }>(128);
 
@@ -72,7 +73,10 @@ export async function GET(request: NextRequest) {
   const { season, cacheControl } = edition;
   const format = params.get("format")?.trim().toLowerCase() === "png" ? "png" : "svg";
   const name = params.get("name")?.slice(0, 120) || "Winkfold";
-  const variant: AvatarVariant = parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
+  const variant = parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS);
+  const rawCollection = params.get("collection");
+  const collection = parseEnum(rawCollection, VALID_COLLECTIONS);
+  if (rawCollection !== null && !collection) return new Response("Invalid collection", { status: 400 });
   const avatar = params.get("avatar")?.trim().slice(0, 80) || undefined;
   const size = parseSizeParam(params.get("size"), 64, 16);
   const shape: AvatarShape | undefined = parseEnum(params.get("shape"), VALID_SHAPES);
@@ -90,7 +94,7 @@ export async function GET(request: NextRequest) {
     : rawTitle.slice(0, 120);
   const download = parseBoolParam(params.get("download")) === true;
 
-  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, season, colors, shape, square, background });
+  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, collection, avatar, season, colors, shape, square, background });
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
   const baseCacheKey = `${resolved.id}|${season ?? ""}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
   // Use the small stamp cutout on seasonal exports while preserving existing image URLs.
