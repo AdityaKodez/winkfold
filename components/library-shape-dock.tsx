@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEventHandler } from "react";
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/core";
-import type { PackMeta } from "@/lib/avatar-packs";
+import { findAvatarPack } from "@/lib/avatar-packs";
 import { updateLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
 import { LIBRARY_PALETTES, type PaletteSelection } from "@/lib/library-palettes";
 import type { Sponsor } from "@/lib/title-sponsor";
@@ -60,11 +60,11 @@ const handleDockArrows: KeyboardEventHandler<HTMLDivElement> = (event) => {
 };
 
 export default function LibraryShapeDock({
-  activePack,
+  activePackId,
   packSponsors,
   paused = false,
 }: {
-  activePack?: PackMeta;
+  activePackId?: string;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
   paused?: boolean;
 }) {
@@ -123,7 +123,7 @@ export default function LibraryShapeDock({
 
   return (
     <div ref={dockRef} className="wf-lib-shape-dock-wrap">
-      <PackSponsorStrip activePack={activePack} packSponsors={packSponsors} paused={paused || paletteOpen} />
+      <PackSponsorStrip activePack={activePackId ? findAvatarPack(activePackId) : undefined} packSponsors={packSponsors} paused={paused || paletteOpen} />
       <div className="wf-lib-shape-dock">
         <div
           className="wf-lib-shape-switch"

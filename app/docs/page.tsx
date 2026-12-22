@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Avatar from "@winkfold/avatars/server";
+// The live demos already load this renderer. Pass avatar IDs instead of duplicating each SVG in the RSC payload.
+import Avatar from "@winkfold/avatars/art/react";
 import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
 import { PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
@@ -7,7 +8,8 @@ import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
-import { CopyImportRow, DocsToc, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample, type DocsTocItem } from "@/components/docs-demos";
+import { CopyImportRow, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { DocsToc, type DocsTocItem } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import WateringGarden from "@/components/watering-garden";
 import IntentLink from "@/components/intent-link";

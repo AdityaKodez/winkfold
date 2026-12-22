@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
-import type { DocsTocItem } from "@/components/docs-demos";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import LibrarySessionPage from "@/components/library-session-page";
@@ -63,8 +62,6 @@ const LIBRARY_JSON_LD = {
   ],
 };
 
-const TOC_ITEMS: readonly DocsTocItem[] = LIBRARY_PACKS.map(({ id, label }) => ({ id, label }));
-
 export default async function LibraryPage({ searchParams }: PageProps<"/library">) {
   const [{ titleSponsor, packSponsors }, session] = await Promise.all([
     getLiveSponsors(), getInitialLibrarySession(searchParams),
@@ -72,7 +69,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
   return (
     <LibrarySessionPage className="wf-docs wf-lib-page" {...session}>
       <JsonLd data={LIBRARY_JSON_LD} />
-      <LibraryShowcase toc={TOC_ITEMS} titleSponsor={titleSponsor} packSponsors={packSponsors} />
+      <LibraryShowcase titleSponsor={titleSponsor} packSponsors={packSponsors} />
     </LibrarySessionPage>
   );
 }

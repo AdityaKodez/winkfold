@@ -8,9 +8,9 @@ import JsonLd from "@/components/json-ld";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import LibrarySessionPage from "@/components/library-session-page";
 import LibraryShapeDock from "@/components/library-shape-dock";
-import { PackCharacterGrid, PackZipButton } from "@/components/pack-library-view";
+import { PackCharacterGrid, PackShelf, PackZipButton } from "@/components/pack-library-view";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { PACKS, LIBRARY_PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
+import { PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
@@ -173,7 +173,6 @@ export function UserAvatar({ name }: { name: string }) {
           <PackCharacterGrid
             packId={pack.id}
             packLabel={pack.label}
-            items={items.map((item) => ({ id: item.id, name: item.name }))}
             sponsor={activeSponsor}
           />
         </section>
@@ -188,39 +187,13 @@ export function UserAvatar({ name }: { name: string }) {
           <CodeBlock language="tsx" code={subpathSnippet} />
         </section>
 
-        <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
-          <ul className="wf-lib-pack-shelf">
-            {LIBRARY_PACKS.map((candidate) => {
-              const active = candidate.id === pack.id;
-              return (
-                <li key={candidate.id} className="wf-lib-pack-shelf-item">
-                  <IntentLink
-                    href={`/library/${candidate.id}`}
-                    className="wf-lib-pack-shelf-link"
-                    aria-current={active ? "page" : undefined}
-                  >
-                    <span className="wf-lib-pack-shelf-label-wrap">
-                      <span className="wf-lib-pack-shelf-label">{candidate.label}</span>
-                      {active && (
-                        <span className="wf-lib-pack-shelf-underline" aria-hidden="true">
-                          <svg viewBox="0 0 48 7" preserveAspectRatio="none">
-                            <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
-                          </svg>
-                        </span>
-                      )}
-                    </span>
-                  </IntentLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <PackShelf packId={pack.id} />
       </div>
 
       <div className="wf-lib-pack-garden">
         <GardenIllustration source="/library-kitchen-garden.svg" viewBox="0 0 600 154" plants={CROPS} foreground="runners-and-snail" />
       </div>
-      <LibraryShapeDock activePack={pack} packSponsors={packSponsors} />
+      <LibraryShapeDock activePackId={pack.id} packSponsors={packSponsors} />
     </LibrarySessionPage>
   );
 }

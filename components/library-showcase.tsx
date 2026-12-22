@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ALL_AVATAR_ART as ALL_AVATARS,
   type AvatarPack, type AvatarShape,
@@ -17,12 +17,12 @@ import { useLibraryDisplaySession } from "@/lib/library-session";
 import { paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
-import { DocsToc, type DocsTocItem } from "./docs-demos";
+import { DocsToc } from "./docs-toc";
 import HarvestGarden from "./harvest-garden";
 import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
-import { GridAvatar } from "./library-grid-avatar";
+import { GridAvatar, itemsByPack, type LibraryAvatarItem } from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
 
 let inspectorPreload: Promise<unknown> | null = null;
@@ -31,15 +31,6 @@ function preloadInspector() {
 }
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
 
-interface LibraryAvatarItem {
-  readonly id: string;
-  readonly slug: string;
-  readonly pack: AvatarPack;
-  readonly name: string;
-}
-
-// The renderer already has the ordered catalog. Avoid a second copy in the page payload.
-const itemsByPack = Object.fromEntries(PACKS.map(pack => [pack.id, ALL_AVATARS.filter(item => item.pack === pack.id)]));
 const sponsorPackIds = new Set(packPlacements.map(pack => pack.id));
 const totalCount = ALL_AVATARS.length;
 
@@ -94,7 +85,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
           size={56}
           interactive
           title={item.name}
-          idPrefix={`wf-c-${item.id.replace("/", "-")}`}
+          idPrefix={`wf-c${item.index}`}
         />
       </button>
       <span className="wf-docs-caption wf-lib-card-name">{item.name}</span>
@@ -185,9 +176,8 @@ const LibraryPackSection = memo(function LibraryPackSection({
 });
 
 export default function LibraryShowcase({
-  toc, titleSponsor, packSponsors,
+  titleSponsor, packSponsors,
 }: {
-  toc: readonly DocsTocItem[];
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
@@ -200,10 +190,14 @@ export default function LibraryShowcase({
   const visiblePacksRef = useRef<Set<AvatarPack>>(new Set([LIBRARY_PACKS[0].id]));
   const prevShapeRef = useRef<AvatarShape>(selectedShape);
 
-  const setPackRef = useCallback((packId: AvatarPack) => (el: HTMLElement | null) => {
-    if (el) packNodesRef.current[packId] = el;
-    else delete packNodesRef.current[packId];
-  }, []);
+  // Stable refs let memoized sections skip renders when a different pack changes.
+  const sectionRefs = useMemo(() => Object.fromEntries(PACKS.map(({ id }) => [
+    id,
+    (el: HTMLElement | null) => {
+      if (el) packNodesRef.current[id] = el;
+      else delete packNodesRef.current[id];
+    },
+  ])), []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -264,7 +258,6 @@ export default function LibraryShowcase({
   }, [selectedShape]);
 
 
-  const activePack = PACKS.find((pack) => pack.id === sectionId);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
   const [inspectorSession, setInspectorSession] = useState(0);
@@ -368,7 +361,7 @@ export default function LibraryShowcase({
       </header>
 
       <div className="wf-docs-sections">
-        <DocsToc items={toc} onActiveChange={setSectionId} />
+        <DocsToc items={LIBRARY_PACKS} onActiveChange={setSectionId} />
         {LIBRARY_PACKS.map((pack) => {
           const prefix = `${pack.id}/`;
           return (
@@ -382,7 +375,7 @@ export default function LibraryShowcase({
               copiedId={copiedId?.startsWith(prefix) ? copiedId : null}
               onInspect={openInspector}
               onCopy={handleCopySnippet}
-              sectionRef={setPackRef(pack.id)}
+              sectionRef={sectionRefs[pack.id]}
             />
           );
         })}
@@ -390,7 +383,7 @@ export default function LibraryShowcase({
 
       <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
 
-      <LibraryShapeDock activePack={activePack} packSponsors={packSponsors} paused={!!inspected} />
+      <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} />
 
       {inspectorSession > 0 && (
         <AvatarInspector

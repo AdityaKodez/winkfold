@@ -3,6 +3,7 @@
 import IntentLink from "@/components/intent-link";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { defaultHeroSlug } from "@/lib/hero-lineup";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
@@ -14,8 +15,8 @@ import snowLeft from "@/public/snow-left.webp";
 import snowRight from "@/public/snow-right.webp";
 import "./hero.css";
 
-type LineupEntry = readonly [pack: string, slug: string, name: string];
-function heroAvatar([pack, slug, name]: LineupEntry) {
+type LineupEntry = readonly [pack: string, name: string, slug?: string];
+function heroAvatar([pack, name, slug = defaultHeroSlug(name)]: LineupEntry) {
   return {
     id: `${pack}/${slug}`, pack, name,
     src: `/art/${pack}/animated/${slug}.svg${process.env.WINKFOLD_ART_QUERY}`,
@@ -130,6 +131,17 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
     []
   );
 
+  function resetFaceHover() {
+    setFaceHovered(false);
+    window.clearTimeout(faceTagDelayRef.current);
+    setFaceTagOpen(false);
+    if (reducedMotion) return;
+    springsRef.current?.set("rotate", -6);
+    springsRef.current?.set("x", 0);
+    springsRef.current?.set("y", 0);
+    springsRef.current?.set("scale", 1);
+  }
+
   const gooGradH = `wf-goo-h-${uid}`, gooEdgeTopH = `wf-goo-et-${uid}`, gooEdgeBotH = `wf-goo-eb-${uid}`, gooGradV = `wf-goo-v-${uid}`;
 
   return (
@@ -187,18 +199,8 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
                         springsRef.current?.set("y", ny * 2);
                         springsRef.current?.set("scale", 1.05);
                       }}
-                      onPointerLeave={() => {
-                        setFaceHovered(false);
-                        window.clearTimeout(faceTagDelayRef.current);
-                        setFaceTagOpen(false);
-                        if (!reducedMotion) { springsRef.current?.set("rotate", -6); springsRef.current?.set("x", 0); springsRef.current?.set("y", 0); springsRef.current?.set("scale", 1); }
-                      }}
-                      onPointerCancel={() => {
-                        setFaceHovered(false);
-                        window.clearTimeout(faceTagDelayRef.current);
-                        setFaceTagOpen(false);
-                        if (!reducedMotion) { springsRef.current?.set("rotate", -6); springsRef.current?.set("x", 0); springsRef.current?.set("y", 0); springsRef.current?.set("scale", 1); }
-                      }}
+                      onPointerLeave={resetFaceHover}
+                      onPointerCancel={resetFaceHover}
                       onPointerDown={() => { if (!reducedMotion) springsRef.current?.set("scale", 0.96); }}
                       onPointerUp={() => { if (!reducedMotion) springsRef.current?.set("scale", faceHovered ? 1.05 : 1); }}
                       onFocus={(e) => {

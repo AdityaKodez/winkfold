@@ -1,8 +1,10 @@
 "use client";
 
 import type { AvatarPack } from "@winkfold/avatars/core";
+import IntentLink from "@/components/intent-link";
+import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
-import { GridAvatar } from "@/components/library-grid-avatar";
+import { GridAvatar, itemsByPack } from "@/components/library-grid-avatar";
 import PackSponsorCard from "@/components/pack-sponsor-card";
 import { DownloadIcon } from "@/components/icons";
 import { buildAvatarHref, buildZipHref } from "@/lib/avatar-api";
@@ -36,12 +38,10 @@ export function PackZipButton({
 export function PackCharacterGrid({
   packId,
   packLabel,
-  items,
   sponsor,
 }: {
   packId: AvatarPack;
   packLabel: string;
-  items: readonly { id: string; name: string }[];
   sponsor?: Sponsor;
 }) {
   const { selectedShape, palette } = useLibraryDisplaySession();
@@ -50,7 +50,7 @@ export function PackCharacterGrid({
     <InteractiveAvatarZone>
       <ul className="wf-lib-grid" aria-label={`${packLabel} avatars`}>
         {sponsor && <PackSponsorCard pack={packId} packLabel={packLabel} sponsor={sponsor} />}
-        {items.map((item) => {
+        {itemsByPack[packId].map((item) => {
           const svgHref = buildAvatarHref({
             avatar: item.id,
             shape: selectedShape,
@@ -70,7 +70,7 @@ export function PackCharacterGrid({
                   size={56}
                   interactive
                   title={item.name}
-                  idPrefix={`wf-p-${item.id.replaceAll("/", "-")}`}
+                  idPrefix={`wf-p${item.index}`}
                   accessibleLabel={item.name}
                 />
               </div>
@@ -85,5 +85,37 @@ export function PackCharacterGrid({
         })}
       </ul>
     </InteractiveAvatarZone>
+  );
+}
+
+export function PackShelf({ packId }: { packId: AvatarPack }) {
+  return (
+    <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
+      <ul className="wf-lib-pack-shelf">
+        {LIBRARY_PACKS.map((candidate) => {
+          const active = candidate.id === packId;
+          return (
+            <li key={candidate.id} className="wf-lib-pack-shelf-item">
+              <IntentLink
+                href={`/library/${candidate.id}`}
+                className="wf-lib-pack-shelf-link"
+                aria-current={active ? "page" : undefined}
+              >
+                <span className="wf-lib-pack-shelf-label-wrap">
+                  <span className="wf-lib-pack-shelf-label">{candidate.label}</span>
+                  {active && (
+                    <span className="wf-lib-pack-shelf-underline" aria-hidden="true">
+                      <svg viewBox="0 0 48 7" preserveAspectRatio="none">
+                        <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
+                      </svg>
+                    </span>
+                  )}
+                </span>
+              </IntentLink>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
