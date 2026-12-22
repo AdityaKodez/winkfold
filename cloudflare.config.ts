@@ -9,7 +9,10 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      // Let static misses fall through to vinext's no-store 404. Explicit
+      // exclusions also send misses to the immutable /_next/static/* rule.
+      // Preserve versioned artwork headers and keep the build manifest private.
+      runWorkerFirst: ["/art/*", "/vinext-client-entry-manifest.json"],
     },
     env: {
       ASSETS: bindings.assets(),
