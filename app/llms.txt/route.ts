@@ -36,6 +36,16 @@ const body = `# Winkfold (${packageName})
 npm install ${packageName}
 \`\`\`
 
+## React Quick Start
+\`\`\`tsx
+import { BlocksAvatar } from "${packageName}/blocks";
+
+<BlocksAvatar name="Maria Mitchell" size={48} shape="circle" colors="vivid" interactive />
+\`\`\`
+For one pack, import its named components and omit \`variant\` to keep unused artwork out of the client bundle. For multiple packs or \`variant="all"\`, use \`Avatar\` and \`AvatarGroup\` from \`${packageName}\`.
+
+In Next.js Server Components, pass palette names like \`colors="vivid"\`. To read color values on the server, import \`PALETTES\` from \`${packageName}/core\`.
+
 ## Avatar Packs (${catalog.length} total)
 ${packLines}
 
@@ -43,13 +53,13 @@ ${packLines}
 See ${SITE_URL}/sponsor#sponsor-packs for current pricing, placements and availability. Only packs with a sponsorship checkout link are open. The suggested uses above describe where each style fits. They do not measure audience or traffic.
 
 ## Migrating from boring-avatars
-Swap the import from \`boring-avatars\` to \`${packageName}\`. Existing props (\`name\`, \`size\`, \`colors\`, \`square\`, \`title\`) work out of the box, and \`colors="boring"\` preserves the classic boring-avatars palette. Use \`variant="all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\` or pin a character with \`avatar="blocks/sunny-grin"\`.
+Replace \`boring-avatars\` with a pack component such as \`BlocksAvatar\` and remove the old \`variant\`. Keep \`name\`, \`size\`, \`colors\`, \`square\` and \`title\`. Use \`colors="boring"\` for the classic palette. The generic \`Avatar\` accepts \`variant="all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`. Pin a character with \`avatar="blocks/sunny-grin"\`.
 
 ## Subpath Exports
 - \`${packageName}\`: React \`Avatar\`, \`AvatarGroup\`, \`WinkfoldProvider\`, \`PALETTES\`, core helpers
 - \`${packageName}/server\`: True React Server Components with 0 KB client JS
 - \`${packageName}/web\` & \`${packageName}/web/register\`: \`<winkfold-avatar>\` custom element and \`mountAvatar()\`
-- \`${packageName}/core\`: Zero-React \`renderAvatarSvg\`, \`renderAvatarDataUri\`, \`buildAvatarStylesheet\`, \`resolveAvatar\`
+- \`${packageName}/core\`: Zero-React \`renderAvatarSvg\`, \`renderAvatarDataUri\`, \`buildAvatarStylesheet\`, \`resolveAvatar\`, \`PALETTES\`
 - \`${packageName}/styles.css\` & \`${packageName}/styles/<pack>.css\`: Prebuilt static stylesheets for strict CSP
 
 ## Strict CSP

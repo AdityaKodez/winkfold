@@ -79,10 +79,20 @@ export interface AvatarStylesheetOptions {
 
 export const GROUP_MEMBER_STYLES =
   `[data-wf-member]:focus-within{z-index:1}` +
-  `[data-wf-member]>svg:focus-visible{outline:2px solid currentColor;outline-offset:3px}` +
-  `@media(hover:hover)and (pointer:fine){[data-wf-member]:hover{z-index:1}}` +
-  `@media(hover:hover)and (pointer:fine)and (prefers-reduced-motion:no-preference){[data-wf-member][data-lift]>svg,[data-wf-member][data-lift]>img{transition:translate 160ms cubic-bezier(.23,1,.32,1)}[data-wf-member][data-lift]:hover>svg,[data-wf-member][data-lift]:hover>img{translate:0 -2px}}` +
-  `@media(prefers-reduced-motion:no-preference){[data-wf-overflow-panel]{transform-origin:top right;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 170ms cubic-bezier(.23,1,.32,1)}@starting-style{[data-wf-overflow-panel]:not([hidden]){opacity:0;transform:translateY(-4px) scale(.96)}}[data-wf-overflow-btn]{transition:transform 160ms cubic-bezier(.23,1,.32,1)}[data-wf-overflow-btn]:active{transform:scale(.97);transition-duration:90ms}}`;
+  `[data-wf-extra]{margin-inline-start:var(--wf-overlap)}` +
+  `[data-wf-closing] [data-wf-extra]{margin-inline-start:var(--wf-fold);opacity:0;pointer-events:none}` +
+  `[data-wf-tooltip][data-show]{visibility:visible;opacity:1;transform:none}` +
+  `[data-wf-tooltip]{visibility:hidden;opacity:0;transform:translateY(4px) scale(.96)}` +
+  `@media(hover:hover)and (pointer:fine){[data-wf-member]:hover{z-index:2}}` +
+  `@media(prefers-reduced-motion:no-preference){` +
+    `[data-wf-slide] [data-wf-extra]{transition:margin-inline-start 275ms cubic-bezier(.23,1,.32,1),opacity 170ms ease-out}` +
+    `@starting-style{[data-wf-slide=""] [data-wf-extra]{margin-inline-start:var(--wf-fold);opacity:0}}` +
+    `[data-wf-slide]~[data-wf-overflow-btn]>span{transition:transform 240ms cubic-bezier(.23,1,.32,1),opacity 120ms}` +
+    `[data-wf-slide]~[data-wf-tooltip]{transition:opacity 110ms,transform 150ms cubic-bezier(.23,1,.32,1),visibility 110ms}` +
+    `[data-wf-slide] [data-wf-member]>:is(svg,img){transition:translate 180ms cubic-bezier(.23,1,.32,1)}` +
+    `[data-wf-slide] [data-wf-member]>:focus-visible{translate:0 -4px}` +
+    `@media(hover:hover)and (pointer:fine){[data-wf-slide] [data-wf-member]:hover>:is(svg,img){translate:0 -4px}}` +
+  `}`;
 
 export const REACTION_CYCLE: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
 export const REACTION_DURATIONS_MS: Record<ProfileReaction, number> = {
@@ -208,6 +218,10 @@ interface PoolIndex {
 
 const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
 
+export function isDefaultPack(pack: string): boolean {
+  return pack === "doodles" || pack === "blocks" || pack === "profiles";
+}
+
 function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
   let index = poolIndexCache.get(pool);
   if (index) return index;
@@ -224,7 +238,7 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
     byId.set(idLower, entry);
     if (!bySlug.has(slugLower)) bySlug.set(slugLower, entry);
     (buckets[entry.pack] ??= []).push(entry);
-    if (entry.pack === "doodles" || entry.pack === "blocks" || entry.pack === "profiles") defaults.push(entry);
+    if (isDefaultPack(entry.pack)) defaults.push(entry);
   }
 
   index = {
@@ -242,15 +256,17 @@ export function groupAvatarOverrides(
   pool: readonly CompiledAvatar[],
   members: readonly (Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors"> & { src?: string | null })[],
   variant?: AvatarVariant,
-  colors?: AvatarBaseOptions["colors"]
+  colors?: AvatarBaseOptions["colors"],
+  // Keep the original faces when more members slide into an interactive group.
+  initial?: readonly (string | undefined)[]
 ) {
   const used = new Set<string>();
   const key = ({ id, color }: ResolvedAvatar) => `${id}:${color.toLowerCase()}`;
-  const matches = members.map((member) => {
+  const matches = members.map((member, index) => {
     if (member.src) return;
-    const options = { name: member.name, avatar: member.avatar, variant: member.variant ?? variant, colors: member.colors ?? colors };
+    const options = { name: member.name, avatar: initial?.[index] ?? member.avatar, variant: member.variant ?? variant, colors: member.colors ?? colors };
     const face = resolveFromPool(pool, options);
-    if (member.avatar) {
+    if (member.avatar || (initial && index < initial.length)) {
       used.add(key(face));
       return;
     }
@@ -262,8 +278,8 @@ export function groupAvatarOverrides(
     used.add(key(match.face));
   });
 
-  return collisions.map((match) => {
-    if (!match) return;
+  return collisions.map((match, index) => {
+    if (!match) return initial?.[index];
     const { options, face } = match;
     const variants = getPoolIndex(pool).byVariant;
     const choices = variants[options.variant ?? "all"] ?? variants.all;
@@ -291,6 +307,7 @@ export function resolveFromPool(
 
   let item: CompiledAvatar | undefined;
   if (options.avatar) {
+    // Preserve 2.5.0's first-match order for shared slugs. Full IDs select a specific pack.
     item = index.byId.get(options.avatar) ?? index.bySlug.get(options.avatar);
     if (!item) {
       const q = options.avatar.trim().toLowerCase();
@@ -409,6 +426,7 @@ export function buildAvatarCss(
   const parts: string[] = [];
 
   if (motion !== "off" || interactive || hasReaction) {
+    parts.push(`:where(svg${rootSel}):focus{outline:none}`);
     const base = PACK_BASE_RULES[item.pack] + (item.baseRules ?? "");
     if (base) parts.push(base.replaceAll("{R}", rootSel));
   }
@@ -423,7 +441,6 @@ export function buildAvatarCss(
   }
 
   if (interactive) {
-    parts.push(`${rootSel}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
@@ -620,6 +637,7 @@ export function buildAvatarStylesheet(
 
   const parts: string[] = [
     `winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}winkfold-avatar>svg{display:block}`,
+    `:where(svg[data-wf-id]):focus{outline:none}`,
     `img[data-wf-image]{display:block;object-fit:cover;border-radius:9999px}` +
     `img[data-wf-image][data-wf-shape="square"]{border-radius:0}` +
     `img[data-wf-image][data-wf-shape="squircle"]{border-radius:24%}` +
@@ -660,7 +678,7 @@ export function buildAvatarStylesheet(
   }
 
   if (interactive) {
-    parts.push(`[data-wf-interactive="true"]{cursor:pointer}[data-wf-interactive="true"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}`);
+    parts.push(`[data-wf-interactive="true"]{cursor:pointer}`);
     parts.push(GROUP_MEMBER_STYLES);
     if (packs.has("blocks")) parts.push(blocksInteractiveCss('[data-wf-pack="blocks"]'));
     if (packs.has("doodles") || packs.has("bloom")) {

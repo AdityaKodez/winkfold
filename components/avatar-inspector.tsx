@@ -6,7 +6,7 @@ import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type Avata
 import { renderAvatarSvg } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { PACKS, avatarAnchorId } from "@/lib/avatar-packs";
-import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
+import { LIBRARY_PALETTES, paletteColors, paletteJsx, type PaletteSelection } from "@/lib/library-palettes";
 import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/tracwell";
 import type { CodeLanguage } from "@/lib/highlight";
@@ -78,12 +78,13 @@ function buildSnippet(
   const nameJsx = pal ? ` name={${JSON.stringify(seed)}}` : "";
   const shapeAttr = shape !== "auto" ? ` shape="${shape}"` : "";
   const seasonAttr = season ? ` season="${season}"` : "";
-  const palJsx = palette !== "default" ? ` colors={${paletteExpression(palette)}}` : "";
+  const palJsx = paletteJsx(pal);
   const comp = PACK_BY_ID[target.pack].component;
-  const palImport = typeof pal === "string" ? ", PALETTES" : "";
 
-  if (tab === "react") return `import { ${comp}${palImport} } from "@winkfold/avatars/${target.pack}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} interactive />`;
-  if (tab === "rsc") return `import { ${comp}${palImport} } from "@winkfold/avatars/server";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}} />`;
+  if (tab === "react" || tab === "rsc") {
+    const subpath = tab === "react" ? target.pack : "server";
+    return `import { ${comp} } from "@winkfold/avatars/${subpath}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}}${tab === "react" ? " interactive" : ""} />`;
+  }
   if (tab === "html") {
     const nameHtml = pal ? ` name="${escapeHtmlAttr(seed)}"` : "";
     return `<script type="module">\n  import "@winkfold/avatars/web/register";\n</script>\n\n<winkfold-avatar avatar="${target.id}"${nameHtml}${shapeAttr}${seasonAttr}${pal ? ` colors="${pal}"` : ""} size="${size}" interactive></winkfold-avatar>`;

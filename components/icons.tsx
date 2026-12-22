@@ -15,6 +15,14 @@ export function CopyIcon({ sheetsClass, checkClass }: { sheetsClass: string; che
   );
 }
 
+export function DisclosureChevron() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="m5.5 3.5 4.5 4.5-4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function ExternalArrow({ className, strokeWidth = 1.45 }: { className: string; strokeWidth?: number }) {
   return (
     <svg className={className} viewBox="0 0 12 12" fill="none" aria-hidden="true">

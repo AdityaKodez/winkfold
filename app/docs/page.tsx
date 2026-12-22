@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 // The live demos already load this renderer. Pass avatar IDs instead of duplicating each SVG in the RSC payload.
 import Avatar from "@winkfold/avatars/art/react";
-import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
-import { PACKS } from "@/lib/avatar-packs";
+import { BlotsAvatarGroup } from "@winkfold/avatars/blots";
+import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
-import { CopyImportRow, IdentityExample, MigrationExample, NamePlayground, SeasonExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
-import { DocsToc, type DocsTocItem } from "@/components/docs-toc";
+import { CopyImportRow, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { DocsToc, type DocsTocGroup } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
+import { DisclosureChevron } from "@/components/icons";
 import WateringGarden from "@/components/watering-garden";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
@@ -19,7 +20,7 @@ import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import { AUTHOR_NAME, AUTHOR_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
 
@@ -52,6 +53,7 @@ const DOCS_FAQS = [
     q: "Does Winkfold work with Next.js and React Server Components?",
     a: [
       "Yes. In the App Router, import from `@winkfold/avatars/server` to render inline SVGs on the server with 0 KB of client JavaScript.",
+      'For interactive avatars, pass a preset like `colors="vivid"`. To read palette values in a Server Component, import `PALETTES` from `@winkfold/avatars/core`.',
     ],
   },
   {
@@ -101,47 +103,101 @@ const DOCS_JSON_LD = {
   ],
 };
 
-const STRICT_CSP_SNIPPET = `import "@winkfold/avatars/styles.css";
-import { WinkfoldProvider, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
+const STRICT_CSP_SNIPPET = `import "@winkfold/avatars/styles/blots.css";
+import { WinkfoldProvider, BlotsAvatarGroup } from "@winkfold/avatars/blots";
 
 export function StrictCspTeam({ users }: { users: string[] }) {
   return (
     <WinkfoldProvider embedStyles={false}>
-      <BlocksAvatarGroup names={users} max={4} interactive />
+      <BlotsAvatarGroup names={users} max={4} interactive />
     </WinkfoldProvider>
   );
 }`;
 
 const GROUP_NAMES = ["Ananya", "Tara", "Cleo", "Mae", "Kit", "Theo", "Grace"] as const;
-const GROUP_SNIPPET = `import { AvatarGroup } from "@winkfold/avatars";
+const GROUP_MAX = 4;
+const GROUP_SNIPPET = `import { BlotsAvatarGroup } from "@winkfold/avatars/blots";
 
-<AvatarGroup
-  names={["Ananya", "Tara", "Cleo", "Mae", "Kit", "Theo", "Grace"]}
-  variant="blocks"
+<BlotsAvatarGroup
+  names={[${GROUP_NAMES.map(name => JSON.stringify(name)).join(", ")}]}
   avoidDuplicates
   size={44}
-  max={4}
+  max={${GROUP_MAX}}
   shape="circle"
   interactive
 />`;
 
-const SUBPATH_PACKS = PACKS.map(({ id, label, component, unit, sampleId, bundleSize }) => ({
+const ASSIGN_SNIPPET = `import { assignAvatars } from "@winkfold/avatars/assign";
+import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
+
+const team = [
+  { id: "u3", name: "Ada" }, { id: "u7", name: "Sam" },
+  { id: "u29", name: "Mia" }, { id: "u20", name: "Leo" },
+];
+// In your app, load these saved IDs from your database.
+const existing = {
+  u3: "bauhaus/nova",
+  u7: "bauhaus/streak",
+  u29: "bauhaus/dizzy",
+};
+const { assignments, unassigned } = assignAvatars(
+  team.map(user => user.id),
+  { variant: "bauhaus", existing }
+);
+
+if (unassigned.length) throw new Error("No free Bauhaus avatars");
+// Save assignments by user ID before rendering.
+const members = team.map(({ id, name }) => ({
+  name, avatar: assignments[id]!
+}));
+
+export function Team() {
+  return <BauhausAvatarGroup names={members} shape="auto" />;
+}`;
+
+const SUBPATH_PACKS = LIBRARY_PACKS.map(({ id, label, component, unit, sampleId, bundleSize }) => ({
   id, label, comp: component, avatar: sampleId, meta: bundleSize,
   desc: `${catalog.filter(item => item.pack === id).length} ${unit}`,
 }));
 
 const EXTRA_SUBPATHS = [
-  { subpath: "server", copy: 'import Avatar, { BlocksAvatar } from "@winkfold/avatars/server";', meta: "0 KB client", avatar: "blocks/zen-bliss", shape: "squircle" as const, motion: "off" as const, desc: <>React Server Components · zero client JS</> },
+  { subpath: "server", copy: 'import Avatar, { BauhausAvatar } from "@winkfold/avatars/server";', meta: "0 KB client", avatar: "bauhaus/clover", shape: "squircle" as const, motion: "off" as const, desc: <>React Server Components · zero client JS</> },
   { subpath: "web", copy: 'import "@winkfold/avatars/web/register";', meta: "web component", avatar: "profiles/round-frames", shape: "circle" as const, motion: "hover" as const, desc: <><code>&lt;winkfold-avatar&gt;</code> &amp; <code>mountAvatar</code></> },
-  { subpath: "styles.css", copy: 'import "@winkfold/avatars/styles.css";', meta: "strict CSP", avatar: "doodles/sparkling", shape: "circle" as const, motion: "hover" as const, desc: <>Shared animation CSS · pair with <code>embedStyles={"{false}"}</code></> },
-  { subpath: "core", copy: 'import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";', meta: "no react", avatar: "doodles/winking", shape: "circle" as const, motion: "off" as const, desc: <><code>renderAvatarSvg</code>, <code>renderAvatarDataUri</code> &amp; <code>buildAvatarStylesheet</code></> },
+  { subpath: "styles.css", copy: 'import "@winkfold/avatars/styles.css";', meta: "strict CSP", avatar: "blots/starstruck", shape: "circle" as const, motion: "hover" as const, desc: <>Shared animation CSS · pair with <code>embedStyles={"{false}"}</code></> },
+  { subpath: "core", copy: 'import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";', meta: "no react", avatar: "bauhaus/streak", shape: "circle" as const, motion: "off" as const, desc: <><code>renderAvatarSvg</code>, <code>renderAvatarDataUri</code> &amp; <code>buildAvatarStylesheet</code></> },
 ] as const;
 
-const TOC_ITEMS: readonly DocsTocItem[] = [
-  { id: "installation", label: "Installation" }, { id: "usage", label: "Usage" },
-  { id: "migration", label: "boring-avatars" }, { id: "props", label: "Props" },
-  { id: "avatar-group", label: "AvatarGroup" }, { id: "subpaths", label: "Subpaths" },
-  { id: "server-api", label: "URL API" }, { id: "faq", label: "FAQ" },
+const TOC_GROUPS: readonly DocsTocGroup[] = [
+  {
+    label: "Getting started",
+    links: [
+      { id: "installation", label: "Installation" },
+      { id: "usage", label: "Usage" },
+    ],
+  },
+  {
+    label: "Customization",
+    links: [
+      { id: "props", label: "Props" },
+      { id: "interactions", label: "Interactions" },
+    ],
+  },
+  {
+    label: "Working with teams",
+    links: [
+      { id: "avatar-group", label: "AvatarGroup" },
+      { id: "assign-avatars", label: "Persistent avatars" },
+    ],
+  },
+  {
+    label: "Reference",
+    links: [
+      { id: "subpaths", label: "Package imports" },
+      { id: "strict-csp", label: "Strict CSP" },
+      { id: "server-api", label: "URL API & Core" },
+      { id: "faq", label: "FAQ" },
+    ],
+  },
 ];
 
 const WILDFLOWERS = [
@@ -187,49 +243,32 @@ export default async function DocsPage() {
       </header>
 
       <div className="wf-docs-sections">
-        <DocsToc items={TOC_ITEMS} />
+        <DocsToc groups={TOC_GROUPS} />
 
         <section className="wf-docs-section" aria-label="Try a name"><NamePlayground packSponsors={packSponsors} /></section>
 
         <section className="wf-docs-section" aria-labelledby="installation">
           <h2 id="installation" className="wf-docs-section-title">Installation</h2>
           <CodeBlock language="bash" code={`npm install ${packageName}`} />
+          <p id="migration" className="wf-docs-guides">
+            <a href={`${GITHUB_URL}/blob/main/MIGRATION.md#upgrading-winkfold`} className="wf-docs-link">Upgrading Winkfold?</a>
+            <IntentLink href="/docs/boring-avatars-alternative" className="wf-docs-link">Switching from boring-avatars?</IntentLink>
+          </p>
         </section>
 
         <section className="wf-docs-section" aria-labelledby="usage">
           <div className="wf-docs-section-header">
             <h2 id="usage" className="wf-docs-section-title">Usage</h2>
-            <p className="wf-docs-lead">Pass any name, email, or user ID. Drop-in compatible with <code>boring-avatars</code>.</p>
+            <p className="wf-docs-lead">Pass any name, email, or user ID. Import one pack to keep the client bundle small.</p>
           </div>
           <IdentityExample kind="usage" />
         </section>
 
-        <section className="wf-docs-section wf-docs-migration" aria-labelledby="migration">
-          <div className="wf-docs-section-header">
-            <h2 id="migration" className="wf-docs-section-title">Migrating from boring-avatars</h2>
-            <p className="wf-docs-lead">
-              Swap the import and pick a pack. Read the{" "}
-              <IntentLink href="/docs/boring-avatars-alternative" className="wf-docs-link">full boring-avatars comparison &amp; migration guide</IntentLink>{" "}
-              or see{" "}
-              <a href="https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md" target="_blank" rel="noreferrer" className="wf-docs-link">MIGRATION.md</a>{" "}
-              for <code>v1</code>&nbsp;→&nbsp;<code>v2</code> notes.
-            </p>
-          </div>
-          <MigrationExample />
-          <div className="wf-docs-section-header">
-            <h3 className="wf-docs-prop-title">Winkfold only</h3>
-            <p className="wf-docs-lead">
-              Pin a character with <code>avatar</code>, control animation with <code>motion</code>, or enable eye tracking with <code>interactive</code>. Pass a photo to <code>src</code> and the SVG appears if the photo fails to load.
-            </p>
-            <p className="wf-docs-lead">
-              For strict CSP, use <code>WinkfoldProvider</code> to pass a <code>nonce</code> or load the stylesheet separately with <code>embedStyles={"{false}"}</code>.
-            </p>
-          </div>
-          <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
-        </section>
-
         <section className="wf-docs-section" aria-labelledby="props">
-          <h2 id="props" className="wf-docs-section-title">Props</h2>
+          <div className="wf-docs-section-header">
+            <h2 id="props" className="wf-docs-section-title">Props</h2>
+            <p className="wf-docs-lead">Use a full ID like <code>avatar=&quot;bauhaus/dizzy&quot;</code> to pin a face. Pass a photo URL to <code>src</code> to show the photo with the avatar as a fallback.</p>
+          </div>
           <div className="wf-docs-props">
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Name</h3></div>
@@ -239,7 +278,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Variant</h3><span className="wf-docs-prop-default">default &quot;all&quot;</span></div>
-              <p className="wf-docs-lead">Choose any pack listed under <a className="wf-docs-link" href="#subpaths">Subpaths</a>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles.</p>
+              <p className="wf-docs-lead">To switch packs, import <code>Avatar</code> from <code>@winkfold/avatars</code>. The default <code>all</code> pool includes Doodles, Blocks, and Profiles. Omit <code>variant</code> on <a className="wf-docs-link" href="#subpaths">pack components</a>.</p>
               <IdentityExample kind="variant" />
             </div>
 
@@ -257,7 +296,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Colors</h3></div>
-              <p className="wf-docs-lead">Pass a preset from <code>PALETTES</code> or any array of hex colors to recolor avatars deterministically.</p>
+              <p className="wf-docs-lead">Pass a preset name like <code>colors=&quot;vivid&quot;</code> or an array of hex colors. Both work in Next.js Server Components.</p>
               <IdentityExample kind="colors" />
             </div>
 
@@ -266,7 +305,12 @@ export default async function DocsPage() {
               <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original.</p>
               <SeasonExample />
             </div>
+          </div>
+        </section>
 
+        <section className="wf-docs-section" aria-labelledby="interactions">
+          <h2 id="interactions" className="wf-docs-section-title">Interactions</h2>
+          <div className="wf-docs-props">
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Motion</h3><span className="wf-docs-prop-default">default &quot;auto&quot;</span></div>
               <p className="wf-docs-lead">Controls SVG animation: <code>auto</code>, <code>hover</code>, <code>always</code>, or <code>off</code>.</p>
@@ -275,7 +319,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
-              <p className="wf-docs-lead">Adds subtle cursor eye-tracking on blocks and stamps, ink-press beats on stamps, reactions on profiles, and tilt on the other packs.</p>
+              <p className="wf-docs-lead">Blocks and Stamps follow your cursor. Click a stamp for an ink press or a profile to change its expression. Other packs tilt with the cursor and pop on click.</p>
               <IdentityExample kind="interactive" />
             </div>
           </div>
@@ -284,15 +328,36 @@ export default async function DocsPage() {
         <section className="wf-docs-section" aria-labelledby="avatar-group">
           <div className="wf-docs-section-header">
             <h2 id="avatar-group" className="wf-docs-section-title">AvatarGroup</h2>
-            <p className="wf-docs-lead">Stack avatars with <code>max</code> and a clickable <code>+N</code> overflow list. Set <code>avoidDuplicates</code> to try another face when visible members match in both character and color. Photos and pinned avatars stay fixed.</p>
+            <p className="wf-docs-lead">Set <code>max</code> to choose how many faces appear at first. Click <code>+N</code> to reveal the rest in the same row. Hover or focus a face to see its name. <code>avoidDuplicates</code> tries another face when two members share a character and color.</p>
           </div>
           <CodeBlock language="tsx" code={GROUP_SNIPPET} />
-          <div className="wf-docs-preview wf-docs-preview-group"><BlocksAvatarGroup names={GROUP_NAMES} avoidDuplicates size={44} max={4} shape="circle" interactive embedStyles={false} /></div>
+          <div className="wf-docs-preview wf-docs-preview-group">
+            <div className="wf-docs-stack">
+              <BlotsAvatarGroup names={GROUP_NAMES} avoidDuplicates size={44} max={GROUP_MAX} shape="circle" interactive embedStyles={false} />
+            </div>
+          </div>
+        </section>
+
+        <section className="wf-docs-section" aria-labelledby="assign-avatars">
+          <div className="wf-docs-section-header">
+            <h2 id="assign-avatars" className="wf-docs-section-title">Persistent team avatars</h2>
+            <p className="wf-docs-lead">Mia and Leo would normally get the same face. See what happens to Mia’s avatar when Leo joins the team.</p>
+          </div>
+          <TeamExample />
+          <details className="wf-team-code">
+            <summary className="wf-docs-disclosure">
+              <DisclosureChevron />
+              View code
+            </summary>
+            <p className="wf-docs-lead">Run <code>assignAvatars</code> on the server with the full team. Save the results by user ID and pass them back as <code>existing</code> when the team changes.</p>
+            <CodeBlock language="tsx" code={ASSIGN_SNIPPET} />
+            <p className="wf-docs-lead">When a pack runs out of faces, the remaining IDs appear in <code>unassigned</code> with a null assignment. Serialize updates per team to prevent simultaneous requests from claiming the same face.</p>
+          </details>
         </section>
 
         <section className="wf-docs-section" aria-labelledby="subpaths">
           <div className="wf-docs-section-header">
-            <h2 id="subpaths" className="wf-docs-section-title">Subpaths</h2>
+            <h2 id="subpaths" className="wf-docs-section-title">Package imports</h2>
             <p className="wf-docs-lead">Import a single pack to keep unused collections out of your bundle.</p>
           </div>
           <ul className="wf-docs-list">
@@ -319,6 +384,14 @@ export default async function DocsPage() {
               </CopyImportRow>
             ))}
           </ul>
+        </section>
+
+        <section className="wf-docs-section" aria-labelledby="strict-csp">
+          <div className="wf-docs-section-header">
+            <h2 id="strict-csp" className="wf-docs-section-title">Strict CSP</h2>
+            <p className="wf-docs-lead">If your Content Security Policy blocks inline styles, load the pack stylesheet and disable embedded styles. You can also pass a <code>nonce</code> to <code>WinkfoldProvider</code>.</p>
+          </div>
+          <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="server-api">

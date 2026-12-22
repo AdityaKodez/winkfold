@@ -54,6 +54,8 @@ export interface AvatarProps
   extends Omit<SVGProps<SVGSVGElement>, "name" | "color" | "children" | "title" | "width" | "height">,
     Omit<AvatarBaseOptions, "idPrefix"> {
   src?: string | null;
+  /** Enable keyboard activation of imgProps.onClick for interactive photos. */
+  interactivePhoto?: boolean;
   alt?: string;
   imgProps?: Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height">;
   onImageError?: (event: SyntheticEvent<HTMLImageElement>) => void;
@@ -118,7 +120,8 @@ function useAvatarInteractions({
 
   const triggerPop = useCallback(() => {
     const el = svgRef.current;
-    if (!el) return;
+    if (!el || el.dataset.wfMotion === "off") return;
+    if (el.dataset.wfMotion !== "always" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     window.clearTimeout(popTimerRef.current);
     el.removeAttribute("data-wf-pop");
     void el.getBoundingClientRect();
@@ -194,7 +197,7 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const {
       name, variant, avatar, size = 40, colors, shape, square, season,
       motion = "auto", interactive = false, reaction, background, title = false,
-      embedStyles, nonce, src, alt, imgProps, onImageError, onReaction,
+      embedStyles, nonce, src, alt, imgProps, interactivePhoto = false, onImageError, onReaction,
       className, style, onPointerMove, onPointerEnter, onPointerLeave,
       onClick, onKeyDown, onKeyUp, ...svgProps
     } = props as AvatarProps;
@@ -206,6 +209,9 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const reactId = useId();
     const isHydrated = useStyleHydration(resolvedEmbedStyles === true);
     const svgRef = useRef<SVGSVGElement | null>(null);
+    const activatePhoto = interactive && interactivePhoto;
+    const focusFallback = useRef(false);
+    const spacePressed = useRef(false);
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
     const showImage = Boolean(src) && failedSrc !== src;
@@ -253,13 +259,18 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const handleRef = useCallback((node: SVGSVGElement | null) => {
       svgRef.current = node;
       assignRef(forwardedRef, node);
+      if (node && focusFallback.current) {
+        focusFallback.current = false;
+        if (node.ownerDocument.activeElement === node.ownerDocument.body) node.focus({ preventScroll: true });
+      }
     }, [forwardedRef]);
 
     const handleImgError = useCallback((event: SyntheticEvent<HTMLImageElement>) => {
+      focusFallback.current = activatePhoto && event.currentTarget.ownerDocument.activeElement === event.currentTarget;
       if (src) setFailedSrc(src);
       imgProps?.onError?.(event);
       onImageError?.(event);
-    }, [src, imgProps, onImageError]);
+    }, [src, imgProps, onImageError, activatePhoto]);
 
     if (showImage && src) {
       const fallbackAlt = name?.trim() || (alt === undefined && title === true ? resolveFromPool(pool, { name, variant, avatar }).name : "Avatar");
@@ -268,9 +279,32 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
         resolvedShape: resolveShape(shape, square),
         interactive, className, style, imgProps,
       });
+      const activation: ImgHTMLAttributes<HTMLImageElement> | undefined = activatePhoto ? {
+        role: imageProps.role ?? "button",
+        tabIndex: imageProps.tabIndex ?? 0,
+        "aria-label": imageProps["aria-label"] ?? (imageProps.alt || fallbackAlt),
+        onKeyDown(event) {
+          imgProps?.onKeyDown?.(event);
+          if (event.defaultPrevented || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          if (event.repeat) return;
+          if (event.key === "Enter") event.currentTarget.click();
+          else spacePressed.current = true;
+        },
+        onKeyUp(event) {
+          imgProps?.onKeyUp?.(event);
+          if (event.key !== " " || !spacePressed.current) return;
+          spacePressed.current = false;
+          if (!event.defaultPrevented) event.currentTarget.click();
+        },
+        onBlur(event) {
+          spacePressed.current = false;
+          imgProps?.onBlur?.(event);
+        },
+      } : undefined;
       return (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img {...imageProps} alt={imageProps.alt ?? ""} onError={handleImgError} />
+        <img {...imageProps} {...activation} alt={imageProps.alt ?? ""} onError={handleImgError} />
       );
     }
 
