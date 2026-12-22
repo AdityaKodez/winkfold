@@ -14,7 +14,7 @@ import { PACKS, LIBRARY_PACKS, avatarAnchorId } from "@/lib/avatar-packs";
 import { packPlacements } from "@/lib/sponsor-placements";
 import { copyText } from "@/lib/clipboard";
 import { useLibraryDisplaySession } from "@/lib/library-session";
-import { paletteColors, paletteExpression, type PaletteSelection } from "@/lib/library-palettes";
+import { paletteColors, paletteJsx, type PaletteSelection } from "@/lib/library-palettes";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import { DocsToc } from "./docs-toc";
@@ -43,7 +43,7 @@ function linkedAvatar() {
 function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, palette: PaletteSelection): string {
   const parts = [`avatar="${avatarId}"`];
   if (shape !== "auto") parts.push(`shape="${shape}"`);
-  if (palette !== "default") parts.push(`name=${toJsxAttr(name)}`, `colors={${paletteExpression(palette)}}`);
+  if (palette !== "default") parts.push(`name=${toJsxAttr(name)}${paletteJsx(paletteColors(palette))}`);
   parts.push("interactive");
   return `<Avatar ${parts.join(" ")} />`;
 }

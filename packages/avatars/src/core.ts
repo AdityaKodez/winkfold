@@ -12,6 +12,7 @@ import { PALETTES, normalizeColor, pickContrastInk, pickStampInk, relativeLumina
 import type { CompiledAvatar } from "./generated/types.js";
 export { AVATAR_COLLECTIONS, type AvatarCollection } from "./collections.js";
 export { SEASONS, resolveSeason, type AvatarSeason, type Season } from "./seasons/calendar.js";
+export { assignAvatars, type AvatarAssignments, type AssignAvatarsOptions } from "./assign.js";
 
 export type {
   AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarVariant, BlockAvatarId,

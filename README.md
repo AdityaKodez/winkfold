@@ -42,23 +42,24 @@ npm install @winkfold/avatars
 
 ## Quick Start
 
+If you only use Blocks, import both components from the pack to keep other artwork out of the client bundle.
+
 ```tsx
-import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
+import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
 
 export function UserBadge({ photoUrl }: { photoUrl?: string }) {
   return (
     <>
-      <Avatar
+      <BlocksAvatar
         src={photoUrl}
         name="Maria Mitchell"
-        variant="blocks"
         size={48}
         shape="circle"
-        colors={PALETTES.vivid}
+        colors="vivid"
         interactive
       />
 
-      <AvatarGroup
+      <BlocksAvatarGroup
         names={[
           "Ada Lovelace",
           "Grace Hopper",
@@ -76,7 +77,11 @@ export function UserBadge({ photoUrl }: { photoUrl?: string }) {
 }
 ```
 
-When `src` is provided, `<Avatar />` renders the user's photo and falls back automatically to the deterministic Winkfold SVG if `src` is empty or fails to load.
+When `src` is provided, `<BlocksAvatar />` renders the user's photo and falls back to a deterministic SVG if the URL is empty or fails to load.
+
+For multiple packs or `variant="all"`, import `Avatar` and `AvatarGroup` from `@winkfold/avatars`. Pack components already select their artwork, so omit `variant`.
+
+In Next.js Server Components, pass preset names like `colors="vivid"`. If you need the color values on the server, import `PALETTES` from `@winkfold/avatars/core`. The root and pack React entry points are client modules.
 
 ---
 
@@ -161,15 +166,14 @@ React applies the current edition after hydration. The `useAvatarSeason("auto")`
 Use `@winkfold/avatars/server` with the prebuilt stylesheet to render static or animated avatars with zero client JavaScript and no inline `<style>` tags:
 
 ```tsx
-import "@winkfold/avatars/styles.css";
-import { Avatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
+import "@winkfold/avatars/styles/blocks.css";
+import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
 
 export function TeamStrip() {
   return (
     <>
-      <Avatar
+      <BlocksAvatar
         name="Maria Mitchell"
-        variant="blocks"
         shape="circle"
         embedStyles={false}
       />
@@ -182,7 +186,7 @@ export function TeamStrip() {
 }
 ```
 
-Pack-specific stylesheets are also available at `@winkfold/avatars/styles/blocks.css`, `doodles.css`, `profiles.css`, and `bloom.css`.
+Use `@winkfold/avatars/styles/<pack>.css` for a single pack or `@winkfold/avatars/styles.css` for all packs.
 
 ### Web Components & Framework-Agnostic DOM
 
@@ -227,14 +231,13 @@ import {
   renderAvatarSvg,
   renderAvatarDataUri,
   resolveAvatar,
-  PALETTES,
 } from "@winkfold/avatars/core";
 
 const svg = renderAvatarSvg({
   name: "Maria Mitchell",
   variant: "doodles",
   shape: "circle",
-  colors: PALETTES.vivid,
+  colors: "vivid",
   size: 96,
 });
 
@@ -290,6 +293,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `src` | `string \| null` | — | Optional photo URL; falls back to the SVG if missing or on load error. |
 | `alt` | `string` | — | Alt text for the `<img>` when `src` is active. |
 | `imgProps` | `ImgHTMLAttributes<HTMLImageElement>` | — | Extra props forwarded to the `<img>` element when `src` is active. |
+| `interactivePhoto` | `boolean` | `false` | With `interactive`, make the photo keyboard accessible and activate `imgProps.onClick` on Enter or Space. Top-level handlers remain SVG-only. |
 | `onImageError` | `(event) => void` | — | Called when `src` fails to load before falling back to SVG. |
 | `embedStyles` | `boolean \| "inline"` | `true` | `true` deduplicates CSS in `<head>`, `"inline"` embeds `<style>` per SVG, `false` omits CSS (use with `/styles.css`). |
 | `nonce` | `string` | — | Optional CSP nonce applied to injected `<style>` tags when `embedStyles` is enabled. |
@@ -301,22 +305,23 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `collection`, `avatar`, `colors`, `season`, `title`, `src`, `alt`). |
 | `max` | `number` | `5` | Maximum visible avatars before collapsing the rest into a `+N` badge. |
 | `size` | `number` | `36` | Diameter of each avatar in pixels. |
-| `avoidDuplicates` | `boolean` | `false` | Try other faces in the same variant when visible members share a face and color. Pinned IDs and photos stay fixed. Results depend on visible order and may repeat when choices run out. |
+| `avoidDuplicates` | `boolean` | `false` | Try other faces in the same variant when visible members share a face and color. Pinned IDs and photos stay fixed. Results depend on visible order and may repeat when choices run out. For stable profile and team IDs, use [assignAvatars](packages/avatars/README.md#persistent-team-avatars). |
 | `overlap` | `number` | `20%` of `size` | Negative overlap spacing in pixels. |
 | `shape` | `AvatarShape` | `"circle"` | Shared framing shape for the stack. |
 | `collection` | `AvatarCollection` | Omitted | Default collection for group members. |
 | `season` | `AvatarSeason` | Omitted | Shared edition. A member can override it with its own `season`. |
 | `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
-| `interactive` | `boolean` | `false` | Enables avatar interactions and turns the `+N` badge into an accessible overflow popover. |
+| `interactive` | `boolean` | `false` | Hover or focus a face to show its name. Click `+N` to expand the row and use the close button or Escape to collapse it. |
 | `embedStyles` | `boolean \| "inline"` | `true` | Controls style injection for both the group container and child avatars. Set `false` with `/styles.css` for strict CSP. |
 | `nonce` | `string` | — | Optional CSP nonce forwarded to group and child `<style>` tags when `embedStyles` is enabled. |
-| `onMemberClick` | `(item, index) => void` | — | Fired when a member avatar is clicked. |
+| `interactivePhotos` | `boolean` | `false` | With `interactive`, include photos in mouse and keyboard activation. |
+| `onMemberClick` | `(item, index) => void` | — | Fired for SVG members and opted-in photos. |
 | `ringColor` | `string` | `"var(--wf-ring, Canvas)"` | Separator ring color between overlapping avatars. |
 | `ringWidth` | `number` | `2` | Separator ring thickness in pixels. |
 
 ### Built-in Palettes
 
-Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
+Pass any of these names directly to `colors`, for example `colors="vivid"`.
 
 `sunny` · `vivid` · `pastel` · `editorial` · `ocean` · `candy` · `earth` · `mono` · `boring`
 
@@ -324,17 +329,17 @@ Pass any palette name directly (`colors="vivid"`) or import `PALETTES`:
 
 ## Migrating from `boring-avatars`
 
-Swap the import and optionally pick a Winkfold variant (`doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`, or `all`):
+For one pack, switch to its named component and remove the old `variant` prop. For a runtime choice of packs, use `Avatar` from `@winkfold/avatars` with a Winkfold `variant`.
 
 ```diff
 - import Avatar from "boring-avatars";
-+ import Avatar from "@winkfold/avatars";
++ import { BlocksAvatar } from "@winkfold/avatars/blocks";
 
-  <Avatar
+- <Avatar
++ <BlocksAvatar
     size={40}
     name="Maria Mitchell"
 -   variant="beam"
-+   variant="blocks"
     colors={["#92A1C6", "#146A7C", "#F0AB3D", "#C271B4", "#C20D90"]}
   />
 ```

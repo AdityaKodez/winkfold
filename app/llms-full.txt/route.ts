@@ -39,12 +39,24 @@ Requires Node.js >= 18. \`react >= 18\` is an optional peer dependency.
 ${PACKS.map(p => `- **${p.label}** (${countByPack[p.id]} characters, @winkfold/avatars/${p.id}) ${p.shortSummary}`).join("\n")}
 
 ## React Quick Start
-\`\`\`tsx
-import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
+For a single pack, import the named components from its subpath and omit \`variant\`. This keeps unused artwork out of the client bundle.
 
-<Avatar name="Maria Mitchell" variant="blocks" size={48} shape="circle" colors={PALETTES.vivid} interactive />
-<AvatarGroup names={["Ada", "Grace", "Alan", "Katherine", "Margaret"]} max={3} size={36} interactive />
+\`\`\`tsx
+import { BlocksAvatar, BlocksAvatarGroup } from "${packageName}/blocks";
+
+export function Team() {
+  return (
+    <>
+      <BlocksAvatar name="Maria Mitchell" size={48} shape="circle" colors="vivid" interactive />
+      <BlocksAvatarGroup names={["Ada", "Grace", "Alan", "Katherine", "Margaret"]} max={3} size={36} interactive />
+    </>
+  );
+}
 \`\`\`
+
+For multiple packs or \`variant="all"\`, import \`Avatar\` and \`AvatarGroup\` from \`${packageName}\`. The default pool includes Doodles, Blocks and Profiles.
+
+In Next.js Server Components, pass preset names like \`colors="vivid"\`. The root and pack React entry points are client modules. To read color values on the server, import \`PALETTES\` from \`${packageName}/core\`.
 
 ## <Avatar /> Props
 - \`name?: string\` (default \`"Winkfold"\`): Deterministic seed.
@@ -66,17 +78,28 @@ import Avatar, { AvatarGroup, PALETTES } from "${packageName}";
 - \`nonce?: string\`: CSP nonce applied to injected \`<style>\` tags.
 
 ## <AvatarGroup /> Props
+- With \`interactive\`, hover or focus a face to see its name. Click \`+N\` to expand the same row. The close button or Escape collapses it back to \`max\` members.
+- For photo activation, set both \`interactive\` and \`interactivePhotos\` on the group. Standalone photos use \`interactivePhoto\` with \`interactive\` and \`imgProps.onClick\`. Top-level click and key callbacks remain SVG-only.
+- Use full IDs for exact matches. Shared short slugs keep 2.5.0 behavior even when the generic component has a variant.
 - \`names\`: Array of strings or \`{ name, variant?, collection?, avatar?, colors?, season?, title?, src?, alt? }\`.
 - \`max?: number\` (default \`5\`), \`size?: number\` (default \`36\`), \`overlap?: number\` (default 20%).
 - \`collection\`, \`shape\`, \`season\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
 
+Use \`avoidDuplicates\` for visible groups only. For persistent identities import \`assignAvatars\` from \`${packageName}/assign\`. Pass the full roster of stable IDs and \`{ variant, existing }\`. Save \`assignments\` by user ID and reuse them as \`existing\`. Exhausted users have null assignments and appear in \`unassigned\`.
+
 ## React Server Components (0 KB Client JS) & Strict CSP
 \`\`\`tsx
-import "@winkfold/avatars/styles.css";
-import { Avatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
+import "${packageName}/styles/blocks.css";
+import { BlocksAvatar, BlocksAvatarGroup } from "${packageName}/server";
 
-<Avatar name="Maria Mitchell" variant="blocks" shape="circle" embedStyles={false} />
-<BlocksAvatarGroup names={["Ada", "Grace", "Alan"]} embedStyles={false} />
+export function StaticTeam() {
+  return (
+    <>
+      <BlocksAvatar name="Maria Mitchell" shape="circle" embedStyles={false} />
+      <BlocksAvatarGroup names={["Ada", "Grace", "Alan"]} embedStyles={false} />
+    </>
+  );
+}
 \`\`\`
 For interactive client trees, configure strict CSP globally with \`<WinkfoldProvider embedStyles={false}>\` or \`<WinkfoldProvider nonce={cspNonce}>\`.
 
@@ -88,11 +111,12 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
 ## Migrating from boring-avatars
 \`\`\`diff
 - import Avatar from "boring-avatars";
-+ import Avatar from "@winkfold/avatars";
-  <Avatar size={40} name="Maria Mitchell" variant="blocks" colors="boring" />
++ import { BlocksAvatar } from "${packageName}/blocks";
+- <Avatar size={40} name="Maria Mitchell" variant="beam" />
++ <BlocksAvatar size={40} name="Maria Mitchell" colors="boring" />
 \`\`\`
 - Drop-in props: \`name\`, \`size\`, \`colors\`, \`square\`, \`title\`.
-- \`variant\` maps from boring-avatars names to \`"all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`.
+- On the generic \`Avatar\`, replace the old \`variant\` with \`"all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`.
 - Full guide: https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md
 
 ## Hosted Image API

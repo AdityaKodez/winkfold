@@ -8,6 +8,7 @@ export type ProfileReaction = "delight" | "curious" | "sleepy";
 
 export interface CompiledAvatar {
   readonly id: string;
+  readonly collections?: readonly import("../collections.js").AvatarCollection[];
   readonly slug: string;
   readonly pack: AvatarPack;
   readonly name: string;

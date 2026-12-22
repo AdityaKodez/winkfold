@@ -4,6 +4,19 @@ All notable changes to `@winkfold/avatars` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-22
+
+### Added
+- Save team members’ avatar IDs across roster changes with `assignAvatars` from `@winkfold/avatars/assign` or `@winkfold/avatars/core`.
+- Opt in to keyboard and pointer activation for photos with `interactivePhoto` on avatars and `interactivePhotos` on groups.
+
+### Changed
+- In interactive groups, `+N` slides the remaining members into the same row. Hover or focus a face to see its name. Use the close button or Escape to collapse the row.
+- Avatar SVGs no longer draw a rectangular focus outline. Keyboard activation still works.
+
+### Fixed
+- Avatar press animations respect reduced motion and `motion="off"`. If a focused photo fails to load, its SVG fallback keeps focus.
+
 ## [2.4.0] - 2026-12-17
 
 ### Added

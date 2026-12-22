@@ -27,7 +27,7 @@ export function paletteColors(palette: PaletteSelection): PaletteName | readonly
   return palette in PALETTES ? palette as PaletteName : LIBRARY_PALETTES[palette];
 }
 
-export function paletteExpression(palette: LibraryPalette) {
-  const colors = paletteColors(palette);
-  return typeof colors === "string" ? `PALETTES.${colors}` : JSON.stringify(colors);
+export function paletteJsx(colors: ReturnType<typeof paletteColors>): string {
+  if (!colors) return "";
+  return typeof colors === "string" ? ` colors="${colors}"` : ` colors={${JSON.stringify(colors)}}`;
 }

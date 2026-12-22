@@ -1,16 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { DisclosureChevron } from "@/components/icons";
 
 export interface DocsTocItem {
   readonly id: string;
   readonly label: string;
 }
 
-export function DocsToc({ items, onActiveChange }: {
-  items: readonly DocsTocItem[];
-  onActiveChange?: (id: string) => void;
-}) {
+export interface DocsTocGroup {
+  readonly label: string;
+  readonly links: readonly DocsTocItem[];
+}
+
+type TocProps =
+  | { items: readonly DocsTocItem[]; groups?: never; onActiveChange?: (id: string) => void }
+  | { groups: readonly DocsTocGroup[]; items?: never; onActiveChange?: never };
+
+export function DocsToc({ items: flatItems, groups, onActiveChange }: TocProps) {
+  const items = useMemo(() => flatItems ?? groups.flatMap(group => group.links), [flatItems, groups]);
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -45,19 +53,37 @@ export function DocsToc({ items, onActiveChange }: {
     };
   }, [items, onActiveChange]);
 
+  function renderLinks(links: readonly DocsTocItem[]) {
+    return (
+      <ul className="wf-docs-toc-list">
+        {links.map(item => (
+          <li key={item.id}>
+            <a href={`#${item.id}`} className="wf-docs-toc-link" aria-current={activeId === item.id ? "location" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <aside className="wf-docs-toc">
       <nav className="wf-docs-toc-inner" aria-label="On this page">
-        <span className="wf-docs-toc-label">On this page</span>
-        <ul className="wf-docs-toc-list">
-          {items.map((item) => (
-            <li key={item.id}>
-              <a href={`#${item.id}`} className="wf-docs-toc-link" aria-current={activeId === item.id ? "location" : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        {groups ? groups.map(group => (
+          <details className="wf-docs-toc-group" key={group.label} open>
+            <summary className="wf-docs-disclosure">
+              {group.label}
+              <DisclosureChevron />
+            </summary>
+            {renderLinks(group.links)}
+          </details>
+        )) : (
+          <>
+            <span className="wf-docs-toc-label">On this page</span>
+            {renderLinks(items)}
+          </>
+        )}
       </nav>
     </aside>
   );

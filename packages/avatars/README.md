@@ -37,22 +37,23 @@ npm install @winkfold/avatars
 
 ## Quick start
 
+If you only use Blocks, import both components from the pack to keep other artwork out of the client bundle.
+
 ```tsx
-import Avatar, { AvatarGroup, PALETTES } from "@winkfold/avatars";
+import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/blocks";
 
 export function UserBadge({ photoUrl }: { photoUrl?: string }) {
   return (
     <>
-      <Avatar
+      <BlocksAvatar
         src={photoUrl}
         name="Maria Mitchell"
-        variant="blocks"
         size={48}
         shape="circle"
-        colors={PALETTES.vivid}
+        colors="vivid"
         interactive
       />
-      <AvatarGroup
+      <BlocksAvatarGroup
         names={["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson", "Margaret Hamilton"]}
         max={3}
         size={36}
@@ -63,7 +64,51 @@ export function UserBadge({ photoUrl }: { photoUrl?: string }) {
 }
 ```
 
-Use `<AvatarGroup names={users} avoidDuplicates />` to give matching visible faces and colors a deterministic alternative in the same variant. Photos and explicit avatar IDs stay fixed. Results depend on visible order and can repeat when choices run out. This also works on pack and server groups.
+For multiple packs or `variant="all"`, import `Avatar` and `AvatarGroup` from `@winkfold/avatars`. Pack components already select their artwork, so omit `variant`.
+
+In Next.js Server Components, pass preset names like `colors="vivid"`. If you need the color values on the server, import `PALETTES` from `@winkfold/avatars/core`. The root and pack React entry points are client modules.
+
+With `interactive`, hover or focus a face to see its name. Click `+N` to slide the remaining members into the same row. Use the close button or Escape to return to the first `max` faces.
+
+Use `<BlocksAvatarGroup names={users} avoidDuplicates />` to give matching visible faces and colors a deterministic alternative in the same pack. Photos and explicit avatar IDs stay fixed. Results depend on visible order and can repeat when choices run out. This also works on generic and server groups.
+
+## Compatibility with 2.5.0
+
+Existing names and short slugs keep their assignments. In the generic component, `variant="stamps" avatar="wink"` still resolves to `bloom/wink`. Use `avatar="stamps/wink"` to select the Stamps character explicitly.
+
+Photo activation is opt-in. For a group, use `<AvatarGroup names={members} interactive interactivePhotos onMemberClick={openProfile} />`. For a single avatar, use `<Avatar src={photo} interactive interactivePhoto imgProps={{ onClick: openProfile }} onClick={openProfile} />`. The image calls `imgProps.onClick` on click, Enter or Space. The top-level handler receives SVG events only, including after a failed photo load.
+
+## Persistent team avatars
+
+Run `assignAvatars` on the server when membership changes. Supply the entire team, including members hidden by `max`. Use stable account IDs so renaming or reordering people keeps their faces.
+
+```tsx
+import { assignAvatars } from "@winkfold/avatars/assign";
+import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
+
+const team = [{ id: "u1", name: "Ada" }, { id: "u2", name: "Grace" }];
+const existing = { u1: "blocks/bright-eyed" }; // Load from your database.
+const { assignments, unassigned } = assignAvatars(
+  team.map(user => user.id),
+  { variant: "blocks", existing }
+);
+
+if (unassigned.length) throw new Error("No free Blocks avatars");
+// Save assignments by user ID before rendering.
+const members = team.map(({ id, name }) => ({
+  name, avatar: assignments[id]!
+}));
+
+export function Team() {
+  return <BlocksAvatarGroup names={members} />;
+}
+```
+
+Save the full IDs and pass them back as `existing` on every update. Use the same ID as the profile's `avatar` prop. Keep uploaded photos in `src` and use the assigned ID as their fallback. Serialize updates per team or enforce unique team/face pairs and retry conflicts with fresh data.
+
+- Without a variant, new assignments use Doodles, Blocks and Profiles. A variant only limits new choices. Use the generic group for saved IDs spanning multiple packs.
+- Saved IDs survive catalog changes while those IDs remain valid. Unknown or duplicate saved faces throw a RangeError. Departed members free their faces.
+- When a pool runs out, affected users get `null` and appear in `unassigned`. Choose a fallback or expand the pool before saving. The helper does no storage.
 
 ## Collections
 
@@ -122,17 +167,17 @@ React applies the current edition after hydration. The `useAvatarSeason("auto")`
 
 ## Migrating from `boring-avatars`
 
-Swap the import and pick any Winkfold variant (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`):
+For one pack, switch to its named component and remove the old `variant` prop. For a runtime choice of packs, use `Avatar` from `@winkfold/avatars` with a Winkfold `variant`.
 
 ```diff
 - import Avatar from "boring-avatars";
-+ import Avatar from "@winkfold/avatars";
++ import { BlocksAvatar } from "@winkfold/avatars/blocks";
 
-  <Avatar
+- <Avatar
++ <BlocksAvatar
     size={40}
     name="Maria Mitchell"
 -   variant="beam"
-+   variant="blocks"
     colors={["#92A1C6", "#146A7C", "#F0AB3D", "#C271B4", "#C20D90"]}
   />
 ```
@@ -150,13 +195,13 @@ Upgrading from `@winkfold/avatars@1.x`? Runtime React and `/core` APIs are 100% 
 ## React Server Components (0 KB client JS) & Strict CSP
 
 ```tsx
-import "@winkfold/avatars/styles.css";
-import { Avatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
+import "@winkfold/avatars/styles/blocks.css";
+import { BlocksAvatar, BlocksAvatarGroup } from "@winkfold/avatars/server";
 
 export function StaticTeam() {
   return (
     <>
-      <Avatar name="Maria Mitchell" variant="blocks" shape="circle" embedStyles={false} />
+      <BlocksAvatar name="Maria Mitchell" shape="circle" embedStyles={false} />
       <BlocksAvatarGroup names={["Ada", "Grace", "Alan"]} embedStyles={false} />
     </>
   );

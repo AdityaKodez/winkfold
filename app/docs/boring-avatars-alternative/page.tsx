@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Avatar from "@winkfold/avatars/server";
-import { BlocksAvatarGroup } from "@winkfold/avatars/blocks";
+import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
+import { MigrationExample } from "@/components/docs-demos";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { PACKS } from "@/lib/avatar-packs";
+import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
 import "../docs.css";
@@ -60,13 +61,13 @@ export function UserAvatar({ name }: { name: string }) {
 }`;
 
 const RSC_SNIPPET = `import "${packageName}/styles.css";
-import { Avatar, BlocksAvatarGroup } from "${packageName}/server";
+import { Avatar, BauhausAvatarGroup } from "${packageName}/server";
 
 export function TeamRoster({ members }: { members: string[] }) {
   return (
     <>
-      <Avatar name="Maria Mitchell" variant="blocks" shape="circle" embedStyles={false} />
-      <BlocksAvatarGroup names={members} max={4} shape="circle" embedStyles={false} />
+      <Avatar name="Maria Mitchell" variant="bauhaus" shape="circle" embedStyles={false} />
+      <BauhausAvatarGroup names={members} max={4} shape="circle" embedStyles={false} />
     </>
   );
 }`;
@@ -80,15 +81,6 @@ const COMPARISON_ROWS = [
   { feature: "Non-React frameworks", boring: "React only", winkfold: "Web Components (<winkfold-avatar>), zero-React core, and hosted SVG/PNG API" },
   { feature: "Avatar stacks & photo fallback", boring: "Manual", winkfold: "Built-in <AvatarGroup /> with avoidDuplicates and src photo fallback" },
   { feature: "Dependencies & license", boring: "Zero deps · MIT", winkfold: "Zero deps · MIT (code and all SVG art)" },
-] as const;
-
-const PROP_MAP_ROWS = [
-  { oldProp: "name", newProp: "name", note: "Deterministic seed string (username, email, or user ID)." },
-  { oldProp: "size", newProp: "size", note: "Pixel number or CSS length; defaults to 40." },
-  { oldProp: "colors", newProp: "colors", note: "Pass any hex/CSS array or colors=\"boring\" to keep the classic boring-avatars palette." },
-  { oldProp: "square", newProp: "square or shape", note: "square={true} maps to square, square={false} to circle; shape adds squircle and auto." },
-  { oldProp: "variant", newProp: "variant", note: "Choose all, doodles, blocks, profiles, bloom, stamps, pixels, blots, or bauhaus (beam -> blocks, marble -> bloom, pixel -> pixels)." },
-  { oldProp: "title", newProp: "title", note: "Adds an accessible <title>; pass true for name or a custom string." },
 ] as const;
 
 const MIGRATION_FAQS = [
@@ -109,8 +101,8 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      "Each pack has its own tree-shakeable import. For example, `@winkfold/avatars/stamps` is about 3 KB gzipped.",
-      "Other gzipped sizes are about 7 KB for `pixels`, 15 KB for `blocks`, 30 KB for `profiles`, and 34 KB for `doodles`.",
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.0 KiB gzipped. The root `Avatar` import includes all eight packs and measures about 107.3 KiB even with `variant="blocks"`.',
+      "Single-pack React imports range from 18.7 KiB for Stamps and Bloom to 40.2 KiB for Doodles. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {
@@ -195,7 +187,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
           <InteractiveAvatarZone>
           <div className="wf-docs-preview-row">
-            {PACKS.map((pack, index) => (
+            {LIBRARY_PACKS.map((pack, index) => (
               <div key={pack.id} className="wf-docs-preview-item">
                 <Avatar
                   name={SAMPLE_NAMES[index] ?? "Maria Mitchell"}
@@ -218,7 +210,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
           </InteractiveAvatarZone>
           <div className="wf-docs-preview wf-docs-preview-group">
-            <BlocksAvatarGroup
+            <BauhausAvatarGroup
               names={SAMPLE_NAMES}
               colors="boring"
               avoidDuplicates
@@ -272,31 +264,14 @@ export default function BoringAvatarsAlternativePage() {
           <CodeBlock language="tsx" code={IMPORT_SNIPPET} />
         </section>
 
-        <section className="wf-docs-section" aria-labelledby="prop-mapping">
+        <section className="wf-docs-section wf-docs-migration" aria-labelledby="prop-mapping">
           <div className="wf-docs-section-header">
             <h2 id="prop-mapping" className="wf-docs-section-title">Prop-by-prop compatibility</h2>
             <p className="wf-docs-lead">
-              Every core <code>boring-avatars</code> prop maps cleanly without refactoring your user models.
+              Pick a pack below to update the example. Try Blocks for beam, Bloom for marble, or Pixels for pixel.
             </p>
           </div>
-          <table className="wf-docs-feature-table">
-            <thead>
-              <tr>
-                <th scope="col">boring-avatars</th>
-                <th scope="col">@winkfold/avatars</th>
-                <th scope="col">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PROP_MAP_ROWS.map((row) => (
-                <tr key={row.oldProp}>
-                  <th scope="row"><code>{row.oldProp}</code></th>
-                  <td><code>{row.newProp}</code></td>
-                  <td>{row.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <MigrationExample />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="rsc-csp">

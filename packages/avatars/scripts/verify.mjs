@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { assignAvatars } from "@winkfold/avatars/assign";
+import { resolveSvgA11yProps } from "@winkfold/avatars/art";
 
 import Avatar, { AvatarGroup, PALETTES, WinkfoldProvider, resolveAvatar } from "../dist/index.js";
 import { readFileSync } from "node:fs";
@@ -92,6 +95,28 @@ for (const item of ALL_AVATARS) {
     }
   }
 }
+
+assert.equal(resolveSvgA11yProps({}, undefined, "Ada", true)["aria-label"], "Ada");
+
+// Frozen from the published 2.5.0 /core entry. Keep this independent of local catalog generation.
+const baseline = JSON.parse(readFileSync(new URL("./compat-2.5.0.json", import.meta.url), "utf8"));
+for (const [variant, expected] of Object.entries(baseline.nameHashes)) {
+  const ids = Array.from({ length: 10000 }, (_, i) => resolveAvatar({ name: "user-" + i, variant }).id);
+  assert.equal(createHash("sha256").update(JSON.stringify(ids)).digest("hex"), expected,
+    `Name assignments changed from 2.5.0 for ${variant}`);
+}
+for (const { pack, slug, id } of ALL_AVATARS) {
+  const expected = baseline.sharedSlugs[id] ?? id;
+  assert.equal(resolveAvatar({ avatar: slug, variant: pack }).id, expected);
+  assert.equal(resolveAvatar({ avatar: ` ${slug.toUpperCase()} `, variant: pack }).id, expected);
+  assert.equal(resolveAvatar({ avatar: id, variant: "doodles" }).id, id);
+}
+assert.equal(resolveAvatar({ avatar: "wink" }).id, "bloom/wink");
+assert.equal(resolveAvatar({ avatar: "wink", variant: "all" }).id, "bloom/wink");
+assert.equal(resolveAvatar({ avatar: "wink", variant: "blocks" }).id, "bloom/wink");
+assert.equal(resolveAvatar({ avatar: " BLOOM/WINK ", variant: "stamps" }).id, "bloom/wink");
+assert.match(renderAvatarSvg({ variant: "stamps", avatar: "wink" }), /data-wf-id="bloom\/wink"/);
+assert.match(renderAvatarSvg({ avatar: "stamps/wink" }), /data-wf-id="stamps\/wink"/);
 
 // Seasonal artwork is an opt-in layer over the same name and ID selection.
 for (const [month, season] of [[2, "spring"], [5, "summer"], [8, "autumn"], [11, "winter"]]) {
@@ -493,6 +518,7 @@ assert.ok(profilesHtml.includes('data-pa-reaction="curious"'));
 // 10. Standalone interactive keyboard accessibility & src image-with-fallback
 assert.ok(avatarHtml.includes('role="button"'), "Interactive standalone Avatar must have role=button");
 assert.ok(avatarHtml.includes('tabindex="0"'), "Interactive standalone Avatar must be keyboard focusable");
+assert.ok(avatarHtml.includes(":focus{outline:none}"), "Focused avatar artwork must not draw a box");
 
 const srcAvatarHtml = renderToStaticMarkup(
   React.createElement(Avatar, {
@@ -562,6 +588,52 @@ const exhausted = groupIds(BloomAvatarGroup, Array(9).fill("Ada"), { avoidDuplic
 assert.equal(new Set(exhausted).size, 8);
 assert.equal(exhausted[8], exhausted[0]);
 
+// A complete roster is assigned once. Save full IDs and reuse them across renderers.
+assert.equal((await import("@winkfold/avatars/core")).assignAvatars, assignAvatars);
+const blocks = { variant: "blocks" };
+const roster = ["Alex Kim", "Amir Khan", "Aarav Kumar"];
+const first = assignAvatars(roster, blocks);
+assert.deepEqual(first.unassigned, []);
+assert.equal(new Set(Object.values(first.assignments)).size, roster.length);
+assert.deepEqual(assignAvatars([...roster].reverse(), blocks), first);
+assert.deepEqual(assignAvatars([...roster, roster[0]], blocks), first);
+const saved = Object.freeze(JSON.parse(JSON.stringify(first.assignments)));
+const expanded = assignAvatars(["00-new", ...roster], { ...blocks, existing: saved });
+assert.equal(new Set(Object.values(expanded.assignments)).size, 4);
+for (const user of roster) assert.equal(expanded.assignments[user], saved[user]);
+const shrunk = assignAvatars(roster, { existing: expanded.assignments });
+assert.deepEqual(shrunk, first);
+for (const Group of [AvatarGroup, ServerAvatarGroup, BlocksAvatarGroup, ServerBlocksAvatarGroup]) {
+  const renamed = roster.map((id, i) => ({ name: "Member " + i, avatar: saved[id] })).reverse();
+  assert.deepEqual(groupIds(Group, renamed, { max: 2, avoidDuplicates: true }), renamed.slice(0, 2).map(x => x.avatar));
+}
+for (const variant of ["all", ...new Set(ALL_AVATARS.map(x => x.pack))]) {
+  const choices = ALL_AVATARS.filter(x => variant === "all"
+    ? ["doodles", "blocks", "profiles"].includes(x.pack) : x.pack === variant);
+  const users = Array.from({ length: choices.length + 1 }, (_, i) => "user-" + i);
+  for (const name of users) {
+    assert.equal(assignAvatars([name], { variant }).assignments[name], resolveAvatar({ name, variant }).id);
+  }
+  const full = assignAvatars(users, { variant });
+  assert.equal(full.unassigned.length, 1);
+  assert.equal(full.assignments[full.unassigned[0]], null);
+  assert.deepEqual(new Set(Object.values(full.assignments)), new Set([...choices.map(x => x.id), null]));
+  assert.deepEqual(assignAvatars(users.reverse(), { variant, existing: full.assignments }), full);
+  const departed = users.find(id => full.assignments[id]);
+  const next = assignAvatars(users.filter(id => id !== departed), { variant, existing: full.assignments });
+  assert.deepEqual(next.unassigned, []);
+  assert.equal(next.assignments[full.unassigned[0]], full.assignments[departed]);
+}
+const userKeys = ["__proto__", "toString", "constructor"];
+const keyed = assignAvatars(userKeys, { ...blocks, existing: { constructor: "stamps/wink" } });
+assert.equal(keyed.assignments.constructor, "stamps/wink");
+assert.deepEqual(assignAvatars(userKeys, { existing: JSON.parse(JSON.stringify(keyed.assignments)) }), keyed);
+assert.deepEqual(assignAvatars([]), { assignments: {}, unassigned: [] });
+assert.throws(() => assignAvatars([" "]), TypeError);
+assert.throws(() => assignAvatars(["id"], { variant: "invalid" }), RangeError);
+assert.throws(() => assignAvatars(["a"], { existing: { a: "wink" } }), /Unknown saved/);
+assert.throws(() => assignAvatars(["a", "b"], { existing: { a: "stamps/wink", b: "stamps/wink" } }), /Duplicate saved/);
+
 // 11b. Strict CSP: interactive *AvatarGroup respects embedStyles=false and forwards nonce
 for (const [label, Comp] of [
   ["all", AvatarGroup],
@@ -582,6 +654,8 @@ for (const [label, Comp] of [
     })
   );
   assert.ok(!noStyleHtml.includes("<style"), `${label} interactive group with embedStyles=false must emit zero <style> tags`);
+  assert.equal(noStyleHtml.match(/data-wf-member=/g)?.length, 2);
+  assert.ok(noStyleHtml.includes('aria-expanded="false"') && !noStyleHtml.includes("<ul"));
 
   const inlineStyleHtml = renderToStaticMarkup(
     React.createElement(Comp, {
@@ -594,6 +668,7 @@ for (const [label, Comp] of [
   );
   assert.ok(inlineStyleHtml.includes('<style nonce="csp-&quot;nonce&quot;">'), `${label} interactive group must escape and attach nonce to <style>`);
   assert.ok(inlineStyleHtml.includes("[data-wf-member]"), `${label} interactive group inline style must include group member rules`);
+  assert.doesNotMatch(inlineStyleHtml, /\[data-wf-member\]>svg:focus-visible\{outline:/, `${label} group must not add a focus box`);
 }
 
 const nonceAvatarHtml = renderToStaticMarkup(
@@ -690,6 +765,7 @@ assert.ok(distStyles.includes('[data-wf-id="pixels/beret"]'));
 assert.ok(distStyles.includes('@keyframes wf-avatar-pop'));
 assert.ok(distStyles.includes('@keyframes wf-st-press-ink'));
 assert.ok(distStyles.includes(':focus-visible'));
+assert.ok(distStyles.includes(':where(svg[data-wf-id]):focus{outline:none}'));
 assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include interactive group member styles");
 assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
@@ -698,6 +774,7 @@ for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels"
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
+  assert.ok(packCss.includes("[data-wf-extra]") && packCss.includes("[data-wf-tooltip]"), `Missing group interactions for ${pack}`);
 }
 assert.ok(buildAvatarStylesheet(BLOCKS_AVATARS).includes('[data-wf-pack="blocks"]'));
 assert.ok(buildAvatarStylesheet(STAMPS_AVATARS).includes('[data-wf-pack="stamps"]'));
@@ -807,19 +884,13 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
 }
 
 // 15. Gzipped bundle-size budgets
-const budgets = [
-  ["../dist/generated/blocks.js", 9 * 1024],
-  ["../dist/generated/bloom.js", 7 * 1024],
-  ["../dist/generated/stamps.js", 6 * 1024],
-  ["../dist/generated/blots.js", 8 * 1024],
-  ["../dist/generated/pixels.js", 7 * 1024],
-  ["../dist/generated/doodles.js", 30 * 1024],
-  ["../dist/generated/profiles.js", 25 * 1024],
+await import("./verify-bundles.mjs");
+const cssBudgets = [
   // Preserve the original 26 KiB allowance plus 4 KiB for the 25 silhouette animations.
   ["../dist/styles.css", 30 * 1024],
   ["../dist/styles/bauhaus.css", 5 * 1024],
 ];
-for (const [rel, maxGz] of budgets) {
+for (const [rel, maxGz] of cssBudgets) {
   const gz = gzipSync(readFileSync(new URL(rel, import.meta.url))).byteLength;
   assert.ok(gz <= maxGz, `Bundle budget exceeded for ${rel}: ${gz}B > ${maxGz}B gz`);
 }

@@ -292,19 +292,23 @@ async function openSessionPage(cdp, url, readySelector = ".wf-lib-shape-dock") {
   };
 }
 
-async function copyCardJsx(session, avatarId) {
+async function copyCode(session, selector) {
   return session.evalJson(`(() => {
     let copied;
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
       writeText: async text => { copied = text; },
     } });
     try {
-      document.querySelector('[data-avatar-card="${avatarId}"] button.wf-lib-mini-link').click();
+      document.querySelector(${JSON.stringify(selector)}).click();
       return copied;
     } finally {
       delete navigator.clipboard;
     }
   })()`);
+}
+
+function copyCardJsx(session, avatarId) {
+  return copyCode(session, `[data-avatar-card="${avatarId}"] button.wf-lib-mini-link`);
 }
 
 async function checkSquareRefresh(cdp, session) {
@@ -381,7 +385,8 @@ const expectedAvatar = resolveAvatar({
   variant: configuredPack,
   shape: configuredShape,
 });
-const expectedJsx = `<Avatar name="${configuredName}" variant="${configuredPack}" shape="${configuredShape}" interactive />`;
+const expectedImport = `import { ProfilesAvatar } from "@winkfold/avatars/${configuredPack}";`;
+const expectedJsx = `<ProfilesAvatar name="${configuredName}" shape="${configuredShape}" size={56} interactive />`;
 
 let serverHandle = null;
 let browser = null;
@@ -434,6 +439,47 @@ try {
     assert.ok(belowNav, "The 404 page must start below the navbar");
   } finally {
     await missing.dispose();
+  }
+
+  // A long jump must land at the actual heading even when sections above it were deferred.
+  const docsPage = await openSessionPage(browser.cdp, `${baseUrl}/docs`, ".wf-docs-toc-group");
+  try {
+    await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280, height: 760, deviceScaleFactor: 1, mobile: false,
+    }, docsPage.sessionId);
+    const nav = await docsPage.evalJson(`(async () => {
+      await document.fonts.ready;
+      const groups = [...document.querySelectorAll(".wf-docs-toc-group")];
+      const links = [...document.querySelectorAll(".wf-docs-toc-link")];
+      groups[0].querySelector("summary").click();
+      document.querySelector('.wf-docs-toc-link[href="#subpaths"]').click();
+      return {
+        open: groups.map(group => group.open),
+        links: links.map(link => link.hash.slice(1)),
+        headings: [...document.querySelectorAll(".wf-docs-section-title")].map(h => h.id),
+      };
+    })()`);
+    assert.deepEqual(nav.open, [false, true, true, true]);
+    assert.deepEqual(nav.links, nav.headings);
+    await docsPage.waitFor(`(() => {
+      const heading = document.getElementById("subpaths");
+      const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
+      return document.querySelector(".wf-docs-toc-link[aria-current]")?.hash === "#subpaths"
+        && Math.abs(heading.getBoundingClientRect().top - offset) < 2
+        && !document.querySelector(".wf-docs-toc-group").open;
+    })()`, "Package imports to be active without reopening Getting started");
+    const teamFaces = `[...document.querySelectorAll(".wf-team-face svg[data-wf-id]")].map(svg => svg.dataset.wfId)`;
+    const original = ["bauhaus/nova", "bauhaus/streak", "bauhaus/dizzy"];
+    assert.deepEqual(await docsPage.evalJson(teamFaces), original);
+    await docsPage.evalJson(`document.querySelector(".wf-team-add").click()`);
+    await docsPage.waitFor(`${teamFaces}.length === 4`, "Leo to join the team");
+    assert.deepEqual(await docsPage.evalJson(teamFaces), [...original, "bauhaus/clover"]);
+    await docsPage.evalJson(`document.querySelector('.wf-team-demo [role="switch"]').click()`);
+    await docsPage.waitFor(`${teamFaces}[3] === "bauhaus/dizzy"`, "Leo to get Mia's original face");
+    assert.deepEqual(await docsPage.evalJson(teamFaces), [...original.slice(0, 2), "bauhaus/clover", "bauhaus/dizzy"]);
+    assert.deepEqual(docsPage.errors, []);
+  } finally {
+    await docsPage.dispose();
   }
 
   // 1. Fresh session starts with existing defaults
@@ -554,7 +600,38 @@ try {
         && document.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape === "circle"`,
       "Docs to update the name and pack and inherit the Library shape"
     );
-    assert.ok((await session.evalJson(`document.querySelector(".wf-docs-try code").textContent`)).includes(expectedJsx));
+    assert.equal(await copyCode(session, ".wf-docs-try .wf-code-copy"), `${expectedImport}\n\n${expectedJsx}`);
+    const usage = await copyCode(session, '[aria-labelledby="usage"] .wf-code-copy');
+    assert.ok(usage.startsWith(expectedImport) && usage.includes(expectedJsx));
+    const group = await copyCode(session, '[aria-labelledby="avatar-group"] .wf-code-copy');
+    assert.ok(group.startsWith('import { BlotsAvatarGroup } from "@winkfold/avatars/blots";'));
+    assert.ok(group.includes("<BlotsAvatarGroup") && !group.includes("variant="));
+    const extraMembers = await session.evalJson(`(async () => {
+      const stack = document.querySelector(".wf-docs-stack");
+      const trigger = stack.querySelector("[data-wf-overflow-btn]");
+      const row = document.getElementById(trigger.getAttribute("aria-controls"));
+      const initial = [...row.children].map(child => child.firstElementChild.dataset.wfId);
+      const left = trigger.getBoundingClientRect().left;
+      trigger.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+      await new Promise(requestAnimationFrame);
+      const extra = [...row.querySelectorAll("[data-wf-extra]")];
+      const slides = extra[0].getAnimations();
+      await Promise.all(slides.map(animation => animation.finished));
+      const names = extra.map(member => member.firstElementChild.getAttribute("aria-label"));
+      const sameRow = [...row.children].every(member => member.offsetTop === row.firstElementChild.offsetTop);
+      const stable = initial.every((id, i) => row.children[i].firstElementChild.dataset.wfId === id);
+      const moved = trigger.getBoundingClientRect().left > left && trigger.ariaExpanded === "true";
+      extra[1].dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+      const tip = stack.querySelector('[role="tooltip"][data-show]');
+      const above = tip?.getBoundingClientRect().bottom < extra[1].getBoundingClientRect().top;
+      extra[1].dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await new Promise(requestAnimationFrame);
+      return [initial.length, names, sameRow, stable, moved, slides.length > 0, tip?.textContent, above,
+        trigger.ariaExpanded === "false", document.activeElement === trigger];
+    })()`);
+    assert.deepEqual(extraMembers, [4, ["Kit", "Theo", "Grace"], true, true, true, true, "Theo", true, true, true]);
+    await session.waitFor(`document.querySelectorAll(".wf-docs-stack [data-wf-member]").length === 4`,
+      "expanded avatars to leave the row after Escape");
     const docsImage = new URL(await session.evalJson(`document.querySelector(".wf-docs-live-img").src`));
     assert.equal(docsImage.searchParams.get("avatar"), expectedAvatar.id);
     assert.equal(await session.evalJson(`document.querySelector(".wf-docs-live-img").alt`), configuredName);
@@ -1052,6 +1129,13 @@ try {
     for (const tab of ["React", "RSC", "JS", "URL", "HTML"]) {
       await featureSession.evalJson(`[...document.querySelectorAll(".wf-inspector-tab")].find(el => el.textContent === "${tab}").click()`);
       const snippet = await featureSession.evalJson(inspectorCode);
+      if (tab === "React" || tab === "RSC") {
+        const subpath = tab === "React" ? "bloom" : "server";
+        assert.ok(snippet.startsWith(`import { BloomAvatar } from "@winkfold/avatars/${subpath}";`));
+        assert.ok(snippet.includes('avatar="bloom/chuckle"') && snippet.includes('colors="vivid"'));
+        assert.ok(!snippet.includes("PALETTES"), "Preset names must work across the Next.js client boundary");
+        assert.equal(await copyCode(featureSession, ".wf-inspector-code-tray .wf-code-copy"), snippet);
+      }
       if (tab === "URL") assert.equal(snippet.match(/season=auto/g)?.length, 2);
       else assert.ok(snippet.includes(tab === "JS" ? 'season: "auto"' : 'season="auto"'), `${tab} should preserve Auto`);
     }
@@ -1184,15 +1268,24 @@ try {
       "reduced motion styles"
     );
     const styles = await featureSession.evalJson(`(() => {
+      const size = document.querySelector('[aria-label="Use 48px in snippet"]');
+      const preview = size.querySelector("svg");
+      preview.focus();
+      const previewOutline = getComputedStyle(preview).outlineStyle;
+      size.focus();
+      const buttonOutline = getComputedStyle(size).outlineStyle;
       const primary = document.querySelector(".wf-inspector-primary-btn");
       primary.focus();
       return {
+        previewOutline, buttonOutline,
         outline: getComputedStyle(primary).outlineColor,
         foreground: getComputedStyle(document.querySelector(".wf-inspector-panel")).color,
         transitions: [...document.querySelectorAll(".wf-inspector-browse button, .wf-inspector-tools button")]
           .map(button => getComputedStyle(button).transitionProperty),
       };
     })()`);
+    assert.equal(styles.previewOutline, "none", "The avatar itself must not draw a focus box");
+    assert.equal(styles.buttonOutline, "solid", "The size button must still show keyboard focus");
     assert.equal(styles.outline, styles.foreground);
     assert.ok(styles.transitions.every(properties => !properties.includes("box-shadow") && !properties.includes("transform")));
     const reducedDownload = await featureSession.evalJson(`(() => {
@@ -1233,7 +1326,7 @@ try {
     await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
     await featureSession.waitFor(`document.querySelector(".wf-inspector-title")?.textContent === "Chuckle"`, "reopen Bloom");
 
-    // A horizontal gesture over the preview should browse without dismissing the drawer.
+    // Exercise the drawer with touch input at phone size.
     const mobileSession = featureSession.sessionId;
     await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
@@ -1250,12 +1343,40 @@ try {
       `document.activeElement.matches('.wf-inspector-season-trigger[aria-expanded="false"]') && Boolean(document.querySelector('.wf-inspector-sizes'))`,
       "Escape to return to sizes and focus the seasons button"
     );
-    const swipeY = await featureSession.evalJson(`(async () => {
+    const drawerAtRest = `document.querySelector(".wf-inspector-panel")?.getBoundingClientRect().bottom === innerHeight - 8`;
+    await featureSession.waitFor(drawerAtRest, "drawer to settle above the bottom edge");
+    const { handleY, swipeY, rings } = await featureSession.evalJson(`(() => {
       const panel = document.querySelector(".wf-inspector-panel");
-      await Promise.all(panel.getAnimations().map((a) => a.finished));
-      const rect = panel.querySelector(".wf-inspector-hero-wrap").getBoundingClientRect();
-      return Math.round(rect.top + rect.height / 2);
+      const center = selector => {
+        const rect = panel.querySelector(selector).getBoundingClientRect();
+        return Math.round(rect.top + rect.height / 2);
+      };
+      return {
+        handleY: center(".wf-inspector-drawer-handle"),
+        swipeY: center(".wf-inspector-hero-wrap"),
+        rings: [panel, panel.querySelector(".wf-inspector-layout")].map(el => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return [rect.left, innerWidth - rect.right, innerHeight - rect.bottom,
+            parseFloat(style.borderBottomLeftRadius) > 0 && style.boxShadow !== "none"];
+        }),
+      };
     })()`);
+    assert.deepEqual(rings, [[8, 8, 8, true], [13, 13, 13, true]], "both rounded borders wrap the drawer");
+    const touchDrawer = (type, y) => browser.cdp.send("Input.dispatchTouchEvent", {
+      type, touchPoints: y === undefined ? [] : [{ x: 195, y }],
+    }, mobileSession);
+    await touchDrawer("touchStart", handleY);
+    await touchDrawer("touchMove", handleY + 65);
+    await featureSession.waitFor(`document.querySelector(".wf-inspector-panel").getBoundingClientRect().bottom > innerHeight + 50
+      && getComputedStyle(document.querySelector(".wf-inspector-scrim")).opacity < 1
+      && getComputedStyle(document.querySelector(".wf-inspector-backdrop")).opacity === "1"`, "only the scrim to fade during a pull");
+    // Let the flick velocity expire before releasing a short pull.
+    await new Promise(resolve => setTimeout(resolve, 110));
+    await touchDrawer("touchEnd");
+    await featureSession.waitFor(drawerAtRest, "short pull to spring back");
+
+    // A horizontal gesture over the preview should browse without dismissing the drawer.
     for (const x of [300, 245, 180, 100, null]) {
       await browser.cdp.send("Input.dispatchTouchEvent", {
         type: x === 300 ? "touchStart" : x === null ? "touchEnd" : "touchMove",
@@ -1291,6 +1412,24 @@ try {
       `!location.hash && !document.querySelector(".wf-inspector-panel")`,
       "one Back to close the dialog after browsing"
     );
+    await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
+    await featureSession.waitFor(drawerAtRest, "reopened drawer to settle");
+    await touchDrawer("touchStart", swipeY);
+    await touchDrawer("touchMove", swipeY + 40);
+    await touchDrawer("touchMove", swipeY + 180);
+    await touchDrawer("touchEnd");
+    await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")
+      && document.activeElement === ${bloomCard}.querySelector(".wf-lib-avatar-trigger")`, "downward swipe to dismiss and restore focus");
+
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    }, mobileSession);
+    await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
+    await featureSession.waitFor(drawerAtRest, "reduced-motion drawer to open");
+    assert.equal(await featureSession.evalJson(`getComputedStyle(document.querySelector(".wf-inspector-panel")).transform`), "none");
+    await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
+    await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")`, "mobile close button to dismiss");
+    await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, mobileSession);
 
     await featureSession.evalJson(`(() => {
       document.querySelector(".wf-lib-palette-trigger").click();

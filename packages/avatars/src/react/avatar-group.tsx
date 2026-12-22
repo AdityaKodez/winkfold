@@ -14,98 +14,35 @@ export type AvatarGroupItem = StaticAvatarGroupItem;
 export interface AvatarGroupProps extends Omit<StaticAvatarGroupProps, "embedStyles"> {
   embedStyles?: boolean | "inline";
   interactive?: boolean;
+  /** Include photos in interactive member activation. Off for compatibility with 2.5.0. */
+  interactivePhotos?: boolean;
   onMemberClick?: (item: AvatarGroupItem, index: number) => void;
 }
 
-
-const PANEL_STYLE: CSSProperties = {
-  position: "absolute",
-  insetInlineEnd: 0,
-  top: "calc(100% + 8px)",
-  zIndex: 2,
-  width: "max-content",
-  maxWidth: "min(100%, 16rem)",
-  maxHeight: "10rem",
-  overflowY: "auto",
-  boxSizing: "border-box",
-  margin: 0,
-  padding: "6px 10px",
-  listStyle: "none",
-  borderRadius: 10,
-  border: "1px solid color-mix(in srgb, currentColor 16%, transparent)",
-  background: "Canvas",
-  color: "CanvasText",
-  boxShadow: "0 4px 16px #0002",
-  fontSize: 13,
-  lineHeight: 1.5,
-  textAlign: "start",
-  overflowWrap: "anywhere",
+const TOOLTIP_STYLE: CSSProperties = {
+  position: "absolute", bottom: "calc(100% + 12px)", zIndex: 3, pointerEvents: "none",
+  translate: "-50% 0", transformOrigin: "bottom", width: "max-content",
+  maxWidth: "min(16rem, calc(100vw - 24px))", boxSizing: "border-box", overflowWrap: "anywhere",
+  padding: "5px 9px", borderRadius: 8, textAlign: "center", fontSize: 12, fontWeight: 650, lineHeight: 1.3,
+  background: "var(--wf-tooltip-bg, CanvasText)", color: "var(--wf-tooltip-ink, Canvas)",
 };
 
-function OverflowDisclosure({
-  names,
-  count,
-  badgeStyle,
-}: {
-  names: AvatarGroupProps["names"];
-  count: number;
-  badgeStyle: CSSProperties;
-}) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const wrapper = useRef<HTMLSpanElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+const TIP_STYLE: CSSProperties = {
+  position: "absolute", bottom: -3, left: "var(--wf-tip)", width: 7, height: 7,
+  borderRadius: 1.5, background: "inherit", transform: "translateX(-50%) rotate(45deg)",
+};
 
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !wrapper.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [open]);
-
-  const overflowLabels = useMemo(
-    () => (open ? names.slice(-count).map((entry) => (typeof entry === "string" ? entry : entry.name)) : []),
-    [open, names, count]
-  );
-  const overflowKeys = useMemo(() => buildStableKeys(overflowLabels, (label) => label), [overflowLabels]);
-  const triggerStyle = useMemo<CSSProperties>(() => ({ ...badgeStyle, cursor: "pointer" }), [badgeStyle]);
-
-  return (
-    <span
-      ref={wrapper}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
-      onKeyDown={(e) => {
-        if (open && e.key === "Escape") {
-          e.stopPropagation();
-          trigger.current?.focus();
-          setOpen(false);
-        }
-      }}
-    >
-      <button
-        ref={trigger}
-        type="button"
-        style={triggerStyle}
-        data-wf-overflow="true"
-        data-wf-overflow-btn="true"
-        aria-label={`${count} more members`}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
-      >
-        +{count}
-      </button>
-      <ul id={panelId} hidden={!open} data-wf-overflow-panel="true" aria-label="More members" tabIndex={open ? 0 : undefined} style={PANEL_STYLE}>
-        {overflowLabels.map((label, idx) => (
-          <li key={overflowKeys[idx]} style={{ paddingBlock: 2 }}>
-            {label}
-          </li>
-        ))}
-      </ul>
-    </span>
-  );
+// Keep the label outside the scrolling row so it can float above the faces.
+function showName(tip: HTMLSpanElement | null, member: HTMLSpanElement, label: string) {
+  if (!tip?.parentElement || !tip.firstElementChild || !member.firstElementChild || !label) return;
+  const bounds = member.firstElementChild.getBoundingClientRect();
+  const center = bounds.left + bounds.width / 2;
+  tip.firstElementChild.textContent = label;
+  const inset = tip.offsetWidth / 2 + 8;
+  const left = Math.max(inset, Math.min(center, member.ownerDocument.documentElement.clientWidth - inset));
+  tip.style.left = `${left - tip.parentElement.getBoundingClientRect().left}px`;
+  tip.style.setProperty("--wf-tip", `calc(50% + ${center - left}px)`);
+  tip.setAttribute("data-show", "");
 }
 
 export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGroupProps>(
@@ -116,8 +53,8 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
   function AvatarGroup({
     names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, collection, colors, season, shape = "circle",
     motion = "hover", background, embedStyles, nonce, interactive = false,
-    onMemberClick, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
-    className, style, ...rest
+    onMemberClick, interactivePhotos = false, ringColor = "var(--wf-ring, Canvas)", ringWidth = 2,
+    className, style, onKeyDown, ...rest
   }: P) {
     const config = useWinkfoldConfig();
     const resolvedEmbedStyles = embedStyles ?? config.embedStyles ?? true;
@@ -131,63 +68,168 @@ export function createAvatarGroupComponent<P extends AvatarGroupProps = AvatarGr
       resolvedNonce
     );
     const emitInlineGroupStyle = interactive && (resolvedEmbedStyles === "inline" || (resolvedEmbedStyles === true && !hydrated));
+    const [phase, setPhase] = useState<"closed" | "open" | "keyboard" | "closing">("closed");
+    const trackId = useId();
+    const track = useRef<HTMLSpanElement>(null);
+    const trigger = useRef<HTMLButtonElement>(null);
+    const tooltip = useRef<HTMLSpanElement>(null);
+    const initialCount = Math.min(names.length, Math.max(1, Math.floor(max) || 1));
+    const overflow = names.length - initialCount;
+    const hasMore = interactive && overflow > 0;
+    const expanded = hasMore && (phase === "open" || phase === "keyboard");
+    const count = hasMore && phase !== "closed" ? names.length : initialCount;
     const visible = useMemo(
-      () => names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry)),
-      [names, max]
+      () => names.slice(0, count).map((entry) => (typeof entry === "string" ? { name: entry } : entry)),
+      [names, count]
     );
-    const overrides = useMemo(
-      () => avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors, collection) : undefined,
-      [avoidDuplicates, visible, variant, colors, collection]
-    );
+    const overrides = useMemo(() => {
+      if (!avoidDuplicates) return;
+      const initial = visible.length > initialCount
+        ? groupAvatarOverrides(pool, visible.slice(0, initialCount), variant, colors, collection)
+        : undefined;
+      return groupAvatarOverrides(pool, visible, variant, colors, collection, initial);
+    }, [avoidDuplicates, visible, initialCount, variant, colors, collection]);
     const visibleKeys = useMemo(
       () => buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`),
       [visible]
     );
-    const overflow = Math.max(0, names.length - visible.length);
     const overlapPx = overlap ?? Math.round(size * 0.2);
+    // Let the stack tighten a little before scrolling, without shrinking the artwork.
+    const minWidth = Math.min(size, Math.max(size * 0.75, overlapPx + size / 2));
+    const pad = ringWidth + 8;
     const { containerStyle, frameStyle, badgeStyle } = useMemo(
       () => buildGroupLayout(shape, size, ringWidth, ringColor, style),
       [shape, size, ringWidth, ringColor, style]
     );
 
+    function hideName() {
+      tooltip.current?.removeAttribute("data-show");
+    }
+
+    useEffect(() => {
+      const row = track.current;
+      if (phase === "closing") {
+        // Remove the extra SVGs after the reverse slide, or immediately with reduced motion.
+        const animations = row?.querySelector("[data-wf-extra]")?.getAnimations?.() ?? [];
+        let cancelled = false;
+        Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+          if (!cancelled) setPhase("closed");
+        });
+        return () => { cancelled = true; };
+      }
+      if (expanded && phase === "keyboard") {
+        row?.querySelector<SVGSVGElement | HTMLImageElement>('[data-wf-extra] > [tabindex="0"]')?.focus();
+      }
+    }, [expanded, phase]);
+
+    const members = visible.map((item, index) => {
+      const extra = index >= initialCount;
+      const label = (typeof item.title === "string" && item.title.trim()) || item.name;
+      const tabIndex = extra && !expanded ? -1 : undefined;
+      const handleClick = onMemberClick ? () => onMemberClick(item, index) : undefined;
+      return (
+        <span
+          key={visibleKeys[index]}
+          data-wf-member={interactive ? "" : undefined}
+          data-wf-extra={extra ? "" : undefined}
+          style={{
+            position: "relative", flex: interactive && index < count - 1 ? "0 1 auto" : "none",
+            minWidth: interactive ? minWidth : undefined,
+            marginInlineStart: extra ? undefined : index ? -overlapPx : 0,
+          }}
+          onPointerEnter={interactive ? e => {
+            if (e.pointerType !== "touch") showName(tooltip.current, e.currentTarget, label);
+          } : undefined}
+          onPointerLeave={interactive ? hideName : undefined}
+          onFocus={interactive ? e => {
+            if (e.target.matches(":focus-visible")) showName(tooltip.current, e.currentTarget, label);
+          } : undefined}
+          onBlur={interactive ? hideName : undefined}
+        >
+          <AvatarComp
+            tabIndex={tabIndex}
+            name={item.name}
+            variant={item.variant ?? variant}
+            collection={item.collection ?? collection}
+            avatar={overrides?.[index] ?? item.avatar}
+            colors={item.colors ?? colors}
+            season={item.season ?? season}
+            size={size}
+            shape={shape}
+            motion={motion}
+            background={background}
+            embedStyles={resolvedEmbedStyles}
+            nonce={resolvedNonce}
+            src={item.src}
+            interactivePhoto={interactivePhotos}
+            imgProps={interactive && interactivePhotos && item.src ? { tabIndex, onClick: handleClick } : undefined}
+            alt={item.alt ?? (interactive ? label : undefined)}
+            interactive={interactive}
+            title={interactive ? false : item.title ?? item.name}
+            aria-label={interactive ? label : undefined}
+            style={frameStyle}
+            onClick={handleClick}
+          />
+        </span>
+      );
+    });
     return (
-      <div role="group" aria-label={`${names.length} avatars`} className={className} style={containerStyle} data-wf-group="true" {...rest}>
+      <div
+        role="group" aria-label={`${names.length} avatars`} className={className}
+        style={interactive ? { maxWidth: "100%", minWidth: 0, ...containerStyle } : containerStyle}
+        data-wf-group="true" {...rest}
+        onKeyDown={event => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || event.key !== "Escape") return;
+          hideName();
+          if (expanded) {
+            event.stopPropagation();
+            trigger.current?.focus();
+            setPhase("closing");
+          }
+        }}
+      >
         {emitInlineGroupStyle && <style nonce={resolvedNonce}>{GROUP_MEMBER_STYLES}</style>}
-        {visible.map((item, index) => (
+        {interactive ? (
           <span
-            key={visibleKeys[index]}
-            data-wf-member={interactive ? "" : undefined}
-            data-lift={interactive && motion !== "off" ? "" : undefined}
-            style={{ position: "relative", flex: "none", marginInlineStart: index ? -overlapPx : 0 }}
-          >
-            <AvatarComp
-              name={item.name}
-              variant={item.variant ?? variant}
-              collection={item.collection ?? collection}
-              avatar={overrides?.[index] ?? item.avatar}
-              colors={item.colors ?? colors}
-              season={item.season ?? season}
-              size={size}
-              shape={shape}
-              motion={motion}
-              background={background}
-              embedStyles={resolvedEmbedStyles}
-              nonce={resolvedNonce}
-              src={item.src}
-              alt={item.alt}
-              interactive={interactive}
-              title={item.title ?? item.name}
-              style={frameStyle}
-              onClick={onMemberClick ? () => onMemberClick(item, index) : undefined}
-            />
-          </span>
-        ))}
+            id={trackId} ref={track} data-wf-track=""
+            data-wf-closing={phase === "closing" ? "" : undefined}
+            data-wf-slide={motion === "off" ? undefined : phase === "keyboard" ? "instant" : ""}
+            style={{
+              display: "flex", alignItems: "center", minWidth: 0, overflowX: "auto",
+              scrollbarWidth: "none", padding: pad, margin: -pad,
+              "--wf-overlap": `${-overlapPx}px`, "--wf-fold": `${-size}px`,
+            } as CSSProperties}
+            onScroll={hideName}
+          >{members}</span>
+        ) : members}
         {overflow > 0 &&
           (interactive ? (
-            <OverflowDisclosure names={names} count={overflow} badgeStyle={badgeStyle} />
+            <button
+              ref={trigger} type="button" data-wf-overflow="true" data-wf-overflow-btn="true"
+              style={{ ...badgeStyle, position: "relative", flex: "none", cursor: "pointer" }}
+              aria-label={expanded ? "Show fewer members" : `${overflow} more members`}
+              aria-expanded={expanded}
+              aria-controls={trackId}
+              onClick={event => {
+                hideName();
+                setPhase(expanded ? "closing" : event.detail === 0 ? "keyboard" : "open");
+              }}
+            >
+              <span style={{ opacity: expanded ? 0 : 1 }}>+{overflow}</span>
+              <span style={{
+                position: "absolute", fontSize: "1.55em", lineHeight: 1, opacity: expanded ? 1 : 0,
+                transform: expanded ? "none" : "rotate(-65deg) scale(.78)",
+              }}>×</span>
+            </button>
           ) : (
             <span style={badgeStyle} role="img" aria-label={`${overflow} more members`} data-wf-overflow="true">+{overflow}</span>
           ))}
+        {interactive && (
+          <span ref={tooltip} data-wf-tooltip="" role="tooltip" aria-hidden="true" style={TOOLTIP_STYLE}>
+            <span /><span style={TIP_STYLE} />
+          </span>
+        )}
       </div>
     );
   }

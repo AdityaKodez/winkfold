@@ -1,0 +1,24 @@
+{
+  "nameHashes": {
+    "all": "1a6bb227c353a96ab042e5dbf36db274ef42d96557d973702c1b0af1f256f71e",
+    "doodles": "370c752b3d0a291c43d8e8a05985fc3447b3a58b33138ab0ec5b7e94744ffadf",
+    "blocks": "e4335c8b4163750811f90c0f1c7d49c107c2ee023e974004bf12067da14a479a",
+    "profiles": "07cdf0049f015ff3713a27fc9df4b11d26e4d2ded5a2f81fedf574ab29d45ed9",
+    "bloom": "9f54df0a5c3fd668510f88de748cc477b2a4fc2f1f9c919f12a599ae7b8fc8cf",
+    "stamps": "9f018f28b575a88006e9e1e32c1003231ed31c9ed9d8e3f5eeb72fe5b220227a",
+    "pixels": "f391866d76db80d63c98305c833cc413fd5b57f6a1d14dc13684c2cafbeff5a8",
+    "blots": "aa6e74f445d9f40f1737a46684f8f1e5c5cf32c7ee4e9862aab76190ec356d4f",
+    "bauhaus": "c1e92e0504bd1aab16b006fe4c61f347d75c9e62dfd487d6023a3c3dc3b02ffe"
+  },
+  "sharedSlugs": {
+    "stamps/wink": "bloom/wink",
+    "stamps/smirk": "bloom/smirk",
+    "stamps/side-eye": "doodles/side-eye",
+    "stamps/beaming": "doodles/beaming",
+    "stamps/drowsy": "bloom/drowsy",
+    "pixels/shades": "stamps/shades",
+    "blots/oops": "bloom/oops",
+    "blots/wink": "bloom/wink",
+    "bauhaus/dizzy": "blots/dizzy"
+  }
+}
