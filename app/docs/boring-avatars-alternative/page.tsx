@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Avatar from "@winkfold/avatars/server";
+import type { ReactNode } from "react";
+import Avatar, { type AvatarPack } from "@winkfold/avatars/server";
 import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import "@winkfold/avatars/styles.css";
 import CodeBlock from "@/components/code-block";
-import { MigrationExample } from "@/components/docs-demos";
+import MigrationExample from "@/components/migration-example";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
@@ -124,6 +125,10 @@ const WILDFLOWERS = [
 ] as const;
 
 const SAMPLE_NAMES = ["Maria Mitchell", "Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Hedy Lamarr"] as const;
+
+const MIGRATION_FACES = Object.fromEntries(LIBRARY_PACKS.map(({ id }) => [
+  id, <Avatar key={id} name="Alex" variant={id} size={32} motion="hover" embedStyles={false} role="presentation" />,
+])) as Record<AvatarPack, ReactNode>;
 
 const PAGE_JSON_LD = {
   "@context": "https://schema.org",
@@ -271,7 +276,7 @@ export default function BoringAvatarsAlternativePage() {
               Pick a pack below to update the example. Try Blocks for beam, Bloom for marble, or Pixels for pixel.
             </p>
           </div>
-          <MigrationExample />
+          <MigrationExample faces={MIGRATION_FACES} />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="rsc-csp">

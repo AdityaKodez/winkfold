@@ -138,12 +138,13 @@
   "scripts": {
     "compile:art": "node scripts/compile-art.mjs",
     "build:styles": "node scripts/build-styles.mjs",
-    "build": "node scripts/compile-art.mjs && tsc -p tsconfig.json && node scripts/build-styles.mjs",
+    "build": "node scripts/compile-art.mjs && tsc -p tsconfig.json && node scripts/build-styles.mjs && node scripts/minify-dist.mjs",
     "prepublishOnly": "npm run build && npm test",
     "test": "node scripts/verify.mjs"
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "catalog.json",
     "README.md",
     "LICENSE",

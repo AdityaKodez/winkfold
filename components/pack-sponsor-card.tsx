@@ -1,7 +1,7 @@
-import Image from "next/image";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import type { Sponsor } from "@/lib/title-sponsor";
 import { ExternalArrow } from "./icons";
+import SponsorLogo from "./sponsor-logo";
 import "./pack-sponsor-card.css";
 
 const CHAMOMILE_ANGLES = [0, 52, 103, 155, 210, 262, 312] as const;
@@ -213,16 +213,7 @@ export default function PackSponsorCard({
           <PackBotanical pack={pack} />
           <span className="wf-pack-card-body">
             <span className="wf-pack-card-top">
-              {sponsor.logo && (
-                <Image
-                  src={sponsor.logo}
-                  alt=""
-                  width={20}
-                  height={20}
-                  unoptimized={sponsor.logo.startsWith("/api/")}
-                  className="wf-pack-card-mark"
-                />
-              )}
+              {sponsor.logo && <SponsorLogo src={sponsor.logo} size={20} className="wf-pack-card-mark" />}
               <span className="wf-pack-card-name">{sponsor.name}</span>
             </span>
             {sponsor.tagline && <span className="wf-pack-card-tagline">{sponsor.tagline}</span>}

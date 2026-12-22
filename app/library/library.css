@@ -1,4 +1,3 @@
-@import "@winkfold/avatars/styles.css";
 @import "../docs/docs.css";
 
 [data-wf-offscreen] :is([data-part], .m-el, [data-pa-part], [data-dot]) { animation-play-state: paused !important; }

@@ -34,7 +34,14 @@ execFileSync(
   { cwd: packageDirectory, stdio: "inherit" }
 );
 
-// 4. Mirror raw assets into public/art for static playground demos
+// 4. Minify the compiled modules in place
+execFileSync(
+  process.execPath,
+  [path.join(packageDirectory, "scripts", "minify-dist.mjs")],
+  { cwd: packageDirectory, stdio: "inherit" }
+);
+
+// 5. Mirror raw assets into public/art for static playground demos
 await mkdir(output, { recursive: true });
 await cp(assets, output, { recursive: true });
 
@@ -74,7 +81,7 @@ const audience = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 ${faces.join("")}</svg>`;
 await writeFile(path.join(output, "audience.svg"), audience);
 
-// 5. Pack the full library (dist + types + styles + catalog) into public/downloads
+// 6. Pack the full library (dist + types + styles + catalog) into public/downloads
 await mkdir(downloads, { recursive: true });
 const npmExecPath = process.env.npm_execpath;
 const packArgs = ["pack", "--ignore-scripts", "--json", "--pack-destination", downloads];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ALL_AVATAR_ART } from "@winkfold/avatars/art";
 import catalog from "@winkfold/avatars/catalog";
 import CodeBlock from "@/components/code-block";
 import GardenIllustration from "@/components/garden-illustration";
@@ -173,6 +174,7 @@ export function UserAvatar({ name }: { name: string }) {
           <PackCharacterGrid
             packId={pack.id}
             packLabel={pack.label}
+            firstIndex={ALL_AVATAR_ART.findIndex(item => item.pack === pack.id)}
             sponsor={activeSponsor}
           />
         </section>

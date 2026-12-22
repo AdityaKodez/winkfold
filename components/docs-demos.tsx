@@ -7,18 +7,17 @@ import { PALETTES, SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, 
 import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplaySession, useLibraryPlaygroundSession } from "@/lib/library-session";
 import { paletteColors, paletteJsx } from "@/lib/library-palettes";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
-import { findAvatarPack, LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { useCopied, useReducedMotion } from "@/lib/motion";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
 import { CopyIcon } from "./icons";
+import { PackChoices, packExample, PLAYGROUND_VARIANTS } from "./pack-choices";
 import PackSponsorStrip from "./pack-sponsor-strip";
 import { SponsorSlot } from "./sponsor-pill";
 
 const subscribe = () => () => {};
 const Avatar = memo(WinkfoldAvatar);
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-const PLAYGROUND_VARIANTS = LIBRARY_PACKS.map(pack => pack.id);
 const SIZES = [24, 32, 40, 56, 80] as const;
 const SHAPES = ["auto", "circle", "squircle", "square"] as const;
 const EXAMPLES = {
@@ -27,15 +26,6 @@ const EXAMPLES = {
   size: SIZES.map((size) => ({ label: size, override: { size } })),
 };
 const SEASON_OPTIONS = ["auto", ...SEASONS] as const;
-
-function packExample(pack: AvatarPack) {
-  const meta = findAvatarPack(pack);
-  if (!meta) throw new Error(`Missing avatar pack: ${pack}`);
-  return {
-    component: meta.component,
-    importLine: `import { ${meta.component} } from "@winkfold/avatars/${pack}";`,
-  };
-}
 
 function useIdentity() {
   const { rawName, previewName, pack } = useLibraryPlaygroundSession();
@@ -63,72 +53,6 @@ function TryNameLabel({ htmlFor }: { htmlFor: string }) {
       </svg>
     </label>
   );
-}
-
-function PackChoices({ pack, onPick, children }: {
-  pack: AvatarPack;
-  onPick: (option: AvatarPack) => void;
-  children: (option: AvatarPack) => ReactNode;
-}) {
-  const reduced = useReducedMotion();
-  const selected = useRef<SVGSVGElement>(null);
-
-  function animatePick(button: HTMLButtonElement) {
-    if (reduced) return;
-    const face = button.querySelector(".wf-docs-try-avatar");
-    face?.getAnimations().forEach(animation => animation.cancel());
-    face?.animate([
-      { transform: "none" },
-      { transform: "scale(1.06,.82)", offset: .19 },
-      { transform: "translateY(-4px) scale(.98,1.05) rotate(-4deg)", offset: .54 },
-      { transform: "none" },
-    ], { duration: 430, easing: "ease-in-out" });
-
-    const previous = selected.current;
-    const next = button.querySelector(".wf-docs-pack-line");
-    if (!previous || !next || previous === next) return;
-
-    // Read the visible stroke before cancelling an interrupted selection.
-    const from = previous.getBoundingClientRect();
-    previous.getAnimations().forEach(animation => animation.cancel());
-    next.getAnimations().forEach(animation => animation.cancel());
-    const to = next.getBoundingClientRect();
-    if (!to.width) return;
-    if (Math.abs(from.top - to.top) > 6) {
-      const easing = "cubic-bezier(.22,.78,.25,1)";
-      previous.animate([
-        { opacity: 1, transform: "none" },
-        { opacity: 1, transform: "translateX(50%) scaleX(.01)" },
-      ], { duration: 145, easing });
-      next.animate([
-        { transform: "translateX(50%) scaleX(.02)" },
-        { transform: "translateX(-4%) scaleX(1.08)", offset: .69 },
-        { transform: "none" },
-      ], { duration: 365, delay: 55, fill: "backwards", easing });
-      return;
-    }
-    const dx = from.left - to.left;
-    const stretch = Math.min(2.55, 1 + Math.abs(dx) * .38 / to.width);
-    next.animate([
-      { transform: `translateX(${dx}px) scaleX(${from.width / to.width})` },
-      { transform: `translateX(${(dx - to.width * (stretch - 1)) / 2}px) scaleX(${stretch})`, offset: .4 },
-      { transform: `translateX(${-Math.sign(dx) * 4}px) scaleX(.95)`, offset: .77 },
-      { transform: "none" },
-    ], { duration: 450, easing: "cubic-bezier(.32,0,.2,1)" });
-  }
-
-  return PLAYGROUND_VARIANTS.map(option => (
-    <button key={option} type="button" className="wf-docs-preview-item wf-docs-try-pick"
-      aria-pressed={pack === option} onClick={event => { animatePick(event.currentTarget); onPick(option); }}>
-      <span className="wf-docs-try-avatar">{children(option)}</span>
-      <span className="wf-docs-caption wf-docs-pack-label">
-        {option}
-        <svg ref={pack === option ? selected : null} className="wf-docs-pack-line" aria-hidden="true" viewBox="0 0 60 7" preserveAspectRatio="none">
-          <path d="M2 4.6Q23 .5 58 3.9" fill="none" stroke="#ffca3a" strokeWidth="3.5" strokeLinecap="round" />
-        </svg>
-      </span>
-    </button>
-  ));
 }
 
 export function NamePlayground({ packSponsors }: { packSponsors: Partial<Record<AvatarPack, Sponsor>> }) {
@@ -286,77 +210,6 @@ export function TeamExample() {
         ? "Mia keeps her avatar. Unlock to compare."
         : "Leo gets Mia’s avatar. Mia gets a new one."}</p>
     </div>
-  );
-}
-
-export function MigrationExample() {
-  const [pack, setPack] = useState<AvatarPack>("blocks");
-  const { component, importLine } = packExample(pack);
-  const code = `${importLine}
-
-export function UserAvatar({ name }: { name: string }) {
-  return (
-    <${component} name={name} size={40}
-      colors="boring" square={false} />
-  );
-}`;
-
-  return (
-    <>
-      <table className="wf-docs-comparison" aria-label="Avatar prop migration">
-        <thead>
-          <tr>
-            <th scope="col">
-              boring-avatars
-              <svg viewBox="0 0 46 20" fill="none" aria-hidden="true" className="wf-docs-try-arrow">
-                <path d="M2 14Q19 4 43 10M36 3l7.5 7-9 5.5" />
-              </svg>
-            </th>
-            <th scope="col">@winkfold/avatars</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row"><code>name, size, colors, title</code></th>
-            <td>
-              Keep all four props.
-              <p>Use <code>colors=&quot;boring&quot;</code> for the original palette or pass another preset name.</p>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row"><code>variant</code><p>beam, marble</p></th>
-            <td>
-              <code aria-live="polite">{component}</code> <span className="wf-docs-prop-default">omit variant</span>
-              <div className="wf-docs-migration-packs" role="group" aria-label="Migration example pack">
-                <PackChoices pack={pack} onPick={setPack}>
-                  {option => <Avatar name="Alex" variant={option} size={32} motion="hover" embedStyles={false} role="presentation" />}
-                </PackChoices>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <code>square</code>
-              <p><code>true</code> → square<br /><code>false</code> → circle</p>
-            </th>
-            <td>
-              <code>square</code> or <code>shape</code>
-              <div className="wf-docs-migration-shapes">
-                {SHAPES.filter((shape) => shape !== "auto").map((shape) => (
-                  <span key={shape}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                      <rect x="1.5" y="1.5" width="13" height="13" rx={shape === "circle" ? 6.5 : shape === "squircle" ? 3.12 : 0} fill="none" stroke="currentColor" strokeWidth="1.4" />
-                    </svg>
-                    {shape}
-                  </span>
-                ))}
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <CodeBlock language="tsx" code={code} />
-    </>
   );
 }
 
