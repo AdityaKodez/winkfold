@@ -20,6 +20,7 @@ import { audiencePages } from "@/lib/audience-pages";
 import "../docs/docs.css";
 import "./sponsor.css";
 
+const actionArrow = <LinkArrow />;
 const contactEmail = "adityakodez@gmail.com";
 const supportHref = "https://buymeacoffee.com/adikodez";
 const SPONSOR_DESCRIPTION = `Become Winkfold’s Title Sponsor for ${titlePlacement.price} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`;
@@ -174,7 +175,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             Support me personally <span aria-hidden="true">♡</span>
           </a>
           <a href="#sponsor-packs" className="wf-docs-link wf-sponsor-action-label">
-            Sponsor a pack <LinkArrow />
+            Sponsor a pack {actionArrow}
           </a>
         </div>
       </header>
@@ -217,7 +218,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           ) : titleState.status === "unknown" ? (
             <p className="wf-docs-lead">Title Sponsor availability couldn’t be verified right now. Refresh in a moment to check.</p>
           ) : (
-            <IntentLink className="wf-sponsor-slot" href="/sponsor/checkout/title"><span className="wf-sponsor-action-label">Become the Title Sponsor <LinkArrow /></span></IntentLink>
+            <IntentLink className="wf-sponsor-slot" href="/sponsor/checkout/title"><span className="wf-sponsor-action-label">Become the Title Sponsor {actionArrow}</span></IntentLink>
           )}
         </section>
 
@@ -300,7 +301,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           <div className="wf-sponsor-heading"><h2 id="product-access" className="wf-docs-section-title">Give me a product to try</h2><span className="wf-sponsor-price">Free</span></div>
           <p className="wf-docs-lead">If you’re building something I might use, send me a link and offer a trial, subscription, or license.</p>
           <ul className="wf-sponsor-slots">
-            <li style={{ gridColumn: "1 / -1" }}><a href={productAccessHref} className="wf-sponsor-slot"><span className="wf-sponsor-action-label">Offer product access <LinkArrow /></span></a></li>
+            <li style={{ gridColumn: "1 / -1" }}><a href={productAccessHref} className="wf-sponsor-slot"><span className="wf-sponsor-action-label">Offer product access {actionArrow}</span></a></li>
             <li><a href="https://talvess.app" className="wf-sponsor-slot"><span><Image src="/talvess-logo.svg" alt="" width={25} height={20} />Talvess</span></a></li>
             <li><a href="https://tracwell.app" className="wf-sponsor-slot"><span><Image src="/tracwell-logo.svg" alt="" width={22} height={22} />Tracwell</span></a></li>
           </ul>
@@ -319,8 +320,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           </h2>
           <p className="wf-docs-lead">If you’ve used Winkfold in a project, feel free to leave a link in your note. I’d love to see what you made.</p>
           <div className="wf-sponsor-intro-links">
-            <a href={supportHref} className="wf-docs-link wf-sponsor-action-label">Leave a tip <LinkArrow /></a>
-            <a href={`${supportHref}/membership`} className="wf-docs-link wf-sponsor-action-label">Support me monthly <LinkArrow /></a>
+            <a href={supportHref} className="wf-docs-link wf-sponsor-action-label">Leave a tip {actionArrow}</a>
+            <a href={`${supportHref}/membership`} className="wf-docs-link wf-sponsor-action-label">Support me monthly {actionArrow}</a>
           </div>
         </section>
       </div>
