@@ -1,16 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import IntentLink from "@/components/intent-link";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
-import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
-import { GridAvatar, itemsByPack } from "@/components/library-grid-avatar";
-import PackSponsorCard from "@/components/pack-sponsor-card";
 import { DownloadIcon } from "@/components/icons";
-import { buildAvatarHref, buildZipHref } from "@/lib/avatar-api";
+import { buildZipHref } from "@/lib/avatar-api";
 import { useLibraryDisplaySession } from "@/lib/library-session";
-import { paletteColors } from "@/lib/library-palettes";
-import type { Sponsor } from "@/lib/title-sponsor";
+import type { PackGridProps } from "./pack-grids/create-pack-grid";
 
 export function PackZipButton({
   packId,
@@ -35,57 +33,21 @@ export function PackZipButton({
   );
 }
 
-export function PackCharacterGrid({
-  packId,
-  packLabel,
-  sponsor,
-}: {
-  packId: AvatarPack;
-  packLabel: string;
-  sponsor?: Sponsor;
-}) {
-  const { selectedShape, palette } = useLibraryDisplaySession();
-  const colors = paletteColors(palette);
-  return (
-    <InteractiveAvatarZone>
-      <ul className="wf-lib-grid" aria-label={`${packLabel} avatars`}>
-        {sponsor && <PackSponsorCard pack={packId} packLabel={packLabel} sponsor={sponsor} />}
-        {itemsByPack[packId].map((item) => {
-          const svgHref = buildAvatarHref({
-            avatar: item.id,
-            shape: selectedShape,
-            palette,
-            download: true,
-            name: item.name,
-          });
-          return (
-            <li key={item.id} className="wf-lib-card">
-              <div className="wf-lib-card-stage" title={item.name}>
-                <GridAvatar
-                  name={item.name}
-                  avatar={item.id}
-                  shape={selectedShape}
-                  palette={palette}
-                  colors={colors}
-                  size={56}
-                  interactive
-                  title={item.name}
-                  idPrefix={`wf-p${item.index}`}
-                  accessibleLabel={item.name}
-                />
-              </div>
-              <span className="wf-docs-caption wf-lib-card-name">{item.name}</span>
-              <div className="wf-lib-card-actions">
-                <a href={svgHref} download className="wf-lib-mini-link" aria-label={`Download ${item.name} SVG`}>
-                  svg
-                </a>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </InteractiveAvatarZone>
-  );
+// Each page shows one pack, so load only that pack's artwork.
+const PACK_GRIDS: Record<AvatarPack, ComponentType<PackGridProps>> = {
+  doodles: dynamic(() => import("./pack-grids/doodles")),
+  blocks: dynamic(() => import("./pack-grids/blocks")),
+  profiles: dynamic(() => import("./pack-grids/profiles")),
+  bloom: dynamic(() => import("./pack-grids/bloom")),
+  stamps: dynamic(() => import("./pack-grids/stamps")),
+  pixels: dynamic(() => import("./pack-grids/pixels")),
+  blots: dynamic(() => import("./pack-grids/blots")),
+  bauhaus: dynamic(() => import("./pack-grids/bauhaus")),
+};
+
+export function PackCharacterGrid(props: PackGridProps) {
+  const Grid = PACK_GRIDS[props.packId];
+  return <Grid {...props} />;
 }
 
 export function PackShelf({ packId }: { packId: AvatarPack }) {

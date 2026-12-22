@@ -1,7 +1,6 @@
 "use client";
 
 import IntentLink from "@/components/intent-link";
-import Image from "next/image";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultHeroSlug } from "@/lib/hero-lineup";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
@@ -291,7 +290,8 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
       <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={finishEntrance} entranceDelayMs={380} />
       {["left", "right"].map(side => (
         <div key={side} className="wf-snow" data-bank={side} aria-hidden="true">
-          <Image src={side === "left" ? snowLeft : snowRight} alt="" fill unoptimized />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={(side === "left" ? snowLeft : snowRight).src} alt="" loading="lazy" decoding="async" />
           <canvas />
         </div>
       ))}

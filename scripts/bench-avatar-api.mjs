@@ -9,7 +9,7 @@ registerHooks({
   resolve(id, context, next) {
     if (wasm && id === "@/lib/render-png") id += ".worker";
     if (id.startsWith("@/lib/")) return next(new URL(`..${id.slice(1)}.ts`, import.meta.url).href, context);
-    if (id === "./library-palettes") return next(id + ".ts", context);
+    if (id === "./library-palettes" || id === "./avatar-engine") return next(id + ".ts", context);
     if (id.endsWith(".wasm?module")) {
       const { url } = next(id.split("?")[0], context);
       const code = `import {readFileSync} from 'node:fs'; export default new WebAssembly.Module(readFileSync(new URL(${JSON.stringify(url)})));`;

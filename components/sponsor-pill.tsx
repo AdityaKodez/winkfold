@@ -1,7 +1,7 @@
-import Image from "next/image";
 import IntentLink from "@/components/intent-link";
 import { isSponsorActive, type Sponsor } from "@/lib/title-sponsor";
 import { ExternalArrow } from "./icons";
+import SponsorLogo from "./sponsor-logo";
 import "./sponsor-pill.css";
 
 export type SponsorBadgeVariant = "hero" | "banner" | "compact" | "bare";
@@ -16,7 +16,7 @@ function SponsorBadgeBody({
     return (
       <>
         {sponsor
-          ? sponsor.logo && <Image src={sponsor.logo} alt="" width={16} height={16} unoptimized={sponsor.logo.startsWith("/api/")} className="wf-sponsor-banner-mark" />
+          ? sponsor.logo && <SponsorLogo src={sponsor.logo} size={16} className="wf-sponsor-banner-mark" />
           : <span className="wf-sponsor-banner-blank" aria-hidden="true" />}
         <span className="wf-sponsor-banner-copy">
           {sponsor ? <span className="wf-sponsor-badge-name">{sponsor.name}</span> : <span className="wf-sponsor-badge-dotted">{placeholder}</span>}
@@ -34,7 +34,7 @@ function SponsorBadgeBody({
       <span className="wf-sponsor-badge-brand">
         {sponsor ? (
           <>
-            {sponsor.logo && <Image src={sponsor.logo} alt="" width={iconSize} height={iconSize} unoptimized={sponsor.logo.startsWith("/api/")} className="wf-sponsor-badge-mark" />}
+            {sponsor.logo && <SponsorLogo src={sponsor.logo} size={iconSize} className="wf-sponsor-badge-mark" />}
             <span className="wf-sponsor-badge-name">{sponsor.name}</span>
           </>
         ) : (

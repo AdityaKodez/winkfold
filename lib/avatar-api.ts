@@ -1,4 +1,5 @@
-import { SEASONS, resolveSeason, type AvatarMotion, type AvatarPack, type AvatarSeason, type AvatarShape, type AvatarVariant, type PaletteName, type ProfileReaction } from "@winkfold/avatars/art";
+import type { AvatarMotion, AvatarPack, AvatarSeason, AvatarShape, AvatarVariant, PaletteName, ProfileReaction } from "@winkfold/avatars/art";
+import { SEASONS, resolveSeason } from "./avatar-engine";
 import { PACKS } from "./avatar-packs";
 import { isLibraryPalette, paletteColors, type LibraryPalette, type PaletteSelection } from "./library-palettes";
 
