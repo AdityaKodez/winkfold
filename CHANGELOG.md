@@ -4,6 +4,13 @@ All notable changes to `@winkfold/avatars` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.1] - 2026-12-22
+
+### Changed
+- Minify each compiled module in `dist/` in place while preserving all subpaths, exports, and `"use client"` boundaries.
+- Group keyframe stops that share a pose and join neighbouring stylesheet rules that share a body without reordering them.
+- Stop generating and publishing declaration map files (`.d.ts.map`).
+
 ## [2.6.0] - 2026-12-22
 
 ### Added
