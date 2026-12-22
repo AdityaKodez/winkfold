@@ -1114,7 +1114,15 @@ try {
     assert.equal(await featureSession.evalJson(`document.querySelector('.wf-inspector-actions a[href*="format=png"]').href`), bloomPngHref);
     await selectSeason("winter");
     await toggleSeasons();
-    await featureSession.evalJson(`document.querySelector('[aria-label="Use 24px in snippet"]').click()`);
+    const sizeFeedback = await featureSession.evalJson(`(async () => {
+      document.querySelector('[aria-label="Use 24px in snippet"]').click();
+      await new Promise(requestAnimationFrame);
+      const chip = document.querySelector(".wf-inspector-size-flight");
+      const code = document.querySelector(".wf-inspector-code");
+      const landing = code.getAnimations({ subtree: true }).find(a => a.effect.target.textContent === '"24"');
+      return [chip.textContent, chip.getAnimations().length > 0, Boolean(landing)];
+    })()`);
+    assert.deepEqual(sizeFeedback, ["24", true, true], "The selected size should travel to the HTML size value");
     const pinFeedback = await featureSession.evalJson(`(async () => {
       const button = document.querySelector(".wf-inspector-pin");
       const width = button.offsetWidth;
@@ -1141,14 +1149,16 @@ try {
       const center = faces[2].getBoundingClientRect().left;
       const arrow = document.querySelector('[aria-label="Next avatar"]');
       arrow.click();
-      const arrowMoves = arrow.querySelector('g').getAnimations().length === 1;
       await new Promise(requestAnimationFrame);
+      const arrows = [...document.querySelectorAll(".wf-inspector-arrow")];
+      const arrowMoves = arrows.length === 2 && arrows.every(icon => icon.getAnimations({ subtree: true }).length > 0);
+      const ringMoves = strip.querySelector(".wf-inspector-selection").getAnimations().length > 0;
       const slide = next.getAnimations().find(a => a.transitionProperty === "transform");
       await slide?.finished;
       const centered = Math.abs(next.getBoundingClientRect().left - center) < 1;
-      return [faces.length, next.matches("[aria-current]"), Boolean(slide), centered, arrowMoves];
+      return [faces.length, next.matches("[aria-current]"), Boolean(slide), centered, arrowMoves, ringMoves];
     })()`);
-    assert.deepEqual(stripMotion, [5, true, true, true, true], "The arrow and thumbnail should move together");
+    assert.deepEqual(stripMotion, [5, true, true, true, true, true], "Both arrows, the selection ring and thumbnails should move together");
     await featureSession.waitFor(
       `document.querySelectorAll(".wf-inspector-hero svg[data-wf-id]").length === 2`,
       "pinned and selected previews to appear side by side"

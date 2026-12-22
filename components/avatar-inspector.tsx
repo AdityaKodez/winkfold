@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
-import { renderAvatarSvg } from "@winkfold/avatars/core";
+import { pickStampInk, renderAvatarSvg } from "@winkfold/avatars/core";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { PACKS, avatarAnchorId } from "@/lib/avatar-packs";
 import { LIBRARY_PALETTES, paletteColors, paletteJsx, type PaletteSelection } from "@/lib/library-palettes";
@@ -57,12 +57,79 @@ function BrowseArrow() {
   return (
     <svg className="wf-inspector-arrow" width="28" height="24" viewBox="0 0 28 24" fill="none"
       stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <g>
-        <path d="M7 12h14" />
-        <path d="m15.5 6.5 5.5 5.5-5.5 5.5" />
-      </g>
+      <path d="M7 12h14" />
+      <path d="m15.5 6.5 5.5 5.5-5.5 5.5" />
     </svg>
   );
+}
+
+function animateBrowse(panel: HTMLElement, direction: number) {
+  // Keep the tips attached to their 14px shafts while the arrows stretch in opposite directions.
+  panel.querySelectorAll(".wf-inspector-arrow").forEach((arrow, index) => {
+    const active = index === (direction > 0 ? 1 : 0);
+    const [shaft, tip] = arrow.querySelectorAll("path");
+    const stretch = [1, active ? 1.68 : .69, active ? .84 : 1.08, 1];
+    const timing = { duration: 430, easing: "ease-in-out" };
+    arrow.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    shaft.animate(stretch.map(scale => ({ transform: `scaleX(${scale})` })), timing);
+    tip.animate(stretch.map(scale => ({ transform: `translateX(${7 * (scale - 1)}px)` })), timing);
+  });
+
+  const ring = panel.querySelector(".wf-inspector-selection");
+  ring?.getAnimations().forEach(animation => animation.cancel());
+  ring?.animate([
+    { transform: "none" }, { transform: "scale(1.18,.94)" },
+    { transform: "scale(.93,1.05)" }, { transform: "none" },
+  ], { duration: 385, easing: "ease-in-out" });
+  panel.querySelector(".wf-inspector-hero:not(.wf-inspector-pinned)")?.animate([
+    { transform: `translateX(${direction * 17}px) rotate(${direction * 9}deg) scale(.84)`, opacity: .1 },
+    { transform: `translateX(${-direction * 2}px) rotate(${-direction * 2}deg) scale(1.03)`, opacity: 1, offset: .68 },
+    { transform: "none", opacity: 1 },
+  ], { duration: 350, easing: "cubic-bezier(.22,.78,.25,1)" });
+}
+
+function animateSnippetSize(panel: HTMLElement, tab: ExportTab, size: PreviewSize) {
+  const label = panel.querySelector('.wf-inspector-size-item[aria-pressed="true"] .wf-inspector-size-label');
+  const chip = panel.querySelector(".wf-inspector-size-flight");
+  const code = panel.querySelector(".wf-inspector-code");
+  if (!label || !chip || !code) return;
+
+  // Size is the last numeric option, even when the user's name is also a number.
+  // The URL example instead sets width and height on both images.
+  const values = Array.from(code.querySelectorAll(".wf-tok-number, .wf-tok-string"))
+    .filter(token => token.textContent === String(size) || token.textContent === `"${size}"`);
+  const target = tab === "url" ? values[0] : values.at(-1);
+  if (!target) return;
+
+  const bounds = panel.getBoundingClientRect();
+  const drawer = panel.dataset.drawer === "true";
+  const viewport = panel.querySelector(drawer ? ".wf-inspector-layout" : ".wf-inspector-main");
+  if (!viewport) return;
+  // Reveal the value inside long snippets first. On short phones, scroll only
+  // the remaining distance inside the drawer, keeping the pressed size in view.
+  const frame = viewport.getBoundingClientRect();
+  const bottom = code.getBoundingClientRect().bottom;
+  code.scrollTop += Math.max(0, target.getBoundingClientRect().bottom - bottom + 10);
+  const from = label.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const shift = Math.max(0, to.bottom - frame.bottom + 12);
+  if (to.top < frame.top || (drawer && from.top - shift < frame.top + 24)) return;
+  if (shift) viewport.scrollBy({ top: shift, behavior: "smooth" });
+  const x = from.left + from.width / 2 - bounds.left;
+  const y = from.top + from.height / 2 - bounds.top;
+  const endX = to.left + to.width / 2 - bounds.left;
+  const endY = to.top + to.height / 2 - bounds.top - shift;
+  const flight = chip.animate([
+    { transform: `translate(${x}px,${y}px) scale(.72)`, opacity: 0 },
+    { transform: `translate(${x + (endX - x) * .16}px,${y + (endY - y) * .16 - 26}px) rotate(-9deg)`, opacity: 1, offset: .25 },
+    { transform: `translate(${endX}px,${endY}px) scale(.88)`, opacity: 1, offset: .82 },
+    { transform: `translate(${endX}px,${endY}px) scale(.72)`, opacity: 0 },
+  ], { duration: 510, easing: "cubic-bezier(.32,0,.24,1)" });
+  const flash = target.animate([
+    { backgroundColor: "#ffda60", color: "#252324" },
+    { backgroundColor: "transparent", color: getComputedStyle(target).color },
+  ], { duration: 430, delay: 315, easing: "ease-out" });
+  return () => { flight.cancel(); flash.cancel(); };
 }
 
 function buildSnippet(
@@ -273,14 +340,18 @@ const InspectorHeader = memo(function InspectorHeader({
           <button
             type="button"
             className="wf-inspector-color-swatch"
+            style={{ "--swatch-color": accentHex, "--swatch-ink": pickStampInk(accentHex) } as CSSProperties}
             data-copied={copiedSlot === "color" ? "true" : undefined}
             onClick={() => onCopy("color", accentHex)}
             title={copiedSlot === "color" ? `Copied ${accentHex}` : `Copy ${accentHex}`}
-            aria-label={`Copy color ${accentHex}`}
+            aria-label={copiedSlot === "color" ? `Copied color ${accentHex}` : `Copy color ${accentHex}`}
           >
-            <span className="wf-inspector-color-dot" style={{ background: accentHex }} aria-hidden="true" />
-            <span key={copiedSlot === "color" ? "copied" : accentHex} className="wf-inspector-swap-label">
-              {copiedSlot === "color" ? "Copied" : accentHex}
+            <span className="wf-inspector-color-dot" aria-hidden="true" />
+            <span className="wf-inspector-color-hex">{accentHex}</span>
+            <span className="wf-inspector-color-result" aria-hidden="true" data-label="Copied">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path pathLength="1" d="m2 8 4 4 8-8" />
+              </svg>
             </span>
           </button>
         )}
@@ -614,6 +685,13 @@ function AvatarInspectorDialog({
     setCopiedSlot(null);
   }, []);
 
+  const lastPosition = useRef(position);
+  useLayoutEffect(() => {
+    const direction = Math.sign(position - lastPosition.current);
+    lastPosition.current = position;
+    if (direction && !reducedMotion && panelRef.current) animateBrowse(panelRef.current, direction);
+  }, [position, reducedMotion]);
+
   const step = useCallback((delta: number) => {
     if (closingRef.current || !delta) return;
     // Keep focus in the dialog when the preview is replaced or a thumbnail slides out.
@@ -621,21 +699,10 @@ function AvatarInspectorDialog({
     if (panel && document.activeElement?.closest(".wf-inspector-hero-wrap, .wf-inspector-strip")) {
       panel.focus({ preventScroll: true });
     }
-    if (panel && !reducedMotion) {
-      const side = delta < 0 ? "first-child" : "last-child";
-      const arrow = panel.querySelector(`.wf-inspector-browse > button:${side} .wf-inspector-arrow g`);
-      arrow?.getAnimations().forEach(animation => animation.cancel());
-      arrow?.animate([
-        { transform: "none" },
-        { transform: "translateX(-1px) scaleX(0.78)", offset: 0.22 },
-        { transform: "translateX(1px) scaleX(1.14)", offset: 0.56 },
-        { transform: "none" },
-      ], { duration: 280, easing: "ease-in-out" });
-    }
     setPosition((current) => current + delta);
     clearCopy();
     setReaction(null);
-  }, [clearCopy, reducedMotion]);
+  }, [clearCopy]);
   const replay = () => setReactionTick((tick) => tick + 1);
   const selectReaction = useCallback((item: ProfileReaction) => {
     setReaction(item);
@@ -656,6 +723,14 @@ function AvatarInspectorDialog({
     () => buildSnippet(target, tab, effectiveShape, palette, selectedSize, season),
     [target, tab, effectiveShape, palette, selectedSize, season]
   );
+  const previousSize = useRef(selectedSize);
+  useLayoutEffect(() => {
+    const changed = previousSize.current !== selectedSize;
+    previousSize.current = selectedSize;
+    if (changed && panelRef.current && !reducedMotion) {
+      return animateSnippetSize(panelRef.current, tab, selectedSize);
+    }
+  }, [selectedSize, tab, snippet, reducedMotion]);
 
   const requestClose = useCallback((velocity = 0) => {
     if (closingRef.current) return;
@@ -797,6 +872,7 @@ function AvatarInspectorDialog({
     <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_BY_ID[target.pack].label}`}>
       <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><BrowseArrow /></button>
       <div className="wf-inspector-strip">
+        <span className="wf-inspector-selection" aria-hidden="true" />
         {/* Two offscreen slots on either side cover the longest thumbnail jump. */}
         {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((delta) => {
           const item = items[(index + delta + items.length) % items.length];
@@ -1009,6 +1085,7 @@ function AvatarInspectorDialog({
             />
           </div>
         </div>
+        <span aria-hidden="true" className="wf-inspector-size-flight">{selectedSize}</span>
         {downloadPaper}
       </div>
     </div>
