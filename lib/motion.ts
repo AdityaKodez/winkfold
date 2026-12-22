@@ -176,9 +176,11 @@ export function createSpringSystem<K extends string>(
   }
 
   return {
-    set(key: K, target: number) {
+    set(key: K, target: number, velocity?: number) {
       const i = keyIndex.get(key);
-      if (i === undefined || (tgt[i] === target && pos[i] === target && vel[i] === 0)) return;
+      if (i === undefined) return;
+      if (velocity !== undefined) vel[i] = velocity;
+      if (tgt[i] === target && pos[i] === target && vel[i] === 0) return;
       tgt[i] = target;
       start();
     },

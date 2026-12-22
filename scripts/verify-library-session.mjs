@@ -1198,7 +1198,7 @@ try {
     await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
     await featureSession.waitFor(`document.querySelector(".wf-inspector-title")?.textContent === "Chuckle"`, "reopen Bloom");
 
-    // A horizontal gesture over the preview should browse without dismissing the drawer.
+    // Exercise the drawer with touch input at phone size.
     const mobileSession = featureSession.sessionId;
     await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
@@ -1215,12 +1215,40 @@ try {
       `document.activeElement.matches('.wf-inspector-season-trigger[aria-expanded="false"]') && Boolean(document.querySelector('.wf-inspector-sizes'))`,
       "Escape to return to sizes and focus the seasons button"
     );
-    const swipeY = await featureSession.evalJson(`(async () => {
+    const drawerAtRest = `document.querySelector(".wf-inspector-panel")?.getBoundingClientRect().bottom === innerHeight - 8`;
+    await featureSession.waitFor(drawerAtRest, "drawer to settle above the bottom edge");
+    const { handleY, swipeY, rings } = await featureSession.evalJson(`(() => {
       const panel = document.querySelector(".wf-inspector-panel");
-      await Promise.all(panel.getAnimations().map((a) => a.finished));
-      const rect = panel.querySelector(".wf-inspector-hero-wrap").getBoundingClientRect();
-      return Math.round(rect.top + rect.height / 2);
+      const center = selector => {
+        const rect = panel.querySelector(selector).getBoundingClientRect();
+        return Math.round(rect.top + rect.height / 2);
+      };
+      return {
+        handleY: center(".wf-inspector-drawer-handle"),
+        swipeY: center(".wf-inspector-hero-wrap"),
+        rings: [panel, panel.querySelector(".wf-inspector-layout")].map(el => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return [rect.left, innerWidth - rect.right, innerHeight - rect.bottom,
+            parseFloat(style.borderBottomLeftRadius) > 0 && style.boxShadow !== "none"];
+        }),
+      };
     })()`);
+    assert.deepEqual(rings, [[8, 8, 8, true], [13, 13, 13, true]], "both rounded borders wrap the drawer");
+    const touchDrawer = (type, y) => browser.cdp.send("Input.dispatchTouchEvent", {
+      type, touchPoints: y === undefined ? [] : [{ x: 195, y }],
+    }, mobileSession);
+    await touchDrawer("touchStart", handleY);
+    await touchDrawer("touchMove", handleY + 65);
+    await featureSession.waitFor(`document.querySelector(".wf-inspector-panel").getBoundingClientRect().bottom > innerHeight + 50
+      && getComputedStyle(document.querySelector(".wf-inspector-scrim")).opacity < 1
+      && getComputedStyle(document.querySelector(".wf-inspector-backdrop")).opacity === "1"`, "only the scrim to fade during a pull");
+    // Let the flick velocity expire before releasing a short pull.
+    await new Promise(resolve => setTimeout(resolve, 110));
+    await touchDrawer("touchEnd");
+    await featureSession.waitFor(drawerAtRest, "short pull to spring back");
+
+    // A horizontal gesture over the preview should browse without dismissing the drawer.
     for (const x of [300, 245, 180, 100, null]) {
       await browser.cdp.send("Input.dispatchTouchEvent", {
         type: x === 300 ? "touchStart" : x === null ? "touchEnd" : "touchMove",
@@ -1256,6 +1284,24 @@ try {
       `!location.hash && !document.querySelector(".wf-inspector-panel")`,
       "one Back to close the dialog after browsing"
     );
+    await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
+    await featureSession.waitFor(drawerAtRest, "reopened drawer to settle");
+    await touchDrawer("touchStart", swipeY);
+    await touchDrawer("touchMove", swipeY + 40);
+    await touchDrawer("touchMove", swipeY + 180);
+    await touchDrawer("touchEnd");
+    await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")
+      && document.activeElement === ${bloomCard}.querySelector(".wf-lib-avatar-trigger")`, "downward swipe to dismiss and restore focus");
+
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    }, mobileSession);
+    await featureSession.evalJson(`${bloomCard}.querySelector(".wf-lib-avatar-trigger").click()`);
+    await featureSession.waitFor(drawerAtRest, "reduced-motion drawer to open");
+    assert.equal(await featureSession.evalJson(`getComputedStyle(document.querySelector(".wf-inspector-panel")).transform`), "none");
+    await featureSession.evalJson(`document.querySelector(".wf-inspector-close").click()`);
+    await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")`, "mobile close button to dismiss");
+    await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, mobileSession);
 
     await featureSession.evalJson(`(() => {
       document.querySelector(".wf-lib-palette-trigger").click();

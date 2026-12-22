@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
 import { renderAvatarSvg } from "@winkfold/avatars/core";
@@ -10,7 +10,7 @@ import { LIBRARY_PALETTES, paletteColors, paletteExpression, type PaletteSelecti
 import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/tracwell";
 import type { CodeLanguage } from "@/lib/highlight";
-import { useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
+import { createSpringSystem, useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { HighlightedCode, LanguageLogo } from "./code-block";
 import { animateDownload, CopyIcon, DownloadIcon } from "./icons";
 import "./avatar-inspector.css";
@@ -100,9 +100,9 @@ function buildSnippet(
 }
 
 function InspectorStage({
-  target, seed, effectiveShape, colors, season, accentHex, surface, reaction, reactionTick,
+  target, seed, effectiveShape, colors, season, accentHex, reaction, reactionTick,
   seasonsOpen, autoSeason, onSeasonChange,
-  isMobile, selectedSize, onSelectedSizeChange, onPointerDown, pinned, onUnpin, onStep, children,
+  isMobile, selectedSize, onSelectedSizeChange, pinned, onUnpin, onStep, children,
 }: {
   target: InspectorTarget;
   seed: string;
@@ -113,13 +113,11 @@ function InspectorStage({
   autoSeason: boolean;
   onSeasonChange: (season?: AvatarSeason) => void;
   accentHex: string;
-  surface: SurfaceMode;
   reaction: ProfileReaction | null;
   reactionTick: number;
   isMobile: boolean;
   selectedSize: PreviewSize;
   onSelectedSizeChange: (size: PreviewSize) => void;
-  onPointerDown: (e: ReactPointerEvent) => void;
   pinned: InspectorTarget | null;
   onUnpin: () => void;
   onStep: (delta: number) => void;
@@ -130,12 +128,7 @@ function InspectorStage({
   return (
     <div
       className="wf-inspector-stage"
-      data-surface={surface}
       style={{ "--wf-inspector-accent": accentHex } as CSSProperties}
-      onPointerDown={(e) => {
-        if (e.target instanceof Element && e.target.closest("button, a, svg, label, .wf-inspector-hero-wrap")) return;
-        onPointerDown(e);
-      }}
     >
       <div
         className="wf-inspector-hero-wrap"
@@ -439,6 +432,111 @@ function findTabStop(controls: NodeListOf<HTMLElement>, edge: "first" | "last") 
   }
 }
 
+// The sheet moves independently of the scrim so both border rings stay opaque.
+function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose: (velocity: number) => void, onClose: () => void) {
+  const layout = panel.querySelector<HTMLElement>(".wf-inspector-layout")!;
+  const hiddenY = () => scrim.offsetHeight - panel.offsetTop;
+  let travel = hiddenY();
+  let offset = travel;
+  let dismissing = false;
+  let drag: {
+    id: number; x: number; y: number; start: number; handle: boolean;
+    moving: boolean; time: number; velocity: number;
+  } | null = null;
+
+  // The medium sheet in Skywt2003/rounded-drawer carries release velocity
+  // into the same spring for both dismissal and snap-back.
+  const spring = createSpringSystem({
+    y: { stiffness: 400, damping: 42, mass: 1, precision: 0.5 },
+  }, ({ y }) => {
+    offset = y;
+    panel.style.transform = `translateY(${y}px)`;
+    scrim.style.opacity = String(1 - Math.max(0, Math.min(1, y / travel)));
+    if (dismissing && y >= travel) {
+      dismissing = false;
+      onClose();
+    }
+  });
+  spring.jump({ y: travel });
+  spring.set("y", 0);
+
+  function start(e: PointerEvent) {
+    if (drag || dismissing || !e.isPrimary || e.button !== 0 || !(e.target instanceof Element)) return;
+    if (e.target.closest("button, a, label, input, pre")) return;
+    const handle = !!e.target.closest(".wf-inspector-drawer-handle-area");
+    if (!handle && layout.scrollTop > 0) return;
+    travel = hiddenY();
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: offset, handle, moving: false, time: e.timeStamp, velocity: 0 };
+    // Keep touch capture on its original target. Transferring it mid-swipe
+    // fires lostpointercapture on the avatar and would cancel the drag.
+    e.target.setPointerCapture(e.pointerId);
+    if (handle) spring.stop();
+  }
+
+  function move(e: PointerEvent) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.moving && !drag.handle) {
+      // Leave horizontal avatar browsing and upward content scrolling alone.
+      const dx = Math.abs(e.clientX - drag.x);
+      if (Math.max(dx, Math.abs(dy)) < 5) return;
+      if (dy <= dx) { drag = null; return; }
+      drag.start = offset;
+      spring.stop();
+    }
+    drag.moving = true;
+    const distance = drag.start + dy;
+    const next = distance >= 0 ? distance : -Math.pow(-distance, 0.72);
+    const dt = e.timeStamp - drag.time;
+    drag.velocity = dt > 0 && dt <= 80 ? (next - offset) * 1000 / dt : 0;
+    drag.time = e.timeStamp;
+    spring.jump({ y: next });
+  }
+
+  function preventPan(e: TouchEvent) {
+    if (drag?.moving && e.cancelable) e.preventDefault();
+  }
+
+  function end(e: PointerEvent) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const { moving, handle, time, velocity } = drag;
+    drag = null;
+    if (!moving && !handle) return;
+    const released = e.type === "pointerup" && moving;
+    // Ignore momentum after a pause and bound spikes from coalesced moves.
+    const speed = released && e.timeStamp - time <= 80 ? Math.max(-4000, Math.min(4000, velocity)) : 0;
+    const threshold = Math.min(140, travel * 0.28);
+    if (released && offset > 20 && (speed > 600 || (offset > threshold && speed > -600))) requestClose(speed);
+    else spring.set("y", 0, speed);
+  }
+
+  const events = new AbortController();
+  const { signal } = events;
+  panel.addEventListener("pointerdown", start, { signal });
+  panel.addEventListener("pointermove", move, { signal });
+  panel.addEventListener("touchmove", preventPan, { signal, passive: false });
+  panel.addEventListener("pointerup", end, { signal });
+  panel.addEventListener("pointercancel", end, { signal });
+  panel.addEventListener("lostpointercapture", end, { signal });
+
+  return {
+    dismiss(velocity: number) {
+      drag = null;
+      travel = hiddenY();
+      if (offset >= travel) return onClose();
+      dismissing = true;
+      // Aim just beyond the edge to avoid waiting for the last pixels of spring decay.
+      spring.set("y", travel + 32, velocity);
+    },
+    dispose() {
+      events.abort();
+      spring.stop();
+      panel.style.transform = "";
+      scrim.style.opacity = "";
+    },
+  };
+}
+
 function AvatarInspectorDialog({
   target: initial, items, pinned, onPin, shape, palette, season, onSeasonChange, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
 }: {
@@ -478,13 +576,11 @@ function AvatarInspectorDialog({
   const [downloadPaper, setDownloadPaper] = useState<ReactNode>(null);
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
-  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const scrimRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const copyRequest = useRef(0);
   const copyTimerRef = useRef<number | undefined>(undefined);
-  const closeTimerRef = useRef<number | undefined>(undefined);
-  const dragCleanupRef = useRef<(() => void) | null>(null);
-  const activePointerIdRef = useRef<number | null>(null);
+  const drawerRef = useRef<ReturnType<typeof attachDrawerMotion> | null>(null);
 
   const isPinned = pinned?.id === target.id;
   function changePin(next: InspectorTarget | null) {
@@ -560,42 +656,28 @@ function AvatarInspectorDialog({
     [target, tab, effectiveShape, palette, selectedSize, season]
   );
 
-  const isMobileRef = useRef(isMobile);
-  const reducedMotionRef = useRef(reducedMotion);
-  useEffect(() => {
-    isMobileRef.current = isMobile;
-    reducedMotionRef.current = reducedMotion;
-  }, [isMobile, reducedMotion]);
-
-  const requestClose = useCallback((opts?: { instant?: boolean; fromDrag?: boolean }) => {
-    if (opts?.instant) {
-      closingRef.current = true;
-      window.clearTimeout(closeTimerRef.current);
-      onClose();
-      return;
-    }
+  const requestClose = useCallback((velocity = 0) => {
     if (closingRef.current) return;
     closingRef.current = true;
-    if (!opts?.fromDrag) {
-      const panel = panelRef.current;
-      const backdrop = backdropRef.current;
-      if (panel) {
-        panel.style.animation = "";
-        panel.style.transition = "";
-        panel.style.transform = "";
-        panel.style.willChange = "";
-      }
-      if (backdrop) {
-        backdrop.style.animation = "";
-        backdrop.style.transition = "";
-        backdrop.style.opacity = "";
-      }
-    }
+    drawerRef.current?.dismiss(velocity);
     setClosing(true);
-    const delay = opts?.fromDrag ? 260 : reducedMotionRef.current ? 130 : isMobileRef.current ? 260 : 140;
-    window.clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = window.setTimeout(onClose, delay);
-  }, [onClose]);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isMobile || reducedMotion || closingRef.current || !panelRef.current || !scrimRef.current) return;
+    const drawer = attachDrawerMotion(panelRef.current, scrimRef.current, requestClose, onClose);
+    drawerRef.current = drawer;
+    return () => {
+      drawer.dispose();
+      drawerRef.current = null;
+    };
+  }, [isMobile, reducedMotion, requestClose, onClose]);
+
+  useEffect(() => {
+    if (!closing || drawerRef.current) return;
+    const timer = window.setTimeout(onClose, reducedMotion ? 130 : 140);
+    return () => window.clearTimeout(timer);
+  }, [closing, isMobile, reducedMotion, onClose]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
@@ -614,19 +696,16 @@ function AvatarInspectorDialog({
       if (seasonsOpen) {
         setSeasonsOpen(false);
         seasonsButtonRef.current?.focus({ preventScroll: true });
-      } else {
-        requestClose({ instant: true });
-      }
+      } else if (isMobile) requestClose();
+      else onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [requestClose, seasonsOpen]);
+  }, [isMobile, onClose, requestClose, seasonsOpen]);
 
   useEffect(() => () => {
-    dragCleanupRef.current?.();
     copyRequest.current++;
     window.clearTimeout(copyTimerRef.current);
-    window.clearTimeout(closeTimerRef.current);
   }, []);
 
   const copyValue = useCallback(async (slot: CopySlot, value: string) => {
@@ -713,125 +792,6 @@ function AvatarInspectorDialog({
       { duration: 665, delay: 280 });
   }
 
-  const startDrawerDrag = useCallback((e: ReactPointerEvent) => {
-    if (!isMobile || reducedMotion || closingRef.current || !panelRef.current) return;
-    if (e.button !== 0 || activePointerIdRef.current !== null) return;
-    dragCleanupRef.current?.();
-
-    const panel = panelRef.current;
-    const backdrop = backdropRef.current;
-    const captureEl = e.currentTarget as HTMLElement;
-    const pointerId = e.pointerId;
-    activePointerIdRef.current = pointerId;
-    try { captureEl.setPointerCapture(pointerId); } catch {}
-
-    const computedMatrix = window.getComputedStyle(panel).transform;
-    let initialOffset = 0;
-    if (computedMatrix && computedMatrix !== "none") {
-      const parsed = new DOMMatrixReadOnly(computedMatrix);
-      if (Number.isFinite(parsed.m42)) initialOffset = parsed.m42;
-    }
-
-    const panelHeight = Math.max(240, panel.getBoundingClientRect().height);
-    const startY = e.clientY;
-    let lastY = startY;
-    let lastT = performance.now();
-    let vy = 0;
-    let currentOffset = initialOffset;
-    panel.style.animation = "none";
-    panel.style.transition = "none";
-    panel.style.willChange = "transform";
-    if (backdrop) {
-      backdrop.style.animation = "none";
-      backdrop.style.transition = "none";
-    }
-
-    const releaseListeners = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onEnd);
-      window.removeEventListener("pointercancel", onCancel);
-      if (activePointerIdRef.current === pointerId) activePointerIdRef.current = null;
-      try { if (captureEl.hasPointerCapture(pointerId)) captureEl.releasePointerCapture(pointerId); } catch {}
-      dragCleanupRef.current = null;
-    };
-
-    const onMove = (ev: PointerEvent) => {
-      if (ev.pointerId !== pointerId) return;
-      const now = performance.now();
-      const dt = Math.max(1, now - lastT);
-      vy = (ev.clientY - lastY) / dt;
-      lastY = ev.clientY;
-      lastT = now;
-      const rawDy = initialOffset + (ev.clientY - startY);
-      currentOffset = rawDy >= 0 ? rawDy : -Math.pow(-rawDy, 0.72);
-      panel.style.transform = `translateY(${currentOffset.toFixed(1)}px)`;
-      if (backdrop) {
-        const progress = Math.max(0, Math.min(1, currentOffset / panelHeight));
-        backdrop.style.opacity = String(1 - progress * 0.85);
-      }
-    };
-
-    const snapBack = () => {
-      panel.style.transition = "transform 360ms var(--ease-drawer)";
-      panel.style.transform = "translateY(0px)";
-      if (backdrop) {
-        backdrop.style.transition = "opacity 280ms var(--ease-out)";
-        backdrop.style.opacity = "1";
-      }
-      const onSettled = (ev: TransitionEvent) => {
-        if (ev.target !== panel || ev.propertyName !== "transform") return;
-        panel.removeEventListener("transitionend", onSettled);
-        if (activePointerIdRef.current !== null || closingRef.current) return;
-        panel.style.transition = "";
-        panel.style.transform = "";
-        panel.style.willChange = "";
-        if (backdrop) {
-          backdrop.style.transition = "";
-          backdrop.style.opacity = "";
-        }
-      };
-      panel.addEventListener("transitionend", onSettled);
-    };
-
-    const onEnd = (ev: PointerEvent) => {
-      if (ev.pointerId !== pointerId) return;
-      releaseListeners();
-      const releaseVy = performance.now() - lastT <= 100 ? vy : 0;
-      const dismissThreshold = Math.min(140, panelHeight * 0.28);
-      if ((currentOffset > 20 && releaseVy > 0.11) || currentOffset > dismissThreshold) {
-        panel.style.transition = "transform 260ms var(--ease-drawer)";
-        panel.style.transform = "translateY(100%)";
-        if (backdrop) {
-          backdrop.style.transition = "opacity 220ms var(--ease-out)";
-          backdrop.style.opacity = "0";
-        }
-        requestClose({ fromDrag: true });
-      } else {
-        snapBack();
-      }
-    };
-
-    const onCancel = (ev: PointerEvent) => {
-      if (ev.pointerId !== pointerId) return;
-      releaseListeners();
-      snapBack();
-    };
-
-    dragCleanupRef.current = () => {
-      releaseListeners();
-      panel.style.transition = "";
-      panel.style.transform = "";
-      panel.style.willChange = "";
-      if (backdrop) {
-        backdrop.style.transition = "";
-        backdrop.style.opacity = "";
-      }
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onEnd);
-    window.addEventListener("pointercancel", onCancel);
-  }, [isMobile, reducedMotion, requestClose]);
-
   const browse = useMemo(() => (
     <div className="wf-inspector-browse" role="group" aria-label={`Browse ${PACK_BY_ID[target.pack].label}`}>
       <button type="button" aria-label="Previous avatar" title="Previous (←)" onClick={() => step(-1)}><BrowseArrow /></button>
@@ -860,15 +820,23 @@ function AvatarInspectorDialog({
   const pngDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, season, format: "png", size: 256, download: true, name: dlName });
   const githubHref = `https://github.com/adityakodez/winkfold/blob/main/packages/avatars/assets/${target.pack}/animated/${target.slug}.svg`;
 
+  const closeButton = (
+    <button type="button" className="wf-inspector-close" onClick={() => requestClose()} aria-label="Close dialog">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+
   return (
     <div
-      ref={backdropRef}
       className="wf-inspector-backdrop"
       data-drawer={isMobile ? "true" : undefined}
       data-closing={closing ? "true" : undefined}
       role="presentation"
       onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
     >
+      {isMobile && <div ref={scrimRef} className="wf-inspector-scrim" aria-hidden="true" />}
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -904,13 +872,12 @@ function AvatarInspectorDialog({
           }
         }}
       >
-        {isMobile && (
-          <div className="wf-inspector-drawer-handle-area" onPointerDown={startDrawerDrag}>
-            <span className="wf-inspector-drawer-handle" aria-hidden="true" />
-          </div>
-        )}
-
-        <div className="wf-inspector-layout">
+        <div className="wf-inspector-layout" data-surface={surface}>
+          {isMobile && (
+            <div className="wf-inspector-drawer-handle-area" aria-hidden="true">
+              <span className="wf-inspector-drawer-handle" />
+            </div>
+          )}
           <InspectorStage
             target={target}
             seed={seed}
@@ -921,13 +888,11 @@ function AvatarInspectorDialog({
             autoSeason={season === "auto"}
             onSeasonChange={changeSeason}
             accentHex={accentHex}
-            surface={surface}
             reaction={reaction}
             reactionTick={reactionTick}
             isMobile={isMobile}
             selectedSize={selectedSize}
             onSelectedSizeChange={(size) => { clearCopy(); onSelectedSizeChange(size); }}
-            onPointerDown={startDrawerDrag}
             pinned={pinned}
             onUnpin={() => {
               panelRef.current?.focus({ preventScroll: true });
@@ -935,6 +900,7 @@ function AvatarInspectorDialog({
             }}
             onStep={step}
           >
+            {isMobile && closeButton}
             {browse}
             <div className="wf-inspector-tools">
               {seasonsOpen ? (
@@ -986,13 +952,7 @@ function AvatarInspectorDialog({
           </InspectorStage>
 
           <div className="wf-inspector-main">
-            {!isMobile && (
-              <button type="button" className="wf-inspector-close" onClick={() => requestClose()} aria-label="Close dialog">
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-                </svg>
-              </button>
-            )}
+            {!isMobile && closeButton}
 
             <InspectorHeader
               target={target}
