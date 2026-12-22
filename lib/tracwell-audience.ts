@@ -39,7 +39,8 @@ function rows(value: unknown): Row[] {
 
 async function overview(key: string, from: string, to: string) {
   const response = await fetch("https://tracwell.app/mcp", {
-    method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+    // Our Workers runtime rejects redirect: "error". Let response.ok reject 3xx without forwarding the key.
+    method: "POST", cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(10000),
     headers: {
       Authorization: `Bearer ${key}`, Accept: "application/json, text/event-stream", "Content-Type": "application/json",
     },

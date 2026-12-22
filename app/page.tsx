@@ -3,7 +3,7 @@ import catalog from "@winkfold/avatars/catalog";
 import Hero from "@/components/hero";
 import JsonLd from "@/components/json-ld";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { heroLineup } from "@/lib/hero-lineup";
+import { defaultHeroSlug, heroLineup } from "@/lib/hero-lineup";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_NAME, SITE_URL, X_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 
@@ -70,8 +70,10 @@ const HOME_JSON_LD = {
 };
 
 const { lineup, pieces }: { lineup: typeof catalog; pieces: typeof catalog } = heroLineup(catalog);
-// Each piece is already in the lineup. Send each name and asset identifier once.
-const faces = lineup.map(({ pack, slug, name }) => [pack, slug, name] as const);
+// Most slugs follow the display name. Send an explicit slug only for exceptions.
+const faces = lineup.map(({ pack, slug, name }) =>
+  slug === defaultHeroSlug(name) ? [pack, name] as const : [pack, name, slug] as const
+);
 const pieceIndices = pieces.map((piece) => {
   const index = lineup.indexOf(piece);
   if (index === -1) throw new Error(`Missing hero piece in lineup: ${piece.id}`);

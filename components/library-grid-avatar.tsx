@@ -4,7 +4,16 @@ import { memo } from "react";
 import {
   ALL_AVATAR_ART as ALL_AVATARS, buildAvatarSvg, escapeXml, type AvatarShape,
 } from "@winkfold/avatars/art";
+import { PACKS } from "@/lib/avatar-packs";
 import { paletteColors, type PaletteSelection } from "@/lib/library-palettes";
+
+// Both grid views already load the catalog. Its stable order also gives each
+// SVG a short, unique prefix for clip paths, gradients and internal links.
+const gridItems = ALL_AVATARS.map(({ id, slug, name, pack }, index) => ({ id, slug, name, pack, index }));
+export type LibraryAvatarItem = (typeof gridItems)[number];
+export const itemsByPack = Object.fromEntries(PACKS.map(({ id }) => [
+  id, gridItems.filter(item => item.pack === id),
+]));
 
 interface CachedGridSvg {
   readonly viewBox: string;
@@ -68,14 +77,12 @@ export const GridAvatar = memo(function GridAvatar({
   const svg = getGridSvg(avatar, name, shape, palette, colors, size, interactive, motion, title, idPrefix);
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
       viewBox={svg.viewBox}
       width={size}
       height={size}
       fill="none"
       {...svg.dataAttributes}
-      data-wf-motion={motion}
-      role={accessibleLabel ? "button" : "presentation"}
+      role={accessibleLabel ? "button" : undefined}
       tabIndex={accessibleLabel ? 0 : -1}
       aria-hidden={accessibleLabel ? undefined : true}
       aria-label={accessibleLabel}

@@ -23,6 +23,31 @@ const LEAVES: readonly { x: number; y: number; rot: number; scale: number; step:
   { x: 15.5, y: 3.4, rot: 26, scale: 0.75, step: 6 },
 ];
 
+// Share the static JSX so React only serializes each illustration once in the RSC payload.
+const fameArrow = <LinkArrow className="wf-fame-arrow" />;
+const sprig = (
+  <>
+    <path
+      className="wf-fame-stem"
+      d={STEM_PATH}
+      pathLength={1}
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+    />
+    {LEAVES.map((leaf, idx) => (
+      <g key={idx} transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.rot}) scale(${leaf.scale})`}>
+        <path
+          className="wf-fame-leaf"
+          style={{ "--i": leaf.step } as CSSProperties}
+          d={LEAF_PATH}
+          fill="currentColor"
+        />
+      </g>
+    ))}
+  </>
+);
+
 function LaurelSprig({ side }: { side: "left" | "right" }) {
   return (
     <svg
@@ -33,24 +58,7 @@ function LaurelSprig({ side }: { side: "left" | "right" }) {
       focusable="false"
     >
       <g transform={side === "right" ? "translate(24 0) scale(-1 1)" : undefined}>
-        <path
-          className="wf-fame-stem"
-          d={STEM_PATH}
-          pathLength={1}
-          stroke="currentColor"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-        />
-        {LEAVES.map((leaf, idx) => (
-          <g key={idx} transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.rot}) scale(${leaf.scale})`}>
-            <path
-              className="wf-fame-leaf"
-              style={{ "--i": leaf.step } as CSSProperties}
-              d={LEAF_PATH}
-              fill="currentColor"
-            />
-          </g>
-        ))}
+        {sprig}
       </g>
     </svg>
   );
@@ -83,7 +91,7 @@ export default function WallOfFame() {
                 <span className="wf-fame-head">
                   <span className="wf-fame-name">{entry.name}</span>
                   <span className="wf-fame-handle">@{entry.handle}</span>
-                  <LinkArrow className="wf-fame-arrow" />
+                  {fameArrow}
                 </span>
                 <span className="wf-fame-quote">{entry.quote}</span>
               </span>

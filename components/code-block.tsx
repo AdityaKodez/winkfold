@@ -54,8 +54,8 @@ export function HighlightedCode({ code, language }: { code: string; language: Co
   const tokens = useMemo(() => highlightCode(code, language), [code, language]);
   return (
     <code className="wf-code-body">
-      {tokens.map((t, i) => (
-        <span key={i} className={t.type === "plain" ? undefined : `wf-tok-${t.type}`}>{t.value}</span>
+      {tokens.map((t, i) => t.type === "plain" ? t.value : (
+        <span key={i} className={`wf-tok-${t.type}`}>{t.value}</span>
       ))}
     </code>
   );
