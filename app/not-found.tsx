@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import IntentLink from "@/components/intent-link";
 import MissingStar from "./missing-star";
-import "./docs/docs.css";
+import "./docs/intro.css";
 import "./not-found.css";
 
 export const metadata: Metadata = {

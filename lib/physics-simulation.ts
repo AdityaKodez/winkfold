@@ -1,6 +1,7 @@
 "use client";
 
 import type MatterNS from "matter-js";
+import { animatedBundle, loadFieldArt } from "./field-art";
 import { desktopFillLimit, mobileFillLimit } from "./hero-lineup";
 import { createIceShardSvg, ICE_SHARD_SHAPES, ICE_SHATTER_EVENT, isIceShatterDetail, type IceShatterDetail } from "./ice-shatter";
 import { createSnowBank } from "./snow-bank";
@@ -75,8 +76,6 @@ const ARROW_VELOCITY: Record<string, [number, number]> = {
   ArrowLeft: [-12, -9], ArrowRight: [12, -9], ArrowUp: [0, -18], ArrowDown: [0, 10],
 };
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
-export const stillBundle = `/art/field-still.json${process.env.WINKFOLD_ART_QUERY}`;
-const animatedBundle = `/art/field-animated.json${process.env.WINKFOLD_ART_QUERY}`;
 
 function preloadAndDecode(url: string, decodedUrls: Set<string>): Promise<void> {
   if (decodedUrls.has(url)) return Promise.resolve();
@@ -101,11 +100,15 @@ export interface PhysicsSimulationOptions {
   nextLaunchDirRef: { current: -1 | 1 };
   entranceDelayMs: number;
   mountTime: number;
+  initialStills: Record<string, string> | null;
+  pendingStills: ReturnType<typeof loadFieldArt> | null;
+  signal: AbortSignal;
 }
 
 export function createPhysicsSimulation(
   Matter: typeof MatterNS,
-  { stage, pieces, pool, launchRef, colliderRef, onEntranceComplete, impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime }: PhysicsSimulationOptions
+  { stage, pieces, pool, launchRef, colliderRef, onEntranceComplete, impactCallbackRef,
+    nextLaunchDirRef, entranceDelayMs, mountTime, initialStills, pendingStills, signal }: PhysicsSimulationOptions
 ): () => void {
   const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector, Vertices } = Matter;
   const avatarPool = pool?.length ? pool : pieces;
@@ -142,11 +145,10 @@ export function createPhysicsSimulation(
   let stageRect = stage.getBoundingClientRect();
   let frame = 0, last = 0, remainder = 0, lastImpactAt = 0, activeSquashes = 0, generation = 0, animatedCount = 0;
   let mobileBatchScheduled = false, arranged = false;
-  const controller = new AbortController();
   const decodedUrls = new Set<string>();
   const stills = new Map<string, string>();
   const animations = new Map<string, string>();
-  let stillRaw: Record<string, string> | null = null;
+  let stillRaw = initialStills;
   let animatedRaw: Record<string, string> | null = null;
   const getBlobUrl = (id: string, fallback: string, cache: Map<string, string>, raw: Record<string, string> | null) => {
     const cached = cache.get(id);
@@ -160,25 +162,14 @@ export function createPhysicsSimulation(
   const stillUrl = (piece: PhysicsPiece) => getBlobUrl(piece.id, piece.still, stills, stillRaw);
   const animatedUrl = (piece: PhysicsPiece) => getBlobUrl(piece.id, piece.src, animations, animatedRaw);
 
-  async function warmFieldArt(url: string): Promise<Record<string, string> | null> {
-    try {
-      const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) return null;
-      const bundle: Record<string, string> = await response.json();
-      return controller.signal.aborted ? null : bundle;
-    } catch {
-      return null;
-    }
-  }
-
   if (!motion.matches) {
-    void warmFieldArt(stillBundle).then((bundle) => {
-      if (!bundle || controller.signal.aborted) return;
+    void pendingStills?.then((bundle) => {
+      if (!bundle || signal.aborted) return;
       stillRaw = bundle;
       if (!arranged) baseImgs.forEach((img, index) => { img.src = stillUrl(pieces[index]); });
       if (stage.clientWidth > MOBILE_BP) {
-        void warmFieldArt(animatedBundle).then((animBundle) => {
-          if (animBundle && !controller.signal.aborted) animatedRaw = animBundle;
+        void loadFieldArt(animatedBundle, signal).then((animBundle) => {
+          if (animBundle && !signal.aborted) animatedRaw = animBundle;
         });
       }
     });
@@ -1085,7 +1076,6 @@ export function createPhysicsSimulation(
 
   return () => {
     generation++;
-    controller.abort();
     for (const url of stills.values()) URL.revokeObjectURL(url);
     for (const url of animations.values()) URL.revokeObjectURL(url);
     if (launchRef?.current === launchFace) launchRef.current = null;

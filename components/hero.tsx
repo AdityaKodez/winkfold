@@ -288,10 +288,11 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
       </div>
 
       <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={finishEntrance} entranceDelayMs={380} />
-      {["left", "right"].map(side => (
-        <div key={side} className="wf-snow" data-bank={side} aria-hidden="true">
+      {([["left", snowLeft], ["right", snowRight]] as const).map(([side, texture]) => (
+        <div key={side} className="wf-snow" data-bank={side} aria-hidden="true" style={{ backgroundImage: `url("${texture.src}")` }}>
+          {/* The canvas needs the original texture at its intrinsic resolution. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={(side === "left" ? snowLeft : snowRight).src} alt="" loading="lazy" decoding="async" />
+          <img hidden src={texture.src} alt="" decoding="async" />
           <canvas />
         </div>
       ))}

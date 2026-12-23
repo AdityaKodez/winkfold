@@ -52,7 +52,7 @@ export default memo(function InstallCommand({ packageName, onHoverChange, onCopi
         onClick={copy}
         onMouseEnter={() => onHoverChange?.(true)}
         onMouseLeave={() => onHoverChange?.(false)}
-        aria-label="Copy npm install command"
+        aria-label={`Copy ${command}`}
         title={command}
       >
         <span className="wf-pill-content wf-command-inner">

@@ -1,12 +1,11 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
+import { loadFieldArt, stillBundle } from "@/lib/field-art";
 import type { LaunchFace, PhysicsPiece } from "@/lib/physics-simulation";
 import "./physics-field.css";
 
 export type { LaunchFace };
-
-const stillBundle = `/art/field-still.json${process.env.WINKFOLD_ART_QUERY}`;
 
 const PhysicsField = memo(function PhysicsField({
   pieces, pool, launchRef, colliderRef, onColliderImpact, onEntranceComplete, entranceDelayMs = 380,
@@ -31,6 +30,14 @@ const PhysicsField = memo(function PhysicsField({
     let disposed = false;
     let teardown: (() => void) | undefined;
     const mountTime = performance.now();
+    const controller = new AbortController();
+    // Consume the preload while the physics chunks load. A slow import can
+    // otherwise exhaust the entrance delay and trigger a request per face.
+    let stills: Record<string, string> | null = null;
+    const pendingStills = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? null
+      : loadFieldArt(stillBundle, controller.signal);
+    void pendingStills?.then(bundle => { stills = bundle; });
 
     // Yield one frame so initial hero paint completes before parsing Matter.js and physics code.
     const raf = window.requestAnimationFrame(() => {
@@ -41,6 +48,7 @@ const PhysicsField = memo(function PhysicsField({
           teardown = createPhysicsSimulation(Matter, {
             stage, pieces, pool, launchRef, colliderRef, onEntranceComplete,
             impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
+            initialStills: stills, pendingStills, signal: controller.signal,
           });
         })
         .catch((error) => {
@@ -56,6 +64,7 @@ const PhysicsField = memo(function PhysicsField({
 
     return () => {
       disposed = true;
+      controller.abort();
       window.cancelAnimationFrame(raf);
       teardown?.();
     };

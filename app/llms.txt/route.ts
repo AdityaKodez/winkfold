@@ -20,16 +20,16 @@ const body = `# Winkfold (${packageName})
 > Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web. Zero runtime dependencies, MIT-licensed code and original SVG artwork, and a modern replacement for boring-avatars.
 
 ## Links
-- Site & Interactive Playground: ${SITE_URL}
-- Documentation: ${SITE_URL}/docs
-- boring-avatars Alternative & Migration Guide: ${SITE_URL}/docs/boring-avatars-alternative
-- Full LLM Reference: ${SITE_URL}/llms-full.txt
-- Avatar Library (${catalog.length} characters): ${SITE_URL}/library
-- Sponsor: ${SITE_URL}/sponsor
-- GitHub Repository: ${GITHUB_URL}
-- Migration Guide (boring-avatars & v1 -> v2): ${GITHUB_URL}/blob/main/MIGRATION.md
-- Changelog: ${GITHUB_URL}/blob/main/CHANGELOG.md
-- npm Package: ${NPM_URL}
+- [Site & Interactive Playground](${SITE_URL})
+- [Documentation](${SITE_URL}/docs)
+- [boring-avatars Alternative & Migration Guide](${SITE_URL}/docs/boring-avatars-alternative)
+- [Full LLM Reference](${SITE_URL}/llms-full.txt)
+- [Avatar Library (${catalog.length} characters)](${SITE_URL}/library)
+- [Sponsor](${SITE_URL}/sponsor)
+- [GitHub Repository](${GITHUB_URL})
+- [Migration Guide (boring-avatars & v1 -> v2)](${GITHUB_URL}/blob/main/MIGRATION.md)
+- [Changelog](${GITHUB_URL}/blob/main/CHANGELOG.md)
+- [npm Package](${NPM_URL})
 
 ## Installation
 \`\`\`bash
