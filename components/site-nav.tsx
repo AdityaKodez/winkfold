@@ -762,7 +762,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
 
         <div className="wf-nav-actions">
           <GitHubStarControl initialStars={initialStars} pathname={pathname} reducedMotion={reducedMotion} />
-          <ThemeToggleButton />
+          {!menuOpen && <ThemeToggleButton />}
           <button
             ref={menuToggleRef}
             type="button"
@@ -788,7 +788,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         aria-hidden={!menuOpen}
         inert={!menuOpen}
         onClick={(e) => {
-          if (!(e.target instanceof Element && e.target.closest("a"))) closeMenu();
+          if (!(e.target instanceof Element && e.target.closest("a, button"))) closeMenu();
         }}
       >
         <nav className="wf-nav-mobile-links" aria-label="Mobile navigation">
@@ -811,6 +811,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
             );
           })}
         </nav>
+        {menuOpen && <ThemeToggleButton />}
       </div>
     </header>
   );
