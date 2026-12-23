@@ -1,6 +1,7 @@
 "use client";
 
 import IntentLink from "@/components/intent-link";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultHeroSlug } from "@/lib/hero-lineup";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
@@ -8,11 +9,13 @@ import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
 import BridgeWalker from "./bridge-walker";
 import InstallCommand from "./install-command";
-import PhysicsField, { type LaunchFace } from "./physics-field";
+import type { LaunchFace } from "./physics-field";
 import { SponsorSlot } from "./sponsor-pill";
 import snowLeft from "@/public/snow-left.webp";
 import snowRight from "@/public/snow-right.webp";
 import "./hero.css";
+
+const PhysicsField = dynamic(() => import("./physics-field"));
 
 type LineupEntry = readonly [pack: string, name: string, slug?: string];
 function heroAvatar([pack, name, slug = defaultHeroSlug(name)]: LineupEntry) {
@@ -120,9 +123,14 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
     const next = faces[(faceState.index + 1) % faces.length];
     const url = reducedMotion ? next.still : next.src;
     if (preloadedHeroUrls.has(url)) return;
-    const image = new window.Image();
-    image.onload = () => preloadedHeroUrls.add(url);
-    image.src = url;
+    // Defer preloading the next avatar (shown after 4s) so it never competes with initial load.
+    const delay = faceState.index === 0 ? 1500 : 0;
+    const timer = window.setTimeout(() => {
+      const image = new window.Image();
+      image.onload = () => preloadedHeroUrls.add(url);
+      image.src = url;
+    }, delay);
+    return () => window.clearTimeout(timer);
   }, [faces, faceState.index, reducedMotion]);
 
   const handleCommandHover = useCallback(
@@ -288,10 +296,8 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
       </div>
 
       <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={finishEntrance} entranceDelayMs={380} />
-      {["left", "right"].map(side => (
-        <div key={side} className="wf-snow" data-bank={side} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={(side === "left" ? snowLeft : snowRight).src} alt="" loading="lazy" decoding="async" />
+      {([["left", snowLeft], ["right", snowRight]] as const).map(([side, texture]) => (
+        <div key={side} className="wf-snow" data-bank={side} data-texture={texture.src} aria-hidden="true" style={{ backgroundImage: `url("${texture.src}")` }}>
           <canvas />
         </div>
       ))}

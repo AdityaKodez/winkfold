@@ -73,15 +73,14 @@ html.dark .wf-hero {
 .wf-snow {
   position: absolute; bottom: -2px; pointer-events: none;
   width: clamp(114px, 18vw, 260px); aspect-ratio: 5.2;
+  background-size: 100% 100%; background-repeat: no-repeat;
   mask: url("../public/snowdrift.svg") top / 100% 200% no-repeat;
   filter: brightness(1.22) contrast(.55) brightness(1.55);
 }
 .wf-snow[data-bank="left"] { left: 0; transform: scaleX(-1); mask-position: bottom; }
 .wf-snow[data-bank="right"] { right: 0; }
-.wf-snow img { position: absolute; inset: 0; width: 100%; height: 100%; color: transparent; }
 .wf-snow canvas { position: absolute; bottom: 0; left: 0; width: 100%; height: 200%; }
-.wf-snow[data-painted] { mask: none; z-index: 2; }
-.wf-snow[data-painted] img { visibility: hidden; }
+.wf-snow[data-painted] { mask: none; z-index: 2; background-size: 0 0; }
 .wf-overlay {
   position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr;
   align-items: center; justify-items: center; gap: 18px; height: 100%; min-width: 0; min-height: 0;
@@ -101,10 +100,10 @@ html.dark .wf-hero {
 .wf-reveal { animation: wf-blur-reveal var(--reveal-duration, 0.38s) var(--ease-out) backwards; }
 .wf-reveal-inline { display: inline-block; }
 @keyframes wf-blur-reveal {
-  from { opacity: 0; transform: translateY(var(--reveal-y, 10px)); filter: blur(var(--reveal-blur, 7px)); }
+  from { opacity: 0.001; transform: translateY(var(--reveal-y, 10px)); filter: blur(var(--reveal-blur, 7px)); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
-@keyframes wf-reveal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wf-reveal-fade { from { opacity: 0.001; } to { opacity: 1; } }
 .wf-inline-wrap {
   position: relative; display: inline-flex; align-items: center; justify-content: center; margin-inline: -0.06em;
   vertical-align: -0.16em;

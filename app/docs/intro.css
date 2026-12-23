@@ -1,0 +1,53 @@
+@media (prefers-reduced-motion: no-preference) { :root:has(.wf-docs) { scroll-behavior: smooth; } }
+.wf-docs {
+  --docs-surface: #f4f4f3;
+  --docs-inline-code-bg: rgb(37 35 36 / 0.06);
+  --docs-underline: rgb(37 35 36 / 0.25);
+  --docs-hairline: rgb(37 35 36 / 0.1);
+  --docs-copy-check: #227a4b;
+  --wf-ring: var(--paper);
+  --wf-overflow-bg: #f4f4f3;
+  --wf-overflow-ink: var(--ink);
+  width: min(100%, 660px); margin: 0 auto; padding: clamp(40px, 6.5vh, 68px) clamp(20px, 5vw, 28px) 0;
+  font-family: var(--font-sans); color: var(--ink);
+}
+html.dark .wf-docs {
+  --docs-surface: #141417;
+  --docs-inline-code-bg: rgb(244 241 234 / 0.09);
+  --docs-underline: rgb(244 241 234 / 0.25);
+  --docs-hairline: rgb(244 241 234 / 0.12);
+  --docs-copy-check: #6ee7a8;
+  --wf-overflow-bg: #18181c;
+}
+.wf-docs-intro { display: grid; gap: 14px; }
+.wf-docs-title {
+  margin: 0; font-family: var(--font-display); font-size: 1.625rem; font-weight: 700; letter-spacing: -0.04em;
+  line-height: 1.2; color: var(--ink);
+}
+.wf-docs-summary {
+  margin: 0; color: var(--muted-ink); font-size: 0.9375rem; line-height: 1.62; letter-spacing: -0.008em;
+}
+.wf-docs-link {
+  color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--docs-underline);
+  text-underline-offset: 4px; transition: text-decoration-color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .wf-docs-link:hover { text-decoration-color: var(--ink); } }
+.wf-docs-ask { --ask-reveal: 0; color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .wf-docs-ask:hover { --ask-reveal: 1; }
+}
+.wf-docs-ask:is(:focus-visible, :active) { --ask-reveal: 1; }
+.wf-docs-ask-action { white-space: nowrap; }
+.wf-docs-ask-action .wf-docs-link { position: relative; }
+.wf-docs-ask-action .wf-docs-link::after {
+  content: ""; position: absolute; inset: auto 0 -2px; height: 1px; background: currentColor;
+  transform: scaleX(var(--ask-reveal)); transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wf-docs-ask-action .wf-docs-link::after { transition: transform 250ms var(--ease-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-docs-link {
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), opacity 140ms var(--ease-out), text-decoration-color 140ms var(--ease-out);
+  }
+}

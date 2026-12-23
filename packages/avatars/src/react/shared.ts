@@ -52,12 +52,14 @@ export function resolveSvgA11yProps(
   fallbackName: string,
   interactive: boolean
 ) {
-  const accessibleLabel = svgProps["aria-label"] ?? (titleText || (interactive ? fallbackName : undefined));
+  const decorative = svgProps.role === "presentation" || svgProps.role === "none";
+  // Presentational SVGs must not receive aria-label or tabIndex.
+  const accessibleLabel = decorative ? undefined : (svgProps["aria-label"] ?? (titleText || (interactive ? fallbackName : undefined)));
   return {
     role: svgProps.role ?? (interactive ? "button" : titleText ? "img" : undefined),
-    tabIndex: svgProps.tabIndex ?? (interactive ? 0 : undefined),
+    tabIndex: decorative ? undefined : (svgProps.tabIndex ?? (interactive ? 0 : undefined)),
     "aria-label": accessibleLabel,
-    "aria-hidden": svgProps["aria-hidden"] ?? (interactive || accessibleLabel ? undefined : true),
+    "aria-hidden": svgProps["aria-hidden"] ?? (decorative || (!interactive && !accessibleLabel) ? true : undefined),
   };
 }
 

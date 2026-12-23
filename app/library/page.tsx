@@ -3,12 +3,13 @@ import catalog from "@winkfold/avatars/catalog";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import LibrarySessionPage from "@/components/library-session-page";
+import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import { PACKS, LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
-import "@winkfold/avatars/styles.css";
+import "@/app/avatar-base.css";
 import "./library.css";
 
 const LIBRARY_TITLE = `SVG Avatar Library — ${catalog.length} Free Avatars`;
@@ -70,6 +71,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
   return (
     <LibrarySessionPage className="wf-docs wf-lib-page" {...session}>
       <JsonLd data={LIBRARY_JSON_LD} />
+      <DeferredAvatarStyles />
       <LibraryShowcase titleSponsor={titleSponsor} packSponsors={packSponsors} />
     </LibrarySessionPage>
   );

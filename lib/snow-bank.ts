@@ -33,7 +33,11 @@ export function createSnowBank(Matter: typeof MatterNS, element: HTMLElement, wi
   });
 
   const canvas = element.querySelector("canvas")!;
-  const photo = element.querySelector("img")!;
+  // Reuse the CSS background texture without a hidden <img> preempting hero LCP.
+  const photo = new Image();
+  photo.decoding = "async";
+  const textureSrc = element.dataset.texture;
+  if (textureSrc) photo.src = textureSrc;
   const ctx = canvas.getContext("2d");
   const scale = Math.min(lightweight ? 1.5 : 2, window.devicePixelRatio);
   canvas.width = Math.round(w * scale);
