@@ -5,12 +5,13 @@ import { BlotsAvatarGroup } from "@winkfold/avatars/blots";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
-import "@winkfold/avatars/styles.css";
+import "@/app/avatar-base.css";
 import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
 import { CopyImportRow, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
 import { DocsToc, type DocsTocGroup } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
+import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import { DisclosureChevron } from "@/components/icons";
 import WateringGarden from "@/components/watering-garden";
 import IntentLink from "@/components/intent-link";
@@ -216,6 +217,7 @@ export default async function DocsPage() {
   return (
     <LibrarySessionPage className="wf-docs" {...session}>
       <JsonLd data={DOCS_JSON_LD} />
+      <DeferredAvatarStyles />
       <header className="wf-docs-intro">
         <div className="wf-docs-title-group">
           <h1 className="wf-docs-title">Docs</h1>

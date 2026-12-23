@@ -100,10 +100,10 @@ html.dark .wf-hero {
 .wf-reveal { animation: wf-blur-reveal var(--reveal-duration, 0.38s) var(--ease-out) backwards; }
 .wf-reveal-inline { display: inline-block; }
 @keyframes wf-blur-reveal {
-  from { opacity: 0; transform: translateY(var(--reveal-y, 10px)); filter: blur(var(--reveal-blur, 7px)); }
+  from { opacity: 0.001; transform: translateY(var(--reveal-y, 10px)); filter: blur(var(--reveal-blur, 7px)); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
-@keyframes wf-reveal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wf-reveal-fade { from { opacity: 0.001; } to { opacity: 1; } }
 .wf-inline-wrap {
   position: relative; display: inline-flex; align-items: center; justify-content: center; margin-inline: -0.06em;
   vertical-align: -0.16em;

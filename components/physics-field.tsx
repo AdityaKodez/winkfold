@@ -31,48 +31,56 @@ const PhysicsField = memo(function PhysicsField({
     let teardown: (() => void) | undefined;
     const mountTime = performance.now();
     const controller = new AbortController();
-    // Consume the preload while the physics chunks load. A slow import can
-    // otherwise exhaust the entrance delay and trigger a request per face.
     let stills: Record<string, string> | null = null;
-    const pendingStills = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? null
-      : loadFieldArt(stillBundle, controller.signal);
-    void pendingStills?.then(bundle => { stills = bundle; });
+    let pendingStills: ReturnType<typeof loadFieldArt> | null = null;
 
     // Yield one frame so initial hero paint completes before parsing Matter.js and physics code.
+    let timer: number | undefined;
+    let initTimer: number | undefined;
     const raf = window.requestAnimationFrame(() => {
-      if (disposed) return;
-      Promise.all([import("matter-js"), import("@/lib/physics-simulation")])
-        .then(([{ default: Matter }, { createPhysicsSimulation }]) => {
-          if (disposed) return;
-          teardown = createPhysicsSimulation(Matter, {
-            stage, pieces, pool, launchRef, colliderRef, onEntranceComplete,
-            impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
-            initialStills: stills, pendingStills, signal: controller.signal,
+      timer = window.setTimeout(() => {
+        if (disposed) return;
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          pendingStills = loadFieldArt(stillBundle, controller.signal);
+          void pendingStills.then(bundle => { stills = bundle; });
+        }
+        Promise.all([import("matter-js"), import("@/lib/physics-simulation")])
+          .then(([{ default: Matter }, { createPhysicsSimulation }]) => {
+            if (disposed) return;
+            // Separate Matter.js module evaluation from world initialization.
+            initTimer = window.setTimeout(() => {
+              if (disposed) return;
+              teardown = createPhysicsSimulation(Matter, {
+                stage, pieces, pool, launchRef, colliderRef, onEntranceComplete,
+                impactCallbackRef, nextLaunchDirRef, entranceDelayMs, mountTime,
+                initialStills: stills, pendingStills, signal: controller.signal,
+              });
+            }, 0);
+          })
+          .catch((error) => {
+            if (disposed) return;
+            console.error("Unable to start avatar physics", error);
+            stage.querySelectorAll<HTMLImageElement>(".field-piece img").forEach((img, i) => {
+              if (pieces[i]) img.src = pieces[i].still;
+            });
+            stage.dataset.ready = "";
+            onEntranceComplete();
           });
-        })
-        .catch((error) => {
-          if (disposed) return;
-          console.error("Unable to start avatar physics", error);
-          stage.querySelectorAll<HTMLImageElement>(".field-piece img").forEach((img, i) => {
-            if (pieces[i]) img.src = pieces[i].still;
-          });
-          stage.dataset.ready = "";
-          onEntranceComplete();
-        });
+      }, 240);
     });
 
     return () => {
       disposed = true;
       controller.abort();
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      window.clearTimeout(initTimer);
       teardown?.();
     };
   }, [pieces, pool, launchRef, colliderRef, onEntranceComplete, entranceDelayMs]);
 
   return (
     <div className="physics-field" ref={field} role="group" aria-label="Draggable avatars">
-      <link rel="preload" as="fetch" crossOrigin="anonymous" href={stillBundle} media="(prefers-reduced-motion: no-preference)" />
       {pieces.map((piece, index) => (
         <button key={piece.id} type="button" className={`field-piece slot-${index}`} data-shape={piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/") ? "block" : "round"} aria-label={`Toss ${piece.name}`}>
           <picture>

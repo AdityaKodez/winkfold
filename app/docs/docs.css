@@ -311,7 +311,7 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   position: relative; z-index: 2; display: grid; justify-items: end; gap: 4px; flex: none; pointer-events: none;
 }
 .wf-docs-row-end { display: inline-flex; flex: none; align-items: center; gap: 8px; }
-.wf-docs-row-sponsor-link { position: relative; z-index: 3; pointer-events: auto; }
+.wf-docs-row-sponsor-link { position: relative; z-index: 3; pointer-events: auto; padding-block: 5px; margin-block: -5px; }
 .wf-docs-row-copy {
   display: grid; place-items: center; width: 15px; height: 15px; color: var(--muted-ink); opacity: 0;
   transition: opacity 150ms var(--ease-out), color 150ms var(--ease-out);

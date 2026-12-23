@@ -4,7 +4,8 @@ import Avatar, { type AvatarPack } from "@winkfold/avatars/server";
 import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
-import "@winkfold/avatars/styles.css";
+import "@/app/avatar-base.css";
+import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import CodeBlock from "@/components/code-block";
 import MigrationExample from "@/components/migration-example";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
@@ -159,6 +160,7 @@ export default function BoringAvatarsAlternativePage() {
   return (
     <main className="wf-docs">
       <JsonLd data={PAGE_JSON_LD} />
+      <DeferredAvatarStyles />
 
       <IntentLink href="/docs" className="wf-docs-breadcrumb">
         <LinkArrow direction="left" /> Docs
