@@ -158,3 +158,10 @@ export function findAvatarPack(id: string): PackMeta | undefined {
 export function avatarAnchorId(id: string) {
   return `avatar-${id.replace("/", "-")}`;
 }
+
+export function randomAvatarIndex(count: number, previous: number) {
+  // Skip the previous avatar without retrying random draws.
+  const choices = count - (previous < 0 ? 0 : 1);
+  const index = Math.floor(Math.random() * choices);
+  return previous >= 0 && index >= previous ? index + 1 : index;
+}

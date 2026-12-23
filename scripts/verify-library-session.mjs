@@ -1439,6 +1439,33 @@ try {
       "Escape to close the palette and return focus"
     );
 
+    // Roll from the separate dock button, with and without motion.
+    let previousRoll;
+    for (const motion of ["no-preference", "reduce"]) {
+      await browser.cdp.send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value: motion }],
+      }, mobileSession);
+      const animated = await featureSession.evalJson(`(() => {
+        const button = document.querySelector(".wf-lib-shape-dock + .wf-lib-roll");
+        button.click();
+        return button.querySelector(".wf-die").getAnimations().length > 0;
+      })()`);
+      assert.equal(animated, motion === "no-preference");
+      const rolled = await featureSession.waitFor(
+        `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId`,
+        "roll to open a random avatar"
+      );
+      assert.ok(ALL_AVATARS.some(item => item.id === rolled));
+      assert.notEqual(rolled, previousRoll);
+      previousRoll = rolled;
+      await featureSession.evalJson("history.back()");
+      await featureSession.waitFor(
+        `!location.hash && !document.querySelector(".wf-inspector-panel") && document.activeElement.matches(".wf-lib-roll")`,
+        "closing the random avatar to restore focus to Roll"
+      );
+    }
+    await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, mobileSession);
+
     // Pull a carrot above the fixed dock and follow its surprise into the inspector.
     await featureSession.evalJson(`window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })`);
     const carrot = await featureSession.waitFor(`(() => {

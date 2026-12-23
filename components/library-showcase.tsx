@@ -10,7 +10,7 @@ import {
 } from "@winkfold/avatars/art";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
-import { PACKS, LIBRARY_PACKS, avatarAnchorId } from "@/lib/avatar-packs";
+import { PACKS, LIBRARY_PACKS, avatarAnchorId, randomAvatarIndex } from "@/lib/avatar-packs";
 import { packPlacements } from "@/lib/sponsor-placements";
 import { copyText } from "@/lib/clipboard";
 import { useLibraryDisplaySession } from "@/lib/library-session";
@@ -292,6 +292,12 @@ export default function LibraryShowcase({
     showInspector(target);
   }, [showInspector]);
 
+  const lastRoll = useRef(-1);
+  function rollAvatar(button: HTMLButtonElement) {
+    lastRoll.current = randomAvatarIndex(totalCount, lastRoll.current);
+    openInspector(ALL_AVATARS[lastRoll.current], button);
+  }
+
   const closeInspector = useCallback(() => {
     // Only go back for entries we pushed. Shared links may have no library entry behind them.
     if (inspectorScrollY.current !== null) return window.history.back();
@@ -383,7 +389,7 @@ export default function LibraryShowcase({
 
       <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
 
-      <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} />
+      <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} onRandom={rollAvatar} />
 
       {inspectorSession > 0 && (
         <AvatarInspector

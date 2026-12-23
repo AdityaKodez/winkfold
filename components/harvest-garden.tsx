@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ALL_AVATAR_ART as ALL_AVATARS, buildAvatarSvg, type AvatarShape } from "@winkfold/avatars/art";
 import { paletteColors, type PaletteSelection } from "@/lib/library-palettes";
+import { randomAvatarIndex } from "@/lib/avatar-packs";
 import { useReducedMotion } from "@/lib/motion";
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import GardenIllustration from "./garden-illustration";
@@ -16,13 +17,6 @@ const CARROTS = ["young", "tall", "little"] as const;
 
 type Pull = { pointer: number; x: number; y: number; distance: number; moved: boolean };
 type Harvest = { carrot: string; item: InspectorTarget; opener: HTMLButtonElement };
-
-function randomIndex(previous: number) {
-  // Skip the previous avatar without retrying random draws.
-  const choices = ALL_AVATARS.length - (previous < 0 ? 0 : 1);
-  const index = Math.floor(Math.random() * choices);
-  return previous >= 0 && index >= previous ? index + 1 : index;
-}
 
 export default function HarvestGarden({ shape, palette, onInspect }: {
   shape: AvatarShape;
@@ -45,7 +39,7 @@ export default function HarvestGarden({ shape, palette, onInspect }: {
 
   function pick(carrot: string, opener: HTMLButtonElement) {
     if (harvest) return;
-    lastPick.current = randomIndex(lastPick.current);
+    lastPick.current = randomAvatarIndex(ALL_AVATARS.length, lastPick.current);
     const item = ALL_AVATARS[lastPick.current];
     if (reducedMotion) onInspect(item, opener);
     else setHarvest({ carrot, item, opener });
