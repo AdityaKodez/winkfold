@@ -503,6 +503,7 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
 .wf-nav[data-menu-open="true"] .wf-nav-inner { animation: none; }
 .wf-nav-mobile-panel {
   --nav-mobile-edge: calc(max(16px, env(safe-area-inset-right, 0px)) + 11px);
+  --nav-theme-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: none; position: fixed; inset: 0; z-index: 41;
   background: var(--nav-menu-bg);
   backdrop-filter: blur(42px) saturate(115%); -webkit-backdrop-filter: blur(42px) saturate(115%);
@@ -513,11 +514,16 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   opacity: 1; visibility: visible; pointer-events: auto;
   transition: opacity 240ms var(--ease-out), visibility 0s linear 0s;
 }
+.wf-nav-mobile-panel .wf-nav-theme {
+  position: absolute; right: calc(var(--nav-mobile-edge) - 12px); bottom: var(--nav-theme-bottom);
+  width: 44px; height: 44px; color: var(--ink);
+}
+.wf-nav-mobile-panel .wf-nav-theme-icon { width: 22px; height: 22px; }
 .wf-nav-mobile-links {
-  position: absolute; inset: var(--nav-height) 0 0;
+  position: absolute; inset: var(--nav-height) 0 calc(var(--nav-theme-bottom) + 44px);
   display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
   padding-top: 34px;
-  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 28px;
   padding-inline-start: max(20px, env(safe-area-inset-left, 0px));
   padding-inline-end: var(--nav-mobile-edge);
   overflow-y: auto; overscroll-behavior: contain;
@@ -554,6 +560,9 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
 .wf-nav[data-menu-open="true"] .wf-nav-star-hint {
   opacity: 0; visibility: hidden;
 }
+@media (max-width: 680px) {
+  .wf-nav-github-mark, .wf-nav-github-sep { display: none; }
+}
 @media (max-width: 640px) {
   .wf-nav { --nav-height: 56px; }
   .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner {
@@ -568,8 +577,6 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   .wf-nav-tab { height: 32px; padding: 0 11px; border-radius: 9px; font-size: 0.84375rem; }
   .wf-nav-actions { gap: 6px; }
   .wf-nav-github { height: 32px; padding: 0 10px 1px 9px; }
-  .wf-nav-github-mark { width: 14px; height: 14px; }
-  .wf-nav-github-sep { height: 11px; margin-inline: 7px 6px; }
   .wf-nav-github-star-group { gap: 4px; }
   .wf-nav-github-star-wrap, .wf-nav-github-star { width: 13px; height: 13px; }
   .wf-nav-github-value { font-size: 0.78125rem; }
@@ -580,12 +587,12 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   .wf-nav-theme { width: 32px; height: 32px; border-radius: 9px; }
 }
 @media (max-width: 560px) {
-  .wf-nav-links { display: none; }
+  .wf-nav-links, .wf-nav-actions .wf-nav-theme { display: none; }
   .wf-nav-menu-toggle { display: inline-grid; }
   .wf-nav-mobile-panel { display: block; }
   .wf-nav-wordmark { font-size: 1.125rem; }
   .wf-nav-github { height: 34px; padding: 0 10.5px 1px 9.5px; }
-  .wf-nav-theme, .wf-nav-menu-toggle { width: 34px; height: 34px; border-radius: 10px; }
+  .wf-nav-menu-toggle { width: 34px; height: 34px; border-radius: 10px; }
 }
 @media (max-width: 360px) {
   .wf-nav { --nav-height: 54px; }
@@ -596,8 +603,7 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   .wf-nav-wordmark { font-size: 1.0625rem; }
   .wf-nav-actions { gap: 4px; }
   .wf-nav-github { height: 32px; padding: 0 9px 1px 8.5px; }
-  .wf-nav-github-sep { margin-inline: 6px 5px; }
-  .wf-nav-theme, .wf-nav-menu-toggle { width: 32px; height: 32px; border-radius: 9px; }
+  .wf-nav-menu-toggle { width: 32px; height: 32px; border-radius: 9px; }
   .wf-nav-star-hint { right: calc(50% - 8.28px); }
   .wf-nav-star-hint-text { font-size: 1.0625rem; }
   .wf-nav-star-hint-arrow { width: 36px; height: 30px; }
@@ -616,9 +622,8 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   /* Keep the reveal timeline running across resizes. */
   .wf-nav-wordmark { position: absolute; visibility: hidden; }
   .wf-nav-github { height: 30px; padding: 0 8px 1px 7.5px; }
-  .wf-nav-github-sep { display: none; }
-  .wf-nav-github-star-group { margin-left: 5px; gap: 3.5px; }
-  .wf-nav-theme, .wf-nav-menu-toggle { width: 30px; height: 30px; }
+  .wf-nav-github-star-group { gap: 3.5px; }
+  .wf-nav-menu-toggle { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wf-nav, .wf-nav-brand, .wf-nav-tab, .wf-nav-github, .wf-nav-github-mark, .wf-nav-github-star-outline, .wf-nav-github-value[data-placeholder="true"], .wf-nav-theme, .wf-nav-menu-toggle {

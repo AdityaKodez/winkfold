@@ -6,6 +6,7 @@ import { findAvatarPack } from "@/lib/avatar-packs";
 import { updateLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
 import { LIBRARY_PALETTES, type PaletteSelection } from "@/lib/library-palettes";
 import type { Sponsor } from "@/lib/title-sponsor";
+import { REDUCED_MOTION_QUERY } from "@/lib/motion";
 import PackSponsorStrip from "./pack-sponsor-strip";
 
 export const SHAPES: readonly { readonly id: AvatarShape; readonly label: string; readonly title: string; readonly tooltip: string }[] = [
@@ -48,6 +49,67 @@ function PaletteSwatches({ colors }: { colors: readonly string[] }) {
   );
 }
 
+// Opposite faces sum to seven. Each pip is a cell in a 3 × 3 grid.
+const DIE_FACES = [
+  [1, 3, 5, 7, 9], [1, 5, 9], [1, 9], [1, 3, 7, 9], [5], [1, 3, 4, 6, 7, 9],
+];
+
+// Quarter turns around X and Y, one resting orientation for each upper face.
+const DIE_POSES = [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0]];
+
+function RollButton({ onRandom }: { onRandom: (button: HTMLButtonElement) => void }) {
+  const turn = useRef(0);
+
+  function roll(button: HTMLButtonElement) {
+    button.focus({ preventScroll: true });
+    const cube = button.querySelector<HTMLElement>(".wf-die");
+    if (!cube || window.matchMedia(REDUCED_MOTION_QUERY).matches) return onRandom(button);
+    if (cube.getAnimations().length) return;
+
+    const next = (turn.current + 1 + Math.floor(Math.random() * 5)) % DIE_POSES.length;
+    const [x, y] = DIE_POSES[turn.current];
+    const [pitch, yaw] = DIE_POSES[next];
+    const pose = (a: number, b: number) =>
+      `rotateX(-26deg) rotateY(-35deg) rotateX(${a * 90}deg) rotateY(${b * 90}deg) scale3d(.5,.5,.5)`;
+
+    // Spin through the apex while the vertical motion slows, then rock once on landing.
+    const duration = 560;
+    cube.animate([
+      { translate: "0 0", easing: "cubic-bezier(.33,.67,.67,1)" },
+      { translate: "0 -23px", offset: 0.36, easing: "cubic-bezier(.33,0,.67,.33)" },
+      { translate: "0 1px", offset: 0.72, easing: "ease-out" },
+      { translate: "0 -4px", offset: 0.85, easing: "ease-in" },
+      { translate: "0 0" },
+    ], { duration });
+    const tumble = cube.animate([
+      { transform: pose(x, y) },
+      { transform: pose(pitch + 4.09, yaw + 4.06), offset: 0.72, easing: "ease-out" },
+      { transform: pose(pitch + 3.95, yaw + 3.97), offset: 0.85, easing: "ease-in" },
+      { transform: pose(pitch + 4, yaw + 4) },
+    ], { duration });
+    tumble.onfinish = () => {
+      turn.current = next;
+      cube.style.transform = pose(pitch, yaw);
+      if (button.isConnected && button.matches(":focus")) onRandom(button);
+    };
+  }
+
+  return (
+    <button type="button" className="wf-lib-roll" title="Roll a random avatar" aria-label="Roll a random avatar"
+      onClick={(event) => roll(event.currentTarget)}>
+      <span className="wf-die" aria-hidden="true">
+        {DIE_FACES.map((pips, face) => (
+          <span className="wf-die-face" key={face}>
+            {pips.map(cell => (
+              <span key={cell} style={{ gridRow: Math.ceil(cell / 3), gridColumn: (cell - 1) % 3 + 1 }} />
+            ))}
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
 const handleDockArrows: KeyboardEventHandler<HTMLDivElement> = (event) => {
   const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
     : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
@@ -63,10 +125,12 @@ export default function LibraryShapeDock({
   activePackId,
   packSponsors,
   paused = false,
+  onRandom,
 }: {
   activePackId?: string;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
   paused?: boolean;
+  onRandom?: (button: HTMLButtonElement) => void;
 }) {
   const { palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [palettePhase, setPalettePhase] = useState<"closed" | "open" | "closing">("closed");
@@ -122,7 +186,7 @@ export default function LibraryShapeDock({
   const swatches = palette === "default" ? PALETTE_OPTIONS[0].swatches : LIBRARY_PALETTES[palette];
 
   return (
-    <div ref={dockRef} className="wf-lib-shape-dock-wrap">
+    <div ref={dockRef} className="wf-lib-shape-dock-wrap" data-random={onRandom ? "true" : undefined}>
       <PackSponsorStrip activePack={activePackId ? findAvatarPack(activePackId) : undefined} packSponsors={packSponsors} paused={paused || paletteOpen} />
       <div className="wf-lib-shape-dock">
         <div
@@ -172,6 +236,7 @@ export default function LibraryShapeDock({
           </span>
         </button>
       </div>
+      {onRandom && <RollButton onRandom={onRandom} />}
 
       {palettePhase !== "closed" && (
         <div
