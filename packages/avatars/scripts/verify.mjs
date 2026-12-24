@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { assignAvatars } from "@winkfold/avatars/assign";
-import { resolveSvgA11yProps } from "@winkfold/avatars/art";
+import { escapeXml, resolveSvgA11yProps } from "@winkfold/avatars/art";
 
 import Avatar, { AvatarGroup, PALETTES, WinkfoldProvider, resolveAvatar } from "../dist/index.js";
 import { readFileSync } from "node:fs";
@@ -94,6 +94,7 @@ for (const item of ALL_AVATARS) {
 }
 
 assert.equal(resolveSvgA11yProps({}, undefined, "Ada", true)["aria-label"], "Ada");
+assert.equal(resolveSvgA11yProps({}, undefined, "Ada\u0000Lovelace", true)["aria-label"], "AdaLovelace");
 
 // Frozen from the published 2.5.0 /core entry. Keep this independent of local catalog generation.
 const baseline = JSON.parse(readFileSync(new URL("./compat-2.5.0.json", import.meta.url), "utf8"));
@@ -435,6 +436,26 @@ const hostileSvg = renderAvatarSvg({
 });
 assert.ok(!hostileSvg.includes("<script>"), "Unescaped <script> tag leaked");
 assert.ok(!hostileSvg.includes("onload="), "Hostile color attribute leaked");
+
+// XML 1.0-invalid controls & noncharacters must be stripped from markup/labels without changing seed hashing.
+assert.equal(escapeXml('a\u0000b\u000Bc\u000Cd\u000Ee\u001Ff\uFFFEg\uFFFF\t\n\r&<"'), "abcdefg\t\n\r&amp;&lt;&quot;");
+for (const bad of ["\u0000", "\u0008", "\u000B", "\u000C", "\u000E", "\u001F", "\uFFFE", "\uFFFF"]) {
+  const seeded = `Ada${bad}Lovelace`;
+  const resolved = resolveAvatar({ name: seeded, variant: "blocks" });
+  assert.equal(resolved.seed, seeded);
+  assert.equal(resolved.id, BLOCKS_AVATARS[hashSeed(seeded) % BLOCKS_AVATARS.length].id);
+  const svg = renderAvatarSvg({ name: seeded, variant: "blocks", title: true, motion: "off" });
+  assert.ok(!svg.includes(bad) && svg.includes("<title>AdaLovelace</title>") && svg.includes('aria-label="AdaLovelace"'));
+  for (const Comp of [BlocksAvatar, ServerBlocksAvatar]) {
+    const html = renderToStaticMarkup(React.createElement(Comp, { name: seeded, title: true, motion: "off" }));
+    assert.ok(!html.includes(bad) && html.includes('aria-label="AdaLovelace"'));
+  }
+}
+assert.match(renderAvatarSvg({ name: "Ada", variant: "blocks", title: "a\u0000b", motion: "off" }), /<title>ab<\/title>/);
+assert.doesNotMatch(renderAvatarSvg({ name: "Ada", variant: "blocks", title: " \u0000 ", motion: "off" }), /<title>/);
+const emptyNameSvg = renderAvatarSvg({ name: "\u0000", variant: "blocks", title: true, motion: "off" });
+assert.ok(!emptyNameSvg.includes("\u0000") && emptyNameSvg.includes(`<title>${resolveAvatar({ name: "\u0000", variant: "blocks" }).name}</title>`));
+assert.match(renderToStaticMarkup(React.createElement(ServerAvatar, { name: "Ada", "aria-label": "Ada\u0000" })), /aria-label="Ada"/);
 
 // 7. Data URI helper
 const dataUri = renderAvatarDataUri({ name: "Ada", variant: "blocks" });

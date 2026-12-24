@@ -8,6 +8,19 @@ export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", 
 export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
 
+export const PUBLIC_CORS_HEADERS = { "Access-Control-Allow-Origin": "*" } as const;
+
+export const corsPreflight = () =>
+  new Response(null, {
+    status: 204,
+    headers: {
+      ...PUBLIC_CORS_HEADERS,
+      "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
+      "Access-Control-Max-Age": "86400",
+    },
+  });
+
 export function parseSeasonParam(value: string | null) {
   const key = value?.trim().toLowerCase();
   const season = key === "auto" ? resolveSeason("auto") : SEASONS.find(s => s === key);

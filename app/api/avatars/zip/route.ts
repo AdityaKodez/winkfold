@@ -19,7 +19,7 @@ import {
   type PaletteName,
   type Season,
 } from "@winkfold/avatars/core";
-import { VALID_SHAPES, VALID_VARIANTS, matchesIfNoneMatch, parseColorsParam, parseSeasonParam, parseSizeParam } from "@/lib/avatar-api";
+import { PUBLIC_CORS_HEADERS, VALID_SHAPES, VALID_VARIANTS, corsPreflight, matchesIfNoneMatch, parseColorsParam, parseSeasonParam, parseSizeParam } from "@/lib/avatar-api";
 import { LruCache } from "@/lib/lru-cache";
 import { createZip, type ZipEntryInput, type ZipIndex } from "@/lib/zip";
 
@@ -96,7 +96,7 @@ function buildArchive(
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
-  if (!edition) return new Response("Invalid season", { status: 400 });
+  if (!edition) return new Response("Invalid season", { status: 400, headers: PUBLIC_CORS_HEADERS });
   const { season, cacheControl } = edition;
   const rawPack = (params.get("pack") ?? params.get("variant"))?.trim().toLowerCase();
   const pack: ZipPackParam = rawPack && VALID_VARIANTS.has(rawPack as ZipPackParam) ? (rawPack as ZipPackParam) : "all";
@@ -114,6 +114,7 @@ export function GET(request: NextRequest) {
     : buildArchive(pack, shape, size, colors, background, season);
 
   const headers = {
+    ...PUBLIC_CORS_HEADERS,
     "Content-Type": "application/zip",
     "Content-Disposition": `attachment; filename="${filename}"`,
     "Content-Length": String(archive.bytes.byteLength),
@@ -128,3 +129,5 @@ export function GET(request: NextRequest) {
   }
   return new Response(archive.bytes, { headers });
 }
+
+export const OPTIONS = corsPreflight;

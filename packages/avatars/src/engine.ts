@@ -182,7 +182,10 @@ function frameHash({ item, seed, shape, color }: ResolvedAvatar): number {
 }
 
 const SAFE_COLOR_RE = /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color-mix)\([^<>;\"']+\)|[a-zA-Z]{3,24})$/;
-const XML_SPECIAL_RE = /[&<>\"']/;
+/** XML 1.0 forbids these C0 controls and noncharacters (tab/LF/CR remain valid). */
+const XML_INVALID_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+const XML_ESCAPE_RE = /[&<>"'\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+const XML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const ID_UNSAFE_RE = /[^a-zA-Z0-9_-]/g;
 
 export function sanitizeCssColor(color: string | undefined): string | undefined {
@@ -199,10 +202,10 @@ export function sanitizeCssColor(color: string | undefined): string | undefined 
   return SAFE_COLOR_RE.test(n) ? n : undefined;
 }
 
-export function escapeXml(value: string): string {
-  if (!XML_SPECIAL_RE.test(value)) return value;
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-}
+export const stripXmlInvalid = (value: string): string => value.replace(XML_INVALID_RE, "");
+
+export const escapeXml = (value: string): string =>
+  value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "");
 
 export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape {
   return shape ?? (square === true ? "square" : square === false ? "circle" : "auto");
@@ -857,8 +860,8 @@ export function buildAvatarSvg(
   if (reaction) dataAttributes["data-pa-reaction"] = reaction;
 
   const titleText = typeof options.title === "string"
-    ? options.title.trim() || undefined
-    : options.title === true ? options.name?.trim() || item.name : undefined;
+    ? stripXmlInvalid(options.title).trim() || undefined
+    : options.title === true ? stripXmlInvalid(options.name ?? "").trim() || item.name : undefined;
 
   return {
     resolved,

@@ -12,10 +12,12 @@ import {
   type ProfileReaction,
 } from "@winkfold/avatars/core";
 import {
+  PUBLIC_CORS_HEADERS,
   VALID_MOTIONS,
   VALID_REACTIONS,
   VALID_SHAPES,
   VALID_VARIANTS,
+  corsPreflight,
   matchesIfNoneMatch,
   parseBoolParam,
   parseColorsParam,
@@ -68,7 +70,7 @@ async function buildPngOnMiss(
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
-  if (!edition) return new Response("Invalid season", { status: 400 });
+  if (!edition) return new Response("Invalid season", { status: 400, headers: PUBLIC_CORS_HEADERS });
   const { season, cacheControl } = edition;
   const format = params.get("format")?.trim().toLowerCase() === "png" ? "png" : "svg";
   const name = params.get("name")?.slice(0, 120) || "Winkfold";
@@ -100,8 +102,8 @@ export async function GET(request: NextRequest) {
   };
 
   const headers: Record<string, string> = {
+    ...PUBLIC_CORS_HEADERS,
     "Cache-Control": cacheControl,
-    "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
   };
   if (download) {
@@ -133,3 +135,5 @@ export async function GET(request: NextRequest) {
   }
   return new Response(body, { status: 200, headers });
 }
+
+export const OPTIONS = corsPreflight;
