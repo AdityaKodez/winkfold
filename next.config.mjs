@@ -12,12 +12,19 @@ const nextConfig = {
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   env: { WINKFOLD_ART_QUERY: artVersion ? `?v=${artVersion}` : "" },
   async headers() {
-    if (!artVersion) return [];
-    return ["/art/:pack/:edition/:slug.svg", "/art/field-:edition.json", "/art/audience.svg"].map(source => ({
+    const noIndexApi = ["/api/sponsor-checkout", "/api/dodo-webhook"].map(source => ({
       source,
-      has: [{ type: "query", key: "v", value: artVersion }],
-      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
     }));
+    if (!artVersion) return noIndexApi;
+    return [
+      ...noIndexApi,
+      ...["/art/:pack/:edition/:slug.svg", "/art/field-:edition.json", "/art/audience.svg"].map(source => ({
+        source,
+        has: [{ type: "query", key: "v", value: artVersion }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      })),
+    ];
   },
   async redirects() {
     return [{ source: "/react", destination: "/docs", permanent: true }];

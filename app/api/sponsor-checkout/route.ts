@@ -19,15 +19,23 @@ import {
   readSponsorBooking,
   saveSponsorLogo,
 } from "@/lib/sponsor-store";
+import { methodNotAllowed, NOINDEX_ROBOTS_TAG, withNoIndex } from "@/lib/seo";
 
 export const runtime = "nodejs";
 
 const maxLogoBytes = 512 * 1024;
 
 const reject = (message: string, status: number, fieldName?: string) =>
-  Response.json(fieldName ? { error: message, field: fieldName } : { error: message }, { status });
+  Response.json(fieldName ? { error: message, field: fieldName } : { error: message }, {
+    status,
+    headers: { "X-Robots-Tag": NOINDEX_ROBOTS_TAG },
+  });
 
 const unavailable = (message = "This spot is already booked.") => reject(message, 409);
+
+export function GET() {
+  return methodNotAllowed();
+}
 
 function field(value: unknown, max: number) {
   const text = typeof value === "string" ? value.trim() : "";
@@ -115,7 +123,7 @@ export async function POST(request: Request) {
       throw new Error("Dodo did not return a hosted sponsor checkout");
     }
 
-    return Response.json({ checkoutUrl: session.checkout_url });
+    return withNoIndex(Response.json({ checkoutUrl: session.checkout_url }));
   } catch (error) {
     console.error("Sponsor checkout could not be created", error);
     return reject("Checkout could not start. Please try again.", 502);

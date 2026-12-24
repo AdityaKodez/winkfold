@@ -6,8 +6,13 @@ import {
   revalidateSponsorPages, SUBSCRIPTION_GRACE_PERIOD_MS, TITLE_SPONSOR_MONTHS, updateSponsorBooking,
   type Booking, type PaidBooking, type UnmatchedSponsorPayment,
 } from "@/lib/sponsor-store";
+import { methodNotAllowed, withNoIndex } from "@/lib/seo";
 
 export const runtime = "nodejs";
+
+export function GET() {
+  return methodNotAllowed();
+}
 
 type DodoEvent = {
   type?: string;
@@ -146,6 +151,10 @@ async function remediateCollidingPayment(input: {
 }
 
 export async function POST(request: Request) {
+  return withNoIndex(await handleWebhook(request));
+}
+
+async function handleWebhook(request: Request) {
   const secret = process.env.DODO_PAYMENTS_WEBHOOK_KEY;
   const mode = sponsorPaymentMode();
   if (!secret || !mode) return new Response("Webhook unavailable.", { status: 503 });

@@ -1,6 +1,28 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL, X_HANDLE } from "@/lib/site";
 
+export const NOINDEX_ROBOTS_TAG = "noindex, nofollow";
+
+export function withNoIndex(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", NOINDEX_ROBOTS_TAG);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+export function methodNotAllowed(): Response {
+  return new Response(null, {
+    status: 405,
+    headers: {
+      Allow: "POST",
+      "X-Robots-Tag": NOINDEX_ROBOTS_TAG,
+    },
+  });
+}
+
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image.png",
   width: 1200,
