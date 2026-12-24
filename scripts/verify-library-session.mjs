@@ -422,11 +422,14 @@ try {
     await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 1280, height: 760, deviceScaleFactor: 1, mobile: false,
     }, home.sessionId);
-    const layout = await home.evalJson(`(() => {
+    const layout = await home.evalJson(`(async () => {
       const fullyInViewport = (el) => {
         if (!el) return false;
         const style = getComputedStyle(el);
         if (style.display === "none" || style.visibility === "hidden") return false;
+        for (let node = el; node; node = node.parentElement) {
+          if (Number(getComputedStyle(node).opacity) === 0) return false;
+        }
         const rect = el.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0
           && rect.top >= -1
@@ -434,19 +437,34 @@ try {
           && rect.bottom <= innerHeight + 2
           && rect.right <= innerWidth + 2;
       };
-      return {
+      const snapshot = () => ({
         heroTop: document.querySelector(".wf-hero").getBoundingClientRect().top,
         ctaVisible: fullyInViewport(document.querySelector(".wf-library-link")),
         sproutVisible: fullyInViewport(document.querySelector(".wf-cta-sprout")),
-        bottomChromeVisible:
-          fullyInViewport(document.querySelector(".wf-page-curl"))
-          || fullyInViewport(document.querySelector(".wf-hero-meta")),
-      };
+        pageCurlVisible: fullyInViewport(document.querySelector(".wf-page-curl")),
+        heroMetaVisible: fullyInViewport(document.querySelector(".wf-hero-meta")),
+      });
+      const deadline = Date.now() + 4000;
+      let current = snapshot();
+      while (
+        Date.now() < deadline
+        && !(current.ctaVisible && current.sproutVisible && current.pageCurlVisible && current.heroMetaVisible)
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        current = snapshot();
+      }
+      return current;
     })()`);
     assert.deepEqual(
       layout,
-      { heroTop: 0, ctaVisible: true, sproutVisible: true, bottomChromeVisible: true },
-      "The navbar must not push the hero CTA, sprout, or bottom chrome below the viewport"
+      {
+        heroTop: 0,
+        ctaVisible: true,
+        sproutVisible: true,
+        pageCurlVisible: true,
+        heroMetaVisible: true,
+      },
+      "The navbar must not push the hero CTA, sprout, page curl, or metadata below the viewport"
     );
   } finally {
     await home.dispose();

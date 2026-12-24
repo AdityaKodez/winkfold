@@ -74,7 +74,7 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
       pack: "seed",
       name: debouncedSeed,
       src: `/api/avatar?name=${encoded}&size=128`,
-      still: `/api/avatar?name=${encoded}&size=128&motion=still`,
+      still: `/api/avatar?name=${encoded}&size=128&motion=off`,
     };
   }, [debouncedSeed]);
 
