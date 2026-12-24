@@ -17,16 +17,8 @@
   --goo-right-fg: #5b5752;
   --goo-right-inset-top: rgb(255 255 255 / 0.8);
   --goo-right-inset-bot: rgb(37 35 36 / 0.06);
-  --goo-edge-top-left: rgb(255 255 255 / 0.14);
-  --goo-edge-top-right: rgb(255 255 255 / 0.78);
-  --goo-edge-bot-left: rgb(0 0 0 / 0.22);
-  --goo-edge-bot-right: rgb(37 35 36 / 0.06);
   --goo-shadow: drop-shadow(0 6px 10px rgb(37 35 36 / 0.12)) drop-shadow(0 1px 2px rgb(37 35 36 / 0.06));
-  --copy-badge-bg: #e4dfd6;
-  --copy-badge-hover: #dad4c9;
-  --copy-badge-inset: rgb(255 255 255 / 0.55);
-  --copy-check-color: #2f6b47;
-  --copy-copied-bg: #d7efe0;
+  --copy-check-color: var(--ink);
   --install-blush: #ffe4e7;
   position: relative; isolation: isolate; display: grid; height: 100%; max-height: 100dvh;
   overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -49,16 +41,8 @@ html.dark .wf-hero {
   --goo-right-fg: #d0cbc3;
   --goo-right-inset-top: rgb(255 255 255 / 0.22);
   --goo-right-inset-bot: rgb(0 0 0 / 0.36);
-  --goo-edge-top-left: rgb(255 255 255 / 0.82);
-  --goo-edge-top-right: rgb(255 255 255 / 0.22);
-  --goo-edge-bot-left: rgb(24 23 25 / 0.14);
-  --goo-edge-bot-right: rgb(0 0 0 / 0.36);
   --goo-shadow: drop-shadow(0 8px 20px rgb(0 0 0 / 0.38)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
-  --copy-badge-bg: #343136;
-  --copy-badge-hover: #3f3b41;
-  --copy-badge-inset: rgb(255 255 255 / 0.08);
-  --copy-check-color: #6ee7a8;
-  --copy-copied-bg: rgb(47 107 71 / 0.34);
+  --copy-check-color: var(--ink);
   --install-blush: #552832;
 }
 .wf-surface {
@@ -180,7 +164,7 @@ html.dark .wf-hero {
 .wf-actions {
   --goo-left: var(--goo-left-base);
   --goo-right: var(--goo-right-base);
-  display: inline-flex; justify-content: center; align-items: center; flex-wrap: nowrap; gap: 0; max-width: 100%;
+  display: inline-flex; justify-content: center; align-items: center; flex-wrap: nowrap; gap: 14px; max-width: 100%;
   filter: var(--goo-shadow);
 }
 .wf-actions[data-hover="library"] { --goo-left: var(--goo-left-hover); }
@@ -197,27 +181,13 @@ html.dark .wf-hero {
   box-shadow: inset 0 1px 0 var(--goo-left-inset-top), inset 0 -1px 0 var(--goo-left-inset-bot);
 }
 .wf-library-link .wf-pill-content { gap: 7px; }
-.wf-library-link svg, .wf-copy-icon svg {
+.wf-copy-icon svg {
   display: block; width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round;
   stroke-linejoin: round;
 }
-.wf-library-link svg { color: var(--goo-left-icon); }
-.wf-goo-bridge {
-  position: relative; z-index: 0; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 12px; height: 44px; pointer-events: none; overflow: visible;
-}
-.wf-goo-svg { display: block; flex: none; overflow: visible; }
-.wf-goo-svg-h { width: 32px; height: 44px; margin-inline: -10px; }
-.wf-goo-svg-v { display: none; }
-.wf-goo-stop-left { stop-color: var(--goo-left); transition: stop-color 180ms var(--ease-out); }
-.wf-goo-stop-right { stop-color: var(--goo-right); transition: stop-color 180ms var(--ease-out); }
-.wf-goo-edge-top-left { stop-color: var(--goo-edge-top-left); }
-.wf-goo-edge-top-right { stop-color: var(--goo-edge-top-right); }
-.wf-goo-edge-bot-left { stop-color: var(--goo-edge-bot-left); }
-.wf-goo-edge-bot-right { stop-color: var(--goo-edge-bot-right); }
 .wf-install { position: relative; z-index: 1; max-width: 100%; min-width: 0; }
 .wf-command {
-  max-width: 100%; padding: 5px 5px 5px 16px; background: var(--goo-right); color: var(--goo-right-fg);
+  max-width: 100%; padding: 5px 14px 5px 16px; background: var(--goo-right); color: var(--goo-right-fg);
   cursor: pointer;
   background-image: linear-gradient(rgb(255 255 255 / 0.06), transparent 45%, rgb(0 0 0 / 0.055));
   box-shadow: inset 0 1px 0 var(--goo-right-inset-top), inset 0 -1px 0 var(--goo-right-inset-bot);
@@ -255,19 +225,17 @@ html.dark .wf-hero {
 .wf-command-prefix { color: var(--ink); font-weight: 600; }
 .wf-command-package { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .wf-copy-badge {
-  display: inline-grid; place-items: center; flex: none; height: 34px; min-width: 34px; padding-inline: 8px;
-  border-radius: 9999px; background: var(--copy-badge-bg); color: var(--ink);
-  box-shadow: inset 0 1px 0 var(--copy-badge-inset);
-  transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+  display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px;
+  background: transparent; color: var(--goo-right-fg);
+  transition: color 150ms var(--ease-out);
 }
-.wf-copy-icon { display: grid; place-items: center; width: 18px; height: 18px; }
+.wf-copy-icon { display: grid; place-items: center; width: 16px; height: 16px; }
 .wf-copy-icon svg {
   grid-area: 1 / 1;
   transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), filter 160ms var(--ease-out);
 }
 .wf-copy-sheets { opacity: 1; transform: scale(1); filter: blur(0); }
-.wf-copy-check { opacity: 0; transform: scale(0.92); filter: blur(2px); color: var(--copy-check-color); }
-.wf-install[data-status="copied"] .wf-copy-badge { background: var(--copy-copied-bg); }
+.wf-copy-check { opacity: 0; transform: scale(0.92); filter: blur(2px); color: currentColor; }
 .wf-install[data-status="copied"] .wf-copy-sheets { opacity: 0; transform: scale(0.92); filter: blur(2px); }
 .wf-install[data-status="copied"] .wf-copy-check { opacity: 1; transform: scale(1); filter: blur(0); }
 .wf-copy-status {
@@ -321,10 +289,10 @@ html.dark .wf-hero {
 }
 .wf-actions-impact { position: relative; display: inline-flex; justify-content: center; max-width: 100%; will-change: transform; }
 .wf-bridge-walker {
-  position: absolute; top: 0; left: 50%; width: 64px; height: 88px;
-  margin: -64px 0 0 -32px; pointer-events: none;
+  position: absolute; top: 0; left: 50%; width: 64px; height: 96px;
+  margin: -72px 0 0 -32px; pointer-events: none;
 }
-@media (hover: hover) and (pointer: fine) { .wf-command:hover .wf-copy-badge { background: var(--copy-badge-hover); } }
+@media (hover: hover) and (pointer: fine) { .wf-command:hover .wf-copy-badge { color: var(--ink); } }
 .wf-library-link:active .wf-pill-content, .wf-command:active .wf-pill-content { transform: scale(0.97); transition-duration: 90ms; }
 @media (max-height: 600px) {
   .wf-overlay { padding-block: 58px 20px; }
@@ -342,10 +310,7 @@ html.dark .wf-hero {
   .wf-actions-wrap { margin-top: 52px; width: 100%; }
   .wf-hero-sponsor { margin-bottom: 14px; }
   .wf-actions-impact { width: 100%; }
-  .wf-actions { flex-direction: column; min-width: 0; max-width: 100%; }
-  .wf-goo-bridge { width: 44px; height: 12px; }
-  .wf-goo-svg-h { display: none; }
-  .wf-goo-svg-v { display: block; width: 44px; height: 28px; margin-block: -8px; }
+  .wf-actions { flex-direction: column; min-width: 0; max-width: 100%; gap: 12px; }
   .wf-command-code { font-size: 0.6875rem; }
 }
 @media (max-width: 340px) {
@@ -364,7 +329,8 @@ html.dark .wf-hero {
   .wf-nav[data-home="true"] .wf-nav-inner,
   .wf-reveal { animation-name: wf-reveal-fade; animation-duration: 180ms; }
   .wf-inline-face, .wf-pill-content { transition: none; }
-  .wf-library-link, .wf-command, .wf-copy-badge { transition: background-color 140ms var(--ease-out); }
+  .wf-library-link, .wf-command { transition: background-color 140ms var(--ease-out); }
+  .wf-copy-badge { transition: color 140ms var(--ease-out); }
   .wf-face-tag { transform: translateX(-50%); transition: opacity 140ms var(--ease-out); }
   .wf-face-tag[data-open="true"] { transform: translateX(-50%); transition: opacity 140ms var(--ease-out); }
   .wf-face-tag-meta { animation-name: wf-reveal-fade; }

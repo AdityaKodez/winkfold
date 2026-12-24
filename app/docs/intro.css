@@ -4,7 +4,7 @@
   --docs-inline-code-bg: rgb(37 35 36 / 0.06);
   --docs-underline: rgb(37 35 36 / 0.25);
   --docs-hairline: rgb(37 35 36 / 0.1);
-  --docs-copy-check: #227a4b;
+  --docs-copy-check: var(--muted-ink);
   --wf-ring: var(--paper);
   --wf-overflow-bg: #f4f4f3;
   --wf-overflow-ink: var(--ink);
@@ -16,7 +16,7 @@ html.dark .wf-docs {
   --docs-inline-code-bg: rgb(244 241 234 / 0.09);
   --docs-underline: rgb(244 241 234 / 0.25);
   --docs-hairline: rgb(244 241 234 / 0.12);
-  --docs-copy-check: #6ee7a8;
+  --docs-copy-check: var(--muted-ink);
   --wf-overflow-bg: #18181c;
 }
 .wf-docs-intro { display: grid; gap: 14px; }

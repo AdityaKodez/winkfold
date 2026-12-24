@@ -9,20 +9,23 @@ type Point = [number, number];
 type Expression = "smile" | "blink" | "gasp" | "wince" | "wink";
 type Pose = {
   at: number;
-  action: "climb" | "cross" | "fall" | "sit";
+  action: "climb" | "cross" | "jump" | "land" | "sit";
   hip: Point;
   tilt: number;
   hands: [Point, Point];
   feet: [Point, Point];
   face: Expression;
+  squash?: number;
+  footSquash?: number;
 };
 type Choreography = {
   stacked: boolean;
   start: number;
   edge: number;
-  gap: number;
+  landing: number;
   floor: number;
   finish: number;
+  impactAt: number;
   keys: Pose[];
 };
 
@@ -33,22 +36,25 @@ function choreography(docs: DOMRect, command: DOMRect, previous?: Choreography):
   const origin = stacked ? docs.left + docs.width / 2 : (docs.left + command.right) / 2;
   const start = docs.left - origin + 32;
   const edge = docs.right - origin - 16;
-  const gap = stacked ? docs.right - origin + 25 : (docs.right + command.left) / 2 - origin;
   const floor = command.top - docs.top;
-  const drop = stacked ? floor : 11;
   const finish = command.right - origin - 22;
+  const landing = stacked
+    ? Math.max(command.left - origin + 28, Math.min(command.right - origin - 44, edge + 26))
+    : Math.min(finish - 12, command.left - origin + 20);
   // Re-entering the viewport reattaches the resize observer, even after a pure scroll.
   if (previous && previous.stacked === stacked && previous.start === start && previous.edge === edge
-    && previous.gap === gap && previous.floor === floor && previous.finish === finish) return previous;
+    && previous.landing === landing && previous.floor === floor && previous.finish === finish) return previous;
 
   const keys: Pose[] = [];
   let action: Pose["action"] = "climb";
-  const key = (at: number, x: number, y: number, tilt: number, left: Point, right: Point,
-    back: Point, front: Point, face: Expression = "smile") =>
-    keys.push({ at, action, hip: [x, y], tilt, hands: [left, right], feet: [back, front], face });
+  const key = (
+    at: number, x: number, y: number, tilt: number, left: Point, right: Point,
+    back: Point, front: Point, face: Expression = "smile", squash = 1, footSquash = 0
+  ) =>
+    keys.push({ at, action, hip: [x, y], tilt, hands: [left, right], feet: [back, front], face, squash, footSquash });
 
-  function stand(at: number, x: number, y: number) {
-    key(at, x, y - 17 * SCALE, 0, [-13, -1], [13, -1], [-6, 17], [6, 17]);
+  function stand(at: number, x: number, y: number, squash = 1, footSquash = 0) {
+    key(at, x, y - 17 * SCALE, 0, [-13, -1], [13, -1], [-6, 17], [6, 17], "smile", squash, footSquash);
   }
 
   function walk(at: number, from: number, to: number, y: number) {
@@ -66,8 +72,11 @@ function choreography(docs: DOMRect, command: DOMRect, previous?: Choreography):
         const u = p <= 1 ? 0.5 - p : -Math.cos((p - 1) * Math.PI) / 2;
         return [u * stride / SCALE + (offset ? 1 : -2), height - (p > 1 ? 7 * lift : 0)];
       };
+      // Subtle sole compression as each step plants down.
+      const stepPlant = Math.max(0, 1 - lift * 2.2) * 0.14;
       key(at + phase * stepMs, from + phase * stride, y - height * SCALE, 5 + 3 * swing,
-        [-8 - 11 * swing, -1 - 5 * swing ** 2], [11 + 7 * swing, -2 - 6 * swing ** 2], shoe(0), shoe(1));
+        [-8 - 11 * swing, -1 - 5 * swing ** 2], [11 + 7 * swing, -2 - 6 * swing ** 2], shoe(0), shoe(1),
+        "smile", 1 + stepPlant * 0.35, stepPlant);
     }
     const end = at + steps * stepMs;
     stand(end, to, y);
@@ -87,49 +96,63 @@ function choreography(docs: DOMRect, command: DOMRect, previous?: Choreography):
   key(1180, start, -4, 9, [-14, 5], [15, 1], [-8, 6], [10, 6]);
   stand(1360, start, 0);
 
-  // Miss a step, land on the seat, then push off with both hands.
-  const trip = walk(1490, start, edge, 0);
-  key(trip + 115, edge + 6, -10, 15, [-18, -12], [17, -9], [-8, 16], [14, 14], "gasp");
-  key(trip + 250, edge + 10, -11, 10, [-18, -17], [19, -16], [-12, 16], [16, 7], "gasp");
-  // Clear the rounded Docs rim before dropping onto the lower mobile pill.
-  const takeoff = trip + (stacked ? 420 : 330);
-  const ledge = stacked ? gap - 13 : edge + 13;
-  const fallMs = stacked ? 335 : 205;
-  const impact = takeoff + fallMs;
-  for (let i = 0; i < 5; i++) {
-    const t = i / 5;
-    key(takeoff + fallMs * t, ledge + (gap - ledge) * t, -11 + (drop + 10) * t * t, -8 - 10 * t,
-      [-20, -21 + 15 * t ** 3], [20, -22 + 14 * t ** 3], [-11, 13 - 9 * t], [16 - 8 * t, 6 - 3 * t], "gasp");
+  // Walk to the Docs edge, crouch with planted flat feet, then leap across the open gap.
+  const reachEdge = walk(1490, start, edge, 0);
+  // Anticipation crouch: feet plant wide & flat against the rim before pushing off.
+  key(reachEdge + 95, edge - 1, -10.8 * SCALE, -4, [-14, -4], [12, -3], [-8, 10.8], [8, 10.8], "smile", 1.12, 0.2);
+  key(reachEdge + 235, edge, -8.8 * SCALE, 12, [-18, -8], [10, -5], [-10, 8.8], [10, 8.8], "wince", 1.24, 0.42);
+  key(reachEdge + 315, edge + 2, -13.5 * SCALE, 16, [-15, -14], [16, -15], [-9, 14.5], [7, 13], "gasp", 0.88, -0.22);
+
+  // Parabolic jump arc straight to the other button (no bridge).
+  action = "jump";
+  const takeoff = reachEdge + 335;
+  const flightMs = stacked ? 500 : 390;
+  const arcHeight = stacked ? 20 : 28;
+  const startY = -17 * SCALE;
+  const endY = floor - 17 * SCALE;
+  const arcSamples = 10;
+  for (let i = 1; i < arcSamples; i++) {
+    const t = i / arcSamples;
+    const x = edge + 2 + (landing - (edge + 2)) * t;
+    const y = startY + (endY - startY) * t - 4 * arcHeight * t * (1 - t);
+    const tilt = 18 * (1 - t) - 10 * t + 4 * Math.sin(t * Math.PI);
+    const stretch = t < 0.28 ? 0.85 + 0.15 * (t / 0.28)
+      : t > 0.72 ? 1 - 0.14 * ((t - 0.72) / 0.28)
+      : 1.02;
+    const footAir = t < 0.3 ? -0.24 * (1 - t / 0.3)
+      : t > 0.75 ? -0.16 * ((t - 0.75) / 0.25)
+      : 0;
+    const tuck = Math.sin(t * Math.PI);
+    const backFoot: Point = [-9 + 4 * tuck, 15 - 5 * tuck + 3 * t];
+    const frontFoot: Point = [8 + 3 * tuck, 12 - 4 * tuck + 5 * t];
+    const leftHand: Point = [-16 - 3 * tuck, -14 + 4 * t];
+    const rightHand: Point = [17 + 2 * tuck, -18 + 6 * t];
+    const face: Expression = t < 0.7 ? "gasp" : "wince";
+    key(takeoff + flightMs * t, x, y, tilt, leftHand, rightHand, backFoot, frontFoot, face, stretch, footAir);
   }
-  action = "fall";
-  key(impact, gap, drop - 1, -10, [-18, -4], [18, -6], [-7, 4], [8, 3], "wince");
-  key(impact + 85, gap, drop - 4, -8, [-17, -6], [17, -9], [-7, 5], [7, 2], "wince");
-  key(impact + 190, gap, drop - 2, -6, [-16, -1], [16, -1], [-7, 5], [7, 5], "wince");
-  key(impact + 430, gap, drop - 2, -6, [-16, -1], [16, -1], [-7, 5], [7, 5], "blink");
-  key(impact + 555, gap, drop - 3, 10, [-15, 2], [15, 1], [-6, 6], [7, 6]);
+
+  // Impact & real foot squash-and-stretch settle right on the second pill's top surface.
+  const impactAt = takeoff + flightMs;
+  action = "land";
+  // Contact frame: shoes pancake flat & wide against the button rim, body compresses hard.
+  key(impactAt, landing, floor - 14.5 * SCALE, -6, [-16, -5], [16, -5], [-8, 14.5], [8, 14.5], "wince", 1.18, 0.34);
+  key(impactAt + 65, landing, floor - 9.2 * SCALE, -10, [-20, -10], [20, -9], [-11, 9.2], [11, 9.2], "wince", 1.32, 0.56);
+  // Elastic rebound stretch as knees push back up.
+  key(impactAt + 175, landing, floor - 19.5 * SCALE, 4, [-16, -8], [16, -9], [-6, 19.5], [6, 19.5], "smile", 0.9, -0.14);
+  // Gentle second foot cushion.
+  key(impactAt + 275, landing, floor - 14.2 * SCALE, -3, [-14, -3], [14, -3], [-7.5, 14.2], [7.5, 14.2], "blink", 1.1, 0.22);
+  const resume = impactAt + 385;
   action = "cross";
-  stand(impact + 770, gap, drop);
+  stand(resume, landing, floor);
 
-  let resume = impact + 920;
-  let landing = gap;
-  if (!stacked) {
-    landing = gap + 29;
-    key(resume, gap, drop - 6, 14, [-17, -6], [16, -6], [-6, 8], [6, 8]);
-    key(resume + 145, gap + 12, -14, 7, [-19, -13], [19, -19], [-11, 10], [12, 13]);
-    key(resume + 225, gap + 21, -15, 4, [-17, -8], [17, -13], [-10, 12], [11, 15]);
-    key(resume + 340, landing, -7, 10, [-15, -4], [15, -4], [-7, 11], [7, 11]);
-    resume += 445;
-    stand(resume, landing, floor);
-  }
-
-  const sit = walk(resume, landing, finish, floor);
+  const sit = walk(resume + 95, landing, finish, floor);
   action = "sit";
-  key(sit + 160, finish, floor - 11, -6, [-13, -1], [13, -1], [-6, 17], [6, 17]);
-  key(sit + 330, finish, floor - 5, 9, [-13, 6], [13, 6], [-8, 14], [9, 14], "blink");
-  key(sit + 435, finish, floor - 1, -7, [-13, 0], [13, 0], [-10, 9], [10, 9]);
+  key(sit + 160, finish, floor - 11, -6, [-13, -1], [13, -1], [-6, 17], [6, 17], "smile", 1.06, 0.1);
+  key(sit + 330, finish, floor - 5, 9, [-13, 6], [13, 6], [-8, 14], [9, 14], "blink", 1.1, 0.05);
+  key(sit + 435, finish, floor - 1, -7, [-13, 0], [13, 0], [-10, 9], [10, 9], "smile", 1.04, 0);
   key(sit + 620, finish, floor - 2, -4, [-13, 1], [13, 1], [-6, 17], [7, 15]);
   key(sit + 830, finish, floor - 2, -7, [-14, 1], [14, 1], [-9, 9], [5, 19], "wink");
-  return { stacked, start, edge, gap, floor, finish, keys };
+  return { stacked, start, edge, landing, floor, finish, impactAt, keys };
 }
 
 const CHEER_MS = 1100;
@@ -145,7 +168,8 @@ function fixedPath(data: string) {
   return path;
 }
 
-function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, time: number, gaze = 0, sinceCopy = Infinity, still = false) {
+function draw(ctx: CanvasRenderingContext2D, walk: Choreography, lastPosition: Point, time: number, gaze = 0, sinceCopy = Infinity, still = false) {
+  const { keys, impactAt, floor } = walk;
   const last = keys[keys.length - 1];
   const index = time >= last.at ? -1 : keys.findIndex((pose) => pose.at > time);
   const a = index < 0 ? last : keys[index - 1];
@@ -158,9 +182,19 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, 
   const cheering = happy && !still && index < 0;
   const lift = cheering ? Math.sin(Math.PI * Math.min(1, sinceCopy / 450)) : 0;
   const reach = cheering ? Math.min(1, sinceCopy / 140, (CHEER_MS - sinceCopy) / 240) : 0;
+  const cheerSquash = cheering
+    ? sinceCopy < 80 ? 1 + 0.1 * Math.sin(Math.PI * sinceCopy / 80)
+    : sinceCopy < 450 ? 1 - 0.1 * lift
+    : sinceCopy < 620 ? 1 + 0.12 * Math.sin(Math.PI * (sinceCopy - 450) / 170)
+    : 1
+    : 1;
+  const bodySquash = mix(a.squash ?? 1, b.squash ?? 1) * cheerSquash;
+  const footSquash = mix(a.footSquash ?? 0, b.footSquash ?? 0)
+    + (cheering && sinceCopy >= 450 && sinceCopy < 620 ? 0.18 * Math.sin(Math.PI * (sinceCopy - 450) / 170) : 0);
   const tilt = mix(a.tilt, b.tilt) - 5 * gaze + 9 * reach;
   const sitting = a.action === "sit";
-  const looking = a.action === "cross";
+  const airborne = a.action === "jump";
+  const looking = a.action === "cross" || a.action === "jump" || a.action === "land";
   const { face } = a;
   const canvas = ctx.canvas;
   const top = y - 8 * lift;
@@ -173,7 +207,7 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.scale(3, 3);
-  ctx.translate(32, 64);
+  ctx.translate(32, 72);
   ctx.scale(SCALE, SCALE);
   ctx.lineJoin = ctx.lineCap = "round";
 
@@ -222,27 +256,76 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, 
     ctx.clip();
   }
 
+  // Subtle contact shadow grounded on the pill edge beneath the feet during crouch/landing.
+  const puffAge = time - impactAt;
+  if (!still && time >= 1250 && (a.action === "land" || a.action === "cross" && b.action !== "jump")) {
+    const surfaceY = ((time < impactAt ? 0 : floor) - top) / SCALE;
+    if (surfaceY >= 0 && surfaceY < 26) {
+      const spread = 1 + Math.max(0, footSquash) * 0.55;
+      ctx.save();
+      ctx.fillStyle = "rgba(35, 31, 35, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(0, surfaceY + 0.3, 13 * spread, 1.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  // Tiny impact puffs burst outward from the shoe soles on landing.
+  if (!still && puffAge >= 0 && puffAge < 290) {
+    const p = puffAge / 290;
+    const ease = 1 - (1 - p) ** 2;
+    const puffY = (floor - top) / SCALE - 1.5 - 3.5 * Math.sin(p * Math.PI);
+    const alpha = 0.72 * (1 - p);
+    for (const side of [-1, 1]) {
+      const px = side * (11 + 14 * ease);
+      const r = 3.2 - 1.3 * p;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = PAPER;
+      ctx.beginPath();
+      ctx.arc(px, puffY, Math.max(0.8, r), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(35, 31, 35, 0.22)";
+      ctx.beginPath();
+      ctx.arc(px + side * 3.8 * ease, puffY + 1.2, Math.max(0.5, r * 0.55), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function leg([fx, fy]: Point, i: number) {
     const hip = i ? 5 : -5;
-    const knee = (hip + fx) / 2 + (sitting ? 0 : Math.max(0, 16 - fy) * 0.65);
-    limb(`M${hip} -2 Q${knee} ${fy / 2} ${fx} ${fy - 5}`);
+    const bendOut = Math.max(0, footSquash) * 10 * (i ? 1 : -1);
+    const knee = (hip + fx) / 2 + (sitting ? 0 : Math.max(0, 16 - fy) * 0.65) + bendOut;
+    limb(`M${hip} -2 Q${knee} ${fy / 2} ${fx} ${fy - 4.5}`);
     ctx.save();
     ctx.translate(fx, fy);
     if (!looking && !i) ctx.scale(-1, 1);
-    ctx.rotate(sitting ? (fy - 15) * 0.09 : Math.min(0, (fy - 13) * 0.055));
+    const shoeTilt = airborne
+      ? Math.max(-0.42, Math.min(0.42, (fy - 13.5) * 0.055))
+      : sitting ? (fy - 15) * 0.09
+      : Math.min(0, (fy - 13) * 0.055);
+    ctx.rotate(shoeTilt);
+    // Anchor at the bottom sole (y=0) so the shoe visibly widens & flattens against the button surface.
+    const fsy = Math.max(0.56, Math.min(1.2, 1 - footSquash * 0.62));
+    const fsx = Math.max(0.84, Math.min(1.5, 1 + footSquash * 0.72));
+    ctx.scale(fsx, fsy);
     ink("M-5 -1Q-6 -9 -2 -9L2 -9Q4 -9 4 -6C10 -6 10 0 7 0H-3Z", PAPER);
     ink("M-4 -2H8", "", 1.5);
     ctx.restore();
   }
-  const fallen = a.action === "fall" && feet.every(([, fy]) => fy < 8);
-  if (!fallen) feet.forEach(leg);
+  feet.forEach(leg);
+
+  // Squash-and-stretch the torso, arms, scarf, and head around the hips while keeping shoes grounded.
+  ctx.save();
+  ctx.scale(bodySquash, 1 / bodySquash);
 
   // The fringed end trails behind the arm and settles when the walker sits.
   const settle = sitting ? 1 : b.action === "sit" ? t : 0;
   const flutter = still ? 0 : Math.sin(time / 125) * (0.12 - 0.095 * settle);
   ctx.save();
   ctx.translate(-9, -15);
-  ctx.rotate(-0.28 * settle + flutter + 0.32 * lift);
+  ctx.rotate(-0.28 * settle + flutter + 0.32 * lift + (airborne ? -0.35 : 0));
   ink("M0 0C-10 4 -14 -5 -26 0L-24 9C-14 4 -8 14 1 8Z", WOOL, 2);
   ink("M-25 1L-29 2M-24.5 4.5L-28 6M-24 8L-27 9.5", "", 2.2);
   ctx.fillStyle = PAPER;
@@ -258,17 +341,6 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, 
   ink("M-10 -16H-5L-4 -11H4L5 -16H10L11 -2Q11 4 0 2Q-12 4 -11 -3Z", "#5286ff");
   oval(-5, -8, 1.5, 1.5, PAPER);
   oval(5, -8, 1.5, 1.5, PAPER);
-  if (fallen) {
-    // On impact the soles face the viewer, in front of the bib.
-    feet.forEach(([fx, fy]) => {
-      ctx.save();
-      ctx.translate(fx, fy - 5);
-      ctx.rotate(fx * 0.05);
-      ink("M-5 0C-6 -8 6 -8 5 0Q5 5 0 5Q-5 5 -5 0Z", PAPER);
-      ink("M-3 1H3", "", 1.5);
-      ctx.restore();
-    });
-  }
 
   // Winkfold's three lobes, with a forward glance for the crossing.
   ctx.save();
@@ -313,12 +385,13 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, 
   ctx.stroke(fixedPath("M-11 -15L-10 -13M-7 -14L-6 -12M-3 -13L-2 -11M1 -13L2 -11M5 -13L6 -11M9 -14L10 -12"));
   ctx.restore();
   ctx.restore();
+  ctx.restore();
 
   // The mitts stay in front of the lip while the body climbs out from behind it.
   if (time > 100) hands.forEach(([hx, hy], i) => {
     if (i && hx < 9) return;
     ctx.save();
-    ctx.translate(hx, hy);
+    ctx.translate(hx * bodySquash, hy / bodySquash);
     if (time < 180) ctx.scale(1, (time - 100) / 80);
     if (i) ctx.scale(-1, 1);
     ink("M-5 1C-6 -5 0 -6 3 -3C6 -4 7 1 4 2C3 6 -4 6 -5 1Z", PAPER);
@@ -327,20 +400,21 @@ function draw(ctx: CanvasRenderingContext2D, keys: Pose[], lastPosition: Point, 
   ctx.restore();
 }
 
-export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copiedAt }: {
+export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copiedAt, onLand }: {
   actionsRef: RefObject<HTMLElement | null>;
   reducedMotion: boolean;
   hovered: boolean;
   copiedAt: number;
+  onLand?: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const reaction = useRef({ hovered, copiedAt });
+  const reaction = useRef({ hovered, copiedAt, onLand });
   const refresh = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    reaction.current = { hovered, copiedAt };
+    reaction.current = { hovered, copiedAt, onLand };
     refresh.current?.();
-  }, [hovered, copiedAt]);
+  }, [hovered, copiedAt, onLand]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
@@ -352,6 +426,7 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
     let timer = 0;
     let elapsed = -240;
     let seatedFor: number | undefined;
+    let landed = false;
     let gaze = 0;
     let walk: Choreography | undefined;
     const lastPosition: Point = [NaN, NaN];
@@ -366,7 +441,8 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
     const observer = new ResizeObserver(() => {
       stop();
       walk = choreography(pills[0].getBoundingClientRect(), pills[1].getBoundingClientRect(), walk);
-      const { keys } = walk;
+      const currentWalk = walk;
+      const { keys, impactAt } = currentWalk;
       const end = keys[keys.length - 1].at;
       let previous = performance.now();
       let lastDraw = -Infinity;
@@ -377,6 +453,10 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
         elapsed += delta;
         const sinceCopy = Math.max(0, now - reaction.current.copiedAt);
         const happy = sinceCopy < CHEER_MS;
+        if (!reducedMotion && !landed && elapsed >= impactAt) {
+          landed = true;
+          reaction.current.onLand?.();
+        }
         if (seatedFor !== undefined) seatedFor += delta;
         else if (elapsed >= end || reducedMotion || (elapsed < 0 && happy)) seatedFor = 0;
         else if (elapsed < 0) {
@@ -387,7 +467,7 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
           const time = seatedFor === undefined ? elapsed : end + seatedFor;
           const target = reaction.current.hovered && !happy ? 1 : 0;
           gaze += (target - gaze) * (reducedMotion ? 1 : 1 - Math.exp((lastDraw - now) / 75));
-          draw(ctx, keys, lastPosition, reducedMotion ? end : time, gaze, sinceCopy, reducedMotion);
+          draw(ctx, currentWalk, lastPosition, reducedMotion ? end : time, gaze, sinceCopy, reducedMotion);
           lastDraw = now;
         }
         if (!reducedMotion) frame = requestAnimationFrame(paint);
@@ -424,5 +504,5 @@ export default function BridgeWalker({ actionsRef, reducedMotion, hovered, copie
     };
   }, [actionsRef, reducedMotion]);
 
-  return <canvas ref={canvas} className="wf-bridge-walker" width={192} height={264} aria-hidden="true" />;
+  return <canvas ref={canvas} className="wf-bridge-walker" width={192} height={288} aria-hidden="true" />;
 }

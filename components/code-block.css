@@ -3,9 +3,6 @@
   --tray-ring: rgb(37 35 36 / 0.055);
   --card-bg: #ffffff;
   --card-shadow: 0 1px 2px rgb(37 35 36 / 0.04), 0 0 0 1px rgb(37 35 36 / 0.05);
-  --copy-hover-bg: rgb(37 35 36 / 0.065);
-  --copy-check: #227a4b;
-  --copy-check-bg: rgb(34 122 75 / 0.11);
   --syn-plain: #252324;
   --syn-keyword: #9f2d8b;
   --syn-string: #1a7f46;
@@ -26,9 +23,6 @@ html.dark .wf-code-tray {
   --tray-ring: rgb(244 241 234 / 0.075);
   --card-bg: #09090b;
   --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(244 241 234 / 0.075);
-  --copy-hover-bg: rgb(244 241 234 / 0.09);
-  --copy-check: #6ee7a8;
-  --copy-check-bg: rgb(110 231 168 / 0.14);
   --syn-plain: #e9e6df;
   --syn-keyword: #d8a6ff;
   --syn-string: #7ee787;
@@ -63,12 +57,12 @@ html.dark .wf-code-lang-html { color: #fb923c; }
 .wf-code-copy {
   display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0;
   border-radius: 8px; background: transparent; color: var(--muted-ink); cursor: pointer;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 160ms var(--ease-out);
+  transition: color 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-@media (hover: hover) and (pointer: fine) { .wf-code-copy:hover { background: var(--copy-hover-bg); color: var(--ink); } }
+@media (hover: hover) and (pointer: fine) { .wf-code-copy:hover { color: var(--ink); } }
 .wf-code-copy:active { transform: scale(0.96); transition-duration: 90ms; }
-.wf-code-tray[data-copied="true"] .wf-code-copy { background: var(--copy-check-bg); color: var(--copy-check); }
+.wf-code-tray[data-copied="true"] .wf-code-copy { color: var(--muted-ink); }
 .wf-code-copy-icon { display: grid; place-items: center; width: 15px; height: 15px; }
 .wf-code-copy-icon svg {
   grid-area: 1 / 1; width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round;
@@ -107,7 +101,7 @@ html.dark .wf-code-lang-html { color: #fb923c; }
 .wf-tok-flag { color: var(--syn-flag); }
 .wf-tok-property { color: var(--syn-property); }
 @media (prefers-reduced-motion: reduce) {
-  .wf-code-copy { transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
+  .wf-code-copy { transition: color 140ms var(--ease-out); }
   .wf-code-copy:active { transform: none; }
   .wf-code-copy-icon svg { transition: opacity 140ms var(--ease-out); filter: none !important; transform: none !important; }
 }
