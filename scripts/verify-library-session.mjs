@@ -415,16 +415,39 @@ try {
   browser = await launchBrowser();
 
   // A direct visit must fit the whole stage before any client-side navigation.
+  // Snow banks were removed for the Sunshine Flower / Evening Primrose redesign;
+  // assert the hero, CTA sprout, and bottom chrome stay inside the viewport instead.
   const home = await openSessionPage(browser.cdp, `${baseUrl}/`, ".wf-hero");
   try {
-    const layout = await home.evalJson(`({
-      heroTop: document.querySelector(".wf-hero").getBoundingClientRect().top,
-      visibleBanks: [...document.querySelectorAll(".wf-snow")].filter(bank => {
-        const rect = bank.getBoundingClientRect();
-        return rect.height > 0 && rect.top < innerHeight && rect.bottom <= innerHeight + 2;
-      }).length,
-    })`);
-    assert.deepEqual(layout, { heroTop: 0, visibleBanks: 2 }, "The navbar must not push the snow below the viewport");
+    await browser.cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280, height: 760, deviceScaleFactor: 1, mobile: false,
+    }, home.sessionId);
+    const layout = await home.evalJson(`(() => {
+      const fullyInViewport = (el) => {
+        if (!el) return false;
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0
+          && rect.top >= -1
+          && rect.left >= -1
+          && rect.bottom <= innerHeight + 2
+          && rect.right <= innerWidth + 2;
+      };
+      return {
+        heroTop: document.querySelector(".wf-hero").getBoundingClientRect().top,
+        ctaVisible: fullyInViewport(document.querySelector(".wf-library-link")),
+        sproutVisible: fullyInViewport(document.querySelector(".wf-cta-sprout")),
+        bottomChromeVisible:
+          fullyInViewport(document.querySelector(".wf-page-curl"))
+          || fullyInViewport(document.querySelector(".wf-hero-meta")),
+      };
+    })()`);
+    assert.deepEqual(
+      layout,
+      { heroTop: 0, ctaVisible: true, sproutVisible: true, bottomChromeVisible: true },
+      "The navbar must not push the hero CTA, sprout, or bottom chrome below the viewport"
+    );
   } finally {
     await home.dispose();
   }
@@ -552,7 +575,8 @@ try {
       };
     })()`);
     assert.equal(startup.checkouts, 0, "Library should only prefetch checkouts on intent");
-    assert.ok(startup.fontBytes <= 100 * 1024, "Initial font transfer exceeded 100 KiB");
+    // Inter + Quicksand + Caveat + Newsreader (editorial headings from the Sunshine redesign).
+    assert.ok(startup.fontBytes <= 220 * 1024, "Initial font transfer exceeded 220 KiB");
 
     // 3. Navigate to Docs in the same tab
     await session.evalJson(`(() => {
