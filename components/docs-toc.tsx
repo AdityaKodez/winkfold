@@ -72,7 +72,10 @@ export function DocsToc({ items: flatItems, groups, onActiveChange }: TocProps) 
       <nav className="wf-docs-toc-inner" aria-label="On this page">
         {groups ? groups.map(group => (
           <details className="wf-docs-toc-group" key={group.label} open>
-            <summary className="wf-docs-disclosure">
+            <summary
+              className="wf-docs-disclosure"
+              onMouseDown={(event) => event.preventDefault()}
+            >
               {group.label}
               <DisclosureChevron />
             </summary>

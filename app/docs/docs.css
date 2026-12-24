@@ -156,6 +156,7 @@ html.dark .wf-team-demo [role="switch"] span { background: #777579; }
 .wf-docs-disclosure {
   display: flex; align-items: center; list-style: none; cursor: pointer; color: var(--ink);
   font: 660 0.84375rem/1.4 var(--font-display); letter-spacing: -0.015em;
+  user-select: none; -webkit-user-select: none;
 }
 .wf-docs-disclosure::-webkit-details-marker { display: none; }
 .wf-docs-disclosure:focus-visible { outline: 2px solid var(--ink); border-radius: 4px; }
