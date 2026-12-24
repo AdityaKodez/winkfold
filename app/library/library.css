@@ -65,7 +65,7 @@ html.dark .wf-lib-pack-nav { --pack-gold: #ffd46b; }
    .wf-lib-pack-back:hover .wf-lib-pack-arrow-head { transform: translateX(2.5px); }
 }
 .wf-lib-shape-dock-wrap {
-  --dock-surface: linear-gradient(#fcfbf9, #f4f2ee);
+  --dock-surface: linear-gradient(#fffdf6, #f3ecda);
   --dock-edge: inset 0 1px 0 white, inset 0 -2px 0 rgb(37 35 36 / 0.055);
   --dock-shadow: 0 2px 4px rgb(37 35 36 / 0.08), 0 10px 26px -5px rgb(37 35 36 / 0.17);
   --dock-hover: rgb(37 35 36 / 0.05);
@@ -75,7 +75,7 @@ html.dark .wf-lib-pack-nav { --pack-gold: #ffd46b; }
   width: min(320px, 100% - 24px); margin-inline: auto;
 }
 html.dark .wf-lib-shape-dock-wrap {
-  --dock-surface: linear-gradient(#252427, #19181b);
+  --dock-surface: linear-gradient(#282142, #1b162e);
   --dock-edge: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 0 rgb(0 0 0 / 0.36);
   --dock-shadow: 0 2px 6px rgb(0 0 0 / 0.42), 0 12px 32px rgb(0 0 0 / 0.65);
   --dock-hover: rgb(244 241 234 / 0.07);
@@ -401,4 +401,52 @@ html.dark .wf-lib-roll::before { background: radial-gradient(ellipse, #000, tran
   }
   .wf-lib-palette-popover { animation: wf-fade-in 140ms var(--ease-out) both; }
   .wf-lib-palette-popover[data-closing="true"] { animation: wf-fade-out 120ms var(--ease-out) forwards; }
+}
+
+/* Subtle non-blocking hand-drawn botanical corner accent on /library header */
+.wf-lib-page .wf-docs-intro {
+  position: relative;
+}
+.wf-lib-botanical-accent {
+  position: absolute;
+  top: -34px;
+  right: -250px;
+  width: 210px;
+  height: 174px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.95;
+  --lib-stem: #4f7f55;
+  --lib-leaf: #6f9a6a;
+  --lib-leaf-lit: #8fb287;
+  --lib-petal: #6f6cc4;
+  --lib-petal-deep: #4f4a9e;
+  --lib-petal-soft: #c9c8f0;
+  --lib-throat: #fbf7ff;
+  --lib-throat-deep: #efe6a8;
+  --lib-ink: #2c4a36;
+}
+html.dark .wf-lib-botanical-accent {
+  opacity: 0.9;
+  --lib-stem: #2c6b4f;
+  --lib-leaf: #3f9169;
+  --lib-leaf-lit: #4fa277;
+  --lib-petal: #f07c2e;
+  --lib-petal-deep: #d9631f;
+  --lib-petal-soft: #f7b733;
+  --lib-throat: #fff2c2;
+  --lib-throat-deep: #f7b733;
+  --lib-ink: #173326;
+}
+.wf-lib-page .wf-docs-intro > :not(.wf-lib-botanical-accent) {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 600px) {
+  .wf-lib-botanical-accent {
+    width: 150px;
+    height: 124px;
+    right: -30px;
+    opacity: 0.55;
+  }
 }

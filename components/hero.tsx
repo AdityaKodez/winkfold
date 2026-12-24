@@ -2,17 +2,16 @@
 
 import IntentLink from "@/components/intent-link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { defaultHeroSlug } from "@/lib/hero-lineup";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
-import BridgeWalker from "./bridge-walker";
+import CtaSprout from "./cta-sprout";
 import InstallCommand from "./install-command";
+import PageCurl from "./page-curl";
 import type { LaunchFace } from "./physics-field";
 import { SponsorSlot } from "./sponsor-pill";
-import snowLeft from "@/public/snow-left.webp";
-import snowRight from "@/public/snow-right.webp";
 import "./hero.css";
 
 const PhysicsField = dynamic(() => import("./physics-field"));
@@ -21,8 +20,8 @@ type LineupEntry = readonly [pack: string, name: string, slug?: string];
 function heroAvatar([pack, name, slug = defaultHeroSlug(name)]: LineupEntry) {
   return {
     id: `${pack}/${slug}`, pack, name,
-    src: `/art/${pack}/animated/${slug}.svg${process.env.WINKFOLD_ART_QUERY}`,
-    still: `/art/${pack}/still/${slug}.svg${process.env.WINKFOLD_ART_QUERY}`,
+    src: `/art/${pack}/animated/${slug}.svg${process.env.WINKFOLD_ART_QUERY ?? ""}`,
+    still: `/art/${pack}/still/${slug}.svg${process.env.WINKFOLD_ART_QUERY ?? ""}`,
   };
 }
 type Avatar = ReturnType<typeof heroAvatar>;
@@ -31,13 +30,13 @@ const IMPACT_SPRING = { stiffness: 520, damping: 24, mass: 0.5 };
 const preloadedHeroUrls = new Set<string>();
 
 const getPackLabel = ({ pack }: Avatar) => pack[0].toUpperCase() + pack.slice(1);
+const noop = () => {};
 
 export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }: {
   lineup: LineupEntry[]; pieceIndices: number[]; packageName: string; titleSponsor: TitleSponsor | null;
 }) {
   const faces = useMemo(() => lineup.map(heroAvatar), [lineup]);
   const pieces = useMemo(() => pieceIndices.map((i) => faces[i]), [faces, pieceIndices]);
-  const uid = useId().replace(/:/g, "");
   const reducedMotion = useReducedMotion();
   const launchRef = useRef<LaunchFace | null>(null);
   const actionsRef = useRef<HTMLElement>(null);
@@ -51,15 +50,35 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
   const [faceState, setFaceState] = useState<{ index: number; departing: Avatar | null; entrance: "initial" | "swap" | "pop" }>({ index: 0, departing: null, entrance: "initial" });
   const [hoveredPill, setHoveredPill] = useState<"library" | "command" | null>(null);
   const [copiedAt, setCopiedAt] = useState(-Infinity);
-  const [entranceComplete, setEntranceComplete] = useState(false);
-  const finishEntrance = useCallback(() => setEntranceComplete(true), []);
   const handleCopied = useCallback(() => setCopiedAt(performance.now()), []);
   const [faceHovered, setFaceHovered] = useState(false);
   const [faceTagOpen, setFaceTagOpen] = useState(false);
   const [faceTagMounted, setFaceTagMounted] = useState(false);
   const [faceFocused, setFaceFocused] = useState(false);
 
-  const activeFace = faces[faceState.index] ?? faces[0];
+  // UX #1: Minimal inline live seed preview
+  const [seedInput, setSeedInput] = useState("");
+  const [debouncedSeed, setDebouncedSeed] = useState("");
+
+  useEffect(() => {
+    const trimmed = seedInput.trim();
+    const timer = window.setTimeout(() => setDebouncedSeed(trimmed), trimmed ? 160 : 0);
+    return () => window.clearTimeout(timer);
+  }, [seedInput]);
+
+  const customFace = useMemo<Avatar | null>(() => {
+    if (!debouncedSeed) return null;
+    const encoded = encodeURIComponent(debouncedSeed);
+    return {
+      id: `seed/${debouncedSeed}`,
+      pack: "seed",
+      name: debouncedSeed,
+      src: `/api/avatar?name=${encoded}&size=128`,
+      still: `/api/avatar?name=${encoded}&size=128&motion=still`,
+    };
+  }, [debouncedSeed]);
+
+  const activeFace = customFace ?? faces[faceState.index] ?? faces[0];
   const showFaceTag = faceTagOpen || faceFocused;
 
   useEffect(() => {
@@ -113,17 +132,16 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (reducedMotion || showFaceTag || faces.length < 2) return;
+    if (reducedMotion || showFaceTag || customFace || faces.length < 2) return;
     const timer = window.setTimeout(() => advanceFace(false), 4000);
     return () => window.clearTimeout(timer);
-  }, [faceState.index, reducedMotion, showFaceTag, faces.length, advanceFace]);
+  }, [faceState.index, reducedMotion, showFaceTag, customFace, faces.length, advanceFace]);
 
   useEffect(() => {
     if (faces.length < 2) return;
     const next = faces[(faceState.index + 1) % faces.length];
     const url = reducedMotion ? next.still : next.src;
     if (preloadedHeroUrls.has(url)) return;
-    // Defer preloading the next avatar (shown after 4s) so it never competes with initial load.
     const delay = faceState.index === 0 ? 1500 : 0;
     const timer = window.setTimeout(() => {
       const image = new window.Image();
@@ -149,37 +167,108 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
     springsRef.current?.set("scale", 1);
   }
 
-  const gooGradH = `wf-goo-h-${uid}`, gooEdgeTopH = `wf-goo-et-${uid}`, gooEdgeBotH = `wf-goo-eb-${uid}`, gooGradV = `wf-goo-v-${uid}`;
-
   return (
     <main className="wf-hero">
       <div className="wf-surface" aria-hidden="true">
-        <div className="wf-dot-grid" />
+        <div className="wf-sunlight-glow" />
+        {/* Hand-drawn Evening Primrose cluster along the upper-right edge (dark mode only) */}
+        <svg className="wf-evening-flora" viewBox="0 0 250 470" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wf-ep-fade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fff" />
+              <stop offset="78%" stopColor="#fff" />
+              <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <mask id="wf-ep-mask">
+              <rect width="250" height="470" fill="url(#wf-ep-fade)" />
+            </mask>
+          </defs>
+          <g mask="url(#wf-ep-mask)">
+            {/* Stems */}
+            <path className="wf-ep-stem" d="M214 -6 C206 60 214 120 204 184 C196 240 206 300 198 360 C194 400 200 440 196 470" strokeWidth="3" strokeLinecap="round" />
+            <path className="wf-ep-stem" d="M204 196 C186 214 166 226 146 236" strokeWidth="2.2" strokeLinecap="round" />
+            <path className="wf-ep-stem" d="M201 300 C180 306 160 318 142 334" strokeWidth="2.2" strokeLinecap="round" />
+            <path className="wf-ep-stem" d="M206 118 C222 128 234 140 244 154" strokeWidth="2" strokeLinecap="round" />
+            <path className="wf-ep-stem" d="M252 -4 C246 40 240 78 236 112" strokeWidth="2.4" strokeLinecap="round" opacity="0.9" />
+
+            {/* Lance-shaped leaves */}
+            <g className="wf-ep-ink" strokeWidth="1" strokeLinejoin="round">
+              <path className="wf-ep-leaf" d="M207 150 C186 138 160 140 142 156 C160 170 188 168 207 150 Z" />
+              <path className="wf-ep-leaf-lit" d="M203 232 C222 218 240 218 252 228 C238 244 218 246 203 232 Z" />
+              <path className="wf-ep-leaf" d="M201 262 C178 252 152 258 136 276 C156 286 184 280 201 262 Z" />
+              <path className="wf-ep-leaf-lit" d="M200 330 C220 316 240 318 252 330 C236 344 216 344 200 330 Z" />
+              <path className="wf-ep-leaf" d="M198 372 C176 362 150 368 134 386 C154 396 182 390 198 372 Z" />
+              <path className="wf-ep-leaf-lit" d="M198 420 C216 408 236 410 248 422 C232 436 212 434 198 420 Z" />
+              <path className="wf-ep-leaf" d="M208 96 C224 84 240 86 250 96 C238 108 220 108 208 96 Z" />
+            </g>
+            <g className="wf-ep-ink" strokeWidth="0.7" strokeLinecap="round" opacity="0.7">
+              <path d="M204 151 C186 152 166 154 148 156" />
+              <path d="M199 263 C180 266 160 270 142 276" />
+              <path d="M196 373 C178 376 158 380 140 386" />
+            </g>
+
+            {/* Buds near the stem tips */}
+            <path className="wf-ep-bud wf-ep-ink" d="M214 -2 C206 6 206 20 213 28 C220 20 221 6 214 -2 Z" strokeWidth="0.9" />
+            <path className="wf-ep-bud wf-ep-ink" d="M236 104 C229 111 229 123 236 130 C243 123 243 111 236 104 Z" strokeWidth="0.9" />
+
+            {/* Evening primrose blossoms: four broad, slightly notched petals */}
+            <g className="wf-ep-ink" strokeWidth="1" strokeLinejoin="round">
+              <g transform="translate(176 72) rotate(-12)">
+                <path className="wf-ep-petal" d="M0 -4 C-14 -8 -24 -22 -18 -32 C-14 -38 -6 -36 -2 -30 C0 -34 4 -34 6 -30 C12 -37 21 -36 22 -28 C24 -18 12 -8 0 -4 Z" />
+                <path className="wf-ep-petal-lit" d="M4 0 C10 -12 24 -18 32 -12 C38 -6 34 6 24 8 C18 10 10 6 4 0 Z" />
+                <path className="wf-ep-petal" d="M0 4 C12 10 18 24 12 32 C6 38 -4 34 -6 26 C-8 32 -14 32 -17 27 C-22 18 -12 8 0 4 Z" />
+                <path className="wf-ep-petal-deep" d="M-4 0 C-12 10 -26 16 -33 9 C-38 3 -34 -8 -24 -10 C-16 -12 -9 -6 -4 0 Z" />
+                <circle className="wf-ep-throat" r="6.5" />
+                <path d="M0 0 L-3 -4 M0 0 L3.5 -3 M0 0 L2 4.5 M0 0 L-4 2.5" stroke="#b8641a" strokeWidth="0.9" strokeLinecap="round" />
+              </g>
+              <g transform="translate(146 236) rotate(18) scale(0.86)">
+                <path className="wf-ep-petal-lit" d="M0 -4 C-14 -8 -24 -22 -18 -32 C-14 -38 -6 -36 -2 -30 C0 -34 4 -34 6 -30 C12 -37 21 -36 22 -28 C24 -18 12 -8 0 -4 Z" />
+                <path className="wf-ep-petal" d="M4 0 C10 -12 24 -18 32 -12 C38 -6 34 6 24 8 C18 10 10 6 4 0 Z" />
+                <path className="wf-ep-petal-deep" d="M0 4 C12 10 18 24 12 32 C6 38 -4 34 -6 26 C-8 32 -14 32 -17 27 C-22 18 -12 8 0 4 Z" />
+                <path className="wf-ep-petal" d="M-4 0 C-12 10 -26 16 -33 9 C-38 3 -34 -8 -24 -10 C-16 -12 -9 -6 -4 0 Z" />
+                <circle className="wf-ep-throat" r="6.5" />
+                <path d="M0 0 L-3 -4 M0 0 L3.5 -3 M0 0 L2 4.5 M0 0 L-4 2.5" stroke="#b8641a" strokeWidth="0.9" strokeLinecap="round" />
+              </g>
+              <g transform="translate(140 336) rotate(-24) scale(0.74)">
+                <path className="wf-ep-petal" d="M0 -4 C-14 -8 -24 -22 -18 -32 C-14 -38 -6 -36 -2 -30 C0 -34 4 -34 6 -30 C12 -37 21 -36 22 -28 C24 -18 12 -8 0 -4 Z" />
+                <path className="wf-ep-petal-lit" d="M4 0 C10 -12 24 -18 32 -12 C38 -6 34 6 24 8 C18 10 10 6 4 0 Z" />
+                <path className="wf-ep-petal" d="M0 4 C12 10 18 24 12 32 C6 38 -4 34 -6 26 C-8 32 -14 32 -17 27 C-22 18 -12 8 0 4 Z" />
+                <path className="wf-ep-petal-deep" d="M-4 0 C-12 10 -26 16 -33 9 C-38 3 -34 -8 -24 -10 C-16 -12 -9 -6 -4 0 Z" />
+                <circle className="wf-ep-throat" r="6.5" />
+              </g>
+              <g transform="translate(236 150) rotate(30) scale(0.5)">
+                <path className="wf-ep-petal-lit" d="M0 -4 C-14 -8 -24 -22 -18 -32 C-14 -38 -6 -36 -2 -30 C0 -34 4 -34 6 -30 C12 -37 21 -36 22 -28 C24 -18 12 -8 0 -4 Z" />
+                <path className="wf-ep-petal" d="M4 0 C10 -12 24 -18 32 -12 C38 -6 34 6 24 8 C18 10 10 6 4 0 Z" />
+                <path className="wf-ep-petal" d="M0 4 C12 10 18 24 12 32 C6 38 -4 34 -6 26 C-8 32 -14 32 -17 27 C-22 18 -12 8 0 4 Z" />
+                <path className="wf-ep-petal-deep" d="M-4 0 C-12 10 -26 16 -33 9 C-38 3 -34 -8 -24 -10 C-16 -12 -9 -6 -4 0 Z" />
+                <circle className="wf-ep-throat" r="6.5" />
+              </g>
+            </g>
+          </g>
+        </svg>
       </div>
 
       <div className="wf-overlay">
         <div className="wf-center">
-          <BlurReveal delay={0.04} y={6} blur={5} className="wf-hero-sponsor">
-            <SponsorSlot sponsor={titleSponsor} href="/sponsor/checkout/title" label="Supported by" placeholder="Your brand" hint="Become the Title Sponsor · $49 for 3 months" variant="hero" />
-          </BlurReveal>
-
           <h1 className="wf-headline">
-            <span className="wf-headline-line"><BlurText text="A little more human." delay={0.1} stagger={0.045} /></span>
+            <span className="wf-headline-line"><BlurText text="A little more human." delay={0.08} stagger={0.04} /></span>
             <span className="wf-headline-line">
-              <BlurText text="One" delay={0.25} />{" "}
+              <BlurText text="One" delay={0.22} />{" "}
               {activeFace && (
-                <BlurReveal inline delay={0.3} y={10} blur={8}>
+                <BlurReveal inline delay={0.26} y={10} blur={8}>
                   <span className="wf-inline-wrap">
                     <span className="wf-sr-only" aria-hidden="true">avatar</span>
                     {(faceTagMounted || showFaceTag) && (
                       <span className="wf-face-tag" data-open={showFaceTag ? "true" : undefined} data-nosnippet="" aria-hidden="true">
                         <span key={activeFace.id} className="wf-face-tag-meta">
-                          <span className="wf-face-tag-pack">{getPackLabel(activeFace)}</span>
+                          <span className="wf-face-tag-pack">{customFace ? "Seed" : getPackLabel(activeFace)}</span>
                           <span className="wf-face-tag-dot">·</span>
                           <span>{activeFace.name}</span>
                         </span>
                         <span className="wf-face-tag-sep" />
-                        <span className="wf-face-tag-cta">{reducedMotion ? "Click to swap" : "Click to toss"}</span>
+                        <span className="wf-face-tag-cta">
+                          {customFace ? "Live preview" : reducedMotion ? "Click to swap" : "Click to toss"}
+                        </span>
                       </span>
                     )}
 
@@ -187,7 +276,13 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
                       ref={faceBtnRef}
                       type="button"
                       className="wf-inline-face"
-                      aria-label={reducedMotion ? `Change inline avatar (${activeFace.name})` : `Toss ${activeFace.name} avatar`}
+                      aria-label={
+                        customFace
+                          ? `Preview avatar generated for ${customFace.name}`
+                          : reducedMotion
+                            ? `Change inline avatar (${activeFace.name})`
+                            : `Toss ${activeFace.name} avatar`
+                      }
                       onPointerEnter={(e) => {
                         if (e.pointerType !== "mouse") return;
                         setFaceHovered(true);
@@ -217,90 +312,118 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
                       }}
                       onBlur={() => setFaceFocused(false)}
                       onClick={(e) => {
+                        if (customFace) {
+                          if (!reducedMotion && launchRef.current) launchRef.current(customFace, e.currentTarget);
+                          return;
+                        }
                         if (faces.length <= 1) return;
                         const tossed = !reducedMotion && Boolean(launchRef.current);
                         if (tossed) launchRef.current!(activeFace, e.currentTarget);
                         advanceFace(tossed);
                       }}
                     >
-                      {faceState.departing && (
+                      {!customFace && faceState.departing && (
                         <picture key={`out-${faceState.departing.id}`} className="wf-face-picture wf-face-picture-out">
                           <source media={REDUCED_MOTION_QUERY} srcSet={faceState.departing.still} />
                           <img src={faceState.departing.src} alt="" draggable={false} />
                         </picture>
                       )}
-                      <picture key={activeFace.id} className="wf-face-picture" data-entrance={faceState.entrance}>
+                      <picture key={activeFace.id} className="wf-face-picture" data-entrance={customFace ? "swap" : faceState.entrance}>
                         <source media={REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
-                        <img src={activeFace.src} alt={`${activeFace.name} (${getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} fetchPriority="high" />
+                        <img src={activeFace.src} alt={`${activeFace.name} (${customFace ? "Deterministic" : getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} fetchPriority="high" />
                       </picture>
                     </button>
                   </span>
                 </BlurReveal>
               )}{" "}
-              <BlurText text="at a time." delay={0.35} stagger={0.045} />
+              <BlurText text="at a time." delay={0.32} stagger={0.04} />
             </span>
           </h1>
 
           <p className="wf-description">
-            <BlurText text="Animated SVG avatars, generated from any name." delay={0.44} stagger={0.025} />
+            <BlurText text="Animated SVG avatars, generated from any name." delay={0.42} stagger={0.022} />
           </p>
 
-          <BlurReveal delay={0.54} y={10} blur={8} className="wf-actions-wrap">
+          <BlurReveal delay={0.5} y={10} blur={8} className="wf-actions-wrap">
             <div ref={actionsImpactRef} className="wf-actions-impact">
               <nav ref={actionsRef} className="wf-actions" aria-label="Avatar package" data-hover={hoveredPill ?? undefined}>
-                <IntentLink
-                  className="wf-library-link"
-                  href="/docs"
-                  data-collider-pill=""
-                  onMouseEnter={() => setHoveredPill("library")}
-                  onMouseLeave={() => setHoveredPill((c) => (c === "library" ? null : c))}
-                >
-                  <span className="wf-pill-content">
-                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                      <rect x="2.75" y="2.75" width="4.5" height="4.5" rx="1" />
-                      <rect x="10.75" y="2.75" width="4.5" height="4.5" rx="1" />
-                      <rect x="2.75" y="10.75" width="4.5" height="4.5" rx="1" />
-                      <rect x="10.75" y="10.75" width="4.5" height="4.5" rx="1" />
-                    </svg>
-                    <span>Docs</span>
-                  </span>
-                </IntentLink>
-
-                <span className="wf-goo-bridge" aria-hidden="true">
-                  <svg className="wf-goo-svg wf-goo-svg-h" viewBox="0 0 32 44" width="32" height="44">
-                    <defs>
-                      <linearGradient id={gooGradH} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="28%" className="wf-goo-stop-left" /><stop offset="72%" className="wf-goo-stop-right" /></linearGradient>
-                      <linearGradient id={gooEdgeTopH} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="28%" className="wf-goo-edge-top-left" /><stop offset="72%" className="wf-goo-edge-top-right" /></linearGradient>
-                      <linearGradient id={gooEdgeBotH} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="28%" className="wf-goo-edge-bot-left" /><stop offset="72%" className="wf-goo-edge-bot-right" /></linearGradient>
-                    </defs>
-                    <path d="M 2.98 5.88 A 19.14 19.14 0 0 0 29.02 5.88 L 29.02 38.12 A 19.14 19.14 0 0 0 2.98 38.12 Z" fill={`url(#${gooGradH})`} />
-                    <path d="M 2.98 5.88 A 19.14 19.14 0 0 0 29.02 5.88" fill="none" stroke={`url(#${gooEdgeTopH})`} strokeWidth="1" />
-                    <path d="M 29.02 38.12 A 19.14 19.14 0 0 0 2.98 38.12" fill="none" stroke={`url(#${gooEdgeBotH})`} strokeWidth="1" />
-                  </svg>
-                  <svg className="wf-goo-svg wf-goo-svg-v" viewBox="0 0 44 28" width="44" height="28">
-                    <defs>
-                      <linearGradient id={gooGradV} x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="28%" className="wf-goo-stop-left" /><stop offset="72%" className="wf-goo-stop-right" /></linearGradient>
-                    </defs>
-                    <path d="M 6 1 A 15 15 0 0 1 6 27 L 38 27 A 15 15 0 0 1 38 1 Z" fill={`url(#${gooGradV})`} />
-                  </svg>
-                </span>
+                <div className="wf-primary-cta-wrap">
+                  <CtaSprout
+                    hovered={hoveredPill === "library"}
+                    copiedAt={copiedAt}
+                    reducedMotion={reducedMotion}
+                  />
+                  <IntentLink
+                    className="wf-library-link"
+                    href="/library"
+                    data-collider-pill=""
+                    onMouseEnter={() => setHoveredPill("library")}
+                    onMouseLeave={() => setHoveredPill((c) => (c === "library" ? null : c))}
+                  >
+                    <span className="wf-pill-content">
+                      <span>Explore Library</span>
+                      <span className="wf-library-arrow" aria-hidden="true">→</span>
+                    </span>
+                  </IntentLink>
+                </div>
 
                 <InstallCommand packageName={packageName} onHoverChange={handleCommandHover} onCopied={handleCopied} />
               </nav>
-              {(entranceComplete || reducedMotion) && (
-                <BridgeWalker actionsRef={actionsRef} reducedMotion={reducedMotion} hovered={hoveredPill === "command"} copiedAt={copiedAt} />
-              )}
             </div>
+          </BlurReveal>
+
+          {/* UX #1: Whisper-quiet inline deterministic seed input */}
+          <BlurReveal delay={0.6} y={6} blur={5} className="wf-seed-wrap">
+            <label className="wf-seed-field">
+              <span className="wf-sr-only">Type any name to preview its deterministic avatar</span>
+              <input
+                type="text"
+                className="wf-seed-input"
+                value={seedInput}
+                onChange={(e) => setSeedInput(e.target.value)}
+                placeholder="Try any name…"
+                maxLength={48}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              {seedInput && (
+                <button
+                  type="button"
+                  className="wf-seed-clear"
+                  onClick={() => setSeedInput("")}
+                  aria-label="Clear custom name"
+                >
+                  ×
+                </button>
+              )}
+            </label>
           </BlurReveal>
         </div>
       </div>
 
-      <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={finishEntrance} entranceDelayMs={380} />
-      {([["left", snowLeft], ["right", snowRight]] as const).map(([side, texture]) => (
-        <div key={side} className="wf-snow" data-bank={side} data-texture={texture.src} aria-hidden="true" style={{ backgroundImage: `url("${texture.src}")` }}>
-          <canvas />
+      {/* Whisper-small Dessn-inspired bottom metadata margins */}
+      <footer className="wf-hero-meta" aria-label="Library overview">
+        <div className="wf-hero-meta-left">
+          <SponsorSlot
+            sponsor={titleSponsor}
+            href="/sponsor/checkout/title"
+            label="Supported by"
+            placeholder="Your brand"
+            hint="Become the Title Sponsor · $49 for 3 months"
+            variant="compact"
+          />
         </div>
-      ))}
+        <div className="wf-hero-meta-right">
+          <span>163 avatars</span>
+          <span aria-hidden="true">·</span>
+          <span>8 packs</span>
+          <span aria-hidden="true">·</span>
+          <span>MIT</span>
+        </div>
+      </footer>
+
+      <PhysicsField pieces={pieces} pool={faces} launchRef={launchRef} colliderRef={actionsRef} onColliderImpact={handleColliderImpact} onEntranceComplete={noop} entranceDelayMs={380} />
+      <PageCurl />
     </main>
   );
 }

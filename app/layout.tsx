@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
@@ -14,7 +14,15 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui",
-  display: "optional",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-editorial",
+  display: "swap",
 });
 
 // Subset of Caveat 2.000 for the fixed GitHub hint. Regenerate if its copy changes.
@@ -29,7 +37,7 @@ const quicksand = localFont({
   src: "../node_modules/@fontsource-variable/quicksand/files/quicksand-latin-wght-normal.woff2",
   weight: "300 700",
   variable: "--font-quicksand",
-  display: "optional",
+  display: "swap",
 });
 
 const SITE_TITLE = "Winkfold — Animated SVG Avatars for React, RSC & the Web";
@@ -93,7 +101,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const githubStars = await getGitHubStars();
 
   return (
-    <html lang="en" className={`${inter.variable} ${quicksand.variable} ${caveat.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${newsreader.variable} ${quicksand.variable} ${caveat.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <ThemeProvider
           attribute="class"
