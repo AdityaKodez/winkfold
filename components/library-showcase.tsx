@@ -19,6 +19,7 @@ import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sp
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import { DocsToc } from "./docs-toc";
 import HarvestGarden from "./harvest-garden";
+import LibraryHeaderGarden from "./library-header-garden";
 import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
@@ -332,56 +333,7 @@ export default function LibraryShowcase({
   return (
     <>
       <header className="wf-docs-intro">
-        <svg className="wf-lib-botanical-accent" viewBox="0 0 230 190" fill="none" aria-hidden="true">
-          {/* Trailing morning-glory vine */}
-          <path d="M232 -4 C206 14 184 30 160 50 C134 72 112 92 86 116 C72 128 60 140 48 154" stroke="var(--lib-stem)" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M168 44 C150 40 136 30 128 16" stroke="var(--lib-stem)" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M112 94 C100 90 86 92 74 100" stroke="var(--lib-stem)" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M196 24 C204 40 206 56 200 72" stroke="var(--lib-stem)" strokeWidth="1.4" strokeLinecap="round" />
-          {/* Curling tendril */}
-          <path d="M150 58 C138 66 136 78 144 82 C150 85 154 78 149 75" stroke="var(--lib-stem)" strokeWidth="1.2" strokeLinecap="round" />
-
-          {/* Heart-shaped sage leaves */}
-          <g stroke="var(--lib-ink)" strokeWidth="1" strokeLinejoin="round">
-            <path fill="var(--lib-leaf)" d="M186 32 C176 18 160 14 152 24 C146 32 152 44 164 48 C172 50 182 44 186 32 Z" />
-            <path fill="var(--lib-leaf-lit)" d="M140 66 C124 58 108 64 106 76 C104 88 118 96 130 92 C140 88 146 76 140 66 Z" />
-            <path fill="var(--lib-leaf)" d="M206 60 C214 72 212 88 202 94 C192 100 182 92 182 82 C182 72 192 62 206 60 Z" />
-            <path fill="var(--lib-leaf-lit)" d="M92 112 C78 104 62 108 58 120 C54 132 66 142 78 138 C88 134 96 122 92 112 Z" />
-            <path fill="var(--lib-leaf)" d="M70 146 C60 140 48 144 46 154 C44 164 54 172 64 168 C72 164 76 154 70 146 Z" />
-          </g>
-          <g stroke="var(--lib-ink)" strokeWidth="0.7" strokeLinecap="round" opacity="0.65">
-            <path d="M184 33 C174 36 166 40 158 45" />
-            <path d="M138 68 C128 74 120 80 112 88" />
-            <path d="M90 114 C80 120 72 126 64 134" />
-          </g>
-
-          {/* Layered morning-glory blooms: trumpet face with five fused petal rays */}
-          <g stroke="var(--lib-ink)" strokeWidth="1" strokeLinejoin="round">
-            <g transform="translate(124 18) rotate(-20)">
-              <path fill="var(--lib-petal)" d="M0 -6 C-4 -20 -18 -26 -26 -18 C-32 -12 -28 -2 -20 4 C-28 8 -30 20 -22 25 C-14 30 -4 22 0 12 C4 22 14 30 22 25 C30 20 28 8 20 4 C28 -2 32 -12 26 -18 C18 -26 4 -20 0 -6 Z" />
-              <path fill="var(--lib-petal-soft)" d="M0 -3 C-2 -12 -10 -16 -15 -11 C-19 -7 -16 -1 -11 2 M0 -3 C2 -12 10 -16 15 -11 C19 -7 16 -1 11 2" opacity="0.9" />
-              <path fill="var(--lib-throat)" d="M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z" />
-              <circle r="2.6" fill="var(--lib-throat-deep)" stroke="none" />
-              <path d="M0 -6 L0 -24 M0 6 L-12 20 M0 6 L12 20" stroke="var(--lib-petal-soft)" strokeWidth="1.1" opacity="0.9" />
-            </g>
-            <g transform="translate(62 108) rotate(24) scale(1.18)">
-              <path fill="var(--lib-petal-deep)" d="M0 -6 C-4 -20 -18 -26 -26 -18 C-32 -12 -28 -2 -20 4 C-28 8 -30 20 -22 25 C-14 30 -4 22 0 12 C4 22 14 30 22 25 C30 20 28 8 20 4 C28 -2 32 -12 26 -18 C18 -26 4 -20 0 -6 Z" />
-              <path fill="var(--lib-petal)" d="M0 -22 C-8 -24 -18 -22 -22 -16 C-26 -10 -22 -2 -16 2 C-8 -2 -2 -10 0 -22 Z" />
-              <path fill="var(--lib-petal-soft)" d="M0 -22 C8 -24 18 -22 22 -16 C26 -10 22 -2 16 2 C8 -2 2 -10 0 -22 Z" />
-              <path fill="var(--lib-throat)" d="M-7.5 0 A7.5 7.5 0 1 0 7.5 0 A7.5 7.5 0 1 0 -7.5 0 Z" />
-              <circle r="2.8" fill="var(--lib-throat-deep)" stroke="none" />
-              <path d="M0 -7 L0 -24 M-6 4 L-18 18 M6 4 L18 18 M-7 -2 L-24 -6 M7 -2 L24 -6" stroke="var(--lib-petal-soft)" strokeWidth="1" opacity="0.85" />
-            </g>
-            <g transform="translate(176 112) rotate(8) scale(0.72)">
-              <path fill="var(--lib-petal)" d="M0 -6 C-4 -20 -18 -26 -26 -18 C-32 -12 -28 -2 -20 4 C-28 8 -30 20 -22 25 C-14 30 -4 22 0 12 C4 22 14 30 22 25 C30 20 28 8 20 4 C28 -2 32 -12 26 -18 C18 -26 4 -20 0 -6 Z" />
-              <path fill="var(--lib-throat)" d="M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z" />
-              <circle r="2.6" fill="var(--lib-throat-deep)" stroke="none" />
-            </g>
-          </g>
-          {/* Closed bud */}
-          <path d="M44 156 C38 162 38 174 46 180 C54 174 54 162 48 156 Z" fill="var(--lib-petal-soft)" stroke="var(--lib-ink)" strokeWidth="1" strokeLinejoin="round" />
-          <path d="M46 158 L46 178" stroke="var(--lib-petal)" strokeWidth="1" />
-        </svg>
+        <LibraryHeaderGarden />
         <div className="wf-docs-title-group">
           <h1 className="wf-docs-title">Library</h1>
           <div className="wf-docs-subtitle-row">

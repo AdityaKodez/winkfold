@@ -370,7 +370,7 @@ function NavLogo({ isHome, reducedMotion }: { isHome: boolean; reducedMotion: bo
   const fallbackCleanupRef = useRef<(() => void) | null>(null);
 
   const [crackStage, setCrackStage] = useState<0 | 1 | 2>(0);
-  const [thawed, setThawed] = useState(true);
+  const [thawed, setThawed] = useState(false);
   const [chipBurst, setChipBurst] = useState<{ id: number; stage: 1 | 2 } | null>(null);
 
   const iceModuleRef = useRef<Promise<typeof import("@/lib/ice-shatter")> | null>(null);

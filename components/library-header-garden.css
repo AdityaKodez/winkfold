@@ -1,0 +1,16 @@
+/* Compact kitchen-garden sprig in the open right margin beside the /library header.
+   Absolutely positioned, so the header's layout, spacing and colors are untouched. */
+.wf-lib-page .wf-docs-intro { position: relative; }
+.wf-lib-header-garden {
+  position: absolute:
+  top: 6px;
+  left: calc(100% + 36px);
+  width: 200px;
+  height: auto:
+  pointer-events: none;
+  overflow: visible;
+}
+/* Not enough side margin on narrower screens: keep the header exactly as before. */
+@media (max-width: 1139px) {
+  .wf-lib-header-garden { display: none; }
+}
