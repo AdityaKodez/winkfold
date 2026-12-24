@@ -13,16 +13,6 @@ export function withNoIndex(response: Response): Response {
   });
 }
 
-export function methodNotAllowed(): Response {
-  return new Response(null, {
-    status: 405,
-    headers: {
-      Allow: "POST",
-      "X-Robots-Tag": NOINDEX_ROBOTS_TAG,
-    },
-  });
-}
-
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image.png",
   width: 1200,

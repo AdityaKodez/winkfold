@@ -19,7 +19,7 @@ import {
   readSponsorBooking,
   saveSponsorLogo,
 } from "@/lib/sponsor-store";
-import { methodNotAllowed, NOINDEX_ROBOTS_TAG, withNoIndex } from "@/lib/seo";
+import { NOINDEX_ROBOTS_TAG, withNoIndex } from "@/lib/seo";
 
 export const runtime = "nodejs";
 
@@ -32,10 +32,6 @@ const reject = (message: string, status: number, fieldName?: string) =>
   });
 
 const unavailable = (message = "This spot is already booked.") => reject(message, 409);
-
-export function GET() {
-  return methodNotAllowed();
-}
 
 function field(value: unknown, max: number) {
   const text = typeof value === "string" ? value.trim() : "";

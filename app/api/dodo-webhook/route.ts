@@ -6,13 +6,9 @@ import {
   revalidateSponsorPages, SUBSCRIPTION_GRACE_PERIOD_MS, TITLE_SPONSOR_MONTHS, updateSponsorBooking,
   type Booking, type PaidBooking, type UnmatchedSponsorPayment,
 } from "@/lib/sponsor-store";
-import { methodNotAllowed, withNoIndex } from "@/lib/seo";
+import { withNoIndex } from "@/lib/seo";
 
 export const runtime = "nodejs";
-
-export function GET() {
-  return methodNotAllowed();
-}
 
 type DodoEvent = {
   type?: string;
