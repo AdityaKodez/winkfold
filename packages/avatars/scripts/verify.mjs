@@ -218,8 +218,8 @@ for (const { id: avatar } of BLOTS_AVATARS) {
   assert.equal(svg, renderAvatarSvg({ avatar }));
   assert.match(svg, /@keyframes blots-/);
   assert.match(svg, /<circle cx="50" cy="50" r="50"/);
-  assert.match(renderBlotsSvg({ avatar, shape: "square" }), /<rect width="100" height="100" rx="0"/);
-  assert.match(renderBlotsSvg({ avatar, shape: "squircle" }), /<rect width="100" height="100" rx="24"/);
+  assert.match(renderBlotsSvg({ avatar, shape: "square" }), /<rect width="100" height="100" fill=/);
+  assert.match(renderBlotsSvg({ avatar, shape: "squircle" }), /<path d="M50 0C[\d. C]+Z" fill=/);
   assert.match(renderBlotsSvg({ avatar, colors: ["#18181B"] }), /data-part="face" fill="#FFFFFF"/);
   assert.doesNotMatch(renderBlotsSvg({ avatar, motion: "off", interactive: true }), /@keyframes/);
 }
@@ -254,8 +254,8 @@ for (const { id: avatar, slug, defaultBg } of bauhaus.BAUHAUS_AVATARS) {
   assert.match(round, /<rect width="100" height="100" fill="#AEDC34"\/><g fill="#184562">/);
   assert.match(round, /<rect width="100" height="100" fill="#184562"\/><g fill="#0F2C3F">/);
   assert.doesNotMatch(round, /@keyframes/);
-  assert.match(render({ ...opts, shape: "squircle" }), /rx="24"\/>/);
-  assert.match(render({ ...opts, square: true }), /rx="0"\/>/);
+  assert.match(render({ ...opts, shape: "squircle" }), /<path d="M50 0C[\d. C]+Z"\/>/);
+  assert.match(render({ ...opts, square: true }), /<rect width="100" height="100"\/>/);
   assert.match(render(opts), /<circle cx="50" cy="50" r="50" fill="#184562"/);
   for (const colors of [undefined, ["#F6B978"], ["#121214"]]) {
     const { color, inkColor } = resolveAvatar({ avatar, colors });
@@ -273,8 +273,9 @@ for (const { id: avatar, slug, defaultBg } of bauhaus.BAUHAUS_AVATARS) {
     assert.notEqual(inkColor, defaultBg);
     assert.ok(framed.includes(`fill="${inkColor}"`) && framed.includes(`fill="${defaultBg}"`));
     const inset = shape === "circle" ? '<circle cx="49.4" cy="47.9" r="47.6"/>'
-      : `<rect x="1.8" y="0.3" width="95.2" height="95.2" rx="${shape === "square" ? 0 : 21.6}"/>`;
-    assert.ok(framed.includes(`<clipPath id="portrait-surface">${inset}</clipPath>`));
+      : shape === "squircle" ? '<path d="M49.4 0.3C'
+      : '<rect x="1.8" y="0.3" width="95.2" height="95.2"/>';
+    assert.ok(framed.includes(`<clipPath id="portrait-surface">${inset}`));
     assert.ok(framed.includes('clip-path="url(#portrait-surface)"') && framed.includes('data-part="gaze"'));
     const rim = framed.match(/<rect width="100" height="100" fill="#[A-F0-9]{6}"\/><g fill="(#[A-F0-9]{6})">/)?.[1];
     assert.ok(rim && relativeLuminance(rim) < relativeLuminance(inkColor), `Missing lower shade on ${avatar}`);
@@ -307,7 +308,7 @@ assert.match(pixelAuto, /viewBox="0 0 160 160"/);
 assert.match(pixelAuto, /shape-rendering="crispEdges"/);
 assert.match(pixelCircle, /viewBox="0 0 160 160"/);
 assert.match(pixelCircle, /<clipPath id="[^"]+-edge"><circle cx="\d+" cy="\d+" r="\d+"\/><\/clipPath>/);
-assert.match(pixelSquircle, /<clipPath id="[^"]+-edge"><rect x="\d+" y="\d+" width="\d+" height="\d+" rx="28"\/><\/clipPath>/);
+assert.match(pixelSquircle, /<clipPath id="[^"]+-edge"><path d="M[\d. C]+Z"\/><\/clipPath>/);
 assert.match(pixelSquare, /<clipPath id="[^"]+-edge"><rect x="\d+" y="\d+" width="\d+" height="\d+"\/><\/clipPath>/);
 assert.match(pixelSquare, /<rect x="\d+" y="\d+" width="\d+" height="8" fill="#000000" fill-opacity="0\.14"\/>/);
 assert.match(renderPixelsSvg({ avatar: "pixels/sprout", shape: "auto", background: "#ffffff", motion: "off" }), /<circle cx="80" cy="80" r="80" fill="#FFFFFF"\/>/);
@@ -341,7 +342,7 @@ assert.match(bloomPoutAuto, /<rect x="22" y="8" width="84" height="112" rx="31"\
 assert.match(bloomPoutCircle, /viewBox="10 10 108 108"/);
 assert.match(bloomPoutCircle, /<clipPath id="[^"]+-edge"><circle cx="64" cy="64" r="54"\/><\/clipPath>/);
 assert.match(bloomPoutSquircle, /viewBox="10 10 108 108"/);
-assert.match(bloomPoutSquircle, /<clipPath id="[^"]+-edge"><rect x="10" y="10" width="108" height="108" rx="26"\/><\/clipPath>/);
+assert.match(bloomPoutSquircle, /<clipPath id="[^"]+-edge"><path d="M64 10C[\d. C]+Z"\/><\/clipPath>/);
 assert.match(bloomPoutSquare, /viewBox="10 10 108 108"/);
 assert.match(bloomPoutSquare, /<clipPath id="[^"]+-edge"><rect x="10" y="10" width="108" height="108"\/><\/clipPath>/);
 

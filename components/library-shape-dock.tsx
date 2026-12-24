@@ -32,7 +32,8 @@ function ShapeGlyph({ shape, active }: { shape: AvatarShape; active: boolean }) 
       <g className="wf-lib-shape-outline">
         {shape === "auto" ? <path d="M8.1 3.6a4.65 4.65 0 0 1 7.8 0 4.65 4.65 0 0 1 5 5.9 4.65 4.65 0 0 1-1.7 7.6 4.65 4.65 0 0 1-7.2 3.4 4.65 4.65 0 0 1-7.2-3.4 4.65 4.65 0 0 1-1.7-7.6 4.65 4.65 0 0 1 5-5.9Z" />
           : shape === "circle" ? <circle cx="12" cy="12" r="9.6" />
-          : <rect x="3" y="3" width="18" height="18" rx={shape === "squircle" ? 5.8 : 1.1} />}
+          : shape === "squircle" ? <path d="M12 3C15.94 3 18.14 3 19.57 4.43C21 5.86 21 8.06 21 12C21 15.94 21 18.14 19.57 19.57C18.14 21 15.94 21 12 21C8.06 21 5.86 21 4.43 19.57C3 18.14 3 15.94 3 12C3 8.06 3 5.86 4.43 4.43C5.86 3 8.06 3 12 3Z" />
+          : <rect x="3" y="3" width="18" height="18" rx={1.1} />}
       </g>
       <path d="M8.4 10v2" strokeWidth="2.1" />
       {active ? <path d="m16.8 9.6-2.7 1.6 2.6 1.1" /> : <path d="M15.6 10v2" strokeWidth="2.1" />}
