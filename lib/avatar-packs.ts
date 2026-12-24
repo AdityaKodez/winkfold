@@ -30,7 +30,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "Hand-drawn expressive SVG faces with organic ink lines, subtle idle motion, cursor tilt, and click pop micro-interactions. Drop into React, Next.js Server Components, Web Components, or plain HTML.",
     interaction: "Cursor face tilt and click pop",
     bestFor: "Consumer apps, communities, comments, and playful onboarding",
-    seoTitle: "Doodles SVG Avatars — Hand-Drawn Animated Faces",
+    seoTitle: "Doodles SVG Avatars - Hand-Drawn Animated Faces",
     seoKeywords: ["doodle svg avatars", "hand drawn avatars", "animated doodle avatars react", "free svg avatar pack", "expressive user avatars"],
   },
   {
@@ -45,7 +45,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "Bold geometric SVG characters built for SaaS workspaces, dashboards, and team stacks. Eyes subtly track the cursor when interactive is enabled, and every character adapts cleanly to circle, squircle, and square crops.",
     interaction: "Cursor eye-tracking and click pop",
     bestFor: "SaaS workspaces, dev tools, dashboards, and team avatar stacks",
-    seoTitle: "Blocks SVG Avatars — Geometric Eye-Tracking Avatars",
+    seoTitle: "Blocks SVG Avatars - Geometric Eye-Tracking Avatars",
     seoKeywords: ["geometric svg avatars", "cursor eye tracking avatars", "boring avatars beam alternative", "react team avatars", "deterministic svg avatars"],
   },
   {
@@ -60,7 +60,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "Illustrated human and pet portrait SVG avatars with distinctive hairstyles, headwear, and glasses. Supports interactive hover, click, and keyboard reactions (delight, curious, sleepy) plus deterministic palette recoloring.",
     interaction: "Hover, click, and keyboard reactions (delight, curious, sleepy)",
     bestFor: "User profiles, chat apps, social feeds, and photo fallbacks",
-    seoTitle: "Profiles SVG Avatars — Illustrated Portrait Avatars",
+    seoTitle: "Profiles SVG Avatars - Illustrated Portrait Avatars",
     seoKeywords: ["illustrated portrait svg avatars", "free user profile avatars svg", "react profile avatar fallback", "animated portrait avatars", "mit license avatars"],
   },
   {
@@ -75,7 +75,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "Soft hand-painted SVG gradient characters that recolor cleanly from any custom hex array or built-in Winkfold palette. Opt-in via variant=\"bloom\" or the dedicated @winkfold/avatars/bloom subpath.",
     interaction: "Gentle idle motion, cursor tilt, and click pop",
     bestFor: "Design tools, brand-matched apps, AI assistants, and soft UI themes",
-    seoTitle: "Bloom SVG Avatars — Animated Gradient Faces",
+    seoTitle: "Bloom SVG Avatars - Animated Gradient Faces",
     seoKeywords: ["gradient svg avatars", "boring avatars marble alternative", "colorful user avatars react", "custom palette svg avatars", "animated gradient avatars"],
   },
   {
@@ -90,7 +90,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "Perforated postage-stamp SVG avatars with crisp monochrome ink lines, cursor eye-tracking, and tactile ink-press click beats.",
     interaction: "Cursor gaze and tactile ink-press click beat",
     bestFor: "Editorial products, newsletters, and minimal UIs",
-    seoTitle: "Stamps SVG Avatars — Lightweight Perforated Stamps",
+    seoTitle: "Stamps SVG Avatars - Lightweight Perforated Stamps",
     seoKeywords: ["postage stamp svg avatars", "lightweight svg avatars react", "minimalist user avatars", "tiny bundle avatar library", "animated stamp icons"],
   },
   {
@@ -102,10 +102,10 @@ export const PACKS: readonly PackMeta[] = [
     groupComponent: "PixelsAvatarGroup",
     bundleSize: "~21.4 KiB gz",
     shortSummary: "Crisp 8-bit pixel art sprites with animation and interactive tilt.",
-    description: "Handcrafted 8-bit pixel art SVG sprites with hats, headphones, crowns, and cat ears—rendered as crisp resolution-independent vectors with subtle animation and interactive tilt.",
+    description: "Handcrafted 8-bit pixel art SVG sprites with hats, headphones, crowns, and cat ears - rendered as crisp resolution-independent vectors with subtle animation and interactive tilt.",
     interaction: "Crisp pixel animation and interactive tilt",
     bestFor: "Gaming apps, developer communities, leaderboards, and retro UIs",
-    seoTitle: "Pixels SVG Avatars — Free 8-Bit Pixel Art Sprites",
+    seoTitle: "Pixels SVG Avatars - Free 8-Bit Pixel Art Sprites",
     seoKeywords: ["pixel art svg avatars", "8-bit avatars svg", "free pixel avatars react", "boring avatars pixel alternative", "animated pixel sprites svg"],
   },
   {
@@ -120,7 +120,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "A sideways glance, a sleepy nod, a double take. Each Blots face uses just a few ink marks and its own looping gesture. The ink switches between black and white to suit your palette.",
     interaction: "Animated expressions, cursor tilt and click pop",
     bestFor: "Chat, reactions, comments and small profile pictures",
-    seoTitle: "Blots SVG Avatars — Minimal Animated Ink Faces",
+    seoTitle: "Blots SVG Avatars - Minimal Animated Ink Faces",
     seoKeywords: ["minimal svg avatars", "animated ink faces", "expression avatars", "reaction faces"],
   },
   {
@@ -135,7 +135,7 @@ export const PACKS: readonly PackMeta[] = [
     description: "Flowers spin, coils stretch and a comet winds up for a dash. All 25 Bauhaus characters have a transparent silhouette or a framed portrait with a shaded lower rim.",
     interaction: "Animated eyes, cursor tilt and click pop",
     bestFor: "Creative tools, team profiles and chat",
-    seoTitle: "Bauhaus SVG Avatars — Animated Geometric Characters",
+    seoTitle: "Bauhaus SVG Avatars - Animated Geometric Characters",
     seoKeywords: ["bauhaus svg avatars", "animated geometric avatars", "geometric character avatars"],
   },
 ];

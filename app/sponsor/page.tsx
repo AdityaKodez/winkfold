@@ -25,7 +25,7 @@ const contactEmail = "adityakodez@gmail.com";
 const supportHref = "https://buymeacoffee.com/adikodez";
 const SPONSOR_DESCRIPTION = `Become Winkfold’s Title Sponsor for ${titlePlacement.price} for 3 months (one-time), sponsor an avatar pack for ${packPrice} per month, or offer Aditya access to your product.`;
 
-const SPONSOR_TITLE = "Sponsor — Reach React & Next.js Builders";
+const SPONSOR_TITLE = "Sponsor - Reach React & Next.js Builders";
 
 const projects = [
   { name: "Kun", logo: "kun.webp", href: "https://www.kun-agent.com" },
@@ -139,8 +139,8 @@ function buildCheckoutNotice(checkout: string, status: string, placement: Sponso
   if (checkout !== "returned") return null;
   if (status === "failed") return { message: "Payment didn’t go through. Return to the checkout form to try again with a different payment method.", ...retry("Retry") };
   if (confirmed) return { message: "Thanks for sponsoring Winkfold! Your payment is confirmed and your placement is now live." };
-  if (status === "succeeded" || status === "active") return { message: "Payment submitted. We’re waiting for final confirmation from Dodo — your placement will go live automatically once confirmed." };
-  return { message: "Your payment is still pending confirmation. Your placement will go live automatically once Dodo confirms it — if another buyer completed checkout first, your payment will be refunded automatically." };
+  if (status === "succeeded" || status === "active") return { message: "Payment submitted. We’re waiting for final confirmation from Dodo - your placement will go live automatically once confirmed." };
+  return { message: "Your payment is still pending confirmation. Your placement will go live automatically once Dodo confirms it - if another buyer completed checkout first, your payment will be refunded automatically." };
 }
 
 export default async function SponsorPage({ searchParams }: PageProps<"/sponsor">) {
@@ -254,7 +254,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                       target="_blank"
                       rel="sponsored noopener noreferrer"
                       className="wf-sponsor-slot wf-sponsor-slot-active"
-                      title={active.tagline ? `${pack.label} · ${active.name} — ${active.tagline}` : `${pack.label} · Sponsored by ${active.name}`}
+                      title={active.tagline ? `${pack.label} · ${active.name} - ${active.tagline}` : `${pack.label} · Sponsored by ${active.name}`}
                       aria-label={`${pack.label} pack, sponsored by ${active.name}`}
                     >
                       <span className="wf-sponsor-slot-brand">

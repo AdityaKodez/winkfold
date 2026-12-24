@@ -14,7 +14,7 @@ const packLinks = PACKS.map(
   (pack) => `- ${pack.label} (${countByPack[pack.id] ?? 0} ${pack.unit}): ${SITE_URL}/library/${pack.id}`
 ).join("\n");
 
-const body = `# Winkfold (${packageName}) — Full Reference
+const body = `# Winkfold (${packageName}) - Full Reference
 
 > Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web. Zero runtime dependencies, MIT-licensed code and original SVG artwork, and a modern replacement for boring-avatars.
 

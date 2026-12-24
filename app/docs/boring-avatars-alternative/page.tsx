@@ -180,7 +180,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
         </div>
         <p className="wf-docs-summary">
-          Keep deterministic, name-seeded user avatars—upgrade to handcrafted animated SVG characters, cursor eye-tracking, 0 KB React Server Components, strict CSP support, and a free hosted SVG/PNG URL API.
+          Keep deterministic, name-seeded user avatars - upgrade to handcrafted animated SVG characters, cursor eye-tracking, 0 KB React Server Components, strict CSP support, and a free hosted SVG/PNG URL API.
         </p>
       </header>
 

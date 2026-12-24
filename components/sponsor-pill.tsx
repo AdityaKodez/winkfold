@@ -67,7 +67,7 @@ export default function SponsorPill({ sponsor, label = "Supported by", variant =
       target="_blank"
       rel="sponsored noopener noreferrer"
       className={classes}
-      title={variant === "banner" ? undefined : sponsor.tagline ? `${sponsor.name} — ${sponsor.tagline}` : sponsor.name}
+      title={variant === "banner" ? undefined : sponsor.tagline ? `${sponsor.name} - ${sponsor.tagline}` : sponsor.name}
       aria-label={variant === "banner" ? `Sponsored by ${sponsor.name}` : `${label ? `${label} ` : ""}${sponsor.name}`}
     >
       <SponsorBadgeBody sponsor={sponsor} label={label} placeholder="" variant={variant} />
@@ -85,7 +85,7 @@ export function SponsorSlot({
   return wrapBanner(
     variant,
     label || "Title sponsor",
-    <IntentLink href={href} className={classes} title={hint ?? `${placeholder} — sponsor this spot`} aria-label={hint ?? `Sponsor this spot (${placeholder})`}>
+    <IntentLink href={href} className={classes} title={hint ?? `${placeholder} - sponsor this spot`} aria-label={hint ?? `Sponsor this spot (${placeholder})`}>
       <SponsorBadgeBody label={label} placeholder={placeholder} placeholderTagline={placeholderTagline} variant={variant} />
     </IntentLink>
   );

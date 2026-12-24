@@ -54,7 +54,7 @@ Each cell shows the 5-round median, `main → PR`. `Task` and `Recalc` are Chrom
 
 | Profile | Route | FCP (ms) | LCP (ms) | Task (ms) | Recalc (ms) | JS (KB) | CSS (KB) | Extra |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| desktop | `/` | 152 → 124 | 144 → 124 | 484 → 476 | 77 → 80 | 793 → 771 | 60.7 → 60.7 | — |
+| desktop | `/` | 152 → 124 | 144 → 124 | 484 → 476 | 77 → 80 | 793 → 771 | 60.7 → 60.7 | - |
 | desktop | `/library` | 168 → 176 | 168 → 176 | 593 → 611 | 90 → 119 | 1,189 → 1,001 | 384 → 282 | Shape: 61 → 33 ms (-46%) |
 | desktop | `/library/doodles` | 124 → 140 | 124 → 140 | 281 → 273 | 32 → 29 | 1,128 → 671 | 384 → 282 | -41% JS, -27% CSS |
 | desktop | `/docs` | 156 → 148 | 156 → 148 | 759 → 465 | 97 → 76 | 1,165 → 1,019 | 330 → 270 | -39% task, -22% recalc |

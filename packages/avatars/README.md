@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/%40winkfold%2Favatars)](https://www.npmjs.com/package/@winkfold/avatars) [![npm downloads](https://img.shields.io/npm/dw/%40winkfold%2Favatars)](https://www.npmjs.com/package/@winkfold/avatars) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE) [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@winkfold/avatars)
 
-Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web — built as a modern, zero-dependency replacement for `boring-avatars`.
+Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web - built as a modern, zero-dependency replacement for `boring-avatars`.
 
 <p align="center">
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
@@ -23,11 +23,11 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
 
 [Live Demo](https://winkfold.akoder.xyz) · [Docs](https://winkfold.akoder.xyz/docs) · [Library](https://winkfold.akoder.xyz/library) · [Hosted API](https://winkfold.akoder.xyz/docs#server-api) · [Sponsor](https://winkfold.akoder.xyz/sponsor) · [GitHub](https://github.com/adityakodez/winkfold) · [Migration Guide](https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md) · [Changelog](https://github.com/adityakodez/winkfold/blob/main/CHANGELOG.md)
 
-- **Zero runtime dependencies** — pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
-- **Drop-in `boring-avatars` API** — `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
-- **163 handcrafted characters** — **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), **Blots** (20), and **Bauhaus** (25). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
-- **Interactive micro-delight & keyboard a11y** — cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`.
-- **Tree-shakeable subpaths & first-class strict CSP** — import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots`, `/bauhaus` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
+- **Zero runtime dependencies** - pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
+- **Drop-in `boring-avatars` API** - `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
+- **163 handcrafted characters** - **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), **Blots** (20), and **Bauhaus** (25). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
+- **Interactive micro-delight & keyboard a11y** - cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`.
+- **Tree-shakeable subpaths & first-class strict CSP** - import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots`, `/bauhaus` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
 
@@ -165,8 +165,8 @@ For one pack, switch to its named component and remove the old `variant` prop. F
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors="boring"` matches the default `boring-avatars` palette). |
 | `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
 | `square` | `square` or `shape` | `square={true}` → `"square"`, `square={false}` → `"circle"`, omitted → `"auto"`. |
-| — | `avatar="blocks/sunny-grin"` | Pin a specific character by ID or slug. |
-| — | `motion`, `interactive`, `reaction`, `src`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
+| - | `avatar="blocks/sunny-grin"` | Pin a specific character by ID or slug. |
+| - | `motion`, `interactive`, `reaction`, `src`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
 
 Upgrading from `@winkfold/avatars@1.x`? Runtime React and `/core` APIs are 100% additive; only raw `./assets/*` exports were removed in `2.0.0`. See [MIGRATION.md](https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md) and [CHANGELOG.md](https://github.com/adityakodez/winkfold/blob/main/CHANGELOG.md).
 
@@ -227,8 +227,8 @@ import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@wi
 
 ## Sponsors
 
-- **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) — *The open-source Cloudinary alternative*
-- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom — [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
+- **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) - *The open-source Cloudinary alternative*
+- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom - [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
 
 ## Artwork Provenance & License
 

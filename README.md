@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/%40winkfold%2Favatars)](https://www.npmjs.com/package/@winkfold/avatars) [![npm downloads](https://img.shields.io/npm/dw/%40winkfold%2Favatars)](https://www.npmjs.com/package/@winkfold/avatars) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE) [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@winkfold/avatars)
 
-Animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web — built as a modern, zero-dependency replacement for [`boring-avatars`](https://github.com/boringdesigners/boring-avatars).
+Animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web - built as a modern, zero-dependency replacement for [`boring-avatars`](https://github.com/boringdesigners/boring-avatars).
 
 <p align="center">
   <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
@@ -22,11 +22,11 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 ## Why Winkfold
 
 - **163 handcrafted characters** across eight packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, **Blots**, and **Bauhaus**), all rendered as crisp inline SVG.
-- **Deterministic by default** — pass any username, email, or user ID (`name`) and get the same character and color every time.
-- **Drop-in `boring-avatars` compatibility** — supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
-- **Built-in micro-interactions & accessibility** — cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
-- **Zero runtime dependencies** — works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge runtimes.
-- **Tree-shakeable & CSP-safe** — import only the pack you use, render with 0 KB of client JS via `/server`, or load static CSS from `@winkfold/avatars/styles.css`.
+- **Deterministic by default** - pass any username, email, or user ID (`name`) and get the same character and color every time.
+- **Drop-in `boring-avatars` compatibility** - supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
+- **Built-in micro-interactions & accessibility** - cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
+- **Zero runtime dependencies** - works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge runtimes.
+- **Tree-shakeable & CSP-safe** - import only the pack you use, render with 0 KB of client JS via `/server`, or load static CSS from `@winkfold/avatars/styles.css`.
 
 ---
 
@@ -255,31 +255,31 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | --- | --- | --- | --- |
 | `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
 | `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus"` | `"all"` | Selects a character pack. |
-| `avatar` | `AvatarId \| string` | — | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
+| `avatar` | `AvatarId \| string` | - | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
 | `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
 | `shape` | `"auto" \| "circle" \| "squircle" \| "square"` | `"auto"` | Framing shape applied consistently across packs. |
-| `square` | `boolean` | — | `boring-avatars` compatibility alias (`true` → `"square"`, `false` → `"circle"`). |
+| `square` | `boolean` | - | `boring-avatars` compatibility alias (`true` → `"square"`, `false` → `"circle"`). |
 | `season` | `AvatarSeason` | Omitted | Use `auto` or pin `spring`, `summer`, `autumn` or `winter`. |
 | `motion` | `"auto" \| "hover" \| "always" \| "off"` | `"auto"` | Animation mode. `"auto"` respects `prefers-reduced-motion`. |
 | `interactive` | `boolean` | `false` | Enables eye-tracking, face tilt, click/keyboard reactions, and focus styles. |
-| `reaction` | `"delight" \| "curious" \| "sleepy" \| null` | — | Controlled reaction state for `profiles` avatars. |
-| `onReaction` | `(reaction: ProfileReaction) => void` | — | Fired when an interactive `profiles` avatar triggers a reaction. |
-| `background` | `string` | — | Backdrop color, or the secondary ink for framed silhouettes. |
+| `reaction` | `"delight" \| "curious" \| "sleepy" \| null` | - | Controlled reaction state for `profiles` avatars. |
+| `onReaction` | `(reaction: ProfileReaction) => void` | - | Fired when an interactive `profiles` avatar triggers a reaction. |
+| `background` | `string` | - | Backdrop color, or the secondary ink for framed silhouettes. |
 | `title` | `boolean \| string` | `false` | Adds an accessible `<title>`. Pass `true` to use `name`, or a custom string. |
-| `src` | `string \| null` | — | Optional photo URL; falls back to the SVG if missing or on load error. |
-| `alt` | `string` | — | Alt text for the `<img>` when `src` is active. |
-| `imgProps` | `ImgHTMLAttributes<HTMLImageElement>` | — | Extra props forwarded to the `<img>` element when `src` is active. |
+| `src` | `string \| null` | - | Optional photo URL; falls back to the SVG if missing or on load error. |
+| `alt` | `string` | - | Alt text for the `<img>` when `src` is active. |
+| `imgProps` | `ImgHTMLAttributes<HTMLImageElement>` | - | Extra props forwarded to the `<img>` element when `src` is active. |
 | `interactivePhoto` | `boolean` | `false` | With `interactive`, make the photo keyboard accessible and activate `imgProps.onClick` on Enter or Space. Top-level handlers remain SVG-only. |
-| `onImageError` | `(event) => void` | — | Called when `src` fails to load before falling back to SVG. |
+| `onImageError` | `(event) => void` | - | Called when `src` fails to load before falling back to SVG. |
 | `embedStyles` | `boolean \| "inline"` | `true` | `true` deduplicates CSS in `<head>`, `"inline"` embeds `<style>` per SVG, `false` omits CSS (use with `/styles.css`). |
-| `nonce` | `string` | — | Optional CSP nonce applied to injected `<style>` tags when `embedStyles` is enabled. |
+| `nonce` | `string` | - | Optional CSP nonce applied to injected `<style>` tags when `embedStyles` is enabled. |
 
 ### `<AvatarGroup />` Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `season`, `title`, `src`, `alt`). |
+| `names` | `readonly (string \| AvatarGroupItem)[]` | - | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `season`, `title`, `src`, `alt`). |
 | `max` | `number` | `5` | Maximum visible avatars before collapsing the rest into a `+N` badge. |
 | `size` | `number` | `36` | Diameter of each avatar in pixels. |
 | `avoidDuplicates` | `boolean` | `false` | Try other faces in the same variant when visible members share a face and color. Pinned IDs and photos stay fixed. Results depend on visible order and may repeat when choices run out. For stable profile and team IDs, use [assignAvatars](packages/avatars/README.md#persistent-team-avatars). |
@@ -289,9 +289,9 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
 | `interactive` | `boolean` | `false` | Hover or focus a face to show its name. Click `+N` to expand the row and use the close button or Escape to collapse it. |
 | `embedStyles` | `boolean \| "inline"` | `true` | Controls style injection for both the group container and child avatars. Set `false` with `/styles.css` for strict CSP. |
-| `nonce` | `string` | — | Optional CSP nonce forwarded to group and child `<style>` tags when `embedStyles` is enabled. |
+| `nonce` | `string` | - | Optional CSP nonce forwarded to group and child `<style>` tags when `embedStyles` is enabled. |
 | `interactivePhotos` | `boolean` | `false` | With `interactive`, include photos in mouse and keyboard activation. |
-| `onMemberClick` | `(item, index) => void` | — | Fired for SVG members and opted-in photos. |
+| `onMemberClick` | `(item, index) => void` | - | Fired for SVG members and opted-in photos. |
 | `ringColor` | `string` | `"var(--wf-ring, Canvas)"` | Separator ring color between overlapping avatars. |
 | `ringWidth` | `number` | `2` | Separator ring thickness in pixels. |
 
@@ -325,8 +325,8 @@ For one pack, switch to its named component and remove the old `variant` prop. F
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
 | `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
-| — | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
-| — | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
+| - | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
+| - | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
 
 > **Full guide & `v1` → `v2` notes:** See [MIGRATION.md](./MIGRATION.md) for the complete `boring-avatars` migration checklist, `v1` → `v2` upgrade details, and bundler/ESM notes, and [CHANGELOG.md](./CHANGELOG.md) for release history.
 
@@ -338,7 +338,7 @@ For one pack, switch to its named component and remove the old `variant` prop. F
 
 ## Versioning
 
-`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Pinned `avatar` IDs (e.g. `avatar="blocks/bright-eyed"`) remain stable across releases, and opt-in packs (like `bloom`) do not alter `variant="all"`. Expanding an existing pool (such as growing `blocks` from 20 → 26) changes modulo-hashed defaults for unpinned `name` seeds under `variant="blocks"` and `variant="all"` — a behavioral breaking change for apps relying on unchanged default character assignments — and is called out explicitly in [CHANGELOG.md](./CHANGELOG.md) and [MIGRATION.md](./MIGRATION.md) (pin `avatar="..."` if an assignment must never move across pool expansions).
+`@winkfold/avatars` follows [Semantic Versioning](https://semver.org/). Pinned `avatar` IDs (e.g. `avatar="blocks/bright-eyed"`) remain stable across releases, and opt-in packs (like `bloom`) do not alter `variant="all"`. Expanding an existing pool (such as growing `blocks` from 20 → 26) changes modulo-hashed defaults for unpinned `name` seeds under `variant="blocks"` and `variant="all"` - a behavioral breaking change for apps relying on unchanged default character assignments - and is called out explicitly in [CHANGELOG.md](./CHANGELOG.md) and [MIGRATION.md](./MIGRATION.md) (pin `avatar="..."` if an assignment must never move across pool expansions).
 
 ---
 
@@ -427,7 +427,7 @@ Setup steps:
 2. Provide a fine-grained GitHub token scoped to `AdityaKodez/winkfold` with **Contents: Read and write**. The webhook writes `bookings.json` (and any unmatched payment records under `reconciliation/`) to the `sponsor-bookings` branch.
 3. Enable the **Winkfold sponsor bookings** webhook endpoint at `https://winkfold.akoder.xyz/api/dodo-webhook` with its signing key, subscribed to `payment.succeeded`, `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`, `subscription.expired`, and `subscription.failed`.
 
-Open placements are never locked during checkout — the first confirmed payment wins. On confirmation, the webhook updates `bookings.json` on `sponsor-bookings` and revalidates `/`, `/docs`, `/library`, `/sponsor`, and `/sponsor/checkout/[placement]` so the sponsor's name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`) go live automatically. Simultaneous checkouts for the same placement keep the winning booking, cancel/refund the colliding order via Dodo's API, and log the result under `reconciliation/`. Title passes expire after 3 calendar months; pack subscriptions track `paidThroughAt`, allow a 7-day grace window on `subscription.on_hold` / `subscription.past_due`, recover on `subscription.active` / `subscription.renewed`, and end immediately on `subscription.cancelled` / `subscription.expired`. Manual overrides and hidden booking IDs live in `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title Sponsor spot.
+Open placements are never locked during checkout - the first confirmed payment wins. On confirmation, the webhook updates `bookings.json` on `sponsor-bookings` and revalidates `/`, `/docs`, `/library`, `/sponsor`, and `/sponsor/checkout/[placement]` so the sponsor's name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`) go live automatically. Simultaneous checkouts for the same placement keep the winning booking, cancel/refund the colliding order via Dodo's API, and log the result under `reconciliation/`. Title passes expire after 3 calendar months; pack subscriptions track `paidThroughAt`, allow a 7-day grace window on `subscription.on_hold` / `subscription.past_due`, recover on `subscription.active` / `subscription.renewed`, and end immediately on `subscription.cancelled` / `subscription.expired`. Manual overrides and hidden booking IDs live in `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title Sponsor spot.
 
 </details>
 
@@ -435,8 +435,8 @@ Open placements are never locked during checkout — the first confirmed payment
 
 ## Sponsors
 
-- **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) — *The open-source Cloudinary alternative*
-- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom — [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
+- **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) - *The open-source Cloudinary alternative*
+- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom - [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
 
 ---
 

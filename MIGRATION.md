@@ -69,13 +69,13 @@ If the pack changes at runtime or you use the default `"all"` pool, import `Avat
 | `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus"` | Defaults to `"all"` (deterministically hashes across Doodles, Blocks, and Profiles). Omit on pack components. |
 | `square` | `square` or `shape` | `square={true}` → `shape="square"`; `square={false}` → `shape="circle"`; omitted → `shape="auto"` (native silhouette). `shape` also supports `"squircle"`. |
 | `title` | `title` | Adds an accessible `<title>`. Pass `true` to use `name`, or pass a custom string. |
-| — | `avatar="blocks/sunny-grin"` | Pin a specific character by full ID or slug. |
-| — | `motion` | `"auto"` (default, honors `prefers-reduced-motion`), `"hover"`, `"always"`, or `"off"`. |
-| — | `interactive` | Enables cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, and face tilt on `doodles` / `bloom`. |
-| — | `reaction` / `onReaction` | Controlled reaction state (`"delight" \| "curious" \| "sleepy"`) for `profiles`. |
-| — | `src` / `alt` / `imgProps` / `onImageError` | Photo-with-fallback: renders an `<img>` when `src` loads and falls back automatically to the deterministic SVG if `src` is empty or errors. |
-| — | `embedStyles` / `nonce` / `<WinkfoldProvider>` | Strict-CSP controls: emit zero inline `<style>` tags with static `@winkfold/avatars/styles.css`, or attach CSP nonces. |
-| — | `<AvatarGroup />` | Overlapping avatar stacks with `max`, `ringColor`, and an accessible `+N` overflow popover. |
+| - | `avatar="blocks/sunny-grin"` | Pin a specific character by full ID or slug. |
+| - | `motion` | `"auto"` (default, honors `prefers-reduced-motion`), `"hover"`, `"always"`, or `"off"`. |
+| - | `interactive` | Enables cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, and face tilt on `doodles` / `bloom`. |
+| - | `reaction` / `onReaction` | Controlled reaction state (`"delight" \| "curious" \| "sleepy"`) for `profiles`. |
+| - | `src` / `alt` / `imgProps` / `onImageError` | Photo-with-fallback: renders an `<img>` when `src` loads and falls back automatically to the deterministic SVG if `src` is empty or errors. |
+| - | `embedStyles` / `nonce` / `<WinkfoldProvider>` | Strict-CSP controls: emit zero inline `<style>` tags with static `@winkfold/avatars/styles.css`, or attach CSP nonces. |
+| - | `<AvatarGroup />` | Overlapping avatar stacks with `max`, `ringColor`, and an accessible `+N` overflow popover. |
 
 ### 4. Strict CSP & React Server Components (0 KB client JS)
 
@@ -106,14 +106,14 @@ For interactive client trees, wrap your app once in `<WinkfoldProvider embedStyl
 1. **Removed raw `./assets/*` subpath export**
    - In `1.0.0`, raw source SVGs were published under `packages/avatars/assets/` and exported via `@winkfold/avatars/assets/*`.
    - In `2.0.0`, compiled SVGs are bundled inside `dist/` (significantly shrinking the tarball), and the raw `./assets/*` export was removed.
-   - **If you imported raw SVGs from `@winkfold/avatars/assets/*`:** use `renderAvatarSvg({ avatar: "blocks/bright-eyed", motion: "off" })` from `@winkfold/avatars/core` — or the pack-specific helpers from their pack subpaths (`renderBlocksSvg` from `@winkfold/avatars/blocks`, `renderDoodlesSvg` from `/doodles`, `renderProfilesSvg` from `/profiles`, `renderBloomSvg` from `/bloom`) — to produce the exact SVG string in Node, Edge, or the browser.
+   - **If you imported raw SVGs from `@winkfold/avatars/assets/*`:** use `renderAvatarSvg({ avatar: "blocks/bright-eyed", motion: "off" })` from `@winkfold/avatars/core` - or the pack-specific helpers from their pack subpaths (`renderBlocksSvg` from `@winkfold/avatars/blocks`, `renderDoodlesSvg` from `/doodles`, `renderProfilesSvg` from `/profiles`, `renderBloomSvg` from `/bloom`) - to produce the exact SVG string in Node, Edge, or the browser.
    - **Catalog metadata** remains available at `@winkfold/avatars/catalog`.
 2. **Updated `sideEffects` manifest**
    - `package.json` changed `sideEffects` from `false` to `["./dist/web/register.js", "./dist/styles.css", "./dist/styles/*.css"]` so bundlers never tree-shake CSS imports or custom-element auto-registration.
 3. **New additive entry points in `2.0.0`**
-   - `@winkfold/avatars/server` — True RSC entry point with 0 KB client JS.
-   - `@winkfold/avatars/web` & `@winkfold/avatars/web/register` — `<winkfold-avatar>` custom element and imperative `mountAvatar()`.
-   - `@winkfold/avatars/styles.css` & `@winkfold/avatars/styles/<pack>.css` — Prebuilt static stylesheets.
+   - `@winkfold/avatars/server` - True RSC entry point with 0 KB client JS.
+   - `@winkfold/avatars/web` & `@winkfold/avatars/web/register` - `<winkfold-avatar>` custom element and imperative `mountAvatar()`.
+   - `@winkfold/avatars/styles.css` & `@winkfold/avatars/styles/<pack>.css` - Prebuilt static stylesheets.
    - Pack-specific `*AvatarGroup` exports (`BlocksAvatarGroup`, `DoodlesAvatarGroup`, `ProfilesAvatarGroup`, `BloomAvatarGroup`).
 
 See [CHANGELOG.md](./CHANGELOG.md) for the complete release history.
@@ -124,8 +124,8 @@ See [CHANGELOG.md](./CHANGELOG.md) for the complete release history.
 
 - **ESM-only:** `@winkfold/avatars` ships pure ESM targeting Node.js `>= 18` and modern bundlers (Next.js App Router, Vite, Remix, Astro, esbuild, Rollup).
 - **Next.js:** Works out of the box with Next.js 14–16 (Webpack & Turbopack) without `transpilePackages`. If you use a legacy Jest/CJS test runner that does not transform `node_modules` ESM packages, add `"@winkfold/avatars"` to your transform allowlist (or `transpilePackages` on older Pages Router setups).
-- **Server Component palettes** — the root and pack React entry points are client modules. Pass a preset name such as `colors="vivid"` across the boundary. If you need to read the color values on the server, import `PALETTES` from `@winkfold/avatars/core`.
-- **Tree-shaking** — use a pack subpath such as `@winkfold/avatars/blocks` for both the avatar and its group. Use `@winkfold/avatars/styles.css` when loading static styles for all packs.
+- **Server Component palettes** - the root and pack React entry points are client modules. Pass a preset name such as `colors="vivid"` across the boundary. If you need to read the color values on the server, import `PALETTES` from `@winkfold/avatars/core`.
+- **Tree-shaking** - use a pack subpath such as `@winkfold/avatars/blocks` for both the avatar and its group. Use `@winkfold/avatars/styles.css` when loading static styles for all packs.
 
 ---
 

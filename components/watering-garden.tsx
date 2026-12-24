@@ -896,7 +896,7 @@ export default function WateringGarden({
           ref={canBtnRef}
           type="button"
           className="wf-watering-can"
-          aria-label="Water the wildflowers — click to pour or drag across the garden"
+          aria-label="Water the wildflowers - click to pour or drag across the garden"
           aria-pressed={isSweeping}
           data-resting={isResting ? "true" : undefined}
           data-dragging={isDragging ? "true" : undefined}
