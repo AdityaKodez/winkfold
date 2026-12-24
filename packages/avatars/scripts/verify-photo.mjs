@@ -96,6 +96,15 @@ function verifyPhoto(h, createRoot, flushSync, Avatar, AvatarGroup) {
   flushSync(() => key(extra, "keydown", "Escape"));
   check(toggle.ariaExpanded === "false" && document.activeElement === toggle, "Escape must refocus the count");
 
+  render(AvatarGroup, {
+    ...group, key: "collections", collection: "friendly",
+    names: ["Ada", "Ada", { name: "Ada", collection: "calm" }],
+  });
+  const curated = ids();
+  check(curated.join() === "blocks/ecstatic-pop,blocks/sunny-grin", "Collapsed group left its collection");
+  flushSync(() => document.querySelector("[data-wf-overflow-btn]").click());
+  check(ids().join() === [...curated, "blocks/zen-bliss"].join(), "Expansion changed curated faces or ignored a member override");
+
   const events = [];
   render(Avatar, {
     src, name: "Ada", interactive: true, interactivePhoto: true, motion: "off",

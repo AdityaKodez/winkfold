@@ -110,6 +110,28 @@ Save the full IDs and pass them back as `existing` on every update. Use the same
 - Saved IDs survive catalog changes while those IDs remain valid. Unknown or duplicate saved faces throw a RangeError. Departed members free their faces.
 - When a pool runs out, affected users get `null` and appear in `unassigned`. Choose a fallback or expand the pool before saving. The helper does no storage.
 
+## Collections
+
+Choose a mood across all eight packs with `friendly`, `professional`, `playful` or `calm`. Add a `variant` or use a pack import to stay in one art style.
+
+```tsx
+import Avatar, { AvatarGroup } from "@winkfold/avatars";
+
+export function Team() {
+  return (
+    <>
+      <Avatar name="Sarah" collection="friendly" />
+      <Avatar name="Alex" variant="blocks" collection="calm" />
+      <AvatarGroup names={["Ada", "Grace", "Alan"]} collection="professional" avoidDuplicates />
+    </>
+  );
+}
+```
+
+Use `collection="all"` for every character in the selected pack or, without a pack, the full catalog. Omit `collection` to keep existing name assignments (Doodles, Blocks and Profiles by default). A pinned `avatar` wins. Group members can override the collection; `avoidDuplicates` stays within each member’s selection and may repeat when it runs out.
+
+The same option works with `/server`, `/core`, `<winkfold-avatar>` and [the image API](https://winkfold.akoder.xyz/api/avatar?name=Sarah&collection=friendly). Import `AVATAR_COLLECTIONS` and the `AvatarCollection` type from `@winkfold/avatars/core` for custom controls.
+
 ## Bauhaus
 
 The 25 Bauhaus characters have a shaded edge and a transparent background with `shape="auto"`. Choose `circle`, `squircle` or `square` for a portrait with a shaded lower rim. Set `colors` for the primary color and `background` to override the second tone. The rim automatically picks up a third shade from that tone. In `auto`, a custom background adds a circle behind the silhouette.

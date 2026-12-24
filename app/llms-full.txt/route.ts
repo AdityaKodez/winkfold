@@ -61,6 +61,7 @@ In Next.js Server Components, pass preset names like \`colors="vivid"\`. The roo
 ## <Avatar /> Props
 - \`name?: string\` (default \`"Winkfold"\`): Deterministic seed.
 - \`variant?: "all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\` (default \`"all"\`).
+- \`collection?: "friendly" | "professional" | "playful" | "calm" | "all"\`: Select across all packs or within a variant. Omit to keep legacy name assignments. A pinned avatar takes priority.
 - \`avatar?: AvatarId | string\`: Pin a specific character by ID (e.g. \`"blocks/sunny-grin"\`) or slug.
 - \`size?: number | string\` (default \`40\`).
 - \`colors?: readonly string[] | PaletteName\`: Hex/CSS array or preset (\`sunny\`, \`vivid\`, \`pastel\`, \`editorial\`, \`ocean\`, \`candy\`, \`earth\`, \`mono\`, \`boring\`).
@@ -80,9 +81,9 @@ In Next.js Server Components, pass preset names like \`colors="vivid"\`. The roo
 - With \`interactive\`, hover or focus a face to see its name. Click \`+N\` to expand the same row. The close button or Escape collapses it back to \`max\` members.
 - For photo activation, set both \`interactive\` and \`interactivePhotos\` on the group. Standalone photos use \`interactivePhoto\` with \`interactive\` and \`imgProps.onClick\`. Top-level click and key callbacks remain SVG-only.
 - Use full IDs for exact matches. Shared short slugs keep 2.5.0 behavior even when the generic component has a variant.
-- \`names\`: Array of strings or \`{ name, variant?, avatar?, colors?, season?, title?, src?, alt? }\`.
+- \`names\`: Array of strings or \`{ name, variant?, collection?, avatar?, colors?, season?, title?, src?, alt? }\`.
 - \`max?: number\` (default \`5\`), \`size?: number\` (default \`36\`), \`overlap?: number\` (default 20%).
-- \`shape\`, \`season\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
+- \`collection\`, \`shape\`, \`season\`, \`motion\`, \`interactive\`, \`onMemberClick\`, \`ringColor\`, \`ringWidth\`, \`embedStyles\`, \`nonce\`.
 
 Use \`avoidDuplicates\` for visible groups only. For persistent identities import \`assignAvatars\` from \`${packageName}/assign\`. Pass the full roster of stable IDs and \`{ variant, existing }\`. Save \`assignments\` by user ID and reuse them as \`existing\`. Exhausted users have null assignments and appear in \`unassigned\`.
 
@@ -120,7 +121,7 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
 
 ## Hosted Image API
 - Endpoint: \`GET https://winkfold.akoder.xyz/api/avatar\`
-- Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
+- Query params: \`name\`, \`variant\` (or \`pack\`), \`collection\`, \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
 - Catalog JSON: \`GET https://winkfold.akoder.xyz/api/avatars\`
 `;
 

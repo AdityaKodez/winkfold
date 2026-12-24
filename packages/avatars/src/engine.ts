@@ -1,3 +1,4 @@
+import { filterCollection, type AvatarCollection } from "./collections.js";
 import { seasonalArt } from "./seasons/art.js";
 import { resolveSeason, type AvatarSeason, type Season } from "./seasons/calendar.js";
 import { PROFILES_BASE_RULES } from "./generated/profile-reactions.js";
@@ -26,6 +27,7 @@ import {
 export interface AvatarBaseOptions {
   name?: string;
   variant?: AvatarVariant;
+  collection?: AvatarCollection;
   avatar?: AvatarId | (string & {});
   size?: number | string;
   colors?: readonly string[] | PaletteName;
@@ -41,6 +43,10 @@ export interface AvatarBaseOptions {
   idPrefix?: string;
   nonce?: string;
 }
+
+export type ResolveAvatarOptions = Pick<AvatarBaseOptions,
+  "name" | "variant" | "collection" | "avatar" | "colors" | "season" | "shape" | "square" | "background"
+>;
 
 export interface RenderAvatarSvgOptions extends AvatarBaseOptions {
   embedStyles?: boolean;
@@ -250,13 +256,21 @@ function getPoolIndex(pool: readonly CompiledAvatar[]): PoolIndex {
   return index;
 }
 
+function avatarChoices(pool: readonly CompiledAvatar[], index: PoolIndex, { variant, collection }: ResolveAvatarOptions) {
+  if (collection === undefined) return index.byVariant[variant ?? "all"] ?? index.byVariant.all;
+  // Opting into a collection unlocks every pack without reshuffling legacy names.
+  const candidates = variant && variant !== "all" ? index.byVariant[variant] ?? pool : pool;
+  return filterCollection(candidates, collection);
+}
+
 /** Reserve natural matches before allocating alternatives, so a collision
  * cannot displace an unrelated member later in the visible group. */
 export function groupAvatarOverrides(
   pool: readonly CompiledAvatar[],
-  members: readonly (Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors"> & { src?: string | null })[],
+  members: readonly (Pick<AvatarBaseOptions, "name" | "variant" | "collection" | "avatar" | "colors"> & { src?: string | null })[],
   variant?: AvatarVariant,
   colors?: AvatarBaseOptions["colors"],
+  collection?: AvatarCollection,
   // Keep the original faces when more members slide into an interactive group.
   initial?: readonly (string | undefined)[]
 ) {
@@ -264,7 +278,10 @@ export function groupAvatarOverrides(
   const key = ({ id, color }: ResolvedAvatar) => `${id}:${color.toLowerCase()}`;
   const matches = members.map((member, index) => {
     if (member.src) return;
-    const options = { name: member.name, avatar: initial?.[index] ?? member.avatar, variant: member.variant ?? variant, colors: member.colors ?? colors };
+    const options = {
+      name: member.name, avatar: initial?.[index] ?? member.avatar, variant: member.variant ?? variant,
+      collection: member.collection ?? collection, colors: member.colors ?? colors,
+    };
     const face = resolveFromPool(pool, options);
     if (member.avatar || (initial && index < initial.length)) {
       used.add(key(face));
@@ -281,8 +298,7 @@ export function groupAvatarOverrides(
   return collisions.map((match, index) => {
     if (!match) return initial?.[index];
     const { options, face } = match;
-    const variants = getPoolIndex(pool).byVariant;
-    const choices = variants[options.variant ?? "all"] ?? variants.all;
+    const choices = avatarChoices(pool, getPoolIndex(pool), options);
     const start = hashSeed(face.seed) % choices.length;
     for (let offset = 1; offset < choices.length; offset++) {
       const avatar = choices[(start + offset) % choices.length].id;
@@ -298,7 +314,7 @@ export function groupAvatarOverrides(
 
 export function resolveFromPool(
   pool: readonly CompiledAvatar[],
-  options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "season" | "shape" | "square" | "background"> = {}
+  options: ResolveAvatarOptions = {}
 ): ResolvedAvatar {
   if (!pool.length) throw new Error("Winkfold avatar pool is empty.");
   const index = getPoolIndex(pool);
@@ -315,7 +331,7 @@ export function resolveFromPool(
     }
   }
   if (!item) {
-    const list = index.byVariant[options.variant ?? "all"] ?? index.byVariant.all;
+    const list = avatarChoices(pool, index, options);
     item = list[hashSeed(seed) % list.length] ?? list[0];
   }
 

@@ -6,10 +6,11 @@ import {
 import {
   buildAvatarCss, buildAvatarStylesheet as buildStylesheetFromPool, buildAvatarSvg, hashSeed,
   renderSvgFromPool, resolveFromPool, resolveShape, serializeBuiltSvg, toSvgDataUri,
-  type AvatarBaseOptions, type AvatarStylesheetOptions, type BuiltAvatarSvg, type RenderAvatarSvgOptions, type ResolvedAvatar,
+  type AvatarBaseOptions, type ResolveAvatarOptions, type AvatarStylesheetOptions, type BuiltAvatarSvg, type RenderAvatarSvgOptions, type ResolvedAvatar,
 } from "./engine.js";
 import { PALETTES, normalizeColor, pickContrastInk, pickStampInk, relativeLuminance, resolvePalette, tintColor, type PaletteName } from "./palettes.js";
 import type { CompiledAvatar } from "./generated/types.js";
+export { AVATAR_COLLECTIONS, type AvatarCollection } from "./collections.js";
 export { SEASONS, resolveSeason, type AvatarSeason, type Season } from "./seasons/calendar.js";
 export { assignAvatars, type AvatarAssignments, type AssignAvatarsOptions } from "./assign.js";
 
@@ -27,7 +28,7 @@ export {
   resolvePalette, resolveShape, serializeBuiltSvg, tintColor, toSvgDataUri,
 };
 
-export const resolveAvatar = (options: Pick<AvatarBaseOptions, "name" | "variant" | "avatar" | "colors" | "season" | "shape" | "square" | "background"> = {}): ResolvedAvatar =>
+export const resolveAvatar = (options: ResolveAvatarOptions = {}): ResolvedAvatar =>
   resolveFromPool(ALL_AVATARS, options);
 
 export const renderAvatarSvg = (options: RenderAvatarSvgOptions = {}): string =>

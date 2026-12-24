@@ -55,6 +55,7 @@ export {
   BAUHAUS_AVATARS,
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
 };
+export { AVATAR_COLLECTIONS, type AvatarCollection } from "./collections.js";
 export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type {
   AvatarBaseOptions, AvatarId, AvatarMotion, AvatarPack, AvatarShape, AvatarStylesheetOptions,

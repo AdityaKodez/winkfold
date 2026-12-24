@@ -8,7 +8,7 @@ import catalog from "@winkfold/avatars/catalog";
 import "@/app/avatar-base.css";
 import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
-import { CopyImportRow, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { CopyImportRow, IdentityExample, NamePlayground, ChoiceExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
 import { DocsToc, type DocsTocGroup } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
@@ -284,6 +284,12 @@ export default async function DocsPage() {
               <IdentityExample kind="variant" />
             </div>
 
+            <div className="wf-docs-prop" id="collection">
+              <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Collection</h3><span className="wf-docs-prop-default">optional</span></div>
+              <p className="wf-docs-lead">Pick a mood across all eight packs, or add <code>variant=&quot;blocks&quot;</code> to stay in one pack. Choose <code>collection=&quot;all&quot;</code> for the full catalog. Omit the prop to keep existing name assignments.</p>
+              <ChoiceExample kind="collection" />
+            </div>
+
             <div className="wf-docs-prop">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Size</h3><span className="wf-docs-prop-default">default 40</span></div>
               <p className="wf-docs-lead">Sets the rendered pixel size of the avatar. Defaults to <code>40</code>.</p>
@@ -305,7 +311,7 @@ export default async function DocsPage() {
             <div className="wf-docs-prop" id="season">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
               <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original.</p>
-              <SeasonExample />
+              <ChoiceExample kind="season" />
             </div>
           </div>
         </section>

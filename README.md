@@ -102,6 +102,28 @@ In Next.js Server Components, pass preset names like `colors="vivid"`. If you ne
 
 ---
 
+## Collections
+
+Choose a mood across all eight packs with `friendly`, `professional`, `playful` or `calm`. Add a `variant` or use a pack import to stay in one art style.
+
+```tsx
+import Avatar, { AvatarGroup } from "@winkfold/avatars";
+
+export function Team() {
+  return (
+    <>
+      <Avatar name="Sarah" collection="friendly" />
+      <Avatar name="Alex" variant="blocks" collection="calm" />
+      <AvatarGroup names={["Ada", "Grace", "Alan"]} collection="professional" avoidDuplicates />
+    </>
+  );
+}
+```
+
+Use `collection="all"` for every character in the selected pack or, without a pack, the full catalog. Omit `collection` to keep existing name assignments (Doodles, Blocks and Profiles by default). A pinned `avatar` wins. Group members can override the collection; `avoidDuplicates` stays within each member’s selection and may repeat when it runs out.
+
+The same option works with `/server`, `/core`, `<winkfold-avatar>` and [the image API](https://winkfold.akoder.xyz/api/avatar?name=Sarah&collection=friendly). Import `AVATAR_COLLECTIONS` and the `AvatarCollection` type from `@winkfold/avatars/core` for custom controls.
+
 ## Bauhaus
 
 The 25 Bauhaus characters have a shaded edge and a transparent background with `shape="auto"`. Choose `circle`, `squircle` or `square` for a portrait with a shaded lower rim. Set `colors` for the primary color and `background` to override the second tone. The rim automatically picks up a third shade from that tone. In `auto`, a custom background adds a circle behind the silhouette.
@@ -260,6 +282,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
 | `shape` | `"auto" \| "circle" \| "squircle" \| "square"` | `"auto"` | Framing shape applied consistently across packs. |
 | `square` | `boolean` | — | `boring-avatars` compatibility alias (`true` → `"square"`, `false` → `"circle"`). |
+| `collection` | `AvatarCollection` | Omitted | Choose a mood or use `all` for the full catalog within the selected variant. |
 | `season` | `AvatarSeason` | Omitted | Use `auto` or pin `spring`, `summer`, `autumn` or `winter`. |
 | `motion` | `"auto" \| "hover" \| "always" \| "off"` | `"auto"` | Animation mode. `"auto"` respects `prefers-reduced-motion`. |
 | `interactive` | `boolean` | `false` | Enables eye-tracking, face tilt, click/keyboard reactions, and focus styles. |
@@ -279,12 +302,13 @@ All standard `<svg>` props are forwarded to the root SVG element.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `avatar`, `colors`, `season`, `title`, `src`, `alt`). |
+| `names` | `readonly (string \| AvatarGroupItem)[]` | — | Member names or per-item config objects (`name`, `variant`, `collection`, `avatar`, `colors`, `season`, `title`, `src`, `alt`). |
 | `max` | `number` | `5` | Maximum visible avatars before collapsing the rest into a `+N` badge. |
 | `size` | `number` | `36` | Diameter of each avatar in pixels. |
 | `avoidDuplicates` | `boolean` | `false` | Try other faces in the same variant when visible members share a face and color. Pinned IDs and photos stay fixed. Results depend on visible order and may repeat when choices run out. For stable profile and team IDs, use [assignAvatars](packages/avatars/README.md#persistent-team-avatars). |
 | `overlap` | `number` | `20%` of `size` | Negative overlap spacing in pixels. |
 | `shape` | `AvatarShape` | `"circle"` | Shared framing shape for the stack. |
+| `collection` | `AvatarCollection` | Omitted | Default collection for group members. |
 | `season` | `AvatarSeason` | Omitted | Shared edition. A member can override it with its own `season`. |
 | `motion` | `AvatarMotion` | `"hover"` | Shared animation playback mode. |
 | `interactive` | `boolean` | `false` | Hover or focus a face to show its name. Click `+N` to expand the row and use the close button or Escape to collapse it. |
@@ -364,7 +388,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 />
 ```
 
-**Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `season`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
+**Supported query parameters:** `name`, `variant` (or `pack`), `collection`, `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `season`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
 
 The full avatar catalog is also exposed as JSON at `GET https://winkfold.akoder.xyz/api/avatars`.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { BAUHAUS_AVATARS } from "./generated/bauhaus.js";
-import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type AvatarBaseOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
+import { renderSvgFromPool, resolveFromPool, toSvgDataUri, type ResolveAvatarOptions, type RenderAvatarSvgOptions, type ResolvedAvatar } from "./engine.js";
 import { createAvatarComponent, type AvatarProps } from "./react/avatar-renderer.js";
 import { createAvatarGroupComponent, type AvatarGroupItem, type AvatarGroupProps } from "./react/avatar-group.js";
 import { WinkfoldProvider, useWinkfoldConfig, type WinkfoldConfig, type WinkfoldProviderProps } from "./react/config.js";
@@ -15,7 +15,7 @@ export const BauhausAvatar = createAvatarComponent<BauhausAvatarProps>(BAUHAUS_A
 export const BauhausAvatarGroup = createAvatarGroupComponent<BauhausAvatarGroupProps>(BAUHAUS_AVATARS, BauhausAvatar as ReturnType<typeof createAvatarComponent>, "BauhausAvatarGroup");
 export default BauhausAvatar;
 
-export const resolveBauhausAvatar = (options: Omit<Pick<AvatarBaseOptions, "name" | "avatar" | "colors" | "season" | "shape" | "square" | "background">, "variant"> = {}): ResolvedAvatar =>
+export const resolveBauhausAvatar = (options: Omit<ResolveAvatarOptions, "variant"> = {}): ResolvedAvatar =>
   resolveFromPool(BAUHAUS_AVATARS, { ...options, variant: "bauhaus" });
 
 export const renderBauhausSvg = (options: Omit<RenderAvatarSvgOptions, "variant" | "reaction"> = {}): string =>
@@ -25,5 +25,6 @@ export const renderBauhausDataUri = (options: Omit<RenderAvatarSvgOptions, "vari
   toSvgDataUri(renderBauhausSvg(options));
 
 export { BAUHAUS_AVATARS, PALETTES, WinkfoldProvider, useWinkfoldConfig };
+export type { AvatarCollection } from "./collections.js";
 export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type { AvatarGroupItem, AvatarMotion, AvatarShape, CompiledAvatar, BauhausAvatarId, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar, WinkfoldConfig, WinkfoldProviderProps };

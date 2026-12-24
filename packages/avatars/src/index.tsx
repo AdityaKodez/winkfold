@@ -23,6 +23,7 @@ export {
   ALL_AVATARS, PALETTES, WinkfoldProvider, buildAvatarStylesheet, hashSeed,
   renderAvatarDataUri, renderAvatarSvg, resolveAvatar, useWinkfoldConfig,
 };
+export { AVATAR_COLLECTIONS, type AvatarCollection } from "./collections.js";
 export type { AvatarSeason, Season } from "./seasons/calendar.js";
 export type {
   AvatarBaseOptions, AvatarGroupItem, AvatarGroupProps, AvatarId, AvatarMotion, AvatarPack,

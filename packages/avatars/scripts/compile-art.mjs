@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { selections } from "./collections.mjs";
 import { drawSilhouetteFrame, silhouetteFrameRules } from "./silhouette-frames.mjs";
 
 const pkgDir = fileURLToPath(new URL("..", import.meta.url));
@@ -435,6 +436,7 @@ export type ProfileReaction = "delight" | "curious" | "sleepy";
 
 export interface CompiledAvatar {
   readonly id: string;
+  readonly collections?: readonly import("../collections.js").AvatarCollection[];
   readonly slug: string;
   readonly pack: AvatarPack;
   readonly name: string;
@@ -482,6 +484,14 @@ ${artOnly ? "" : 'export { PROFILES_BASE_RULES, PROFILES_REACTION_CSS } from "./
   }
 
   const compiledById = new Map(Object.values(buckets).flat().map(e => [e.id, e]));
+  // Keep pack imports independent of other packs' curated ID lists.
+  for (const [collection, ids] of Object.entries(selections)) {
+    for (const id of ids) {
+      const item = compiledById.get(id);
+      if (!item) throw new Error(`Unknown avatar in ${collection}: ${id}`);
+      (item.collections ??= []).push(collection);
+    }
+  }
   const nextCatalogJson = JSON.stringify(
     catalog.map((e) => {
       const c = compiledById.get(e.id);
