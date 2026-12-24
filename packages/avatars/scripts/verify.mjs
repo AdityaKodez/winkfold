@@ -439,7 +439,7 @@ assert.ok(!hostileSvg.includes("onload="), "Hostile color attribute leaked");
 
 // XML 1.0-invalid controls & noncharacters must be stripped from markup/labels without changing seed hashing.
 assert.equal(escapeXml('a\u0000b\u000Bc\u000Cd\u000Ee\u001Ff\uFFFEg\uFFFF\t\n\r&<"'), "abcdefg\t\n\r&amp;&lt;&quot;");
-for (const bad of ["\u0000", "\u0008", "\u000B", "\u000C", "\u000E", "\u001F", "\uFFFF"]) {
+for (const bad of ["\u0000", "\u0008", "\u000B", "\u000C", "\u000E", "\u001F", "\uFFFE", "\uFFFF"]) {
   const seeded = `Ada${bad}Lovelace`;
   const resolved = resolveAvatar({ name: seeded, variant: "blocks" });
   assert.equal(resolved.seed, seeded);
@@ -453,7 +453,8 @@ for (const bad of ["\u0000", "\u0008", "\u000B", "\u000C", "\u000E", "\u001F", "
 }
 assert.match(renderAvatarSvg({ name: "Ada", variant: "blocks", title: "a\u0000b", motion: "off" }), /<title>ab<\/title>/);
 assert.doesNotMatch(renderAvatarSvg({ name: "Ada", variant: "blocks", title: " \u0000 ", motion: "off" }), /<title>/);
-assert.match(renderAvatarSvg({ name: "\u0000", variant: "blocks", title: true, motion: "off" }), /<title>[^<]+<\/title>/);
+const emptyNameSvg = renderAvatarSvg({ name: "\u0000", variant: "blocks", title: true, motion: "off" });
+assert.ok(!emptyNameSvg.includes("\u0000") && emptyNameSvg.includes(`<title>${resolveAvatar({ name: "\u0000", variant: "blocks" }).name}</title>`));
 assert.match(renderToStaticMarkup(React.createElement(ServerAvatar, { name: "Ada", "aria-label": "Ada\u0000" })), /aria-label="Ada"/);
 
 // 7. Data URI helper
