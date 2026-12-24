@@ -183,6 +183,8 @@ function frameHash({ item, seed, shape, color }: ResolvedAvatar): number {
 
 const SAFE_COLOR_RE = /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color-mix)\([^<>;\"']+\)|[a-zA-Z]{3,24})$/;
 const XML_SPECIAL_RE = /[&<>\"']/;
+/** XML 1.0 disallows these C0 controls (tab/LF/CR remain valid). */
+const XML_INVALID_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
 const ID_UNSAFE_RE = /[^a-zA-Z0-9_-]/g;
 
 export function sanitizeCssColor(color: string | undefined): string | undefined {
@@ -200,8 +202,11 @@ export function sanitizeCssColor(color: string | undefined): string | undefined 
 }
 
 export function escapeXml(value: string): string {
-  if (!XML_SPECIAL_RE.test(value)) return value;
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  // Strip invalid XML 1.0 controls before entity escaping so strict parsers accept SVG output.
+  // Hashing/seed selection still uses the raw name; only serialized markup is sanitized.
+  const cleaned = value.replace(XML_INVALID_CTRL_RE, "");
+  if (!XML_SPECIAL_RE.test(cleaned)) return cleaned;
+  return cleaned.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
 export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape {

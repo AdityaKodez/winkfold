@@ -118,6 +118,7 @@ export function GET(request: NextRequest) {
     "Content-Disposition": `attachment; filename="${filename}"`,
     "Content-Length": String(archive.bytes.byteLength),
     "Cache-Control": cacheControl,
+    "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, nofollow",
     ETag: archive.etag,
@@ -127,4 +128,16 @@ export function GET(request: NextRequest) {
     return new Response(null, { status: 304, headers });
   }
   return new Response(archive.bytes, { headers });
+}
+
+export function OPTIONS() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+    },
+  });
 }

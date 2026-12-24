@@ -847,7 +847,47 @@ try {
     await freshSession.dispose();
   }
 
-  // 7. Verify PNG endpoint, palette-aware ZIP, palette UI, and Avatar Inspector modal
+  // 7. Favicon, catalog/ZIP CORS, and XML 1.0 control sanitization on /api/avatar
+  for (const method of ["GET", "HEAD"]) {
+    const favicon = await fetch(`${baseUrl}/favicon.ico`, { method });
+    assert.equal(favicon.status, 200, `${method} /favicon.ico`);
+    assert.match(favicon.headers.get("content-type") ?? "", /image\/(x-icon|vnd\.microsoft\.icon|png|svg\+xml)/i);
+    if (method === "GET") {
+      const bytes = Buffer.from(await favicon.arrayBuffer());
+      assert.ok(bytes.length > 16, "favicon body should be non-empty");
+      assert.equal(bytes.readUInt16LE(0), 0);
+      assert.equal(bytes.readUInt16LE(2), 1, "ICO type");
+    }
+  }
+
+  for (const path of ["/api/avatars", "/api/avatars/zip?pack=blocks"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await fetch(`${baseUrl}${path}`, { method });
+      assert.equal(response.status, 200, `${method} ${path}`);
+      assert.equal(response.headers.get("access-control-allow-origin"), "*");
+      if (method === "GET") await response.arrayBuffer();
+    }
+    const preflight = await fetch(`${baseUrl}${path}`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://example.com",
+        "Access-Control-Request-Method": "GET",
+      },
+    });
+    assert.ok([200, 204].includes(preflight.status), `OPTIONS ${path}`);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+  }
+
+  for (const query of ["name=%00abc", "name=a%1Fb", "name=a%0Bb", "name=x&title=a%00b"]) {
+    const response = await fetch(`${baseUrl}/api/avatar?${query}&motion=off`);
+    assert.equal(response.status, 200, query);
+    assert.match(response.headers.get("content-type") ?? "", /image\/svg\+xml/);
+    const svg = await response.text();
+    assert.ok(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(svg), `control chars in SVG for ${query}`);
+    assert.ok(svg.includes("<svg ") && svg.includes("</svg>"));
+  }
+
+  // 8. Verify PNG endpoint, palette-aware ZIP, palette UI, and Avatar Inspector modal
   const pngRes = await fetch(`${baseUrl}/api/avatar?avatar=blocks/bright-eyed&shape=circle&size=128&format=png`);
   assert.equal(pngRes.status, 200);
   assert.equal(pngRes.headers.get("content-type"), "image/png");

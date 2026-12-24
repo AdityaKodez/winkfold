@@ -20,6 +20,7 @@ import {
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
+import { escapeXml } from "../dist/engine.js";
 import { currentSeason } from "../dist/seasons/calendar.js";
 import ServerAvatar, {
   AvatarGroup as ServerAvatarGroup,
@@ -435,6 +436,30 @@ const hostileSvg = renderAvatarSvg({
 });
 assert.ok(!hostileSvg.includes("<script>"), "Unescaped <script> tag leaked");
 assert.ok(!hostileSvg.includes("onload="), "Hostile color attribute leaked");
+
+// XML 1.0 invalid C0 controls must be stripped from serialized markup, without changing seed hashing.
+const INVALID_XML_CTRLS = ["\u0000", "\u0008", "\u001F", "\u000B", "\u000C", "\u000E"];
+assert.equal(escapeXml("a\u0000b\u000Bc\u000Cd\u000Ee\u001Ff"), "abcdef");
+assert.equal(escapeXml("ok\tline\nok"), "ok\tline\nok", "tab/LF remain valid XML 1.0");
+assert.equal(escapeXml('a\u0000&<"'), "a&amp;&lt;&quot;");
+for (const ctrl of INVALID_XML_CTRLS) {
+  const seeded = `Ada${ctrl}Lovelace`;
+  const resolved = resolveAvatar({ name: seeded, variant: "blocks" });
+  assert.equal(resolved.seed, seeded, "raw name (with controls) still seeds selection");
+  assert.equal(resolved.id, resolveAvatar({ name: seeded, variant: "blocks" }).id);
+  const svg = renderAvatarSvg({ name: seeded, variant: "blocks", title: true, motion: "off" });
+  assert.ok(!svg.includes(ctrl), `control U+${ctrl.charCodeAt(0).toString(16)} leaked into SVG`);
+  assert.match(svg, /<title>AdaLovelace<\/title>/);
+  assert.match(svg, /aria-label="AdaLovelace"/);
+}
+const titled = renderAvatarSvg({
+  name: "Ada",
+  variant: "blocks",
+  title: "a\u0000b",
+  motion: "off",
+});
+assert.match(titled, /<title>ab<\/title>/);
+assert.ok(!titled.includes("\u0000"));
 
 // 7. Data URI helper
 const dataUri = renderAvatarDataUri({ name: "Ada", variant: "blocks" });
