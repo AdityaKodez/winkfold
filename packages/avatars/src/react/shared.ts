@@ -1,6 +1,6 @@
 import type { CSSProperties, ImgHTMLAttributes } from "react";
 import type { AvatarShape } from "../generated/types.js";
-import { resolveAltText, shapeBorderRadius, stripXmlInvalidControls } from "../engine.js";
+import { resolveAltText, shapeBorderRadius, stripXmlInvalid } from "../engine.js";
 
 export const BASE_AVATAR_STYLE: CSSProperties = {
   display: "inline-block",
@@ -54,8 +54,8 @@ export function resolveSvgA11yProps(
 ) {
   const decorative = svgProps.role === "presentation" || svgProps.role === "none";
   // Presentational SVGs must not receive aria-label or tabIndex.
-  const rawLabel = svgProps["aria-label"] ?? (titleText || (interactive ? fallbackName : undefined));
-  const accessibleLabel = decorative || !rawLabel ? undefined : stripXmlInvalidControls(rawLabel) || undefined;
+  const rawLabel = decorative ? undefined : (svgProps["aria-label"] ?? (titleText || (interactive ? fallbackName : undefined)));
+  const accessibleLabel = rawLabel ? stripXmlInvalid(rawLabel) || undefined : undefined;
   return {
     role: svgProps.role ?? (interactive ? "button" : titleText ? "img" : undefined),
     tabIndex: decorative ? undefined : (svgProps.tabIndex ?? (interactive ? 0 : undefined)),

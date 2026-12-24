@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { assignAvatars } from "@winkfold/avatars/assign";
-import { resolveSvgA11yProps } from "@winkfold/avatars/art";
+import { escapeXml, resolveSvgA11yProps } from "@winkfold/avatars/art";
 
 import Avatar, { AvatarGroup, PALETTES, WinkfoldProvider, resolveAvatar } from "../dist/index.js";
 import { readFileSync } from "node:fs";
@@ -20,7 +20,6 @@ import {
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
-import { escapeXml, stripXmlInvalidControls } from "../dist/engine.js";
 import { currentSeason } from "../dist/seasons/calendar.js";
 import ServerAvatar, {
   AvatarGroup as ServerAvatarGroup,
@@ -438,35 +437,24 @@ const hostileSvg = renderAvatarSvg({
 assert.ok(!hostileSvg.includes("<script>"), "Unescaped <script> tag leaked");
 assert.ok(!hostileSvg.includes("onload="), "Hostile color attribute leaked");
 
-// XML 1.0 invalid C0 controls must be stripped from serialized markup, without changing seed hashing.
-const INVALID_XML_CTRLS = ["\u0000", "\u0008", "\u001F", "\u000B", "\u000C", "\u000E"];
-assert.equal(escapeXml("a\u0000b\u000Bc\u000Cd\u000Ee\u001Ff"), "abcdef");
-assert.equal(escapeXml("ok\tline\nok"), "ok\tline\nok", "tab/LF remain valid XML 1.0");
-assert.equal(escapeXml('a\u0000&<"'), "a&amp;&lt;&quot;");
-for (const ctrl of INVALID_XML_CTRLS) {
-  const seeded = `Ada${ctrl}Lovelace`;
+// XML 1.0-invalid controls & noncharacters must be stripped from markup/labels without changing seed hashing.
+assert.equal(escapeXml('a\u0000b\u000Bc\u000Cd\u000Ee\u001Ff\uFFFEg\uFFFF\t\n\r&<"'), "abcdefg\t\n\r&amp;&lt;&quot;");
+for (const bad of ["\u0000", "\u0008", "\u000B", "\u000C", "\u000E", "\u001F", "\uFFFF"]) {
+  const seeded = `Ada${bad}Lovelace`;
   const resolved = resolveAvatar({ name: seeded, variant: "blocks" });
-  assert.equal(resolved.seed, seeded, "raw name (with controls) still seeds selection");
+  assert.equal(resolved.seed, seeded);
   assert.equal(resolved.id, BLOCKS_AVATARS[hashSeed(seeded) % BLOCKS_AVATARS.length].id);
   const svg = renderAvatarSvg({ name: seeded, variant: "blocks", title: true, motion: "off" });
-  assert.ok(!svg.includes(ctrl), `control U+${ctrl.charCodeAt(0).toString(16)} leaked into SVG`);
-  assert.match(svg, /<title>AdaLovelace<\/title>/);
-  assert.match(svg, /aria-label="AdaLovelace"/);
-  const reactHtml = renderToStaticMarkup(
-    React.createElement(BlocksAvatar, { name: seeded, title: true, motion: "off" })
-  );
-  assert.ok(!reactHtml.includes(ctrl), `control U+${ctrl.charCodeAt(0).toString(16)} leaked into React SSR SVG`);
-  assert.match(reactHtml, /aria-label="AdaLovelace"/);
+  assert.ok(!svg.includes(bad) && svg.includes("<title>AdaLovelace</title>") && svg.includes('aria-label="AdaLovelace"'));
+  for (const Comp of [BlocksAvatar, ServerBlocksAvatar]) {
+    const html = renderToStaticMarkup(React.createElement(Comp, { name: seeded, title: true, motion: "off" }));
+    assert.ok(!html.includes(bad) && html.includes('aria-label="AdaLovelace"'));
+  }
 }
-assert.equal(stripXmlInvalidControls("Ada\u0000Lovelace"), "AdaLovelace");
-const titled = renderAvatarSvg({
-  name: "Ada",
-  variant: "blocks",
-  title: "a\u0000b",
-  motion: "off",
-});
-assert.match(titled, /<title>ab<\/title>/);
-assert.ok(!titled.includes("\u0000"));
+assert.match(renderAvatarSvg({ name: "Ada", variant: "blocks", title: "a\u0000b", motion: "off" }), /<title>ab<\/title>/);
+assert.doesNotMatch(renderAvatarSvg({ name: "Ada", variant: "blocks", title: " \u0000 ", motion: "off" }), /<title>/);
+assert.match(renderAvatarSvg({ name: "\u0000", variant: "blocks", title: true, motion: "off" }), /<title>[^<]+<\/title>/);
+assert.match(renderToStaticMarkup(React.createElement(ServerAvatar, { name: "Ada", "aria-label": "Ada\u0000" })), /aria-label="Ada"/);
 
 // 7. Data URI helper
 const dataUri = renderAvatarDataUri({ name: "Ada", variant: "blocks" });

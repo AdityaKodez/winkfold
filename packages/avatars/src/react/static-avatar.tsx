@@ -2,7 +2,7 @@ import { useId, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes,
 import type { AvatarId, AvatarMotion, AvatarShape, AvatarVariant, CompiledAvatar } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
 import { groupAvatarOverrides, buildAvatarSvg, escapeXml, resolveShape, type AvatarBaseOptions } from "../engine.js";
-import { BASE_AVATAR_STYLE, buildAvatarImageProps, buildGroupLayout, buildStableKeys } from "./shared.js";
+import { BASE_AVATAR_STYLE, buildAvatarImageProps, buildGroupLayout, buildStableKeys, resolveSvgA11yProps } from "./shared.js";
 
 export interface StaticAvatarProps
   extends Omit<SVGProps<SVGSVGElement>, "name" | "color" | "children" | "title" | "width" | "height">,
@@ -80,6 +80,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
     const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
     const nonceAttr = nonce ? ` nonce="${escapeXml(nonce)}"` : "";
     const styleTag = built.css ? `<style${nonceAttr}>${built.css}</style>` : "";
+    const a11yProps = resolveSvgA11yProps(svgProps, built.titleText, built.resolved.name, false);
 
     return (
       <svg
@@ -88,15 +89,13 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
         width={size}
         height={size}
         fill="none"
-        role={built.titleText ? "img" : undefined}
-        aria-label={built.titleText || undefined}
-        aria-hidden={built.titleText ? undefined : true}
         className={[built.rootClass, className].filter(Boolean).join(" ") || undefined}
         style={{ ...BASE_AVATAR_STYLE, ...style } as CSSProperties}
         {...built.dataAttributes}
         data-wf-motion={motion}
         data-pa-reaction={built.resolved.pack === "profiles" && activeReaction ? activeReaction : undefined}
         {...svgProps}
+        {...a11yProps}
         dangerouslySetInnerHTML={{ __html: `${titleTag}${styleTag}${built.innerMarkup}` }}
       />
     );
