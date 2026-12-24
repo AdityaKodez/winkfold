@@ -201,10 +201,13 @@ export function sanitizeCssColor(color: string | undefined): string | undefined 
   return SAFE_COLOR_RE.test(n) ? n : undefined;
 }
 
+/** Drop XML 1.0-invalid C0 controls. Hashing/seed selection still uses the raw name. */
+export function stripXmlInvalidControls(value: string): string {
+  return value.replace(XML_INVALID_CTRL_RE, "");
+}
+
 export function escapeXml(value: string): string {
-  // Strip invalid XML 1.0 controls before entity escaping so strict parsers accept SVG output.
-  // Hashing/seed selection still uses the raw name; only serialized markup is sanitized.
-  const cleaned = value.replace(XML_INVALID_CTRL_RE, "");
+  const cleaned = stripXmlInvalidControls(value);
   if (!XML_SPECIAL_RE.test(cleaned)) return cleaned;
   return cleaned.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
@@ -861,9 +864,10 @@ export function buildAvatarSvg(
   if (interactive) dataAttributes["data-wf-interactive"] = "true";
   if (reaction) dataAttributes["data-pa-reaction"] = reaction;
 
-  const titleText = typeof options.title === "string"
+  const rawTitleText = typeof options.title === "string"
     ? options.title.trim() || undefined
     : options.title === true ? options.name?.trim() || item.name : undefined;
+  const titleText = rawTitleText ? stripXmlInvalidControls(rawTitleText) || undefined : undefined;
 
   return {
     resolved,

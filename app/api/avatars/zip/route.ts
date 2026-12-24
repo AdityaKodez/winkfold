@@ -96,7 +96,12 @@ function buildArchive(
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
-  if (!edition) return new Response("Invalid season", { status: 400 });
+  if (!edition) {
+    return new Response("Invalid season", {
+      status: 400,
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  }
   const { season, cacheControl } = edition;
   const rawPack = (params.get("pack") ?? params.get("variant"))?.trim().toLowerCase();
   const pack: ZipPackParam = rawPack && VALID_VARIANTS.has(rawPack as ZipPackParam) ? (rawPack as ZipPackParam) : "all";
@@ -136,7 +141,7 @@ export function OPTIONS() {
     headers: {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
       "Access-Control-Max-Age": "86400",
     },
   });

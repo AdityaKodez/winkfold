@@ -19,7 +19,7 @@ export function OPTIONS() {
     headers: {
       ...CORS_HEADERS,
       "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
       "Access-Control-Max-Age": "86400",
     },
   });

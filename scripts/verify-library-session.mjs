@@ -876,7 +876,11 @@ try {
     });
     assert.ok([200, 204].includes(preflight.status), `OPTIONS ${path}`);
     assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+    assert.match(preflight.headers.get("access-control-allow-headers") ?? "", /If-None-Match/i);
   }
+  const invalidZipSeason = await fetch(`${baseUrl}/api/avatars/zip?pack=blocks&season=other`);
+  assert.equal(invalidZipSeason.status, 400);
+  assert.equal(invalidZipSeason.headers.get("access-control-allow-origin"), "*");
 
   for (const query of ["name=%00abc", "name=a%1Fb", "name=a%0Bb", "name=x&title=a%00b"]) {
     const response = await fetch(`${baseUrl}/api/avatar?${query}&motion=off`);

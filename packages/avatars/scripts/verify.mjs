@@ -20,7 +20,7 @@ import {
   renderAvatarDataUri,
   renderAvatarSvg,
 } from "../dist/core.js";
-import { escapeXml } from "../dist/engine.js";
+import { escapeXml, stripXmlInvalidControls } from "../dist/engine.js";
 import { currentSeason } from "../dist/seasons/calendar.js";
 import ServerAvatar, {
   AvatarGroup as ServerAvatarGroup,
@@ -95,6 +95,7 @@ for (const item of ALL_AVATARS) {
 }
 
 assert.equal(resolveSvgA11yProps({}, undefined, "Ada", true)["aria-label"], "Ada");
+assert.equal(resolveSvgA11yProps({}, undefined, "Ada\u0000Lovelace", true)["aria-label"], "AdaLovelace");
 
 // Frozen from the published 2.5.0 /core entry. Keep this independent of local catalog generation.
 const baseline = JSON.parse(readFileSync(new URL("./compat-2.5.0.json", import.meta.url), "utf8"));
@@ -446,12 +447,18 @@ for (const ctrl of INVALID_XML_CTRLS) {
   const seeded = `Ada${ctrl}Lovelace`;
   const resolved = resolveAvatar({ name: seeded, variant: "blocks" });
   assert.equal(resolved.seed, seeded, "raw name (with controls) still seeds selection");
-  assert.equal(resolved.id, resolveAvatar({ name: seeded, variant: "blocks" }).id);
+  assert.equal(resolved.id, BLOCKS_AVATARS[hashSeed(seeded) % BLOCKS_AVATARS.length].id);
   const svg = renderAvatarSvg({ name: seeded, variant: "blocks", title: true, motion: "off" });
   assert.ok(!svg.includes(ctrl), `control U+${ctrl.charCodeAt(0).toString(16)} leaked into SVG`);
   assert.match(svg, /<title>AdaLovelace<\/title>/);
   assert.match(svg, /aria-label="AdaLovelace"/);
+  const reactHtml = renderToStaticMarkup(
+    React.createElement(BlocksAvatar, { name: seeded, title: true, motion: "off" })
+  );
+  assert.ok(!reactHtml.includes(ctrl), `control U+${ctrl.charCodeAt(0).toString(16)} leaked into React SSR SVG`);
+  assert.match(reactHtml, /aria-label="AdaLovelace"/);
 }
+assert.equal(stripXmlInvalidControls("Ada\u0000Lovelace"), "AdaLovelace");
 const titled = renderAvatarSvg({
   name: "Ada",
   variant: "blocks",
