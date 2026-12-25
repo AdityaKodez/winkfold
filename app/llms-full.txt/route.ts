@@ -119,9 +119,9 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
 - Full guide: https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md
 
 ## Hosted Image API
-- Endpoint: \`GET https://winkfold.akoder.xyz/api/avatar\`
+- Endpoint: \`GET ${SITE_URL}/api/avatar\`
 - Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
-- Catalog JSON: \`GET https://winkfold.akoder.xyz/api/avatars\`
+- Catalog JSON: \`GET ${SITE_URL}/api/avatars\`
 `;
 
 export function GET() {

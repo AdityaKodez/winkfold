@@ -8,6 +8,7 @@ import { FALLBACK_NAME, MAX_NAME_LENGTH, updateLibrarySession, useLibraryDisplay
 import { paletteColors, paletteJsx } from "@/lib/library-palettes";
 import { buildAvatarHref, escapeHtmlAttr, toJsxAttr } from "@/lib/avatar-api";
 import { useCopied, useReducedMotion } from "@/lib/motion";
+import { SITE_URL } from "@/lib/site";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
 import { CopyIcon } from "./icons";
@@ -378,7 +379,7 @@ export function UrlApiLink() {
 export function UrlApiExample() {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const { path, props } = useImageExample(64);
-  const fullUrl = `${origin || "https://winkfold.akoder.xyz"}${path}`;
+  const fullUrl = `${origin || SITE_URL}${path}`;
   const options = JSON.stringify({ ...props, size: 96 }, null, 2);
   return (
     <>

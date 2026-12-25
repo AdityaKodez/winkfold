@@ -11,6 +11,7 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/tracwell";
 import type { CodeLanguage } from "@/lib/highlight";
 import { createSpringSystem, useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
+import { SITE_URL } from "@/lib/site";
 import { HighlightedCode, LanguageLogo } from "./code-block";
 import { animateDownload, CopyIcon, DownloadIcon } from "./icons";
 import "./avatar-inspector.css";
@@ -160,7 +161,7 @@ function buildSnippet(
     const opts = [`avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, season && `season: "${season}"`, pal && `colors: ${JSON.stringify(pal)}`, `size: ${size}`].filter(Boolean).join(", ");
     return `import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg({ ${opts} });`;
   }
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://winkfold.akoder.xyz";
+  const origin = typeof window !== "undefined" ? window.location.origin : SITE_URL;
   const nameParam = target.seedName ?? (pal ? target.name : undefined);
   const svgUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, season, format: "svg", size: 128, name: nameParam });
   const pngUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, season, format: "png", size: 128, name: nameParam });

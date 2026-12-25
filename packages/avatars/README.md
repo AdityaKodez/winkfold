@@ -5,23 +5,23 @@
 Drop-in animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web - built as a modern, zero-dependency replacement for `boring-avatars`.
 
 <p align="center">
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/starry-grin&shape=circle&format=png&size=72" alt="Doodles Starry Grin" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blocks/bright-eyed&shape=squircle&format=png&size=72" alt="Blocks Bright Eyed" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blocks/cheeky-bleb&shape=squircle&format=png&size=72" alt="Blocks Cheeky Bleb" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/blue-boater&shape=circle&format=png&size=72" alt="Profiles Blue Boater" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=stamps/wink&shape=auto&format=png&size=72" alt="Stamps Wink" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=stamps/side-eye&shape=auto&format=png&size=72" alt="Stamps Side Eye" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/beret&shape=auto&format=png&size=72" alt="Pixels Beret" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&shape=auto&format=png&size=72" alt="Pixels Sprout" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blots/mlem&shape=auto&format=png&size=72" alt="Blots Mlem" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blots/hmph&shape=auto&format=png&size=72" alt="Blots Hmph" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=doodles/starry-grin&shape=circle&format=png&size=72" alt="Doodles Starry Grin" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=blocks/bright-eyed&shape=squircle&format=png&size=72" alt="Blocks Bright Eyed" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=blocks/cheeky-bleb&shape=squircle&format=png&size=72" alt="Blocks Cheeky Bleb" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=profiles/blue-boater&shape=circle&format=png&size=72" alt="Profiles Blue Boater" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=stamps/wink&shape=auto&format=png&size=72" alt="Stamps Wink" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=stamps/side-eye&shape=auto&format=png&size=72" alt="Stamps Side Eye" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/beret&shape=auto&format=png&size=72" alt="Pixels Beret" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&shape=auto&format=png&size=72" alt="Pixels Sprout" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=blots/mlem&shape=auto&format=png&size=72" alt="Blots Mlem" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=blots/hmph&shape=auto&format=png&size=72" alt="Blots Hmph" width="56" height="56" />
 </p>
 
-[Live Demo](https://winkfold.akoder.xyz) · [Docs](https://winkfold.akoder.xyz/docs) · [Library](https://winkfold.akoder.xyz/library) · [Hosted API](https://winkfold.akoder.xyz/docs#server-api) · [Sponsor](https://winkfold.akoder.xyz/sponsor) · [GitHub](https://github.com/adityakodez/winkfold) · [Migration Guide](https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md) · [Changelog](https://github.com/adityakodez/winkfold/blob/main/CHANGELOG.md)
+[Live Demo](https://winkfold.dev) · [Docs](https://winkfold.dev/docs) · [Library](https://winkfold.dev/library) · [Hosted API](https://winkfold.dev/docs#server-api) · [Sponsor](https://winkfold.dev/sponsor) · [GitHub](https://github.com/adityakodez/winkfold) · [Migration Guide](https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md) · [Changelog](https://github.com/adityakodez/winkfold/blob/main/CHANGELOG.md)
 
 - **Zero runtime dependencies** - pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
 - **Drop-in `boring-avatars` API** - `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
@@ -125,10 +125,10 @@ The URL API accepts the same IDs, such as `/api/avatar?avatar=bauhaus/slink&shap
 ## Seasonal editions
 
 <p align="center">
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=spring&amp;format=png&amp;size=128" alt="sprout in spring" width="64" height="64" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=summer&amp;format=png&amp;size=128" alt="sprout in summer" width="64" height="64" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=autumn&amp;format=png&amp;size=128" alt="sprout in autumn" width="64" height="64" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=winter&amp;format=png&amp;size=128" alt="sprout in winter" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=spring&amp;format=png&amp;size=128" alt="sprout in spring" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=summer&amp;format=png&amp;size=128" alt="sprout in summer" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=autumn&amp;format=png&amp;size=128" alt="sprout in autumn" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=winter&amp;format=png&amp;size=128" alt="sprout in winter" width="64" height="64" />
 </p>
 
 ```tsx
@@ -228,7 +228,7 @@ import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@wi
 ## Sponsors
 
 - **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) - *The open-source Cloudinary alternative*
-- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom - [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
+- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom - [Sponsor a pack →](https://winkfold.dev/sponsor)
 
 ## Artwork Provenance & License
 

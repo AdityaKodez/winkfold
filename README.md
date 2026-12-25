@@ -5,17 +5,17 @@
 Animated, interactive, deterministic SVG avatars for React, React Server Components, Web Components, and the web - built as a modern, zero-dependency replacement for [`boring-avatars`](https://github.com/boringdesigners/boring-avatars).
 
 <p align="center">
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=doodles/starry-grin&shape=circle&format=png&size=72" alt="Doodles Starry Grin" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blocks/bright-eyed&shape=squircle&format=png&size=72" alt="Blocks Bright Eyed" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=blocks/cheeky-bleb&shape=squircle&format=png&size=72" alt="Blocks Cheeky Bleb" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/blue-boater&shape=circle&format=png&size=72" alt="Profiles Blue Boater" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=doodles/winking&shape=circle&format=png&size=72" alt="Doodles Winking" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=doodles/starry-grin&shape=circle&format=png&size=72" alt="Doodles Starry Grin" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=blocks/bright-eyed&shape=squircle&format=png&size=72" alt="Blocks Bright Eyed" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=blocks/cheeky-bleb&shape=squircle&format=png&size=72" alt="Blocks Cheeky Bleb" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=profiles/blue-boater&shape=circle&format=png&size=72" alt="Profiles Blue Boater" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=profiles/tabby-cat&shape=circle&format=png&size=72" alt="Profiles Tabby Cat" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=bloom/chuckle&shape=circle&format=png&size=72" alt="Bloom Chuckle" width="56" height="56" />
+  <img src="https://winkfold.dev/api/avatar?avatar=bloom/wink&shape=circle&format=png&size=72" alt="Bloom Wink" width="56" height="56" />
 </p>
 
-[Live Demo](https://winkfold.akoder.xyz) · [Documentation](https://winkfold.akoder.xyz/docs) · [Avatar Library](https://winkfold.akoder.xyz/library) · [Sponsor](https://winkfold.akoder.xyz/sponsor) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
+[Live Demo](https://winkfold.dev) · [Documentation](https://winkfold.dev/docs) · [Avatar Library](https://winkfold.dev/library) · [Sponsor](https://winkfold.dev/sponsor) · [npm (`@winkfold/avatars`)](https://www.npmjs.com/package/@winkfold/avatars)
 
 ---
 
@@ -117,10 +117,10 @@ The URL API accepts the same IDs, such as `/api/avatar?avatar=bauhaus/slink&shap
 ## Seasonal editions
 
 <p align="center">
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=spring&amp;format=png&amp;size=128" alt="sprout in spring" width="64" height="64" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=summer&amp;format=png&amp;size=128" alt="sprout in summer" width="64" height="64" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=autumn&amp;format=png&amp;size=128" alt="sprout in autumn" width="64" height="64" />
-  <img src="https://winkfold.akoder.xyz/api/avatar?avatar=pixels/sprout&amp;season=winter&amp;format=png&amp;size=128" alt="sprout in winter" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=spring&amp;format=png&amp;size=128" alt="sprout in spring" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=summer&amp;format=png&amp;size=128" alt="sprout in summer" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=autumn&amp;format=png&amp;size=128" alt="sprout in autumn" width="64" height="64" />
+  <img src="https://winkfold.dev/api/avatar?avatar=pixels/sprout&amp;season=winter&amp;format=png&amp;size=128" alt="sprout in winter" width="64" height="64" />
 </p>
 
 ```tsx
@@ -131,7 +131,7 @@ import Avatar, { AvatarGroup } from "@winkfold/avatars";
 <AvatarGroup names={["Ada", "Grace", "Alan"]} variant="bloom" season="spring" />
 ```
 
-Open any avatar in the [Library](https://winkfold.akoder.xyz/library) to compare all four seasons. Select **Auto** for a live snippet or **Original** to clear the setting. SVG and PNG downloads capture the selected look.
+Open any avatar in the [Library](https://winkfold.dev/library) to compare all four seasons. Select **Auto** for a live snippet or **Original** to clear the setting. SVG and PNG downloads capture the selected look.
 
 The same name keeps its character. Omit `season` for the original art, or pin `spring`, `summer`, `autumn` or `winter`. With `auto`, all eight packs follow the Northern Hemisphere calendar at 00:00 UTC on March 1, June 1, September 1 and December 1 respectively.
 
@@ -349,7 +349,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 ```html
 <!-- Animated SVG -->
 <img
-  src="https://winkfold.akoder.xyz/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96"
+  src="https://winkfold.dev/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96"
   alt="Maria Mitchell"
   width="96"
   height="96"
@@ -357,7 +357,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 
 <!-- Rasterized PNG -->
 <img
-  src="https://winkfold.akoder.xyz/api/avatar?name=Maria+Mitchell&variant=profiles&shape=circle&size=128&format=png"
+  src="https://winkfold.dev/api/avatar?name=Maria+Mitchell&variant=profiles&shape=circle&size=128&format=png"
   alt="Maria Mitchell"
   width="128"
   height="128"
@@ -366,7 +366,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 
 **Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `season`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
 
-The full avatar catalog is also exposed as JSON at `GET https://winkfold.akoder.xyz/api/avatars`.
+The full avatar catalog is also exposed as JSON at `GET https://winkfold.dev/api/avatars`.
 
 ---
 
@@ -425,7 +425,7 @@ The checkout form at `/sponsor/checkout/[placement]` sends buyers to Dodo's host
 Setup steps:
 1. Configure server environment variables from `.env.example`. The listed product IDs are for Dodo Live mode. For test deployments, set `DODO_PAYMENTS_MODE=test` with test product IDs, a test API key, and a test webhook signing key, and set `SPONSOR_SITE_URL` to the site origin.
 2. Provide a fine-grained GitHub token scoped to `AdityaKodez/winkfold` with **Contents: Read and write**. The webhook writes `bookings.json` (and any unmatched payment records under `reconciliation/`) to the `sponsor-bookings` branch.
-3. Enable the **Winkfold sponsor bookings** webhook endpoint at `https://winkfold.akoder.xyz/api/dodo-webhook` with its signing key, subscribed to `payment.succeeded`, `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`, `subscription.expired`, and `subscription.failed`.
+3. Enable the **Winkfold sponsor bookings** webhook endpoint at `https://winkfold.dev/api/dodo-webhook` with its signing key, subscribed to `payment.succeeded`, `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.past_due`, `subscription.cancelled`, `subscription.expired`, and `subscription.failed`.
 
 Open placements are never locked during checkout - the first confirmed payment wins. On confirmation, the webhook updates `bookings.json` on `sponsor-bookings` and revalidates `/`, `/docs`, `/library`, `/sponsor`, and `/sponsor/checkout/[placement]` so the sponsor's name, tagline, link, and uploaded logo (served via `/api/sponsor-logo/[file]`) go live automatically. Simultaneous checkouts for the same placement keep the winning booking, cancel/refund the colliding order via Dodo's API, and log the result under `reconciliation/`. Title passes expire after 3 calendar months; pack subscriptions track `paidThroughAt`, allow a 7-day grace window on `subscription.on_hold` / `subscription.past_due`, recover on `subscription.active` / `subscription.renewed`, and end immediately on `subscription.cancelled` / `subscription.expired`. Manual overrides and hidden booking IDs live in `lib/title-sponsor.ts`. Review one-time refunds in Dodo before reopening a Title Sponsor spot.
 
@@ -436,7 +436,7 @@ Open placements are never locked during checkout - the first confirmed payment w
 ## Sponsors
 
 - **Title Sponsor:** [Openinary](https://openinary.dev/?utm_source=winkfold&utm_medium=readme) - *The open-source Cloudinary alternative*
-- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom - [Sponsor a pack →](https://winkfold.akoder.xyz/sponsor)
+- **Avatar Pack Sponsors ($9/mo):** Open spots across Doodles, Blocks, Profiles, and Bloom - [Sponsor a pack →](https://winkfold.dev/sponsor)
 
 ---
 
