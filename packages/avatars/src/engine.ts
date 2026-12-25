@@ -81,7 +81,6 @@ const SQUIRCLE_CORNER_STYLE =
   `@supports (corner-shape:squircle){[data-wf-shape="squircle"]{border-radius:50%!important;corner-shape:squircle}}`;
 
 export const GROUP_MEMBER_STYLES =
-  SQUIRCLE_CORNER_STYLE +
   `[data-wf-member]:focus-within{z-index:1}` +
   `[data-wf-extra]{margin-inline-start:var(--wf-overlap)}` +
   `[data-wf-closing] [data-wf-extra]{margin-inline-start:var(--wf-fold);opacity:0;pointer-events:none}` +
@@ -526,14 +525,22 @@ function buildStampBoxPath(isSmall: boolean): string {
   return d + `H0V0Z`;
 }
 
+// Stamp squircle: the 128x128 squircle outline with the three bottom perforations seated on its lower curve.
+function buildStampSquirclePath(small: boolean): string {
+  const w = small ? 7.8 : 6.4, h = small ? 10.2 : 6.8;
+  const bite = (x: number, y1: number, y2: number) => `${x + w} ${y1}A${w} ${h} 0 0 0 ${x - w} ${y2}`;
+  const o = squirclePathD(0, 0, 128, 128);
+  return o.slice(0, 81) + `C112.1 123.5 104.7 126 ${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + o.slice(105);
+}
+
 // 128x128 superellipse paths with bottom perforations seated on the exact curve.
 const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
   auto: buildStampAutoPath(false),
   auto24: buildStampAutoPath(true),
   circle: buildStampCirclePath(false),
   circle24: buildStampCirclePath(true),
-  squircle: "M64 0C92 0 107.6 0 117.8 10.2C128 20.4 128 36 128 64C128 92 128 107.6 117.8 117.8C112.1 123.5 104.7 126 94.4 127.2A6.4 6.8 0 0 0 81.6 127.9L70.4 128A6.4 6.8 0 0 0 57.6 128L46.4 127.9A6.4 6.8 0 0 0 33.6 127.2C23.3 126 15.9 123.5 10.2 117.8C0 107.6 0 92 0 64C0 36 0 20.4 10.2 10.2C20.4 0 36 0 64 0Z",
-  squircle24: "M64 0C92 0 107.6 0 117.8 10.2C128 20.4 128 36 128 64C128 92 128 107.6 117.8 117.8C112.4 123.3 105.4 125.8 95.8 127A7.8 10.2 0 0 0 80.2 127.9L71.8 128A7.8 10.2 0 0 0 56.2 128L47.8 127.9A7.8 10.2 0 0 0 32.2 127C22.6 125.8 15.6 123.3 10.2 117.8C0 107.6 0 92 0 64C0 36 0 20.4 10.2 10.2C20.4 0 36 0 64 0Z",
+  squircle: buildStampSquirclePath(false),
+  squircle24: buildStampSquirclePath(true),
   square: buildStampBoxPath(false),
   square24: buildStampBoxPath(true),
 };
