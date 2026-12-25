@@ -103,8 +103,8 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.0 KiB gzipped. The root `Avatar` import includes all eight packs and measures about 107.3 KiB even with `variant="blocks"`.',
-      "Single-pack React imports range from 18.7 KiB for Stamps and Bloom to 40.2 KiB for Doodles. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all eight packs and measures about 106.4 KiB even with `variant="blocks"`.',
+      "Single-pack React imports range from 19.1 KiB for Bloom to 40.5 KiB for Doodles. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {
@@ -180,7 +180,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
         </div>
         <p className="wf-docs-summary">
-          Keep deterministic, name-seeded user avatars—upgrade to handcrafted animated SVG characters, cursor eye-tracking, 0 KB React Server Components, strict CSP support, and a free hosted SVG/PNG URL API.
+          Keep deterministic, name-seeded user avatars - upgrade to handcrafted animated SVG characters, cursor eye-tracking, 0 KB React Server Components, strict CSP support, and a free hosted SVG/PNG URL API.
         </p>
       </header>
 

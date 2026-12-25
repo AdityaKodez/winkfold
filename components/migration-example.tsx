@@ -64,7 +64,9 @@ export function UserAvatar({ name }: { name: string }) {
                 {SHAPES.map((shape) => (
                   <span key={shape}>
                     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                      <rect x="1.5" y="1.5" width="13" height="13" rx={shape === "circle" ? 6.5 : shape === "squircle" ? 3.12 : 0} fill="none" stroke="currentColor" strokeWidth="1.4" />
+                      {shape === "squircle"
+                        ? <path d="M8 1.5C10.85 1.5 12.43 1.5 13.47 2.53C14.5 3.57 14.5 5.15 14.5 8C14.5 10.85 14.5 12.43 13.47 13.47C12.43 14.5 10.85 14.5 8 14.5C5.15 14.5 3.57 14.5 2.53 13.47C1.5 12.43 1.5 10.85 1.5 8C1.5 5.15 1.5 3.57 2.53 2.53C3.57 1.5 5.15 1.5 8 1.5Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                        : <rect x="1.5" y="1.5" width="13" height="13" rx={shape === "circle" ? 6.5 : 0} fill="none" stroke="currentColor" strokeWidth="1.4" />}
                     </svg>
                     {shape}
                   </span>

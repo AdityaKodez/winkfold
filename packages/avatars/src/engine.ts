@@ -77,7 +77,11 @@ export interface AvatarStylesheetOptions {
   profileReactionCss?: string;
 }
 
+export const SQUIRCLE_CORNER_STYLE =
+  `@supports (corner-shape:squircle){[data-wf-shape="squircle"]{border-radius:50%!important;corner-shape:squircle}}`;
+
 export const GROUP_MEMBER_STYLES =
+  SQUIRCLE_CORNER_STYLE +
   `[data-wf-member]:focus-within{z-index:1}` +
   `[data-wf-extra]{margin-inline-start:var(--wf-overlap)}` +
   `[data-wf-closing] [data-wf-extra]{margin-inline-start:var(--wf-fold);opacity:0;pointer-events:none}` +
@@ -497,25 +501,51 @@ function buildStampCirclePath(isSmall: boolean): string {
   return `${d}A${R} ${R} 0 0 1 64 0Z`;
 }
 
-function buildStampBoxPath(rx: number, isSmall: boolean): string {
-  const bxr = isSmall ? 7.8 : 6.4;
-  const byr = isSmall ? 10.2 : 6.8;
-  let d = rx > 0
-    ? `M${rx} 0H${128 - rx}Q128 0 128 ${rx}V${128 - rx}Q128 128 ${128 - rx} 128`
-    : `M0 0H128V128`;
-  for (const bx of [88, 64, 40]) d += `L${+(bx + bxr).toFixed(1)} 128A${bxr} ${byr} 0 0 0 ${+(bx - bxr).toFixed(1)} 128`;
-  return d + (rx > 0 ? `H${rx}Q0 128 0 ${128 - rx}V${rx}Q0 0 ${rx} 0Z` : `H0V0Z`);
+// 8-segment cubic Bezier superellipse (|x|^4 + |y|^4 = 1), zero overshoot, max radial error ~0.08%.
+const sqR = (n: number) => +n.toFixed(1);
+
+function squirclePathD(x: number, y: number, w: number, h: number): string {
+  const rx = w / 2, ry = h / 2, cx = x + rx, cy = y + ry;
+  let d = `M${sqR(cx)} ${sqR(y)}`;
+  for (let i = 0; i < 4; i++) {
+    const c = (i + 1 & 1) * (1 - i), s = (i & 1) * (2 - i);
+    const p = (u: number, v: number) => `${sqR(cx + (u * c - v * s) * rx)} ${sqR(cy + (u * s + v * c) * ry)}`;
+    d += `C${p(0.438, -1)} ${p(0.682, -1)} ${p(0.841, -0.841)}C${p(1, -0.682)} ${p(1, -0.438)} ${p(1, 0)}`;
+  }
+  return d + "Z";
 }
 
+const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) =>
+  `<path d="${squirclePathD(x, y, w, h)}"${fill ? ` fill="${fill}"` : ""}/>`;
+
+function buildStampBoxPath(isSmall: boolean): string {
+  const bxr = isSmall ? 7.8 : 6.4;
+  const byr = isSmall ? 10.2 : 6.8;
+  let d = `M0 0H128V128`;
+  for (const bx of [88, 64, 40]) d += `L${+(bx + bxr).toFixed(1)} 128A${bxr} ${byr} 0 0 0 ${+(bx - bxr).toFixed(1)} 128`;
+  return d + `H0V0Z`;
+}
+
+// Stamp squircle: the 128x128 squircle outline with the three bottom perforations seated on its lower curve.
+function buildStampSquirclePath(small: boolean): string {
+  const w = small ? 7.8 : 6.4, h = small ? 10.2 : 6.8;
+  const bite = (x: number, y1: number, y2: number) => `${x + w} ${y1}A${w} ${h} 0 0 0 ${x - w} ${y2}`;
+  const o = squirclePathD(0, 0, 128, 128);
+  const right = small ? "C112.4 123.3 105.4 125.8 " : "C112.1 123.5 104.7 126 ";
+  const left = small ? "C22.6 125.8 15.6 123.3 10.2 117.8" : "C23.3 126 15.9 123.5 10.2 117.8";
+  return o.slice(0, 81) + right + `${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + left + o.slice(132);
+}
+
+// 128x128 superellipse paths with bottom perforations seated on the exact curve.
 const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
   auto: buildStampAutoPath(false),
   auto24: buildStampAutoPath(true),
   circle: buildStampCirclePath(false),
   circle24: buildStampCirclePath(true),
-  squircle: buildStampBoxPath(30, false),
-  squircle24: buildStampBoxPath(30, true),
-  square: buildStampBoxPath(0, false),
-  square24: buildStampBoxPath(0, true),
+  squircle: buildStampSquirclePath(false),
+  squircle24: buildStampSquirclePath(true),
+  square: buildStampBoxPath(false),
+  square24: buildStampBoxPath(true),
 };
 
 // Only the last full-size print per stamp is retained, even with custom palettes.
@@ -644,6 +674,7 @@ export function buildAvatarStylesheet(
     `img[data-wf-image]{display:block;object-fit:cover;border-radius:9999px}` +
     `img[data-wf-image][data-wf-shape="square"]{border-radius:0}` +
     `img[data-wf-image][data-wf-shape="squircle"]{border-radius:24%}` +
+    SQUIRCLE_CORNER_STYLE +
     `svg[data-wf-photo]{display:block}svg[data-wf-photo] img{width:100%;height:100%}`,
   ];
   const animBlocks: string[] = [];
@@ -745,11 +776,11 @@ export function buildAvatarSvg(
   if (item.pack === "profiles" && shape !== "auto") {
     if (item.clipTopY !== undefined) {
       if (isBoxFramed) clipShape = `<rect x="8" y="${item.clipTopY}" width="104" height="${+(112 - item.clipTopY).toFixed(2)}"/>`;
-    } else if (shape === "squircle") clipShape = '<rect x="8" y="8" width="104" height="104" rx="25"/>';
+    } else if (shape === "squircle") clipShape = squirclePathEl(8, 8, 104, 104);
     else if (shape === "square") clipShape = '<rect x="8" y="8" width="104" height="104"/>';
   } else if (item.pack === "bloom") {
     clipShape = shape === "circle" ? '<circle cx="64" cy="64" r="54"/>'
-      : shape === "squircle" ? '<rect x="10" y="10" width="108" height="108" rx="26"/>'
+      : shape === "squircle" ? squirclePathEl(10, 10, 108, 108)
       : shape === "square" ? '<rect x="10" y="10" width="108" height="108"/>'
       : (item.defaultClip ?? '<circle cx="64" cy="64" r="54"/>');
   } else if (item.pack === "pixels") {
@@ -758,13 +789,14 @@ export function buildAvatarSvg(
       ? `<rect x="${bx}" y="${by + bh - 8}" width="${bw}" height="8" fill="#000000" fill-opacity="0.14"/>`
       : (item.framedFill ?? "");
     clipShape = shape === "circle" ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
-      : shape === "squircle" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="28"/>`
+      : shape === "squircle" ? squirclePathEl(bx, by, bw, bh)
       : shape === "square" ? `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`
       : (item.defaultClip ?? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`);
   } else if (item.framedBody && shape !== "auto") {
     // Offset the inset toward the light, leaving 4.5 units at the lower edge.
     clipShape = shape === "circle" ? '<circle cx="49.4" cy="47.9" r="47.6"/>'
-      : `<rect x="1.8" y="0.3" width="95.2" height="95.2" rx="${shape === "square" ? 0 : 21.6}"/>`;
+      : shape === "squircle" ? squirclePathEl(1.8, 0.3, 95.2, 95.2)
+      : '<rect x="1.8" y="0.3" width="95.2" height="95.2"/>';
     const rim = silhouetteRim(inkColor ?? "#22204F");
     // Named and functional CSS inks can be shaded directly over the ink layer.
     rimFill = rim ? `fill="${rim}"` : 'fill="#000000" opacity="0.36"';
@@ -803,16 +835,16 @@ export function buildAvatarSvg(
     if (shape === "auto") {
       if (backdropColor) innerMarkup = `<circle cx="50" cy="50" r="50" fill="${backdropColor}"/><g transform="translate(7 7) scale(0.86)">${body}</g>`;
     } else {
-      const shapeEl = shape === "circle" ? '<circle cx="50" cy="50" r="50"/>' : shape === "squircle" ? '<rect x="0" y="0" width="100" height="100" rx="24"/>' : '<rect x="0" y="0" width="100" height="100"/>';
+      const shapeEl = shape === "circle" ? '<circle cx="50" cy="50" r="50"/>' : shape === "squircle" ? squirclePathEl(0, 0, 100, 100) : '<rect x="0" y="0" width="100" height="100"/>';
       innerMarkup = wrapClip(frameClipId, shapeEl, `<rect x="0" y="0" width="100" height="100" fill="${color}"/><g transform="translate(-5 -5) scale(1.1)">${body}</g>`);
     }
   } else if (item.pack === "blocks" && (shape === "circle" || shape === "squircle")) {
-    innerMarkup = wrapClip(frameClipId, shape === "circle" ? '<circle cx="100" cy="100" r="100"/>' : '<rect x="0" y="0" width="200" height="200" rx="48"/>', body);
+    innerMarkup = wrapClip(frameClipId, shape === "circle" ? '<circle cx="100" cy="100" r="100"/>' : squirclePathEl(0, 0, 200, 200), body);
   } else if (item.pack === "profiles") {
     if (shape === "auto") {
       if (backdropColor) innerMarkup = `<circle cx="60" cy="60" r="56" fill="${backdropColor}"/>${body}`;
     } else {
-      const shapeEl = shape === "circle" ? '<circle cx="60" cy="60" r="52"/>' : shape === "squircle" ? '<rect x="8" y="8" width="104" height="104" rx="25"/>' : '<rect x="8" y="8" width="104" height="104"/>';
+      const shapeEl = shape === "circle" ? '<circle cx="60" cy="60" r="52"/>' : shape === "squircle" ? squirclePathEl(8, 8, 104, 104) : '<rect x="8" y="8" width="104" height="104"/>';
       const fill = backdropColor || item.topFill;
       innerMarkup = wrapClip(frameClipId, shapeEl, `${fill ? `<rect x="8" y="8" width="104" height="104" fill="${fill}"/>` : ""}${body}${item.framedOverlay ?? ""}`);
     }
@@ -825,13 +857,13 @@ export function buildAvatarSvg(
       innerMarkup = `<rect width="128" height="128" fill="${backdropColor}"/>${body}`;
     } else {
       const frameShape = shape === "circle" ? '<circle cx="64" cy="64" r="64"/>'
-        : shape === "squircle" ? '<rect width="128" height="128" rx="30"/>'
+        : shape === "squircle" ? squirclePathEl(0, 0, 128, 128)
         : '<rect width="128" height="128"/>';
       innerMarkup = wrapClip(frameClipId, frameShape, `<rect width="128" height="128" fill="${backdropColor}"/>${body}`);
     }
   } else if (item.pack === "blots") {
-    const frame = isBoxFramed
-      ? `<rect width="100" height="100" rx="${shape === "square" ? 0 : 24}" fill="${color}"/>`
+    const frame = shape === "squircle" ? squirclePathEl(0, 0, 100, 100, color)
+      : shape === "square" ? `<rect width="100" height="100" fill="${color}"/>`
       : `<circle cx="50" cy="50" r="50" fill="${color}"/>`;
     innerMarkup = frame + body;
   } else if (item.framedBody) {
@@ -839,11 +871,12 @@ export function buildAvatarSvg(
       if (backdropColor) innerMarkup = `<circle cx="50" cy="50" r="50" fill="${backdropColor}"/><g transform="translate(10 10) scale(0.8)">${body}</g>`;
     } else {
       const frame = shape === "circle" ? '<circle cx="50" cy="50" r="50"/>'
-        : `<rect width="100" height="100" rx="${shape === "square" ? 0 : 24}"/>`;
+        : shape === "squircle" ? squirclePathEl(0, 0, 100, 100)
+        : '<rect width="100" height="100"/>';
       innerMarkup = wrapClip(frameClipId, frame, body);
     }
   } else if (item.pack === "pixels" && backdropColor) {
-    const bgEl = shape === "squircle" ? `<rect width="160" height="160" rx="38" fill="${backdropColor}"/>`
+    const bgEl = shape === "squircle" ? squirclePathEl(0, 0, 160, 160, backdropColor)
       : shape === "square" ? `<rect width="160" height="160" fill="${backdropColor}"/>`
       : `<circle cx="80" cy="80" r="80" fill="${backdropColor}"/>`;
     innerMarkup = `${bgEl}${body}`;

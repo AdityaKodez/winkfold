@@ -25,7 +25,7 @@ import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, LAST_CONTENT_UPDATE, SITE_URL } fr
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
 
-const DOCS_TITLE = "Docs — React, Next.js RSC & Avatar API";
+const DOCS_TITLE = "Docs - React, Next.js RSC & Avatar API";
 const DOCS_DESCRIPTION = "Drop-in animated, interactive, deterministic SVG avatars for React, Next.js Server Components, Web Components, and strict CSP. A modern zero-dependency replacement for boring-avatars.";
 
 export const metadata: Metadata = buildPageMetadata({

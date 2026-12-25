@@ -12,7 +12,7 @@ import { getLiveSponsors } from "@/lib/sponsor-store";
 import "@/app/avatar-base.css";
 import "./library.css";
 
-const LIBRARY_TITLE = `SVG Avatar Library — ${catalog.length} Free Avatars`;
+const LIBRARY_TITLE = `SVG Avatar Library - ${catalog.length} Free Avatars`;
 const LIBRARY_DESCRIPTION = `Browse all ${catalog.length} free animated and still Winkfold SVG avatars across ${PACKS.length} packs. Compare shapes and download ZIP packs.`;
 
 export const metadata: Metadata = buildPageMetadata({

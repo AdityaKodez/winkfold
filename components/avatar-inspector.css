@@ -41,7 +41,7 @@ html.dark .wf-inspector-scrim { background: rgb(0 0 0 / 0.56); }
   --dlg-switch-active-fg: #fcfbf9;
   --dlg-switch-active-inset: rgb(255 255 255 / 0.15);
   --dlg-switch-active-shadow: 0 2px 6px rgb(37 35 36 / 0.2), 0 1px 1px rgb(37 35 36 / 0.12);
-  --dlg-copy-ok: #1e7d4b;
+  --dlg-copy-ok: var(--dlg-muted);
   --dlg-shadow: inset 0 0 0 1px var(--dlg-tray-ring), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 28px 70px rgb(24 22 23 / 0.18), 0 6px 20px rgb(24 22 23 / 0.08);
   position: relative; width: min(100%, 744px); max-height: calc(100dvh - 40px); margin: auto; padding: 5px;
   display: flex; flex-direction: column; overflow: hidden; border-radius: 25px; background: var(--dlg-tray-bg);
@@ -76,7 +76,7 @@ html.dark .wf-inspector-panel {
   --dlg-switch-active-fg: #181719;
   --dlg-switch-active-inset: rgb(255 255 255 / 0.85);
   --dlg-switch-active-shadow: 0 2px 8px rgb(0 0 0 / 0.48), 0 1px 2px rgb(0 0 0 / 0.34);
-  --dlg-copy-ok: #6ee7a8;
+  --dlg-copy-ok: var(--dlg-muted);
   --dlg-shadow: inset 0 0 0 1px var(--dlg-tray-ring), inset 0 1px 0 rgb(255 255 255 / 0.07), 0 32px 84px rgb(0 0 0 / 0.8), 0 8px 24px rgb(0 0 0 / 0.52);
 }
 .wf-inspector-panel:focus { outline: none; }

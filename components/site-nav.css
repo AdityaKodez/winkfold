@@ -3,25 +3,23 @@
   --nav-tab-active-bg: #efefed;
   --nav-tab-active-ring: rgb(37 35 36 / 0.045);
   --nav-hover-bg: rgb(37 35 36 / 0.05);
-  --nav-github-bg: linear-gradient(180deg, #ffffff 0%, #fcfbf9 56%, #f0ede7 100%);
-  --nav-github-bg-hover: linear-gradient(180deg, #ffffff 0%, #ffffff 50%, #f4f2ec 100%);
+  --nav-github-bg: #f0ede6;
+  --nav-github-bg-hover: #e8e4db;
+  --nav-github-fg: #5b5752;
   --nav-github-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.98),
-    inset 0 -2px 0 rgb(37 35 36 / 0.065),
-    0 0 0 1px rgb(37 35 36 / 0.095),
-    0 1.5px 2.5px -0.5px rgb(37 35 36 / 0.08),
-    0 6px 14px -6px rgb(37 35 36 / 0.14);
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    inset 0 -1px 0 rgb(37 35 36 / 0.06),
+    0 6px 10px rgb(37 35 36 / 0.12),
+    0 1px 2px rgb(37 35 36 / 0.06);
   --nav-github-shadow-hover:
-    inset 0 1px 0.5px rgb(255 255 255 / 1),
-    inset 0 -2px 0 rgb(37 35 36 / 0.075),
-    0 0 0 1px rgb(37 35 36 / 0.125),
-    0 3px 5px -1px rgb(37 35 36 / 0.1),
-    0 10px 20px -8px rgb(37 35 36 / 0.18);
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    inset 0 -1px 0 rgb(37 35 36 / 0.06),
+    0 8px 14px rgb(37 35 36 / 0.14),
+    0 1px 2px rgb(37 35 36 / 0.08);
   --nav-github-shadow-active:
-    inset 0 1.5px 2.5px rgb(37 35 36 / 0.1),
-    inset 0 -0.5px 0 rgb(37 35 36 / 0.04),
-    0 0 0 1px rgb(37 35 36 / 0.115),
-    0 1px 2px rgb(37 35 36 / 0.09);
+    inset 0 1px 2px rgb(37 35 36 / 0.1),
+    inset 0 -1px 0 rgb(37 35 36 / 0.04),
+    0 1px 2px rgb(37 35 36 / 0.08);
   --nav-github-sep: rgb(37 35 36 / 0.11);
   --nav-github-star-stroke: rgb(37 35 36 / 0.48);
   --nav-gold: #ffca3a;
@@ -39,26 +37,22 @@ html.dark .wf-nav {
   --nav-tab-active-bg: #242426;
   --nav-tab-active-ring: rgb(255 255 255 / 0.05);
   --nav-hover-bg: rgb(244 241 234 / 0.065);
-  --nav-github-bg: linear-gradient(180deg, #323034 0%, #232125 56%, #18171a 100%);
-  --nav-github-bg-hover: linear-gradient(180deg, #3b383d 0%, #2a282c 56%, #1e1c20 100%);
+  --nav-github-bg: #272528;
+  --nav-github-bg-hover: #302d31;
+  --nav-github-fg: #d0cbc3;
   --nav-github-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.2),
-    inset 0 2px 5px rgb(255 255 255 / 0.035),
-    inset 0 -2px 0 rgb(0 0 0 / 0.58),
-    0 0 0 1px rgb(244 241 234 / 0.11),
-    0 2px 4px rgb(0 0 0 / 0.34),
-    0 8px 18px -6px rgb(0 0 0 / 0.48);
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.36),
+    0 8px 20px rgb(0 0 0 / 0.38),
+    0 1px 2px rgb(0 0 0 / 0.3);
   --nav-github-shadow-hover:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.27),
-    inset 0 2px 6px rgb(255 255 255 / 0.055),
-    inset 0 -2px 0 rgb(0 0 0 / 0.62),
-    0 0 0 1px rgb(244 241 234 / 0.17),
-    0 4px 7px rgb(0 0 0 / 0.38),
-    0 12px 24px -8px rgb(0 0 0 / 0.56);
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.36),
+    0 10px 24px rgb(0 0 0 / 0.44),
+    0 1px 2px rgb(0 0 0 / 0.34);
   --nav-github-shadow-active:
-    inset 0 1.5px 3px rgb(0 0 0 / 0.55),
-    inset 0 -0.5px 0 rgb(0 0 0 / 0.45),
-    0 0 0 1px rgb(244 241 234 / 0.13),
+    inset 0 1.5px 3px rgb(0 0 0 / 0.45),
+    inset 0 -1px 0 rgb(0 0 0 / 0.36),
     0 1px 2px rgb(0 0 0 / 0.34);
   --nav-github-sep: rgb(244 241 234 / 0.14);
   --nav-github-star-stroke: rgb(244 241 234 / 0.56);
@@ -284,15 +278,15 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
   height: 34px; padding: 0 11px 1px 10px;
   border-radius: 9999px; background: var(--nav-github-bg); box-shadow: var(--nav-github-shadow);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  color: var(--ink); font-size: 0.8125rem; font-weight: 540; letter-spacing: -0.012em; line-height: 1;
+  background-image: linear-gradient(rgb(255 255 255 / 0.06), transparent 45%, rgb(0 0 0 / 0.055));
+  color: var(--nav-github-fg); font-size: 0.8125rem; font-weight: 540; letter-spacing: -0.012em; line-height: 1;
   text-decoration: none; white-space: nowrap;
-  transition: color 150ms var(--ease-out), transform 160ms var(--ease-out);
+  transition: background-color 160ms var(--ease-out), color 150ms var(--ease-out), transform 160ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-github:hover {
-    background: var(--nav-github-bg-hover);
+    background-color: var(--nav-github-bg-hover);
     box-shadow: var(--nav-github-shadow-hover);
     transform: translateY(-1px);
   }

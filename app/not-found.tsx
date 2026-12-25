@@ -5,7 +5,7 @@ import "./docs/intro.css";
 import "./not-found.css";
 
 export const metadata: Metadata = {
-  title: "404 — Page not found",
+  title: "404 - Page not found",
 };
 
 // The standalone 404 response omits the root layout's font preloads.
@@ -24,7 +24,7 @@ export default function NotFound() {
     <main className="wf-missing-page">
       <script dangerouslySetInnerHTML={{ __html: loadMissingFonts }} />
       <header className="wf-docs wf-docs-intro">
-        <h1 className="wf-docs-title">404 — Page not found</h1>
+        <h1 className="wf-docs-title">404 - Page not found</h1>
         <p className="wf-docs-summary">We searched every corner of the sky. No sign of this page.</p>
         <p className="wf-docs-summary">
           <IntentLink className="wf-docs-ask wf-docs-ask-action" href="/">

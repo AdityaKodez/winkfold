@@ -127,7 +127,7 @@ export default function SponsorForm({ placement }: { placement: SponsorPlacement
           <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" aria-describedby="sponsor-logo-note" aria-invalid={errorField === "logo" ? "true" : undefined} onChange={() => clearFieldError("logo")} />
           {fieldError("logo")}
         </label>
-        <p id="sponsor-logo-note">Square icon or mark works best — PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
+        <p id="sponsor-logo-note">Square icon or mark works best - PNG, JPEG, or WebP up to 512 KB (shown alongside your company name).</p>
       </fieldset>
       <fieldset disabled={busy}>
         <legend>Contact details</legend>
