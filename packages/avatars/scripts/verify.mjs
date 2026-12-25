@@ -859,6 +859,16 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
   assert.match(seasonal.getShadow().innerHTML, /data-wf-season="spring"/);
   seasonal.el.disconnectedCallback();
 
+  // Interactive profiles need the reaction CSS without triggering a reaction on mount.
+  const profile = makeElement({ variant: "profiles", interactive: "" });
+  profile.el.connectedCallback();
+  const markup = profile.getShadow().innerHTML;
+  const svgTag = markup.match(/<svg [^>]*>/)[0];
+  assert.match(svgTag, /data-wf-interactive="true"/);
+  assert.doesNotMatch(svgTag, /data-pa-reaction=/);
+  assert.ok(markup.includes('[data-pa-reaction="delight"]'), "Missing profile reaction CSS");
+  profile.el.disconnectedCallback();
+
   // Nonce CSP mode: browser hides content attribute (""), preserved on IDL el.nonce
   const nonced = makeElement({ name: "Ada", variant: "blocks", nonce: "" }, "csp-web-nonce");
   nonced.el.connectedCallback();
@@ -877,6 +887,16 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
   assert.ok(host.innerHTML.includes("<svg ") && !host.innerHTML.includes("<style"), "mountAvatar embedStyles=false must emit zero <style>");
   handle.update({ embedStyles: true, nonce: "mount-nonce" });
   assert.ok(host.innerHTML.includes('<style nonce="mount-nonce">'), "mountAvatar nonce must attach to <style>");
+  handle.destroy();
+}
+
+// Clearing an explicit reaction returns the profile to its idle state.
+{
+  const host = { innerHTML: "", querySelector: () => null };
+  const handle = mountAvatar(host, { variant: "profiles", interactive: true, embedStyles: false, reaction: "sleepy" });
+  assert.match(host.innerHTML, /data-pa-reaction="sleepy"/);
+  handle.update({ reaction: null });
+  assert.doesNotMatch(host.innerHTML, /data-pa-reaction=/);
   handle.destroy();
 }
 
