@@ -501,7 +501,7 @@ function buildStampCirclePath(isSmall: boolean): string {
   return `${d}A${R} ${R} 0 0 1 64 0Z`;
 }
 
-// 8-segment cubic Bezier superellipse (|x|^4 + |y|^4 = 1), zero overshoot, max radial error < 0.08%.
+// 8-segment cubic Bezier superellipse (|x|^4 + |y|^4 = 1), zero overshoot, max radial error ~0.08%.
 const sqR = (n: number) => +n.toFixed(1);
 
 function squirclePathD(x: number, y: number, w: number, h: number): string {

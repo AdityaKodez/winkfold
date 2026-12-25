@@ -552,6 +552,10 @@ assert.ok(
   srcAvatarHtml.includes("corner-shape:squircle"),
   "Standalone photo Avatar with embedStyles must include CSS squircle corner rule"
 );
+assert.ok(
+  srcAvatarHtml.indexOf("<img ") < srcAvatarHtml.indexOf("<style"),
+  "Photo Avatar must render <img> before <style> so AvatarGroup tooltip measurement sees the image"
+);
 const srcAvatarNoStyle = renderToStaticMarkup(
   React.createElement(Avatar, {
     name: "Maria Mitchell",
@@ -575,6 +579,10 @@ const serverPhotoHtml = renderToStaticMarkup(
 assert.ok(
   serverPhotoHtml.includes("corner-shape:squircle"),
   "Server photo Avatar with embedStyles must include CSS squircle corner rule"
+);
+assert.ok(
+  serverPhotoHtml.indexOf("<img ") < serverPhotoHtml.indexOf("<style"),
+  "Server photo Avatar must render <img> before <style> so AvatarGroup tooltip measurement sees the image"
 );
 
 // 11. Tree-shakeable subpath AvatarGroup components

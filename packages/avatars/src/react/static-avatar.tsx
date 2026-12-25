@@ -73,9 +73,9 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
       });
       return (
         <>
-          {embedStyles ? <style nonce={nonce}>{SQUIRCLE_CORNER_STYLE}</style> : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...imageProps} alt={imageProps.alt ?? ""} />
+          {embedStyles ? <style nonce={nonce}>{SQUIRCLE_CORNER_STYLE}</style> : null}
         </>
       );
     }

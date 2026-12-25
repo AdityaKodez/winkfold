@@ -314,9 +314,9 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
       } : undefined;
       return (
         <>
-          {emitPhotoSquircleStyle ? <style nonce={resolvedNonce}>{SQUIRCLE_CORNER_STYLE}</style> : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...imageProps} {...activation} alt={imageProps.alt ?? ""} onError={handleImgError} />
+          {emitPhotoSquircleStyle ? <style nonce={resolvedNonce}>{SQUIRCLE_CORNER_STYLE}</style> : null}
         </>
       );
     }
