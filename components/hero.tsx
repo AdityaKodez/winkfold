@@ -2,7 +2,7 @@
 
 import IntentLink from "@/components/intent-link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultHeroSlug } from "@/lib/hero-lineup";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
@@ -37,6 +37,7 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
 }) {
   const faces = useMemo(() => lineup.map(heroAvatar), [lineup]);
   const pieces = useMemo(() => pieceIndices.map((i) => faces[i]), [faces, pieceIndices]);
+  const uid = useId().replace(/:/g, "");
   const reducedMotion = useReducedMotion();
   const launchRef = useRef<LaunchFace | null>(null);
   const actionsRef = useRef<HTMLElement>(null);
@@ -148,7 +149,7 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
     springsRef.current?.set("scale", 1);
   }
 
-  const handleMascotLand = useCallback(() => handleColliderImpact(0.42), [handleColliderImpact]);
+  const gooGradH = `wf-goo-h-${uid}`, gooEdgeTopH = `wf-goo-et-${uid}`, gooEdgeBotH = `wf-goo-eb-${uid}`, gooGradV = `wf-goo-v-${uid}`;
 
   return (
     <main className="wf-hero">
@@ -255,14 +256,39 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
                   onMouseLeave={() => setHoveredPill((c) => (c === "library" ? null : c))}
                 >
                   <span className="wf-pill-content">
+                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                      <rect x="2.75" y="2.75" width="4.5" height="4.5" rx="1" />
+                      <rect x="10.75" y="2.75" width="4.5" height="4.5" rx="1" />
+                      <rect x="2.75" y="10.75" width="4.5" height="4.5" rx="1" />
+                      <rect x="10.75" y="10.75" width="4.5" height="4.5" rx="1" />
+                    </svg>
                     <span>Docs</span>
                   </span>
                 </IntentLink>
 
+                <span className="wf-goo-bridge" aria-hidden="true">
+                  <svg className="wf-goo-svg wf-goo-svg-h" viewBox="0 0 32 44" width="32" height="44">
+                    <defs>
+                      <linearGradient id={gooGradH} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="28%" className="wf-goo-stop-left" /><stop offset="72%" className="wf-goo-stop-right" /></linearGradient>
+                      <linearGradient id={gooEdgeTopH} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="28%" className="wf-goo-edge-top-left" /><stop offset="72%" className="wf-goo-edge-top-right" /></linearGradient>
+                      <linearGradient id={gooEdgeBotH} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="28%" className="wf-goo-edge-bot-left" /><stop offset="72%" className="wf-goo-edge-bot-right" /></linearGradient>
+                    </defs>
+                    <path d="M 2.98 5.88 A 19.14 19.14 0 0 0 29.02 5.88 L 29.02 38.12 A 19.14 19.14 0 0 0 2.98 38.12 Z" fill={`url(#${gooGradH})`} />
+                    <path d="M 2.98 5.88 A 19.14 19.14 0 0 0 29.02 5.88" fill="none" stroke={`url(#${gooEdgeTopH})`} strokeWidth="1" />
+                    <path d="M 29.02 38.12 A 19.14 19.14 0 0 0 2.98 38.12" fill="none" stroke={`url(#${gooEdgeBotH})`} strokeWidth="1" />
+                  </svg>
+                  <svg className="wf-goo-svg wf-goo-svg-v" viewBox="0 0 44 28" width="44" height="28">
+                    <defs>
+                      <linearGradient id={gooGradV} x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="28%" className="wf-goo-stop-left" /><stop offset="72%" className="wf-goo-stop-right" /></linearGradient>
+                    </defs>
+                    <path d="M 6 1 A 15 15 0 0 1 6 27 L 38 27 A 15 15 0 0 1 38 1 Z" fill={`url(#${gooGradV})`} />
+                  </svg>
+                </span>
+
                 <InstallCommand packageName={packageName} onHoverChange={handleCommandHover} onCopied={handleCopied} />
               </nav>
               {(entranceComplete || reducedMotion) && (
-                <BridgeWalker actionsRef={actionsRef} reducedMotion={reducedMotion} hovered={hoveredPill === "command"} copiedAt={copiedAt} onLand={handleMascotLand} />
+                <BridgeWalker actionsRef={actionsRef} reducedMotion={reducedMotion} hovered={hoveredPill === "command"} copiedAt={copiedAt} />
               )}
             </div>
           </BlurReveal>
