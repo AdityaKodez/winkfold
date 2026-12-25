@@ -413,7 +413,9 @@ Use Node 22.24 and `npm ci`. Authenticate with `npx cf auth login`, then run `np
 
 Configure the `DODO_*` and `SPONSOR_*` entries from `.env.example` as Worker secrets on `winkfold`. Keep `SPONSOR_SITE_URL` set to the canonical HTTPS origin. Set any override for `NEXT_PUBLIC_TRACWELL_PROJECT_KEY` before building. Keep private values out of source control.
 
-The `winkfold` Pages project forwards requests to the Worker through a service binding so the parent zone can stay on external DNS. Only redeploy Pages when the forwarding code or binding changes. From `cloudflare/pages`, run `npx wrangler pages deploy --project-name winkfold --branch main`. Associate the custom domain with Pages before pointing the `winkfold` CNAME at `winkfold.pages.dev`. Verify checkout and webhook configuration before switching traffic.
+The canonical site is `https://winkfold.dev`. Its zone lives in a separate Cloudflare account, where the `winkfold-domain` Worker serves `winkfold.dev` and `www.winkfold.dev`. It redirects `www` to the apex and forwards every other request to `winkfold.pages.dev`.
+
+The `winkfold` Pages project forwards requests to the Worker through a service binding. On the legacy `winkfold.akoder.xyz` host, it permanently redirects page requests to `winkfold.dev` and keeps API, artwork and asset URLs working in place. Only redeploy Pages when the forwarding code or binding changes. From `cloudflare/pages`, run `npx wrangler pages deploy --project-name winkfold --branch main`. Keep `SPONSOR_SITE_URL` and the Dodo webhook endpoint on `https://winkfold.dev`.
 
 <details>
 <summary>Sponsor checkout &amp; webhook setup (self-hosting / maintainer notes)</summary>
