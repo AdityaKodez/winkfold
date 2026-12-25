@@ -4,6 +4,7 @@ import { ALL_AVATARS, PROFILES_REACTION_CSS } from "./generated/index.js";
 import {
   REACTION_CYCLE,
   REACTION_DURATIONS_MS,
+  SQUIRCLE_CORNER_STYLE,
   applyPointerTracking,
   buildAvatarSvg,
   escapeXml,
@@ -221,10 +222,12 @@ function renderIntoContainer(
     const onError = () => { cleanupFallback = renderSvg(); };
     img.addEventListener("error", onError, { once: true });
     root.innerHTML = "";
-    if (isShadowRoot(root) && embedStyles) {
+    if (embedStyles) {
       const style = document.createElement("style");
       if (options.nonce) style.nonce = options.nonce;
-      style.textContent = ":host{display:inline-block;line-height:0;vertical-align:middle}";
+      style.textContent = (isShadowRoot(root)
+        ? ":host{display:inline-block;line-height:0;vertical-align:middle}"
+        : "") + SQUIRCLE_CORNER_STYLE;
       root.appendChild(style);
     }
     if (!embedStyles && typeof size === "string") {

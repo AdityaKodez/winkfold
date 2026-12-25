@@ -1,7 +1,14 @@
 import { useId, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes, type SVGProps } from "react";
 import type { AvatarId, AvatarMotion, AvatarShape, AvatarVariant, CompiledAvatar } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
-import { groupAvatarOverrides, buildAvatarSvg, escapeXml, resolveShape, type AvatarBaseOptions } from "../engine.js";
+import {
+  SQUIRCLE_CORNER_STYLE,
+  groupAvatarOverrides,
+  buildAvatarSvg,
+  escapeXml,
+  resolveShape,
+  type AvatarBaseOptions,
+} from "../engine.js";
 import { BASE_AVATAR_STYLE, buildAvatarImageProps, buildGroupLayout, buildStableKeys, resolveSvgA11yProps } from "./shared.js";
 
 export interface StaticAvatarProps
@@ -65,8 +72,11 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
         className, style, imgProps,
       });
       return (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img {...imageProps} alt={imageProps.alt ?? ""} />
+        <>
+          {embedStyles ? <style nonce={nonce}>{SQUIRCLE_CORNER_STYLE}</style> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...imageProps} alt={imageProps.alt ?? ""} />
+        </>
       );
     }
 

@@ -23,6 +23,7 @@ import type { AvatarPack, CompiledAvatar, ProfileReaction } from "../generated/t
 import {
   REACTION_CYCLE,
   REACTION_DURATIONS_MS,
+  SQUIRCLE_CORNER_STYLE,
   applyPointerTracking,
   buildAvatarSvg,
   escapeXml,
@@ -246,8 +247,17 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
     const styleKey = built ? `${built.resolved.id}|${motion}|${Number(interactive)}|${Number(interactive || Boolean(activeReaction))}` : "";
     const css = built?.css ?? "";
     useDeduplicatedAvatarStyle(!showImage && resolvedEmbedStyles === true && isHydrated && Boolean(css), styleKey, css, resolvedNonce);
+    useDeduplicatedAvatarStyle(
+      showImage && resolvedEmbedStyles === true && isHydrated,
+      "wf-squircle-corner",
+      SQUIRCLE_CORNER_STYLE,
+      resolvedNonce
+    );
 
     const inlineCss = resolvedEmbedStyles === "inline" || (resolvedEmbedStyles === true && !isHydrated) ? css : "";
+    const emitPhotoSquircleStyle = showImage && (
+      resolvedEmbedStyles === "inline" || (resolvedEmbedStyles === true && !isHydrated)
+    );
     const innerHtml = useMemo(() => {
       if (!built) return undefined;
       const titleTag = built.titleText ? `<title>${escapeXml(built.titleText)}</title>` : "";
@@ -303,8 +313,11 @@ export function createAvatarComponent<P extends AvatarProps = AvatarProps>(
         },
       } : undefined;
       return (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img {...imageProps} {...activation} alt={imageProps.alt ?? ""} onError={handleImgError} />
+        <>
+          {emitPhotoSquircleStyle ? <style nonce={resolvedNonce}>{SQUIRCLE_CORNER_STYLE}</style> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...imageProps} {...activation} alt={imageProps.alt ?? ""} onError={handleImgError} />
+        </>
       );
     }
 

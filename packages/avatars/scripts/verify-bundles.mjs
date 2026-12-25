@@ -12,8 +12,8 @@ const packBudgetsKiB = {
   doodles: 42,
   blocks: 23,
   profiles: 37,
-  bloom: 19,
-  stamps: 19,
+  bloom: 19.5,
+  stamps: 19.5,
   pixels: 22,
   blots: 21,
   bauhaus: 26,
@@ -82,7 +82,7 @@ for (const [pack, maxKiB] of Object.entries(packBudgetsKiB)) {
   await checkBundle(`/${pack}`, [component], maxKiB, renderAvatar(component));
 }
 
-await checkBundle("/interact", ["applyPointerTracking", "resetPointerTracking"], 1.25);
+await checkBundle("/interact", ["applyPointerTracking", "resetPointerTracking"], 1.35);
 await checkBundle("/assign", ["assignAvatars"], 4);
 await checkBundle("/core", ["hashSeed"], 0.875);
 await checkBundle("/core", ["PALETTES"], 1);

@@ -286,7 +286,7 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-nav-github:hover {
-    background: var(--nav-github-bg-hover);
+    background-color: var(--nav-github-bg-hover);
     box-shadow: var(--nav-github-shadow-hover);
     transform: translateY(-1px);
   }

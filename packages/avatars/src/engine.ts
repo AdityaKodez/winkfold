@@ -77,10 +77,11 @@ export interface AvatarStylesheetOptions {
   profileReactionCss?: string;
 }
 
-const SQUIRCLE_CORNER_STYLE =
+export const SQUIRCLE_CORNER_STYLE =
   `@supports (corner-shape:squircle){[data-wf-shape="squircle"]{border-radius:50%!important;corner-shape:squircle}}`;
 
 export const GROUP_MEMBER_STYLES =
+  SQUIRCLE_CORNER_STYLE +
   `[data-wf-member]:focus-within{z-index:1}` +
   `[data-wf-extra]{margin-inline-start:var(--wf-overlap)}` +
   `[data-wf-closing] [data-wf-extra]{margin-inline-start:var(--wf-fold);opacity:0;pointer-events:none}` +
@@ -530,7 +531,9 @@ function buildStampSquirclePath(small: boolean): string {
   const w = small ? 7.8 : 6.4, h = small ? 10.2 : 6.8;
   const bite = (x: number, y1: number, y2: number) => `${x + w} ${y1}A${w} ${h} 0 0 0 ${x - w} ${y2}`;
   const o = squirclePathD(0, 0, 128, 128);
-  return o.slice(0, 81) + `C112.1 123.5 104.7 126 ${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + o.slice(105);
+  const right = small ? "C112.4 123.3 105.4 125.8 " : "C112.1 123.5 104.7 126 ";
+  const left = small ? "C22.6 125.8 15.6 123.3 10.2 117.8" : "C23.3 126 15.9 123.5 10.2 117.8";
+  return o.slice(0, 81) + right + `${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + left + o.slice(132);
 }
 
 // 128x128 superellipse paths with bottom perforations seated on the exact curve.

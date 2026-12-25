@@ -219,7 +219,10 @@ for (const { id: avatar } of BLOTS_AVATARS) {
   assert.match(svg, /@keyframes blots-/);
   assert.match(svg, /<circle cx="50" cy="50" r="50"/);
   assert.match(renderBlotsSvg({ avatar, shape: "square" }), /<rect width="100" height="100" fill=/);
-  assert.match(renderBlotsSvg({ avatar, shape: "squircle" }), /<path d="M50 0C[\d. C]+Z" fill=/);
+  assert.match(
+    renderBlotsSvg({ avatar, shape: "squircle" }),
+    /<path d="M50 0C71\.9 0 84\.1 0 92 8C100 15\.9 100 28\.1 100 50C100 71\.9 100 84\.1 92 92C84\.1 100 71\.9 100 50 100C28\.1 100 15\.9 100 8 92C0 84\.1 0 71\.9 0 50C0 28\.1 0 15\.9 8 8C15\.9 0 28\.1 0 50 0Z" fill=/
+  );
   assert.match(renderBlotsSvg({ avatar, colors: ["#18181B"] }), /data-part="face" fill="#FFFFFF"/);
   assert.doesNotMatch(renderBlotsSvg({ avatar, motion: "off", interactive: true }), /@keyframes/);
 }
@@ -254,7 +257,10 @@ for (const { id: avatar, slug, defaultBg } of bauhaus.BAUHAUS_AVATARS) {
   assert.match(round, /<rect width="100" height="100" fill="#AEDC34"\/><g fill="#184562">/);
   assert.match(round, /<rect width="100" height="100" fill="#184562"\/><g fill="#0F2C3F">/);
   assert.doesNotMatch(round, /@keyframes/);
-  assert.match(render({ ...opts, shape: "squircle" }), /<path d="M50 0C[\d. C]+Z"\/>/);
+  assert.match(
+    render({ ...opts, shape: "squircle" }),
+    /<path d="M50 0C71\.9 0 84\.1 0 92 8C100 15\.9 100 28\.1 100 50C100 71\.9 100 84\.1 92 92C84\.1 100 71\.9 100 50 100C28\.1 100 15\.9 100 8 92C0 84\.1 0 71\.9 0 50C0 28\.1 0 15\.9 8 8C15\.9 0 28\.1 0 50 0Z"\/>/
+  );
   assert.match(render({ ...opts, square: true }), /<rect width="100" height="100"\/>/);
   assert.match(render(opts), /<circle cx="50" cy="50" r="50" fill="#184562"/);
   for (const colors of [undefined, ["#F6B978"], ["#121214"]]) {
@@ -273,9 +279,10 @@ for (const { id: avatar, slug, defaultBg } of bauhaus.BAUHAUS_AVATARS) {
     assert.notEqual(inkColor, defaultBg);
     assert.ok(framed.includes(`fill="${inkColor}"`) && framed.includes(`fill="${defaultBg}"`));
     const inset = shape === "circle" ? '<circle cx="49.4" cy="47.9" r="47.6"/>'
-      : shape === "squircle" ? '<path d="M49.4 0.3C'
+      : shape === "squircle"
+        ? '<path d="M49.4 0.3C70.2 0.3 81.9 0.3 89.4 7.9C97 15.4 97 27.1 97 47.9C97 68.7 97 80.4 89.4 87.9C81.9 95.5 70.2 95.5 49.4 95.5C28.6 95.5 16.9 95.5 9.4 87.9C1.8 80.4 1.8 68.7 1.8 47.9C1.8 27.1 1.8 15.4 9.4 7.9C16.9 0.3 28.6 0.3 49.4 0.3Z"/>'
       : '<rect x="1.8" y="0.3" width="95.2" height="95.2"/>';
-    assert.ok(framed.includes(`<clipPath id="portrait-surface">${inset}`));
+    assert.ok(framed.includes(`<clipPath id="portrait-surface">${inset}</clipPath>`));
     assert.ok(framed.includes('clip-path="url(#portrait-surface)"') && framed.includes('data-part="gaze"'));
     const rim = framed.match(/<rect width="100" height="100" fill="#[A-F0-9]{6}"\/><g fill="(#[A-F0-9]{6})">/)?.[1];
     assert.ok(rim && relativeLuminance(rim) < relativeLuminance(inkColor), `Missing lower shade on ${avatar}`);
@@ -308,7 +315,10 @@ assert.match(pixelAuto, /viewBox="0 0 160 160"/);
 assert.match(pixelAuto, /shape-rendering="crispEdges"/);
 assert.match(pixelCircle, /viewBox="0 0 160 160"/);
 assert.match(pixelCircle, /<clipPath id="[^"]+-edge"><circle cx="\d+" cy="\d+" r="\d+"\/><\/clipPath>/);
-assert.match(pixelSquircle, /<clipPath id="[^"]+-edge"><path d="M[\d. C]+Z"\/><\/clipPath>/);
+assert.match(
+  pixelSquircle,
+  /<clipPath id="[^"]+-edge"><path d="M80 40C104\.5 40 118\.2 40 127\.1 48\.3C136 56\.5 136 69\.2 136 92C136 114\.8 136 127\.5 127\.1 135\.7C118\.2 144 104\.5 144 80 144C55\.5 144 41\.8 144 32\.9 135\.7C24 127\.5 24 114\.8 24 92C24 69\.2 24 56\.5 32\.9 48\.3C41\.8 40 55\.5 40 80 40Z"\/><\/clipPath>/
+);
 assert.match(pixelSquare, /<clipPath id="[^"]+-edge"><rect x="\d+" y="\d+" width="\d+" height="\d+"\/><\/clipPath>/);
 assert.match(pixelSquare, /<rect x="\d+" y="\d+" width="\d+" height="8" fill="#000000" fill-opacity="0\.14"\/>/);
 assert.match(renderPixelsSvg({ avatar: "pixels/sprout", shape: "auto", background: "#ffffff", motion: "off" }), /<circle cx="80" cy="80" r="80" fill="#FFFFFF"\/>/);
@@ -342,7 +352,10 @@ assert.match(bloomPoutAuto, /<rect x="22" y="8" width="84" height="112" rx="31"\
 assert.match(bloomPoutCircle, /viewBox="10 10 108 108"/);
 assert.match(bloomPoutCircle, /<clipPath id="[^"]+-edge"><circle cx="64" cy="64" r="54"\/><\/clipPath>/);
 assert.match(bloomPoutSquircle, /viewBox="10 10 108 108"/);
-assert.match(bloomPoutSquircle, /<clipPath id="[^"]+-edge"><path d="M64 10C[\d. C]+Z"\/><\/clipPath>/);
+assert.match(
+  bloomPoutSquircle,
+  /<clipPath id="[^"]+-edge"><path d="M64 10C87\.7 10 100\.8 10 109\.4 18\.6C118 27\.2 118 40\.3 118 64C118 87\.7 118 100\.8 109\.4 109\.4C100\.8 118 87\.7 118 64 118C40\.3 118 27\.2 118 18\.6 109\.4C10 100\.8 10 87\.7 10 64C10 40\.3 10 27\.2 18\.6 18\.6C27\.2 10 40\.3 10 64 10Z"\/><\/clipPath>/
+);
 assert.match(bloomPoutSquare, /viewBox="10 10 108 108"/);
 assert.match(bloomPoutSquare, /<clipPath id="[^"]+-edge"><rect x="10" y="10" width="108" height="108"\/><\/clipPath>/);
 
@@ -402,6 +415,16 @@ assert.ok(stampWink64.includes("A6 6 0 0 0"), "Standard auto stamp should use r=
 assert.ok(stampWink24.includes("A7.2 7.2 0 0 0"), "24px auto stamp should use r=7.2 3x2 die");
 assert.ok(renderStampsSvg({ avatar: "stamps/wink", shape: "circle", size: 64, motion: "off" }).includes("A6.4 6.8 0 0 0"), "Framed circle stamp should have carved lower bites");
 assert.ok(renderStampsSvg({ avatar: "stamps/wink", shape: "circle", size: 24, motion: "off" }).includes("A7.8 10.2 0 0 0"), "24px framed circle stamp should have deepened lower bites");
+const stampSquirclePath = "M64 0C92 0 107.6 0 117.8 10.2C128 20.4 128 36 128 64C128 92 128 107.6 117.8 117.8C112.1 123.5 104.7 126 94.4 127.2A6.4 6.8 0 0 0 81.6 127.9L70.4 128A6.4 6.8 0 0 0 57.6 128L46.4 127.9A6.4 6.8 0 0 0 33.6 127.2C23.3 126 15.9 123.5 10.2 117.8C0 107.6 0 92 0 64C0 36 0 20.4 10.2 10.2C20.4 0 36 0 64 0Z";
+const stampSquircle24Path = "M64 0C92 0 107.6 0 117.8 10.2C128 20.4 128 36 128 64C128 92 128 107.6 117.8 117.8C112.4 123.3 105.4 125.8 95.8 127A7.8 10.2 0 0 0 80.2 127.9L71.8 128A7.8 10.2 0 0 0 56.2 128L47.8 127.9A7.8 10.2 0 0 0 32.2 127C22.6 125.8 15.6 123.3 10.2 117.8C0 107.6 0 92 0 64C0 36 0 20.4 10.2 10.2C20.4 0 36 0 64 0Z";
+assert.ok(
+  renderStampsSvg({ avatar: "stamps/wink", shape: "squircle", size: 64, motion: "off" }).includes(`d="${stampSquirclePath}"`),
+  "Framed squircle stamp must match the exact perforated superellipse"
+);
+assert.ok(
+  renderStampsSvg({ avatar: "stamps/wink", shape: "squircle", size: 24, motion: "off" }).includes(`d="${stampSquircle24Path}"`),
+  "24px framed squircle stamp must match the exact perforated superellipse"
+);
 assert.ok(renderStampsSvg({ avatar: "stamps/wink", shape: "auto", background: "#ffffff", motion: "off" }).includes('<rect width="128" height="128" fill="#FFFFFF"/>'));
 const stampInteractive = renderStampsSvg({ avatar: "stamps/wink", motion: "off", interactive: true });
 assert.ok(stampInteractive.includes('[data-part="gaze"]'), "Interactive stamp must include eyes-only gaze CSS");
@@ -525,6 +548,34 @@ const srcAvatarHtml = renderToStaticMarkup(
 assert.ok(srcAvatarHtml.includes('<img '), "Expected <img> when src is provided");
 assert.ok(srcAvatarHtml.includes('data-wf-image="true"'));
 assert.ok(srcAvatarHtml.includes('alt="Maria photo"'));
+assert.ok(
+  srcAvatarHtml.includes("corner-shape:squircle"),
+  "Standalone photo Avatar with embedStyles must include CSS squircle corner rule"
+);
+const srcAvatarNoStyle = renderToStaticMarkup(
+  React.createElement(Avatar, {
+    name: "Maria Mitchell",
+    src: "https://example.com/maria.jpg",
+    alt: "Maria photo",
+    size: 48,
+    shape: "squircle",
+    embedStyles: false,
+  })
+);
+assert.ok(!srcAvatarNoStyle.includes("<style"), "Photo Avatar embedStyles=false must emit zero <style>");
+const serverPhotoHtml = renderToStaticMarkup(
+  React.createElement(ServerAvatar, {
+    name: "Maria Mitchell",
+    src: "https://example.com/maria.jpg",
+    alt: "Maria photo",
+    size: 48,
+    shape: "squircle",
+  })
+);
+assert.ok(
+  serverPhotoHtml.includes("corner-shape:squircle"),
+  "Server photo Avatar with embedStyles must include CSS squircle corner rule"
+);
 
 // 11. Tree-shakeable subpath AvatarGroup components
 for (const [label, Comp] of [
@@ -752,6 +803,7 @@ assert.ok(distStyles.includes('[data-wf-member]'), "dist/styles.css must include
 assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:0;vertical-align:middle}'), "dist/styles.css must include light-DOM custom element layout rules");
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 assert.ok(distStyles.includes('img[data-wf-image]') && distStyles.includes('svg[data-wf-photo] img'), "Static CSS must size and crop web photos");
+assert.ok(distStyles.includes("corner-shape:squircle"), "Static CSS must include CSS squircle corner rule for photos");
 for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
@@ -852,6 +904,45 @@ defineWinkfoldAvatar(); // must be a safe no-op in Node SSR
     fail();
     assert.match(host.innerHTML, /data-wf-id=/);
     assert.doesNotMatch(host.innerHTML, /<style| style=|data-wf-photo/);
+    handle.destroy();
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+}
+
+// Embedded photo squircles receive the CSS corner-shape rule without styles.css.
+{
+  const styles = [];
+  let photo;
+  const host = {
+    innerHTML: "",
+    appendChild(node) {
+      if (node.tagName === "STYLE" || node.textContent !== undefined && node.tagName !== "IMG") styles.push(node);
+      else photo = node;
+    },
+  };
+  const previousDocument = globalThis.document;
+  try {
+    globalThis.document = {
+      createElement(tag) {
+        if (tag === "style") return { tagName: "STYLE", textContent: "", nonce: "" };
+        assert.equal(tag, "img");
+        return {
+          tagName: "IMG",
+          style: {},
+          setAttribute(key, value) { this[key] = value; },
+          addEventListener() {},
+          removeEventListener() {},
+        };
+      },
+    };
+    const handle = mountAvatar(host, {
+      name: "Ada", src: "/photo.png", alt: "Ada", size: 48, shape: "squircle",
+    });
+    assert.equal(photo["data-wf-shape"], "squircle");
+    assert.ok(styles.some((node) => String(node.textContent).includes("corner-shape:squircle")),
+      "mountAvatar photo embedStyles must include CSS squircle corner rule");
     handle.destroy();
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
