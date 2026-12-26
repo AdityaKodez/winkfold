@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 
-function verifyPhoto(h, createRoot, flushSync, Avatar, AvatarGroup) {
+function verifyPhoto(h, createRoot, flushSync, Avatar, AvatarGroup, mountAvatar) {
   const root = createRoot(document.getElementById("root"));
   const render = (component, props) => flushSync(() => root.render(h(component, props)));
   const key = (target, type, key, repeat = false) =>
@@ -120,6 +120,16 @@ function verifyPhoto(h, createRoot, flushSync, Avatar, AvatarGroup) {
   const updated = document.querySelector("img");
   check(updated.tabIndex === -1 && !updated.hasAttribute("role"), "Static photo became a button");
   root.unmount();
+
+  const host = document.getElementById("root");
+  for (const motion of ["auto", "hover", "off", "always"]) {
+    const handle = mountAvatar(host, { variant: "blocks", interactive: true, motion });
+    const face = host.querySelector("svg");
+    key(face, "keydown", "Enter");
+    const expected = motion === "always" ? "wf-avatar-pop" : "none";
+    check(getComputedStyle(face).animationName === expected, `Unexpected web avatar pop with motion="${motion}" under reduced motion`);
+    handle.destroy();
+  }
 }
 
 const chrome = [
@@ -142,8 +152,9 @@ try {
     import { createRoot } from "react-dom/client";
     import { flushSync } from "react-dom";
     import { Avatar, AvatarGroup } from "./index.js";
+    import { mountAvatar } from "./web.js";
     try {
-      (${verifyPhoto})(createElement, createRoot, flushSync, Avatar, AvatarGroup);
+      (${verifyPhoto})(createElement, createRoot, flushSync, Avatar, AvatarGroup, mountAvatar);
       document.body.textContent = "passed";
     } catch (error) {
       document.body.textContent = error.message;

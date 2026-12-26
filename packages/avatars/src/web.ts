@@ -94,6 +94,9 @@ function attachAvatarInteractions(
   };
 
   const triggerPop = () => {
+    const motion = svg.dataset.wfMotion;
+    if (motion === "off") return;
+    if (motion !== "always" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     window.clearTimeout(popTimer);
     svg.removeAttribute("data-wf-pop");
     void svg.getBoundingClientRect();
