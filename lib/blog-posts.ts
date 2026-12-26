@@ -242,7 +242,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
     faqs: [
       { q: "Can I seed an SVG avatar with an email address?", a: ["Yes, but I'd use an opaque account ID. An email can change, and it can show up in a hosted URL or SVG title."] },
-      { q: "Do I need unsafe-inline in my CSP?", a: ["Not for the server avatar's injected styles if you set embedStyles={false} and load the package CSS as an allowed stylesheet. Your app and other dependencies may have separate CSP requirements."] },
+      { q: "Do I need unsafe-inline in my CSP?", a: ["Not for the server avatar's injected <style> block if you set embedStyles={false} and load the package CSS as an allowed stylesheet. The SVG still has inline style attributes, so a strict style-src or style-src-attr policy can still block those—test your production headers or use the image API. Your app and other dependencies may have separate CSP requirements."] },
       { q: "Does avoidDuplicates give every account a permanent avatar?", a: ["No. It just tries to avoid repeats in the visible group. Save explicit assignments if the faces need to stay the same across screens or sort orders."] },
     ],
     relatedSlugs: [api, selection, alternatives],

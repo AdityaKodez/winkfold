@@ -196,6 +196,9 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
 .wf-docs-preview-row {
   display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding-top: 6px;
 }
+.wf-docs-preview-row svg[data-wf-id][role="button"]:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 3px;
+}
 .wf-docs-preview-row-baseline { align-items: flex-end; }
 .wf-docs-seasons { max-width: 356px; justify-content: space-between; gap: 12px 4px; }
 .wf-docs-seasons [aria-pressed="true"] .wf-docs-caption { text-decoration: underline 2px #ffca3a; text-underline-offset: 4px; }
