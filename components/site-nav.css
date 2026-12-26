@@ -590,10 +590,21 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
 }
 @media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
   .wf-nav[data-home="true"] .wf-nav-logo {
-    animation: wf-logo-hop var(--logo-intro) ease-in-out;
+    animation: wf-logo-hop-mobile var(--logo-intro) ease-in-out;
   }
   .wf-nav[data-home="true"] :is(.wf-nav-mark, .wf-nav-face, .wf-nav-open-eye, .wf-nav-mark-wink, .wf-nav-blush, .wf-nav-heart, .wf-nav-spark) {
     animation: none;
+  }
+  @keyframes wf-logo-hop-mobile {
+    0% { transform: rotate(-14deg) scale(.55); }
+    12% { transform: rotate(10deg) scale(1.09); }
+    21% { transform: rotate(6deg); }
+    28% { transform: translateY(4px) rotate(14deg) scale(1.1, .78); animation-timing-function: ease-out; }
+    40% { transform: translateY(-4px) rotate(-13deg) scale(.96, 1.08); animation-timing-function: ease-in; }
+    51% { transform: translateY(3px) rotate(6deg) scale(1.12, .82); }
+    57% { transform: translateY(-2px) scale(.96, 1.06); }
+    63%, 100% { transform: none; }
+    72%, 81% { transform: rotate(-8deg) scale(1.05); }
   }
 }
 @media (max-width: 360px) {
