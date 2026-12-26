@@ -6,6 +6,7 @@ import "./not-found.css";
 
 export const metadata: Metadata = {
   title: "404 - Page not found",
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 // The standalone 404 response omits the root layout's font preloads.
