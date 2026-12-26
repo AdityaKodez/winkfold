@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-iris-title" data-avatar="planets-iris">
+<title id="wf-planets-iris-title">Iris</title>
+
+<defs>
+  <clipPath id="wf-planets-iris-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-iris-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.198 0.33 0.132 0 -0.047 0.198 0.33 0.132 0 -0.047 0.198 0.33 0.132 0 -0.047 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#EF77C9" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-iris-bloom" cx="-12%" cy="36%" r="53%">
+    <stop stop-color="#FFDEF6" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#BB7BFF" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#BB7BFF" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#BB7BFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-iris-rim" cx="-12%" cy="36%" r="77%">
+    <stop stop-color="#FFDEF6"/>
+    <stop offset=".22" stop-color="#FFDEF6" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#D9A7FB" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#BB7BFF" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#BB7BFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-iris-shade" x1="99%" y1="61%" x2="2%" y2="39%">
+    <stop stop-color="#210D53" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#210D53" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-iris-scatter" cx="61%" cy="2%" r="38%">
+    <stop stop-color="#FFDEF6" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#BB7BFF" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#BB7BFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-iris-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="18" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-iris-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-iris-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-iris-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-iris-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  
+  <rect width="100" height="100" fill="url(#wf-planets-iris-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-iris-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-iris-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-iris-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-iris-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-iris-scatter)" stroke-width="7" filter="url(#wf-planets-iris-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-iris-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

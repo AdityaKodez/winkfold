@@ -1,0 +1,84 @@
+/* Every position comes from the pack's index, so the row is right on first paint without measuring. */
+.wf-lineup-stage { container-type: inline-size; }
+.wf-lineup {
+  --tag-bg: #fff;
+  --tag-border: rgb(37 35 36 / 0.1);
+  --tag-shadow: 0 6px 18px rgb(37 35 36 / 0.08), 0 1px 2px rgb(37 35 36 / 0.05);
+  --edge: 12px;
+  --room: 1.26;
+  --grow: 1.32;
+  --slot: calc((100cqi - 2 * var(--edge)) / var(--count));
+  --face: min(54px, var(--slot) * 1.08);
+  --step: calc((var(--count) - var(--room)) / (var(--count) - 1));
+  position: relative; isolation: isolate; padding: 36px var(--edge) 0;
+}
+html.dark .wf-lineup {
+  --tag-bg: #222024;
+  --tag-border: rgb(244 241 234 / 0.14);
+  --tag-shadow: 0 8px 22px rgb(0 0 0 / 0.42), 0 1px 2px rgb(0 0 0 / 0.3);
+}
+@container (max-width: 480px) {
+  .wf-lineup { --edge: 6px; --room: 1.5; --grow: 1.42; padding-top: 34px; }
+}
+.wf-lineup-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: calc(var(--face) * var(--grow));
+}
+/* The selected face gets --room slots. The others share what is left. */
+.wf-lineup-pick, .wf-lineup-tag {
+  --centre: calc(var(--step) * (var(--i) + 0.5) + (var(--room) - var(--step)) * var(--shift));
+}
+.wf-lineup-pick {
+  position: relative; display: grid; align-items: end; justify-content: center; min-width: 0; padding: 0; border: 0;
+  border-radius: 14px; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation;
+  transform: translateX(calc((var(--centre) - var(--i) - 0.5) * 100%)); -webkit-tap-highlight-color: transparent;
+}
+.wf-lineup-pick[aria-pressed="true"] { z-index: 1; }
+.wf-lineup-pick[data-pointed="true"] { z-index: 2; }
+.wf-lineup-pick:focus-visible { outline: none; }
+.wf-lineup-pick:focus-visible .wf-lineup-face { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 14px; }
+/* One extra percent tucks the feet behind the field. Scaling from that line keeps them there. */
+.wf-lineup-face {
+  --sink: calc((var(--feet) + 1) * 1%);
+  display: block; width: var(--face); height: var(--face);
+  margin-bottom: calc(var(--face) * (var(--feet) + 1) / -100); transform-origin: 50% calc(100% - var(--sink));
+}
+.wf-lineup-face > svg { display: block !important; width: 100%; height: 100%; overflow: visible; }
+.wf-lineup-pick[aria-pressed="true"] .wf-lineup-face { scale: var(--grow); }
+/* Stretch up from the feet. The extra pixel hides the corner that the tilt lifts. */
+.wf-lineup-pick[data-pointed="true"]:not([aria-pressed="true"]) .wf-lineup-face { scale: 1.1; translate: 0 1px; rotate: -3deg; }
+.wf-lineup-pick[data-pointed="true"]:not([aria-pressed="true"]):focus-visible .wf-lineup-face { rotate: none; }
+
+.wf-lineup-tag {
+  --size: 1.1;
+  --lift: 12px;
+  position: absolute; bottom: 0; left: var(--edge); width: var(--slot); height: 0; pointer-events: none; z-index: 3;
+  transform: translate(
+    calc((var(--centre) - 0.5) * 100%),
+    calc(-1 * (var(--face) * var(--size) * (99 - var(--feet) - var(--head)) / 100 + var(--lift)))
+  );
+}
+.wf-lineup-tag[data-selected="true"] { --size: var(--grow); --lift: 9px; }
+/* Tags near either end lean inwards, while the tip stays over the face. */
+.wf-lineup-tag-pill {
+  --lean: calc(20% + 60% * (var(--i) + 0.5) / var(--count));
+  position: absolute; bottom: 0; left: 50%; padding: 5px 10px; border: 1px solid var(--tag-border); border-radius: 9999px;
+  background: var(--tag-bg); box-shadow: var(--tag-shadow); color: var(--ink); font-family: var(--font-display);
+  font-size: 0.75rem; font-weight: 660; letter-spacing: -0.015em; line-height: 1.2; white-space: nowrap;
+  transform: translateX(calc(-1 * var(--lean)));
+}
+.wf-lineup-tag-pill::after {
+  content: ""; position: absolute; left: var(--lean); top: calc(100% - 3px); width: 6px; height: 6px;
+  border: solid var(--tag-border); border-width: 0 1px 1px 0; background: var(--tag-bg);
+  transform: translateX(-50%) rotate(45deg);
+}
+.wf-lineup-tag-pill > span { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-lineup[data-live] .wf-lineup-pick { transition: transform 320ms var(--ease-drawer); }
+  .wf-lineup[data-live] .wf-lineup-face {
+    transition: scale 360ms var(--ease-spring-soft), translate 220ms var(--ease-spring-soft), rotate 220ms var(--ease-spring-soft);
+  }
+  .wf-lineup[data-live] :is(.wf-lineup-tag, .wf-lineup-tag-pill) { transition: transform 260ms var(--ease-drawer); }
+  .wf-lineup[data-live] .wf-lineup-tag-pill > span { animation: wf-lineup-label-in 160ms var(--ease-out); }
+}
+@keyframes wf-lineup-label-in { from { opacity: 0.4; } }

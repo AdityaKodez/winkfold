@@ -24,7 +24,7 @@ const body = `# Winkfold (${packageName})
 - [Documentation](${SITE_URL}/docs)
 - [boring-avatars Alternative & Migration Guide](${SITE_URL}/docs/boring-avatars-alternative)
 - [Full LLM Reference](${SITE_URL}/llms-full.txt)
-- [Avatar Library (${catalog.length} characters)](${SITE_URL}/library)
+- [Avatar Library (${catalog.length} avatars)](${SITE_URL}/library)
 - [Sponsor](${SITE_URL}/sponsor)
 - [GitHub Repository](${GITHUB_URL})
 - [Migration Guide (boring-avatars & v1 -> v2)](${GITHUB_URL}/blob/main/MIGRATION.md)
@@ -66,7 +66,7 @@ Replace \`boring-avatars\` with a pack component such as \`BlocksAvatar\` and re
 Import \`${packageName}/styles.css\` and set \`embedStyles={false}\` (or wrap your app in \`<WinkfoldProvider embedStyles={false}>\`) to emit zero inline \`<style>\` tags, including on interactive \`AvatarGroup\` / \`BlocksAvatarGroup\`. Alternatively pass \`nonce={cspNonce}\` on components or \`<WinkfoldProvider nonce={cspNonce}>\`.
 
 ## Hosted Image API
-- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork.
+- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork. Planets ignore \`season\` and use \`colors\` for the clouds and rim.
 - SVG / PNG endpoint: ${SITE_URL}/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96
 - Add \`&format=png\` for rasterized PNG output (emails, Open Graph cards, Markdown)
 - Catalog JSON: ${SITE_URL}/api/avatars

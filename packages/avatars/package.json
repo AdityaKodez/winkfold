@@ -1,6 +1,6 @@
 {
   "name": "@winkfold/avatars",
-  "version": "2.6.1",
+  "version": "2.7.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -121,6 +121,10 @@
     "./bauhaus": {
       "types": "./dist/bauhaus.d.ts",
       "import": "./dist/bauhaus.js"
+    },
+    "./planets": {
+      "types": "./dist/planets.d.ts",
+      "import": "./dist/planets.js"
     },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",

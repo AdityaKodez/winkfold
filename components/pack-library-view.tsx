@@ -43,6 +43,7 @@ const PACK_GRIDS: Record<AvatarPack, ComponentType<PackGridProps>> = {
   pixels: dynamic(() => import("./pack-grids/pixels")),
   blots: dynamic(() => import("./pack-grids/blots")),
   bauhaus: dynamic(() => import("./pack-grids/bauhaus")),
+  planets: dynamic(() => import("./pack-grids/planets")),
 };
 
 export function PackCharacterGrid(props: PackGridProps) {

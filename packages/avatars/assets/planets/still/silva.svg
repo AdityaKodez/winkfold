@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-silva-title" data-avatar="planets-silva">
+<title id="wf-planets-silva-title">Silva</title>
+
+<defs>
+  <clipPath id="wf-planets-silva-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-silva-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.198 0.33 0.132 0 0.027 0.198 0.33 0.132 0 0.027 0.198 0.33 0.132 0 0.027 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#49AB9B" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-silva-bloom" cx="109%" cy="25%" r="53%">
+    <stop stop-color="#C7FFF3" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#42DABD" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#42DABD" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#42DABD" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-silva-rim" cx="109%" cy="25%" r="77%">
+    <stop stop-color="#C7FFF3"/>
+    <stop offset=".22" stop-color="#C7FFF3" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#7DEAD5" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#42DABD" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#42DABD" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-silva-shade" x1="4%" y1="70%" x2="96%" y2="31%">
+    <stop stop-color="#030F29" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#030F29" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-silva-scatter" cx="70%" cy="96%" r="38%">
+    <stop stop-color="#C7FFF3" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#42DABD" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#42DABD" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-silva-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="24" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-silva-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-silva-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-silva-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-silva-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  
+  <rect width="100" height="100" fill="url(#wf-planets-silva-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-silva-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-silva-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-silva-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-silva-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-silva-scatter)" stroke-width="7" filter="url(#wf-planets-silva-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-silva-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

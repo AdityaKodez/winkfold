@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
+import { PACKS } from "@/lib/avatar-packs";
 import Hero from "@/components/hero";
 import JsonLd from "@/components/json-ld";
 import { packageName, packageVersion } from "@/lib/avatar-package";
@@ -46,7 +47,7 @@ const HOME_JSON_LD = {
       license: "https://opensource.org/licenses/MIT",
       sameAs: [GITHUB_URL, NPM_URL],
       featureList: [
-        `${catalog.length} handcrafted animated SVG avatars across 8 packs`,
+        `${catalog.length} handcrafted animated SVG avatars across ${PACKS.length} packs`,
         "Drop-in replacement for boring-avatars",
         "Zero runtime dependencies and MIT licensed",
         "React Server Components with 0 KB client JS",

@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
+import { useTheme } from "next-themes";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
 import { pickStampInk, renderAvatarSvg } from "@winkfold/avatars/core";
@@ -13,7 +14,7 @@ import type { CodeLanguage } from "@/lib/highlight";
 import { createSpringSystem, useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { SITE_URL } from "@/lib/site";
 import { HighlightedCode, LanguageLogo } from "./code-block";
-import { animateDownload, CopyIcon, DownloadIcon } from "./icons";
+import { animateDownload, animateThemeIcon, CopyIcon, DownloadIcon, ThemeIcon } from "./icons";
 import "./avatar-inspector.css";
 
 export interface InspectorTarget {
@@ -28,7 +29,7 @@ export interface InspectorTarget {
 export type OpenInspector = (target: InspectorTarget, opener: HTMLButtonElement) => void;
 
 type ExportTab = "react" | "rsc" | "html" | "js" | "url";
-type SurfaceMode = "auto" | "light" | "dark";
+type SurfaceMode = "light" | "dark";
 type CopySlot = "svg" | "snippet" | "id" | "color";
 
 const InspectorAvatar = memo(Avatar);
@@ -333,9 +334,13 @@ const InspectorHeader = memo(function InspectorHeader({
         </div>
 
         {usesPaintedPalette ? (
-          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title="Bloom painted gradient palette">
-            <span className="wf-inspector-color-dot wf-inspector-color-dot-bloom" aria-hidden="true" />
-            <span>Painted</span>
+          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title={target.pack === "planets" ? "Original planet palette" : "Bloom painted gradient palette"}>
+            {target.pack === "planets" ? (
+              <InspectorAvatar avatar={target.id} size={12} shape="circle" motion="off" embedStyles={false} role="presentation" />
+            ) : (
+              <span className="wf-inspector-color-dot wf-inspector-color-dot-bloom" aria-hidden="true" />
+            )}
+            <span>{target.pack === "planets" ? "Original" : "Painted"}</span>
           </span>
         ) : (
           <button
@@ -429,14 +434,11 @@ const InspectorExport = memo(function InspectorExport({
 });
 
 const InspectorDetails = memo(function InspectorDetails({
-  pack, effectiveShape, palette, usesPaintedPalette, surface, onSurfaceChange, reaction, onSelectReaction,
+  pack, effectiveShape, palette, reaction, onSelectReaction,
 }: {
   pack: AvatarPack;
   effectiveShape: AvatarShape;
   palette: PaletteSelection;
-  usesPaintedPalette: boolean;
-  surface: SurfaceMode;
-  onSurfaceChange: (surface: SurfaceMode) => void;
   reaction: ProfileReaction | null;
   onSelectReaction: (reaction: ProfileReaction) => void;
 }) {
@@ -452,20 +454,6 @@ const InspectorDetails = memo(function InspectorDetails({
       <div className="wf-inspector-details-body" data-open={detailsOpen ? "true" : undefined} aria-hidden={!detailsOpen} inert={!detailsOpen}>
         <div className="wf-inspector-details-clip">
           <div className="wf-inspector-details-inner">
-            <div className="wf-inspector-details-row">
-              <span className="wf-inspector-details-label">Stage</span>
-              <div className="wf-inspector-inline-options" role="group" aria-label="Preview surface">
-                {(["auto", "light", "dark"] as const).map((mode, i) => (
-                  <span key={mode} className="wf-inspector-inline-item">
-                    {i > 0 && <span aria-hidden="true" className="wf-inspector-sep">·</span>}
-                    <button type="button" className="wf-inspector-inline-opt" data-active={surface === mode ? "true" : undefined} onClick={() => onSurfaceChange(mode)}>
-                      {mode}
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
             {pack === "profiles" && (
               <div className="wf-inspector-details-row">
                 <span className="wf-inspector-details-label">Reaction</span>
@@ -487,7 +475,7 @@ const InspectorDetails = memo(function InspectorDetails({
               <span aria-hidden="true" className="wf-inspector-sep">·</span>
               <span>{effectiveShape}</span>
               <span aria-hidden="true" className="wf-inspector-sep">·</span>
-              <span>{palette !== "default" ? `${palette} (${LIBRARY_PALETTES[palette].length})` : usesPaintedPalette ? "painted" : "default palette"}</span>
+              <span>{palette !== "default" ? `${palette} (${LIBRARY_PALETTES[palette].length})` : pack === "bloom" ? "painted" : "default palette"}</span>
               <span aria-hidden="true" className="wf-inspector-sep">·</span>
               <span>animated svg</span>
             </div>
@@ -611,7 +599,7 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
 }
 
 function AvatarInspectorDialog({
-  target: initial, items, pinned, onPin, shape, palette, season, onSeasonChange, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
+  target: initial, items, pinned, onPin, shape, palette, season: selectedSeason, onSeasonChange, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
 }: {
   target: InspectorTarget;
   items: readonly InspectorTarget[];
@@ -625,7 +613,7 @@ function AvatarInspectorDialog({
   onTabChange: (tab: ExportTab) => void;
   selectedSize: PreviewSize;
   onSelectedSizeChange: (size: PreviewSize) => void;
-  surface: SurfaceMode;
+  surface?: SurfaceMode;
   onSurfaceChange: (surface: SurfaceMode) => void;
   isMobile: boolean;
   onClose: () => void;
@@ -643,8 +631,13 @@ function AvatarInspectorDialog({
   const reducedMotion = useReducedMotion();
   const [reaction, setReaction] = useState<ProfileReaction | null>(null);
   const [reactionTick, setReactionTick] = useState(0);
-  const [seasonsOpen, setSeasonsOpen] = useState(false);
+  const supportsSeasons = target.pack !== "planets";
+  const season = supportsSeasons ? selectedSeason : undefined;
+  const [showSeasons, setSeasonsOpen] = useState(false);
+  const seasonsOpen = supportsSeasons && showSeasons;
   const seasonsButtonRef = useRef<HTMLButtonElement>(null);
+  const surfaceIcon = useRef<SVGSVGElement>(null);
+  const { resolvedTheme } = useTheme();
   const [copiedSlot, setCopiedSlot] = useState<CopySlot | null>(null);
   const [downloadPaper, setDownloadPaper] = useState<ReactNode>(null);
   const [closing, setClosing] = useState(false);
@@ -892,10 +885,13 @@ function AvatarInspectorDialog({
   ), [target.pack, step, items, index, position, initial.seedName, colors, edition, effectiveShape]);
 
   const accentHex = resolved.color.toUpperCase();
-  const usesPaintedPalette = target.pack === "bloom" && palette === "default";
-  const dlName = target.seedName ?? (palette !== "default" ? target.name : undefined);
-  const svgDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, season, format: "svg", size: 128, download: true, name: dlName });
-  const pngDownloadHref = buildAvatarHref({ avatar: target.id, shape: effectiveShape, palette, season, format: "png", size: 256, download: true, name: dlName });
+  const usesPaintedPalette = (target.pack === "bloom" || target.pack === "planets") && palette === "default";
+  const download = {
+    avatar: target.id, shape: effectiveShape, palette, season, download: true,
+    name: palette !== "default" ? seed : target.seedName,
+  };
+  const svgDownloadHref = buildAvatarHref({ ...download, format: "svg", size: 128 });
+  const pngDownloadHref = buildAvatarHref({ ...download, format: "png", size: 256 });
   const githubHref = `https://github.com/adityakodez/winkfold/blob/main/packages/avatars/assets/${target.pack}/animated/${target.slug}.svg`;
 
   const closeButton = (
@@ -903,6 +899,18 @@ function AvatarInspectorDialog({
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
       </svg>
+    </button>
+  );
+
+  const stageDark = (surface ?? resolvedTheme) === "dark";
+  const surfaceButton = (
+    <button type="button" className="wf-inspector-surface" data-surface-mode={stageDark ? "dark" : "light"}
+      aria-label="Dark stage" aria-pressed={stageDark} title={stageDark ? "Switch stage to light" : "Switch stage to dark"}
+      onClick={() => {
+        if (surfaceIcon.current) animateThemeIcon(surfaceIcon.current, !stageDark);
+        onSurfaceChange(stageDark ? "light" : "dark");
+      }}>
+      <ThemeIcon ref={surfaceIcon} dark={stageDark} />
     </button>
   );
 
@@ -978,6 +986,7 @@ function AvatarInspectorDialog({
             }}
             onStep={step}
           >
+            {surfaceButton}
             {isMobile && closeButton}
             {browse}
             <div className="wf-inspector-tools">
@@ -1004,7 +1013,7 @@ function AvatarInspectorDialog({
                   </button>
                 </>
               )}
-              <button type="button" className="wf-inspector-season-trigger" ref={seasonsButtonRef}
+              {supportsSeasons && <button type="button" className="wf-inspector-season-trigger" ref={seasonsButtonRef}
                 aria-expanded={seasonsOpen} onClick={() => setSeasonsOpen((open) => !open)}
                 title={seasonsOpen ? "Back to preview sizes" : `Seasons · ${season ?? "original"}`}>
                 {seasonsOpen ? (
@@ -1025,7 +1034,7 @@ function AvatarInspectorDialog({
                     {edition ? edition[0].toUpperCase() + edition.slice(1) : "Seasons"}
                   </>
                 )}
-              </button>
+              </button>}
             </div>
           </InspectorStage>
 
@@ -1078,9 +1087,6 @@ function AvatarInspectorDialog({
               pack={target.pack}
               effectiveShape={effectiveShape}
               palette={palette}
-              usesPaintedPalette={usesPaintedPalette}
-              surface={surface}
-              onSurfaceChange={onSurfaceChange}
               reaction={reaction}
               onSelectReaction={selectReaction}
             />
@@ -1108,7 +1114,7 @@ export default function AvatarInspector({
   const [tab, setTab] = useState<ExportTab>("react");
   const [selectedSize, setSelectedSize] = useState<PreviewSize>(48);
   const [season, setSeason] = useState<AvatarSeason>();
-  const [surface, setSurface] = useState<SurfaceMode>("auto");
+  const [surface, setSurface] = useState<SurfaceMode>();
 
   if (!target) return null;
   return (

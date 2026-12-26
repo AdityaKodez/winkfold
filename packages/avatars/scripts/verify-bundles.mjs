@@ -17,6 +17,7 @@ const packBudgetsKiB = {
   pixels: 22,
   blots: 21,
   bauhaus: 26,
+  planets: 75,
 };
 const catalog = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"));
 assert.deepEqual(new Set(Object.keys(packBudgetsKiB)), new Set(catalog.map(item => item.pack)),
@@ -76,7 +77,9 @@ const renderAvatar = (component, variant = "") => `
     return createElement(${component}, { name, size: 32, interactive: true, ${variant} });
   }`;
 
-await checkBundle("", ["default"], 112, renderAvatar("Avatar", 'variant: "blocks"'));
+// The root and core renderers include both embedded texture phases of all 20 planets.
+const planetTexturesKiB = 60;
+await checkBundle("", ["default"], 112 + planetTexturesKiB, renderAvatar("Avatar", 'variant: "blocks"'));
 for (const [pack, maxKiB] of Object.entries(packBudgetsKiB)) {
   const component = `${pack[0].toUpperCase()}${pack.slice(1)}Avatar`;
   await checkBundle(`/${pack}`, [component], maxKiB, renderAvatar(component));
@@ -90,7 +93,7 @@ await checkBundle("/core", ["renderSvgFromPool", "BLOCKS_AVATARS"], 18, `
   export default function render(name) {
     return renderSvgFromPool(BLOCKS_AVATARS, { name, variant: "blocks", size: 32 });
   }`);
-await checkBundle("/core", ["renderAvatarSvg"], 107, `
+await checkBundle("/core", ["renderAvatarSvg"], 107 + planetTexturesKiB, `
   export default function render(name) {
     return renderAvatarSvg({ name, variant: "blocks", size: 32 });
   }`);

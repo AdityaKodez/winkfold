@@ -30,7 +30,7 @@ const FACE_SPRING = { stiffness: 360, damping: 24, mass: 0.6 };
 const IMPACT_SPRING = { stiffness: 520, damping: 24, mass: 0.5 };
 const preloadedHeroUrls = new Set<string>();
 
-const getPackLabel = ({ pack }: Avatar) => pack[0].toUpperCase() + pack.slice(1);
+const getPackLabel = ({ pack }: Avatar) => pack.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ");
 
 export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }: {
   lineup: LineupEntry[]; pieceIndices: number[]; packageName: string; titleSponsor: TitleSponsor | null;

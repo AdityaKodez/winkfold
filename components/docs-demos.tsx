@@ -12,7 +12,8 @@ import { SITE_URL } from "@/lib/site";
 import type { Sponsor } from "@/lib/title-sponsor";
 import CodeBlock from "./code-block";
 import { CopyIcon } from "./icons";
-import { PackChoices, packExample, PLAYGROUND_VARIANTS } from "./pack-choices";
+import { packExample, PLAYGROUND_VARIANTS } from "./pack-choices";
+import PackLineup from "./pack-lineup";
 import PackSponsorStrip from "./pack-sponsor-strip";
 import { SponsorSlot } from "./sponsor-pill";
 
@@ -40,47 +41,34 @@ function useIdentity() {
   return { rawName, props, attrs, palette, ...packExample(pack) };
 }
 
-function TryNameLabel({ htmlFor }: { htmlFor: string }) {
-  return (
-    <label htmlFor={htmlFor} className="wf-docs-try-callout">
-      <span className="wf-docs-try-callout-text">Try a name</span>
-      <svg viewBox="0 0 46 26" fill="none" aria-hidden="true" className="wf-docs-try-arrow wf-docs-try-arrow-side">
-        <path d="M2.5 5.5C15 3.5 25.5 11.5 41.5 17.5" />
-        <path d="M36.8 11.8L42 17.7L34.6 19.8" />
-      </svg>
-      <svg viewBox="0 0 22 18" fill="none" aria-hidden="true" className="wf-docs-try-arrow wf-docs-try-arrow-down">
-        <path d="M3.5 3C9.5 3.5 13 8 13.5 14.5" />
-        <path d="M9.6 10.9L13.6 15.2L17.2 10.6" />
-      </svg>
-    </label>
-  );
-}
-
 export function NamePlayground({ packSponsors }: { packSponsors: Partial<Record<AvatarPack, Sponsor>> }) {
   const { rawName, props, attrs, component, importLine } = useIdentity();
   return (
     <div className="wf-docs-try">
-      <div className="wf-docs-try-input-wrap">
-        <TryNameLabel htmlFor="wf-docs-name-input" />
-        <input
-          id="wf-docs-name-input"
-          type="text"
-          className="wf-docs-try-input"
-          value={rawName}
-          onChange={(e) => updateLibrarySession({ rawName: e.target.value })}
-          placeholder="Type a name…"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={MAX_NAME_LENGTH}
-        />
-        <PackSponsorStrip packSponsors={packSponsors} compact />
-      </div>
-
-      <div className="wf-docs-preview-row wf-docs-try-row" role="group" aria-label="Avatar style">
-        <PackChoices pack={props.variant} onPick={pack => updateLibrarySession({ pack })}>
-          {option => <Avatar {...props} variant={option} size={56} interactive embedStyles={false} role="presentation" tabIndex={-1} />}
-        </PackChoices>
+      <div className="wf-lineup-stage">
+        <PackLineup {...props} onPick={pack => updateLibrarySession({ pack })} />
+        <div className="wf-docs-try-field">
+          <label htmlFor="wf-docs-name-input" className="wf-docs-try-label">Try a name</label>
+          <span className="wf-docs-try-name">
+            <input
+              id="wf-docs-name-input"
+              type="text"
+              className="wf-docs-try-input"
+              value={rawName}
+              onChange={(e) => updateLibrarySession({ rawName: e.target.value })}
+              placeholder="Type a name…"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={MAX_NAME_LENGTH}
+            />
+            <svg className="wf-docs-try-stroke" viewBox="0 0 120 7" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M2 4.6Q46 1 118 3.9" />
+              <path d="M2 4.6Q46 1 118 3.9" />
+            </svg>
+          </span>
+          <PackSponsorStrip packSponsors={packSponsors} compact />
+        </div>
       </div>
 
       <CodeBlock language="tsx" code={`${importLine}\n\n<${component} ${attrs} size={56} interactive />`} compact />
@@ -298,6 +286,7 @@ function InteractivePreview({ props }: Pick<ReturnType<typeof useIdentity>, "pro
 export function SeasonExample() {
   const { props, attrs, component } = useIdentity();
   const [season, setSeason] = useState<AvatarSeason>("auto");
+  if (props.variant === "planets") return <p>Planets keep their original artwork year-round. Choose a palette to recolor them.</p>;
   return (
     <>
       <CodeBlock language="tsx" code={`<${component} ${attrs} season="${season}" size={48} motion="hover" />`} compact />

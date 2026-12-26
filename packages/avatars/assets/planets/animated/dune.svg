@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-dune-title" data-avatar="planets-dune">
+<title id="wf-planets-dune-title">Dune</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-dune"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-dune"] [data-part="wind"] { animation: wf-planets-wind-1 10s ease-in-out infinite; }
+  [data-avatar="planets-dune"] [data-part="current"] { animation: wf-planets-current 10s ease-in-out infinite; }
+  @keyframes wf-planets-wind-1 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(12deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(-6deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-dune-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-dune-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.172 0.287 0.115 0 0.005 0.172 0.287 0.115 0 0.005 0.172 0.287 0.115 0 0.005 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#EB9569" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-dune-bloom" cx="83%" cy="-4%" r="53%">
+    <stop stop-color="#FFEFE0" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#FFAB74" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#FFAB74" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#FFAB74" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-dune-rim" cx="83%" cy="-4%" r="77%">
+    <stop stop-color="#FFEFE0"/>
+    <stop offset=".22" stop-color="#FFEFE0" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#FFC9A4" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#FFAB74" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#FFAB74" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-dune-shade" x1="24%" y1="93%" x2="76%" y2="8%">
+    <stop stop-color="#2A1128" stop-opacity="0.62"/>
+    <stop offset=".44" stop-color="#2A1128" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-dune-scatter" cx="93%" cy="76%" r="38%">
+    <stop stop-color="#FFEFE0" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#FFAB74" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#FFAB74" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-dune-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="20" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-dune-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-dune-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-dune-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-dune-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAHAAAAgMAAwEAAAAAAAAAAAAABAUDBgcAAQII/8QAGgEAAgMBAQAAAAAAAAAAAAAAAgMBBAUGAP/aAAwDAQACEAMQAAAAuaejF4fZWT0uZra1btXgZ9RKsU5oRzupG1vnp/1EnoHbiiwirT5M1mlOkkZnJ4dJkzgqAylOosm7AUr4JbBGpByHFWDxa8xnG3CSzfme51kq/fsw9b6UdzJopQevJlF7VOkRZn6kM/AVc6TBN9AyEJ0ysiDaymuKl+vt3dhqWv/EADUQAAIBAwIDBQUGBwAAAAAAAAECAwAEEQUhElGBBiIxQXETIzJhkRBCUmLB4RQVFjNyktH/2gAIAQEAAT8An12RgcMEXnU2txruZSxo65Iw7uQPkMVHrdx+cj61BealNukYqKPVHXiYonQU0WpjYSVDZXLYM0p6bULKPr/kaSwG3/TRnu7sB+LCnwq1jIU5PqzVEIScDLelW1uHcDgxWn6XwoDK2/KltYRTWaZ7ppLdAu+M17GIUAgGxqwsJnReBTioNIUj3hA5+dW9nYw+CcZqFki3SJVFLfkbAqKF+Sf7hoXpP36F0/M0boZ7zj60l5EfGRaF4kQCxKAB4U9+oOZZQPl+1HWlQn2ZGPxHxodpSnjNml7SJ94qaXtIg8CpHIUvaKU/Cp6LQ1e7l2wepoPfNuWx0qJbliON2x9Kue0KR5WI019c3TEsSAaRifHJ9ayg2yv1qNkUglgOuahliJB7x6VaNxhQsfU1aQSvKAE2/KN6g0h5dz3R8zSaNAAMneo412HFknyFWWmy3BCxKfngfrT9l5/OQEVN2fn41UcPDzpNCKRBfad48htVtobhD7RjnywK0u1FsoBUE5zk1azwpkMoHnmo7zujgBwfOjPtt41pumRqwac5x9KtZ44FAhXOBttgU93IRkPvyoSysd2HQVCGfzY0kbY8GPWkgJweE9TSRxrgs4X5E5pb+2to/iDYFDtBb/lxUPvD7xj+lNfwW44N2I51/PIIjnC59a/qNDvkfSh2jY+TdKTtCxG5YCk11WO8tNrIbKpknnX8aTu759TtQ1GLG8i1NrTH4W6VLqcso4cn1r2w9aFyq/tQvRzYUmoKPM0mpD8JNHU5PBVApZr2cDusw+QxUenXLhcY4iN/twTRibyoRNUdi7sBVrpSDBMZ/wBaGm4AAtzVrp77Yi8eZpLKcABQMjktf//EACYRAAICAQMDAwUAAAAAAAAAAAECAANBBBEhExQxEkJhIzJRUoH/2gAIAQIBAT8AOmCjdm3P4jCtfbFqZ+QAIKGJ5i6YZjNY5OJ0bWwTPRcMGfVE6rDMNdNC77f0wX0N75ZdSR90dgWIHiKKtueZeHtbnc/GINLbhI2lv/WdvbkTt2+YK0HhZsIQuY9tKnxLdWF4QKJ//8QAJBEAAgIBAwQDAQEAAAAAAAAAAQIAAxEEIUESEzFCUoGRImH/2gAIAQMBAT8ATo8KuBMD/Jdq6kJVQD9RtavT/IH5G1j8ZmCBGXPlv0w6dD8YdGp4WHQ143aCy24+foTtWj1zESwcR3KjYZltmpJ2OBKuiteAJ3qvkJ3az7TKn2E6Kj5jam1vaB34i2XE7CJXeRu0Sjl2Jn//2Q==" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-dune-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-dune-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-dune-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-dune-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-dune-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-dune-scatter)" stroke-width="7" filter="url(#wf-planets-dune-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-dune-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

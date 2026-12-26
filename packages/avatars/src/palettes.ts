@@ -23,53 +23,27 @@ const SRGB_TO_LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
 
 const paletteCache = new WeakMap<readonly string[], { snapshot: readonly string[]; result: readonly string[] | undefined }>();
 
-function trimFast(raw: string): string {
-  const len = raw.length;
-  if (!len) return raw;
-  const a = raw.charCodeAt(0), b = raw.charCodeAt(len - 1);
-  return a <= 32 || a > 126 || b <= 32 || b > 126 ? raw.trim() : raw;
-}
-
-function hexNibble(c: number): number {
-  return c >= 48 && c <= 57 ? c - 48 : c >= 65 && c <= 70 ? c - 55 : c >= 97 && c <= 102 ? c - 87 : -1;
-}
-
+// Read both shorthand and full hex without allocating a match or a substring.
 function parseHexInt(raw: string): number {
-  const s = trimFast(raw);
-  const start = s.charCodeAt(0) === 35 ? 1 : 0;
-  const n = s.length - start;
-  if (n === 6) {
-    const a = hexNibble(s.charCodeAt(start)), b = hexNibble(s.charCodeAt(start + 1));
-    const c = hexNibble(s.charCodeAt(start + 2)), d = hexNibble(s.charCodeAt(start + 3));
-    const e = hexNibble(s.charCodeAt(start + 4)), f = hexNibble(s.charCodeAt(start + 5));
-    return (a | b | c | d | e | f) < 0 ? -1 : (a << 20) | (b << 16) | (c << 12) | (d << 8) | (e << 4) | f;
+  const value = raw.trim();
+  const start = value.charCodeAt(0) === 35 ? 1 : 0;
+  const length = value.length - start;
+  if (length !== 3 && length !== 6) return -1;
+  let rgb = 0;
+  for (let i = start; i < value.length; i++) {
+    const c = value.charCodeAt(i);
+    const digit = c >= 48 && c <= 57 ? c - 48 : c >= 65 && c <= 70 ? c - 55 : c >= 97 && c <= 102 ? c - 87 : -1;
+    if (digit < 0) return -1;
+    rgb = length === 3 ? (rgb << 8) | (digit * 17) : (rgb << 4) | digit;
   }
-  if (n === 3) {
-    const r = hexNibble(s.charCodeAt(start)), g = hexNibble(s.charCodeAt(start + 1)), b = hexNibble(s.charCodeAt(start + 2));
-    return (r | g | b) < 0 ? -1 : (r << 20) | (r << 16) | (g << 12) | (g << 8) | (b << 4) | b;
-  }
-  return -1;
+  return rgb;
 }
 
 export function normalizeColor(raw: string): string {
-  const s = trimFast(raw);
-  const start = s.charCodeAt(0) === 35 ? 1 : 0;
-  const n = s.length - start;
-  if (n === 6) {
-    let upper = start === 1;
-    for (let i = start; i < s.length; i++) {
-      const c = s.charCodeAt(i);
-      if (hexNibble(c) < 0) return s;
-      if (c >= 97) upper = false;
-    }
-    return upper ? s : `#${s.slice(start).toUpperCase()}`;
-  }
-  if (n === 3) {
-    if (hexNibble(s.charCodeAt(start)) < 0 || hexNibble(s.charCodeAt(start + 1)) < 0 || hexNibble(s.charCodeAt(start + 2)) < 0) return s;
-    const h = s.slice(start).toUpperCase();
-    return `#${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}`;
-  }
-  return s;
+  const value = raw.trim();
+  if (/^#[0-9A-F]{6}$/.test(value)) return value;
+  const rgb = parseHexInt(value);
+  return rgb < 0 ? value : "#" + rgb.toString(16).padStart(6, "0").toUpperCase();
 }
 
 export function parseHexRgb(color: string): [number, number, number] | null {
@@ -157,8 +131,8 @@ const silhouetteRims = new Map([
   ["#689E44", "#356943"], ["#DD487A", "#A3235B"], ["#4486AB", "#285579"],
 ]);
 
-function shadeSilhouette(rgb: readonly number[]): string {
-  return "#" + rgb.map(c => Math.round(c * 0.64).toString(16).padStart(2, "0")).join("").toUpperCase();
+function shadeRgb(rgb: readonly number[], factor: number): string {
+  return "#" + rgb.map(c => Math.round(c * factor).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
 // Custom and seasonal colors need their own edge ink. Lift very dark swatches.
@@ -166,7 +140,7 @@ export function silhouetteInk(color: string): string {
   const rgb = parseHexRgb(color);
   if (!rgb) return "#27233D";
   if ((relativeLuminance(color) ?? 0) < 0.16) return tintColor(color, 0.38);
-  return shadeSilhouette(rgb);
+  return shadeRgb(rgb, 0.64);
 }
 
 export function silhouetteRim(ink: string): string | undefined {
@@ -174,7 +148,7 @@ export function silhouetteRim(ink: string): string | undefined {
   if (original) return original;
   const rgb = parseHexRgb(ink);
   if (!rgb) return undefined;
-  return (relativeLuminance(ink) ?? 0) < 0.02 ? tintColor(ink, 0.2) : shadeSilhouette(rgb);
+  return (relativeLuminance(ink) ?? 0) < 0.02 ? tintColor(ink, 0.2) : shadeRgb(rgb, 0.64);
 }
 
 export function resolvePalette(colors?: readonly string[] | PaletteName): readonly string[] | undefined {

@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -311,6 +311,31 @@ function copyCardJsx(session, avatarId) {
   return copyCode(session, `[data-avatar-card="${avatarId}"] button.wf-lib-mini-link`);
 }
 
+async function checkPlanets(session) {
+  const card = 'document.querySelector(\'[data-avatar-card="planets/opal"]\')';
+  const { color } = resolveAvatar({ avatar: "planets/opal", name: "Opal", colors: "vivid" });
+  assert.equal(await session.evalJson(`${card}.querySelector("feFlood").getAttribute("flood-color")`), color);
+  assert.match(await copyCardJsx(session, "planets/opal"), /name="Opal" colors="vivid"/);
+  const href = await session.evalJson(`${card}.querySelector("a[download]").href`);
+  const original = await fetch(href);
+  const svg = await original.text();
+  assert.ok(svg.includes(`flood-color="${color}"`) && svg.includes('-color)">'));
+  const winter = await fetch(href + "&season=winter");
+  assert.equal(await winter.text(), svg);
+  assert.equal(winter.headers.get("etag"), original.headers.get("etag"));
+  assert.equal(winter.headers.get("content-disposition"), original.headers.get("content-disposition"));
+
+  await session.evalJson(`${card}.querySelector(".wf-lib-avatar-trigger").click()`);
+  await session.waitFor(`document.querySelector('.wf-inspector-hero [data-wf-id="planets/opal"]') !== null`, "Opal inspector");
+  assert.ok(await session.evalJson(`!document.querySelector(".wf-inspector-season-trigger, .wf-inspector-seasons")`));
+  assert.equal(await session.evalJson(`document.querySelector(".wf-inspector-hero feFlood").getAttribute("flood-color")`), color);
+  const snippet = await copyCode(session, ".wf-inspector-code-tray .wf-code-copy");
+  assert.match(snippet, /colors="vivid"/);
+  assert.doesNotMatch(snippet, /season=/);
+  await session.evalJson("history.back()");
+  await session.waitFor(`!document.querySelector(".wf-inspector-panel")`, "close Planets inspector");
+}
+
 async function checkSquareRefresh(cdp, session) {
   const { sessionId } = session;
   // Start sampling before any app code runs, including on a cold reload.
@@ -567,7 +592,7 @@ try {
     );
 
     await session.waitFor(`document.querySelector("#wf-docs-name-input")?.value === "Maria Mitchell"
-      && document.querySelector(".wf-docs-try-pick[aria-pressed=true] svg")?.dataset.wfPack === "blocks"`,
+      && document.querySelector(".wf-lineup-pick[aria-pressed=true] svg")?.dataset.wfPack === "blocks"`,
       "Docs playground defaults");
     assert.ok(await session.evalJson(`Boolean(document.querySelector(".wf-docs-try .wf-pack-sponsor-link"))`));
     await session.evalJson(`(() => {
@@ -590,13 +615,13 @@ try {
       { text: configuredName },
       session.sessionId
     );
-    await session.evalJson(`document.querySelector('.wf-docs-try-pick:has(svg[data-wf-pack="profiles"])').click()`);
+    await session.evalJson(`document.querySelector('.wf-lineup-pick:has(svg[data-wf-pack="profiles"])').click()`);
     const docsUrl = await session.evalJson("window.location.href");
     assert.ok(!docsUrl.includes(configuredName), "Name must not appear in Docs URL");
 
     await session.waitFor(
       `document.querySelector("#wf-docs-name-input")?.value === ${JSON.stringify(configuredName)}
-        && document.querySelector('.wf-docs-try-pick[aria-pressed="true"] svg')?.dataset.wfId === "${expectedAvatar.id}"
+        && document.querySelector('.wf-lineup-pick[aria-pressed="true"] svg')?.dataset.wfId === "${expectedAvatar.id}"
         && document.querySelector('[aria-labelledby="usage"] svg[data-wf-id]')?.dataset.wfShape === "circle"`,
       "Docs to update the name and pack and inherit the Library shape"
     );
@@ -1032,6 +1057,7 @@ try {
     assert.equal(bloomZipRes.status, 200);
     assert.match(bloomZipRes.headers.get("content-disposition") || "", /winkfold-bloom-vivid\.zip/);
     await bloomZipRes.arrayBuffer();
+    await checkPlanets(featureSession);
 
     const inspectActionCount = await featureSession.evalJson(`(() => {
       return [...document.querySelectorAll(".wf-lib-mini-link")]
@@ -1502,31 +1528,6 @@ try {
       );
     }
     await browser.cdp.send("Emulation.setEmulatedMedia", { features: [] }, mobileSession);
-
-    // Pull a carrot above the fixed dock and follow its surprise into the inspector.
-    await featureSession.evalJson(`window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })`);
-    const carrot = await featureSession.waitFor(`(() => {
-      const button = document.querySelectorAll(".wf-harvest-carrot")[1];
-      const rect = button.getBoundingClientRect();
-      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-      return document.elementFromPoint(x, y) === button && { x, y };
-    })()`, "carrot to be reachable");
-    for (const dy of [0, 18, 60, null]) {
-      await browser.cdp.send("Input.dispatchTouchEvent", {
-        type: dy === 0 ? "touchStart" : dy === null ? "touchEnd" : "touchMove",
-        touchPoints: dy === null ? [] : [{ x: carrot.x, y: carrot.y - dy }],
-      }, mobileSession);
-    }
-    const picked = await featureSession.waitFor(
-      `document.querySelector(matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? ".wf-inspector-browse [aria-current] svg" : ".wf-harvest-prize [data-wf-id]")?.dataset.wfId`,
-      "carrot to reveal an avatar"
-    );
-    assert.ok(ALL_AVATARS.some(item => item.id === picked));
-    await featureSession.waitFor(
-      `document.querySelector(".wf-inspector-browse [aria-current] svg")?.dataset.wfId === ${JSON.stringify(picked)}`,
-      "harvested avatar to open in the inspector"
-    );
 
     assert.deepEqual(featureSession.errors, [], `Unexpected feature-session errors: ${featureSession.errors.join("; ")}`);
   } finally {

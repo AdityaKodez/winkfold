@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-mistral-title" data-avatar="planets-mistral">
+<title id="wf-planets-mistral-title">Mistral</title>
+
+<defs>
+  <clipPath id="wf-planets-mistral-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-mistral-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.157 0.261 0.104 0 0.031 0.157 0.261 0.104 0 0.031 0.157 0.261 0.104 0 0.031 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#A0BADA" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-mistral-bloom" cx="10%" cy="0%" r="53%">
+    <stop stop-color="#E7FFFF" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#8CD4FF" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#8CD4FF" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#8CD4FF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-mistral-rim" cx="10%" cy="0%" r="77%">
+    <stop stop-color="#E7FFFF"/>
+    <stop offset=".22" stop-color="#E7FFFF" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#B4E7FF" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#8CD4FF" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#8CD4FF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-mistral-shade" x1="81%" y1="89%" x2="19%" y2="11%">
+    <stop stop-color="#0C1025" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#0C1025" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-mistral-scatter" cx="89%" cy="19%" r="38%">
+    <stop stop-color="#E7FFFF" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#8CD4FF" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#8CD4FF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-mistral-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="16" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-mistral-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-mistral-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-mistral-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-mistral-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCACAAIADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAAAgMAAQQHBQYI/8QAGQEAAwEBAQAAAAAAAAAAAAAAAAECAwQF/9oADAMBAAIQAxAAAAD9CSoZ1VjeNiNaY2NyopclJZlTATqFrMdlS3wq4fRoTqs1i1WnPcSFwaDDREajA2Z2SzVZBsIK5O5skz3Wtiujhzo0ZernqKVoth4qRtVMobLywPU2fBfZc/TqiFZjVDNsFrenScqdIaCrcYEDKSzi5TfFOp/mjqmvZ3DD8n9PhytMFEvX50b3TFoaaxGhDCZUAZZ51n5M3+Xrv1Oi+9wv1az7Ro5Y656u7i8ldc2cYezsurjuonuu/gn0sZ9Y+c83Ko/O2dip9GlWiEEYEpdXEoQQNnq+AFP7U/h3aH2mb5YA9nPaioowlWN2hNOFLKOpUpcokDDAJJBf/8QAKxAAAgEDAwMEAQQDAAAAAAAAAAECAwQRBRIhBjFBEBMyURQWICJSFWGR/9oACAEBAAE/APRmTI2NZORskhifA0ySFwMRn0ZkeRDQ5YNyY0jBjJKJtOMfsaGhs4RlYJDbRGRuZGWTKY0SiNC9WiQ5GRy9EvRcM3G4XJkWDA0MaJEpGTebhSRJm/kU8iq7WNCYmMbHIk0TbY3gzk3YWCNV5M7kTzFlOqnwypJFrdwrxWHyJGcDlwOoSkPkZUkxZRlii8oSJxybUmTTLO827atOXBa3CrU1JMqycR1MozkxkcSSJRY4SFB+UKAkxxHB9ySZ0/1JLMbe4NN1BUZxTlmEuw5qtTzFkpuDwxVke8l5HcL7HcR+z34vye/E/IiQrJilkz9ockVXHBK5jQuIygaLq8Lq2gnL+SLDWp22I1OYlLULS6WcodOjP4yJ0Hj+LKlCtH/Z7TwssVtN+Rw2pYjkhQi3lohRUXkioEotrgrKUSdxjuOCqy3Is7y60+e6Le3yab1BSuaajOaUilfSiswq/wDBazcx4VWRT6muqPd5P1i/MT9X223L7kur22tpS6spuOZPkj1bD6KPU8Jvkoaxb1V80U7ynP4yKlxDbyy5uaSm1JcC3UpHvqdNpdxV50Zvui01qrQfyKWuuSW6aJaxxlNMeuQy1JI/zFBvuhatQb5YtQoSfzwU7uD7TIXL8TKWqVKMvmzTuooppVZZFr1s481EXOuaeo7pTRKSawPMXwNxl3ROEWuBqpHyyNarHtJkpzk8tszJeWe5P7Peqf2KV/Xpecooaw8pSeCOo0595n5TXMJD1Cu+8irdzfym2VFgTJj3pmZjTXgcmbn9G4TS8D2yGhNrsyNxWj2kfl1/7Eq9WXeRNKRKKRL1ksmwawS9Fgw/2ym12Y6ue45JnBuWR49O5sTJQx6Jja/Z/8QAIBEBAQACAgIDAQEAAAAAAAAAAQACEQMSECEgQVEiMf/aAAgBAgEBPwDUEY+C3GUsOyGxd3WJCS9k47Nl73psBsLV1gupc3C47cY496YAsX4oZCXRw+tl6bqeHVsghjkxf9v5bWFrBumM8ZGGpnzt/Yzyx+45v0nmlJ8ak+H/xAAhEQACAgICAgMBAAAAAAAAAAABAgARAyASURMhMDFBgf/aAAgBAwEBPwAN6jtRu4XJ2Io1GS4ylZeofi1EQ8eNgTKRcOuN6IV/4Y2YiwITe2XH+iMD8BxieIdTwL1PCvUOFY2Ej6gRujv6nrWtP//Z"/>
+  
+  <rect width="100" height="100" fill="url(#wf-planets-mistral-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-mistral-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-mistral-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-mistral-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-mistral-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-mistral-scatter)" stroke-width="7" filter="url(#wf-planets-mistral-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-mistral-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

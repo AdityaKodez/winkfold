@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-pollen-title" data-avatar="planets-pollen">
+<title id="wf-planets-pollen-title">Pollen</title>
+
+<defs>
+  <clipPath id="wf-planets-pollen-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-pollen-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.19 0.317 0.127 0 -0.014 0.19 0.317 0.127 0 -0.014 0.19 0.317 0.127 0 -0.014 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#A0D238" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-pollen-bloom" cx="-8%" cy="22%" r="53%">
+    <stop stop-color="#EAFFC0" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#7CE47A" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#7CE47A" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#7CE47A" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-pollen-rim" cx="-8%" cy="22%" r="77%">
+    <stop stop-color="#EAFFC0"/>
+    <stop offset=".22" stop-color="#EAFFC0" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#ACF099" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#7CE47A" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#7CE47A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-pollen-shade" x1="95%" y1="72%" x2="5%" y2="28%">
+    <stop stop-color="#082C2F" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#082C2F" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-pollen-scatter" cx="72%" cy="5%" r="38%">
+    <stop stop-color="#EAFFC0" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#7CE47A" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#7CE47A" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-pollen-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="21" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-pollen-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-pollen-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-pollen-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-pollen-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  
+  <rect width="100" height="100" fill="url(#wf-planets-pollen-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-pollen-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-pollen-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-pollen-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-pollen-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-pollen-scatter)" stroke-width="7" filter="url(#wf-planets-pollen-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-pollen-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

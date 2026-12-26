@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-sol-title" data-avatar="planets-sol">
+<title id="wf-planets-sol-title">Sol</title>
+
+<defs>
+  <clipPath id="wf-planets-sol-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-sol-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.21 0.35 0.14 0 -0.025 0.21 0.35 0.14 0 -0.025 0.21 0.35 0.14 0 -0.025 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#FF9817" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-sol-bloom" cx="-8%" cy="23%" r="53%">
+    <stop stop-color="#FFF3A6" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#FF5815" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#FF5815" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#FF5815" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-sol-rim" cx="-8%" cy="23%" r="77%">
+    <stop stop-color="#FFF3A6"/>
+    <stop offset=".22" stop-color="#FFF3A6" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#FF9C55" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#FF5815" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#FF5815" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-sol-shade" x1="96%" y1="71%" x2="5%" y2="29%">
+    <stop stop-color="#420A27" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#420A27" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-sol-scatter" cx="71%" cy="5%" r="38%">
+    <stop stop-color="#FFF3A6" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#FF5815" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#FF5815" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-sol-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="11" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-sol-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-sol-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-sol-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-sol-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCACAAIADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAAAwQBAgUGAAgH/8QAGwEAAgIDAQAAAAAAAAAAAAAABAUCAwABBgf/2gAMAwEAAhADEAAAAP01BtDybuMwLgos0oaid6w367zPx+gz7yMTI181tPFgrToD2gTQTnfpNDA5vnhBKHRIV2QzIWW0hzvzE9lO+/DV6EJVnPj2REYlvq6I2u1Awoq56JJGTF5gGbCsz7L0FtQMyMkeln3k4L1XirjCZ4rVX7ALTAu54UGjWVo1TcUyGzdXGEiXCapur7IUpHJnFL8lfM7hT9cp2R8/WmLcusrQ3MSmDmz5VvTDEumyu0kUFDxj4hk3awISiYLfr5feV88ASoXmBTK88bOq6ZJSqrM22c6odVnqsIulgUzpMlvhwIgH7cyMbL8wIJjez6ejhaiphi4LLMIlWsAqoOa8gzBRTZSbpoDat4X0ijOd5R2VA3WKIol7BZR0QIAaCOJDTODlYK7NUZaK3BTNfSr/AP/EAB4QAQEBAQEBAQEBAQEAAAAAAAIDAQQAEQUSExQQ/9oACAEBAAECAK1vZkigyankmOjn313XRKMTKqoaeZyf/m696fV286xhgEIM7u+Xl5akm70rQUn/AImI9Ga8vb5e3NH+GwfO+X/mrzf5aDz8+rVvwyrMlWo0vPW62lKQs37fHNQFgI7OsNhWVIrj542r3/or38/z/HxDMyS1hhj+K1/T/T6b5BR+bhDHy36C/RPbvRW9u/8AT/Vv0tfW/mDDRfo9luil/wDs3vr3W670Xt1sVmSaPu7L2rr1t0pSja3264nlydq9fZelKqlPW17RLXup6pKfRft7aV6FRpFXNNaabWrb9Vu3s67XTvSm/N8nSVIWC9uvy7r9NK0apWjepJJ9Cvei3z9R0rWiVfVaWutK2dW0k/u+oqp+avTouOt9u9d29+/Pn37/AP/EACUQAAICAQUAAgIDAQAAAAAAAAABAhEhAxASMUEgUQQTIiNCYf/aAAgBAQADPwCnSRcWkN2y3kfLDJMY45G0zL8ZLTTzY+TZbyOWSnZSQizNJDSPsrBGheVspI7RadErToS4xI9I/YrJNdnGNC+FEyS8HLwbKWT9q6KnVH9/CSo4xx8bLeBsj6iL3TTVC0k0LlaXYpSi2uslSp9buRbKdIjHMhN0sIRgl2yd2kNxtjlrJeWWkLi0iGhCTbyJItn8SXUcDrJZ6yOMCbwiik6RKhtvGTguP0af4ui5N+Fxkk8jZktbebJurE/OhRdDvBIfq20/xtOUptKiWu66SG7SZjJkaxtQ2iGjHnOrIJtRIJ0zTkuyD6Zpf6mj8fTTfJEdVOKaSFJui2RdtK8FDk9kQ0k2xyk0ngavJJ5snFUmai/2zUfcibTyamo3nBWzharCFObVFLI2Q0llnJumcmxsavb6ez+HJPBGM+VDZHQg/slJvJ2W2Z+NmStrSwJMjox/6cy27ZhmWdnJUz6K8LvI4j5dbpLDQknlEpSeSxtieDJbZwVos5Iu6Yo+5Fu8psbvO7THtTwxs4ka7IpnJ7Z3WckpPDrZJGBbOqsaVNkX6L72dmTB62RtX1YvNnG2Tt5YlH+Rm10Qk6SYprtDaod0SK3/AP/EACIRAAICAgICAgMAAAAAAAAAAAECAAMEERIhEEExUSAikf/aAAgBAgEBPwBySTAZygcypyDMUqH2fca0JWCvcvySTvysDLEdIl4BEGQ3YHx6l9nIDXod/h1AwERlOpY68RxmNj2ZL6UHW4UYeNHU1CrfUXl9THxrchwoU69zBwkx1AC6lj+oqbjnj0PmU1/croVvUpwk2DxExqFr+FEEsxOJBIlriv8AVe2lad9yuvcoHFtGUrvUqWAS7OsuPUrTZ2YlfYlaHUrT+ygWiVA8RuCVpFExcVrSJXiWbI1KccggMuolQEAA8f/EACERAAIDAAMBAAIDAAAAAAAAAAECAAMRBBIhMSJBBTJR/9oACAEDAQE/AKVXwkRX8gs8wQWNK2MsBKwV9nPaJWqCJ7FiECLYkV0nYGdVMY4JXOx9Aitv4kxWRT5EtTIjKwEJAE7AAsxwRbV+TsYH9iB7TlYOf7BTauHrKy4P9Z7mv4Jy+T38B8lVZ9P6jPk49L3v58lFK1IFAjMFj358nIuZ/pMeJyThAM41D8hho/GcehagABPBLPRolrZLnAjv9nH/AIzDhlFC1qABAIzDY7S41GXsoY5HOgyusCAS20ViNyUwHZbeCCVbZbyDuZHsZv1k2f/Z"/>
+  
+  <rect width="100" height="100" fill="url(#wf-planets-sol-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-sol-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-sol-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-sol-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-sol-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-sol-scatter)" stroke-width="7" filter="url(#wf-planets-sol-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-sol-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

@@ -6,6 +6,7 @@ import {
   BLOOM_AVATARS,
   BLOTS_AVATARS,
   BAUHAUS_AVATARS,
+  PLANETS_AVATARS,
   DOODLES_AVATARS,
   PIXELS_AVATARS,
   PROFILES_AVATARS,
@@ -34,6 +35,7 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   pixels: PIXELS_AVATARS,
   blots: BLOTS_AVATARS,
   bauhaus: BAUHAUS_AVATARS,
+  planets: PLANETS_AVATARS,
 };
 
 const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string; index?: ZipIndex }>(64);
@@ -97,9 +99,10 @@ export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
   if (!edition) return new Response("Invalid season", { status: 400, headers: PUBLIC_CORS_HEADERS });
-  const { season, cacheControl } = edition;
+  const { cacheControl } = edition;
   const rawPack = (params.get("pack") ?? params.get("variant"))?.trim().toLowerCase();
   const pack: ZipPackParam = rawPack && VALID_VARIANTS.has(rawPack as ZipPackParam) ? (rawPack as ZipPackParam) : "all";
+  const season = pack === "planets" ? undefined : edition.season;
   const rawShape = params.get("shape")?.trim().toLowerCase();
   const shape: AvatarShape = rawShape && VALID_SHAPES.has(rawShape as AvatarShape) ? (rawShape as AvatarShape) : "auto";
   const size = parseSizeParam(params.get("size"), 128, 32);

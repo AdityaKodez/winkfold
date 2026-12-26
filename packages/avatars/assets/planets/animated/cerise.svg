@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-cerise-title" data-avatar="planets-cerise">
+<title id="wf-planets-cerise-title">Cerise</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-cerise"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-cerise"] [data-part="wind"] { animation: wf-planets-wind-1 7.75s ease-in-out infinite; }
+  [data-avatar="planets-cerise"] [data-part="current"] { animation: wf-planets-current 7.75s ease-in-out infinite; }
+  @keyframes wf-planets-wind-1 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(12deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(-6deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-cerise-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-cerise-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.171 0.284 0.114 0 0.001 0.171 0.284 0.114 0 0.001 0.171 0.284 0.114 0 0.001 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#ED2556" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-cerise-bloom" cx="70%" cy="-11%" r="53%">
+    <stop stop-color="#FFDBBB" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#FF3C6D" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#FF3C6D" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#FF3C6D" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-cerise-rim" cx="70%" cy="-11%" r="77%">
+    <stop stop-color="#FFDBBB"/>
+    <stop offset=".22" stop-color="#FFDBBB" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#FF828F" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#FF3C6D" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#FF3C6D" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-cerise-shade" x1="34%" y1="98%" x2="66%" y2="3%">
+    <stop stop-color="#180821" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#180821" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-cerise-scatter" cx="98%" cy="66%" r="38%">
+    <stop stop-color="#FFDBBB" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#FF3C6D" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#FF3C6D" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-cerise-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="15" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-cerise-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-cerise-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-cerise-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-cerise-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAABAUDBgcCAQj/xAAbAQACAwEBAQAAAAAAAAAAAAAEBQEDBgIAB//aAAwDAQACEAMQAAAAd1dGOP8AYLOyohXp3pZRNiEzGEotLz0rTr4fFhwR0KYq1WWeoMgm5bV89W9WXf8AJ9ex/itCmbLm1aErnq7LEM1rqt66spespz6vjF5zO7peLBG1z7kTQK6O6TuorzwRqNdlyxaDFUp1biIeOJr83rjbEigdFrK/OBvW2VIvHKWlAjRdIGPY8k2f/8QAJhAAAgICAgIDAAIDAQAAAAAAAQIAAwQRBRIGISIxQRNCFBZSUf/aAAgBAQABPwDkPK8zNbozhF0fST+XbNYLPYO5XymRWGRbSFM4/ncqi0WJaQwnH8/g8qi4+UurSPvXqc1wjVqbKh3rM5DEFbd1HqW7SWPoejEyArfca749yZ/k63Dmfg9zGyOzA+wZxt4rtRmJnFuuVhBSQQVnP4Iqyb6wPR9iX16LA/kv0sLfP7hvBXW/UFoInb5Sm3ro7mJd1NbKdjYJnjHL42Xjij0tq/k8mx+uR2P9gdTNXVjzIXYOo46tBkkMRFtGp2Ilf5KLmUhT9TxvkGxM+uwfLZE8nJaqjJ/GWck2rTLLNMZfomAgNFO5+TBUsQDKcYFRv7nAcTbmZQCLvXueU2inAqp/QAJyd3y3LMj3LX2Nx6d/USooJUCfRmCmnBnj3CHlbV3sJFw8HiMYMlaqyr7InkfKnMuI/qsz7uzGXtA/xAgoVQZapU/GU0uzB/yYg1aqkejPE668XjASo2fYM8k5iyy16QSqzkcv7AMvt7bMc7MAPYanIeM52O+loLr/AOoJZxOWlhR6HUj8Igxr62CdDvc4Pxy+xqr7a+tfYbJnI+QYfH4xxsewEqNepn8o9zva7ezMjILsfcufU77iGcb5fl44C2N/Is/2/wDk+VmLW5H0Wj+RYwY2V8dQth+zMvyfOsHX+YIutAL6mRyPYklixl+Uzn7j37llu5UOy7hbrK8tl+mi8hZ/1Gz3/wCo2azf2hyQf2WXetw3RnJlFp6FZvc//8QAHhEAAgMAAgMBAAAAAAAAAAAAAQIAAxESMQQQIUH/2gAIAQIBAT8AWg/kaggaRGHA6JS+xUBE4ZGXRL6u5R9yV6PVhxTLbT9H7PEQ6IBkS9G+8pdcoXvuV1M7E5KauA9N4aE6Ivhr+mJWqdCb6//EACcRAAIBAwQBAwUBAAAAAAAAAAECAwAEBRESMUEhIlGREyQyYXGB/9oACAEDAQE/AIoba1UJEgQeworbTbkKqdefFXsJw8yzW5P0mPqQ8f5UEouIFkXsA1cXDRMNKXJCU88VbTkOdKylmmQtGHkOo1X+1hGJsk3dDT4q/Ct6h+QqNJEYjb4rHIWmRuqyeVjtPt4RunYaD9VaxtZY4B/DtqfmprtnZ1Y1LZrIiiAqR0VqCKOzQu526c69n2FWNiXu5r+4XaGJKhqyV8H1Cn0rQYSNzSZHHSndJAAx7FNk7CPysWpHG7zp81d5dplOjaD2FTXZk7pHGxdvNf/Z" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-cerise-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-cerise-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-cerise-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-cerise-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-cerise-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-cerise-scatter)" stroke-width="7" filter="url(#wf-planets-cerise-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-cerise-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

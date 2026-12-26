@@ -12,7 +12,7 @@ export const packPrice = "$9";
 // Only packs with an existing checkout product have sponsor placements.
 const sponsorPacks = new Set<PackMeta["id"]>([
   "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots",
-  "bauhaus",
+  "bauhaus", "planets",
 ]);
 export function hasSponsorProduct(id: PackMeta["id"]) {
   return sponsorPacks.has(id);

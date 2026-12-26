@@ -138,9 +138,24 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Bauhaus SVG Avatars - Animated Geometric Characters",
     seoKeywords: ["bauhaus svg avatars", "animated geometric avatars", "geometric character avatars"],
   },
+  {
+    id: "planets",
+    label: "Planets",
+    unit: "planets",
+    sampleId: "planets/opal",
+    component: "PlanetsAvatar",
+    groupComponent: "PlanetsAvatarGroup",
+    bundleSize: "~72.8 KiB gz",
+    shortSummary: "Twenty planets with flowing clouds and luminous edges.",
+    description: "Choose a planet by name or let a seed pick one. Keep its original colors or choose a palette to recolor the clouds, shadows and glowing rim. The light follows the shape you select.",
+    interaction: "Looping atmospheric currents",
+    bestFor: "Anonymous profiles, communities and team spaces",
+    seoTitle: "Planets - Animated Gradient SVG Avatars",
+    seoKeywords: ["planet avatars", "animated gradient avatars", "faceless avatars"],
+  },
 ];
 
-const LIBRARY_RANK = ["bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+const LIBRARY_RANK = ["planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
 
 export const LIBRARY_PACKS: readonly PackMeta[] = [
   ...LIBRARY_RANK.map((id) => {

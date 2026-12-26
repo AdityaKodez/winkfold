@@ -13,7 +13,7 @@ import { DocsToc, type DocsTocGroup } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import { DisclosureChevron } from "@/components/icons";
-import WateringGarden from "@/components/watering-garden";
+import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LibrarySessionPage from "@/components/library-session-page";
@@ -201,15 +201,6 @@ const TOC_GROUPS: readonly DocsTocGroup[] = [
   },
 ];
 
-const WILDFLOWERS = [
-  { id: "blush-spray", x: 33, y: 17, rootX: 13 }, { id: "blue-star", x: 101, y: 54, rootX: 53 },
-  { id: "golden-spray", x: 45, y: 104, rootX: 53 }, { id: "coral-poppy", x: 145, y: 97, rootX: 139 },
-  { id: "periwinkle-daisy", x: 211, y: 77, rootX: 214 }, { id: "tall-buttercup", x: 337, y: 53, rootX: 346 },
-  { id: "little-buttercup", x: 268, y: 104, rootX: 306 }, { id: "field-buttercup", x: 368, y: 104, rootX: 346 },
-  { id: "cornflower", x: 461, y: 70, rootX: 445 }, { id: "lavender-buds", x: 407, y: 116, rootX: 441 },
-  { id: "orange-cup", x: 554, y: 102, rootX: 545 },
-] as const;
-
 export default async function DocsPage() {
   const [{ titleSponsor, packSponsors }, session] = await Promise.all([
     getLiveSponsors(), getInitialLibrarySession(),
@@ -304,7 +295,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop" id="season">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
-              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original.</p>
+              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim.</p>
               <SeasonExample />
             </div>
           </div>
@@ -323,6 +314,7 @@ export default async function DocsPage() {
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Interactive</h3><span className="wf-docs-prop-default">default false</span></div>
               <p className="wf-docs-lead">Blocks and Stamps follow your cursor. Click a stamp for an ink press or a profile to change its expression. Other packs tilt with the cursor and pop on click.</p>
               <IdentityExample kind="interactive" />
+              <p className="wf-docs-lead">For Profiles, set <code>reaction</code> to <code>delight</code>, <code>curious</code> or <code>sleepy</code>. To let users trigger reactions, omit <code>reaction</code> and use <code>interactive</code> with <code>onReaction</code>.</p>
             </div>
           </div>
         </section>
@@ -393,6 +385,7 @@ export default async function DocsPage() {
             <h2 id="strict-csp" className="wf-docs-section-title">Strict CSP</h2>
             <p className="wf-docs-lead">If your Content Security Policy blocks inline styles, load the pack stylesheet and disable embedded styles. You can also pass a <code>nonce</code> to <code>WinkfoldProvider</code>.</p>
           </div>
+          <p className="wf-docs-lead">Planets embed their cloud textures in the SVG. Allow <code>data:</code> in <code>img-src</code> when using inline planets.</p>
           <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
 
@@ -409,7 +402,7 @@ export default async function DocsPage() {
           <DocsFaq items={DOCS_FAQS} />
         </section>
       </div>
-      <WateringGarden source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
+      <LavenderField />
     </LibrarySessionPage>
   );
 }

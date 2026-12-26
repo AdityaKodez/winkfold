@@ -4,6 +4,13 @@ All notable changes to `@winkfold/avatars` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-26
+
+### Added
+- Planets adds 20 avatars with moving clouds and illuminated edges, bringing the catalog to 183 avatars across nine packs.
+- Use `variant="planets"` or import `PlanetsAvatar` and `PlanetsAvatarGroup` from `@winkfold/avatars/planets`. Use `auto` or `circle` for a round planet, or `square` or `squircle` for an edge-to-edge texture.
+- Planets includes a dedicated stylesheet at `@winkfold/avatars/styles/planets.css`. Sites with a restrictive Content Security Policy must allow `data:` in `img-src` for the embedded JPEG textures.
+
 ## [2.6.1] - 2026-12-22
 
 ### Changed

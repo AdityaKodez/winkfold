@@ -794,7 +794,7 @@ export default function WateringGarden({
       />
 
       <div className="wf-watering-stage">
-        {/* Hand-drawn "water me" curved arrow hint matching HarvestGarden's craft */}
+        {/* Hand-drawn "water me" curved arrow hint */}
         <svg
           className="wf-watering-hint"
           aria-hidden="true"

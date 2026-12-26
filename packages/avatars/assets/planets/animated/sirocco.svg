@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-sirocco-title" data-avatar="planets-sirocco">
+<title id="wf-planets-sirocco-title">Sirocco</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-sirocco"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-sirocco"] [data-part="wind"] { animation: wf-planets-wind-4 7.5s ease-in-out infinite; }
+  [data-avatar="planets-sirocco"] [data-part="current"] { animation: wf-planets-current 7.5s ease-in-out infinite; }
+  @keyframes wf-planets-wind-4 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(-4deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(2deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-sirocco-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-sirocco-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.215 0.358 0.143 0 0.017 0.215 0.358 0.143 0 0.017 0.215 0.358 0.143 0 0.017 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#4975FF" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-sirocco-bloom" cx="37%" cy="-13%" r="53%">
+    <stop stop-color="#B3E8FF" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#337BFF" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#337BFF" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#337BFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-sirocco-rim" cx="37%" cy="-13%" r="77%">
+    <stop stop-color="#B3E8FF"/>
+    <stop offset=".22" stop-color="#B3E8FF" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#6BABFF" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#337BFF" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#337BFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-sirocco-shade" x1="60%" y1="99%" x2="40%" y2="1%">
+    <stop stop-color="#040922" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#040922" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-sirocco-scatter" cx="99%" cy="40%" r="38%">
+    <stop stop-color="#B3E8FF" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#337BFF" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#337BFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-sirocco-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="13" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-sirocco-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-sirocco-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-sirocco-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-sirocco-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAGwAAAwEAAwEAAAAAAAAAAAAABAUGAwACBwH/xAAbAQACAgMBAAAAAAAAAAAAAAADBQAGAQIEB//aAAwDAQACEAMQAAAAr8Wwx300kpFVwrEytpwHidV84szh0IIRJ68X5yy889Ju04ThW3ihaKetNVXoLjJqlgetDLm4CmSHIBb9z5m2Xu/Ux43sjtVGvUBmBsAxA7VMtnn876uR2A76bMt1fIVnxWOPegYyZ/IyWYdsyJ9csvgtttg+SH5i82mpAuQi/wD/xAApEAACAgIBBAAGAgMAAAAAAAABAgADBBEhBRITMRQiMkFCYVFxI2KR/9oACAEBAAE/AKEB2GrHEvqp3sggTKxwWDUP/cu8lf1Lvf8AEuTyHajZlq2Ut6Igy9Ad2otiseDGe2sD5tiWMt39wgKeDLUSwFSJdiWBtKCRMlSmxYpP7j49bgssyKDrnmX0K6nQhrtqPuV5v4vyIUVl7q2idSRtcxMmt9eoex9kGZ1Xk+3IEyfJit+mnmVjsrxqZVIYd1QMttZW04IloUnuEqyew6J4lfUEb8pTnsoB3KOqDYDTuqvUH3udbw7bFrNY2BKMR2sKMrLGxzWfm9Syqh0/zVIR+xzMzpVLbfFfX+syKGrY7GmEN9lDD5pjdS9AmU5iuPY3MPqJTSs3ETPRlKsQZbkVM5JGpdkKw0CDLwtq6GxLlspYnepkqt6c/UJbZ5CCJsjkcSjLZdcynqH75lfUUdQC2jPi0+9m4/UFQaSDqbgneoMmu9d+/wCRL6hotX/yFQBwYLdcGBwYGdYmWywZ0+LBi3pv3K8rsYaMTI7p5Y+tbE7mAi36nejffUUMPyEY2TykHmLduV3le3mOin6eDBaykq07wRxCZ5DFtgtjgNzG2hER+BzNmEhvcYMnInl37m9+jNkQWcRbY7hhFs7TP//EACYRAAICAQQBAgcAAAAAAAAAAAECAAMRBAUSIUETMRQiMjNCYaH/2gAIAQIBAT8Ao3i9bOTZKzQ7rVaFXmCf7EtVx0Yzsv45EDq4+XuX7K6DKwV26WwE5mh3UCkFz3F3apwBkw2n7lZBjNxY47WazS1XLyUYM+FCMcggxamHsJp9Q9TDJ68w2eVnqqfq6nHJ8ERyq+4j4zHbvK9GNb4boxbWWG4MMNGYBv0Z/8QAIhEAAgICAgICAwAAAAAAAAAAAQIAAwQRBTFBURIiEyEj/9oACAEDAQE/ALuBx7U/mdNMzh8jHJJQ69xq2TsQKD50YVK9yjmaLSAw1FFWRWRv5KZyHClrz+EfU9SzhchCfrGpKH4WAiIx0Nn9zjeSsx30zbEXNFigoykH2ZZlUk6dgSfUzMSq9CUAPkQD3ACOoL3A7Iguc+ZjZJ1omAe4FhUGBddRGIn/2Q==" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-sirocco-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-sirocco-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-sirocco-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-sirocco-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-sirocco-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-sirocco-scatter)" stroke-width="7" filter="url(#wf-planets-sirocco-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-sirocco-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

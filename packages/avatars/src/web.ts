@@ -289,6 +289,8 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
   #render() {
     const options = this.#readOptions();
     const embedStyles = options.embedStyles ?? true;
+    const hadFocus = options.interactive && (this.#shadow?.activeElement ?? this.ownerDocument?.activeElement) ===
+      (this.#shadow ?? this).querySelector("svg");
     if (embedStyles) {
       if (!this.#shadow && typeof this.attachShadow === "function") {
         this.#shadow = this.attachShadow({ mode: "open" });
@@ -299,9 +301,11 @@ export class WinkfoldAvatarElement extends BaseHTMLElement {
       this.#shadow.innerHTML = "<slot></slot>";
     }
     this.#cleanup?.();
-    this.#cleanup = renderIntoContainer(embedStyles ? this.#shadow! : this, options, this.#token, (reaction) => {
+    const root = embedStyles ? this.#shadow! : this;
+    this.#cleanup = renderIntoContainer(root, options, this.#token, (reaction) => {
       this.dispatchEvent(new CustomEvent("wf-reaction", { detail: { reaction }, bubbles: true, composed: true }));
     });
+    if (hadFocus) root.querySelector("svg")?.focus({ preventScroll: true });
   }
 }
 

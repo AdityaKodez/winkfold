@@ -1,7 +1,8 @@
 @import "../docs/docs.css";
 
 [data-wf-offscreen] :is([data-part], .m-el, [data-pa-part], [data-dot]) { animation-play-state: paused !important; }
-.wf-lib-page { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* The sunflower bed runs to the end of the page. */
+.wf-lib-page { padding-bottom: 0; }
 .wf-lib-page .wf-docs-toc-inner {
   max-height: calc(100dvh - 116px); overflow-y: auto; padding: 5px; margin: -5px;
 }
@@ -210,70 +211,9 @@ html.dark .wf-lib-roll::before { background: radial-gradient(ellipse, #000, tran
     transform: translateY(-1px) rotate(calc(var(--tilt) * 1.55));
   }
 }
-.wf-harvest { position: relative; margin-top: clamp(48px, 6vw, 64px); }
-.wf-harvest .wf-docs-wildflowers { margin-top: 0; }
-.wf-harvest::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #83926a80 8% 92%, transparent);
-}
-.wf-harvest-hint {
-  position: absolute; right: 18%; bottom: 76%; width: clamp(70px, 18%, 94px); color: var(--muted-ink);
-  pointer-events: none; user-select: none; transition: opacity 140ms ease;
-}
-.wf-harvest:has([data-pulling]) .wf-harvest-hint, .wf-harvest[data-picked] .wf-harvest-hint { opacity: 0; }
-.wf-harvest-row {
-  position: absolute; inset: 0 0 0 62%; display: flex; align-items: flex-end;
-  clip-path: inset(-170px -12px 0 -44px); pointer-events: none;
-}
-.wf-harvest-carrot {
-  position: relative; flex: 1; padding: 0; border: 0; height: 48%; min-height: 44px; border-radius: 40% 40% 0 0;
-  background: transparent; cursor: grab; pointer-events: auto; touch-action: none; user-select: none;
-  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
-}
-.wf-harvest-carrot:nth-child(2) { height: 73%; }
-.wf-harvest-carrot:focus-visible { outline: none; }
-.wf-harvest-carrot:focus-visible:not([data-pulling], [data-picked])::after {
-  content: ""; position: absolute; inset: auto 20% 0; height: 3px; border-radius: 3px; background: var(--ink);
-}
-.wf-harvest-carrot[data-pulling] { cursor: grabbing; z-index: 1; }
-.wf-harvest-carrot[data-picked] { z-index: 2; }
-.wf-harvest-root {
-  position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible;
-  transform-origin: 50% 100%; pointer-events: none;
-}
-.wf-harvest-prize {
-  position: absolute; display: grid; place-items: center; left: 50%; bottom: 0;
-  pointer-events: none; filter: var(--piece-shadow-grabbed);
-}
-.wf-harvest-prize::before, .wf-harvest-prize::after {
-  content: ""; position: absolute; background: #efae49; width: 11px; height: 15px;
-  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
-}
-.wf-harvest-prize::before { top: 0; left: -10px; }
-.wf-harvest-prize::after { bottom: 6px; right: -8px; width: 8px; height: 11px; }
-@media (prefers-reduced-motion: no-preference) {
-  .wf-harvest-root {
-    transform: translateY(var(--lift, 0px)) rotate(var(--lean, 0deg));
-    transition: transform 380ms cubic-bezier(.22, 1.65, .4, 1);
-  }
-  .wf-harvest-carrot:is(:hover, :focus-visible) { --lift: -5px; --lean: 4deg; }
-  .wf-harvest-carrot[data-pulling] .wf-harvest-root { transition: none; }
-  .wf-harvest-carrot[data-picked] .wf-harvest-root { animation: wf-uproot 920ms both; }
-  .wf-harvest-prize { animation: wf-harvest-pop 850ms 165ms both; }
-}
-@keyframes wf-uproot {
-  0% { transform: translateY(-18%) scaleY(1.06); animation-timing-function: var(--ease-out); }
-  24% { transform: translateY(-61%) rotate(-9deg); opacity: 1; }
-  39%, 79% { transform: translateY(-45%) scale(.16) rotate(12deg); opacity: 0; }
-  80% { transform: translateY(18%) scaleY(.7); opacity: 0; animation-timing-function: var(--ease-spring-soft); }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes wf-harvest-pop {
-  0% { transform: translate(-50%, -45%) scale(.12) rotate(-12deg); opacity: 0; animation-timing-function: var(--ease-out); }
-  12% { opacity: 1; }
-  38% { transform: translate(-50%, -132%) scale(1.1) rotate(6deg); }
-  60% { transform: translate(-50%, -86%) scale(.96) rotate(-3deg); }
-  80%, 100% { transform: translate(-50%, -96%); opacity: 1; }
+/* The dock spans a narrow screen, so the bed grows above it. */
+@media (max-width: 899px) {
+  .wf-lib-page { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 .wf-lib-mini-link {
   padding: 0; border: 0; background: transparent; color: var(--muted-ink); font-family: var(--font-display);

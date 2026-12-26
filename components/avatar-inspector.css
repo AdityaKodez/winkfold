@@ -43,7 +43,7 @@ html.dark .wf-inspector-scrim { background: rgb(0 0 0 / 0.56); }
   --dlg-switch-active-shadow: 0 2px 6px rgb(37 35 36 / 0.2), 0 1px 1px rgb(37 35 36 / 0.12);
   --dlg-copy-ok: var(--dlg-muted);
   --dlg-shadow: inset 0 0 0 1px var(--dlg-tray-ring), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 28px 70px rgb(24 22 23 / 0.18), 0 6px 20px rgb(24 22 23 / 0.08);
-  position: relative; width: min(100%, 744px); max-height: calc(100dvh - 40px); margin: auto; padding: 5px;
+  position: relative; width: min(100%, 797px); max-height: calc(100dvh - 40px); margin: auto; padding: 5px;
   display: flex; flex-direction: column; overflow: hidden; border-radius: 25px; background: var(--dlg-tray-bg);
   color: var(--dlg-fg); box-shadow: var(--dlg-shadow); font-family: var(--font-sans);
   animation: wf-dialog-in 200ms var(--ease-out) both;
@@ -102,8 +102,22 @@ html.dark .wf-inspector-panel {
 }
 .wf-inspector-stage .wf-inspector-close::after { content: ""; position: absolute; inset: -5px; }
 .wf-inspector-stage .wf-inspector-close svg { width: 20px; height: 20px; }
+.wf-inspector-surface {
+  position: absolute; top: 12px; right: 12px; z-index: 4; display: inline-grid; place-items: center;
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: transparent;
+  color: var(--dlg-stage-muted); cursor: pointer;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.wf-inspector-surface svg { display: block; transition: transform 190ms var(--ease-out); }
+.wf-inspector-surface:active { transform: scale(0.96); transition-duration: 90ms; }
+@media (hover: hover) and (pointer: fine) {
+  .wf-inspector-surface:hover { background: color-mix(in srgb, currentColor 8%, transparent); color: var(--dlg-stage-fg); }
+  .wf-inspector-surface[data-surface-mode="light"]:hover svg { transform: rotate(20deg); }
+  .wf-inspector-surface[data-surface-mode="dark"]:hover svg { transform: rotate(-12deg); }
+}
 .wf-inspector-layout {
-  display: grid; grid-template-columns: minmax(254px, 36%) minmax(0, 1fr); flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: minmax(305px, 40.3%) minmax(0, 1fr); flex: 1 1 auto; min-height: 0;
   overflow: hidden; border-radius: 20px; background: var(--dlg-bg);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px var(--dlg-card-ring);
 }
@@ -630,6 +644,7 @@ html.dark .wf-inspector-secondary-row {
   }
   .wf-inspector-stage { padding: 0 16px 12px; border-right: 0; border-bottom: 1px solid var(--dlg-divider); gap: 4px; }
   .wf-inspector-hero-wrap { min-height: 100px; }
+  .wf-inspector-surface { top: 3px; right: 54px; }
   .wf-inspector-browse { --slot: 40px; }
   .wf-inspector-tools button { height: 36px; }
   .wf-inspector-tools, .wf-inspector-browse { margin-top: 0; }
@@ -667,10 +682,12 @@ html.dark .wf-inspector-secondary-row {
 @media (prefers-reduced-motion: reduce) {
   .wf-inspector-hero, .wf-inspector-swap-label { animation: none; }
   .wf-inspector-browse button, .wf-inspector-tools button,
-  .wf-inspector-stage, .wf-inspector-size-item, .wf-inspector-close, .wf-inspector-id-copy, .wf-inspector-color-swatch, .wf-inspector-primary-btn, .wf-inspector-action-btn, .wf-inspector-action-icon-btn, .wf-inspector-tab, .wf-inspector-details-toggle, .wf-inspector-inline-opt {
+  .wf-inspector-stage, .wf-inspector-size-item, .wf-inspector-close, .wf-inspector-surface, .wf-inspector-id-copy, .wf-inspector-color-swatch, .wf-inspector-primary-btn, .wf-inspector-action-btn, .wf-inspector-action-icon-btn, .wf-inspector-tab, .wf-inspector-details-toggle, .wf-inspector-inline-opt {
     transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), opacity 140ms var(--ease-out);
   }
   .wf-inspector-size-avatar, .wf-inspector-chevron, .wf-inspector-details-inner { transition: none; transform: none; }
+  .wf-inspector-surface svg { transition: none; transform: none !important; }
+  .wf-inspector-surface:active { transform: none; }
   .wf-inspector-copy-icon svg { transition: opacity 140ms var(--ease-out); filter: none !important; transform: none !important; }
   .wf-inspector-details-body { transition: opacity 140ms var(--ease-out); }
   .wf-inspector-size-item:hover .wf-inspector-size-avatar, .wf-inspector-size-item:active, .wf-inspector-close:active, .wf-inspector-id-copy:active, .wf-inspector-color-swatch:active, .wf-inspector-primary-btn:active, .wf-inspector-action-btn:active, .wf-inspector-action-icon-btn:active, .wf-inspector-tab:active, .wf-inspector-details-toggle:active {

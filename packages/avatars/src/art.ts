@@ -1,6 +1,7 @@
 import {
   ALL_AVATAR_ART, BLOCKS_ART, BLOOM_ART, BLOTS_ART, DOODLES_ART, PIXELS_ART, PROFILES_ART, STAMPS_ART,
   BAUHAUS_ART,
+  PLANETS_ART,
 } from "./generated/art-index.js";
 import {
   REACTION_CYCLE, REACTION_DURATIONS_MS, applyPointerTracking, buildAvatarSvg, escapeXml,
@@ -17,6 +18,7 @@ export const resolveArtAvatar = (
 export {
   ALL_AVATAR_ART, BASE_AVATAR_STYLE, BLOCKS_ART, BLOOM_ART, BLOTS_ART, DOODLES_ART, PIXELS_ART, PROFILES_ART, STAMPS_ART,
   BAUHAUS_ART,
+  PLANETS_ART,
   PALETTES, REACTION_CYCLE, REACTION_DURATIONS_MS, applyPointerTracking, buildAvatarSvg, escapeXml,
   resetPointerTracking, resolveFromPool, resolveShape, resolveSvgA11yProps,
 };

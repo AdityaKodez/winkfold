@@ -9,7 +9,7 @@ import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import CodeBlock from "@/components/code-block";
 import MigrationExample from "@/components/migration-example";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
-import GardenIllustration from "@/components/garden-illustration";
+import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
@@ -76,7 +76,7 @@ export function TeamRoster({ members }: { members: string[] }) {
 
 const COMPARISON_ROWS = [
   { feature: "Deterministic from name / email", boring: "Yes", winkfold: "Yes (same prop API)" },
-  { feature: "Artwork & styles", boring: "6 procedural geometric patterns", winkfold: `${catalog.length} handcrafted animated SVG characters across 8 packs` },
+  { feature: "Artwork & styles", boring: "6 procedural geometric patterns", winkfold: `${catalog.length} handcrafted animated SVG characters across ${LIBRARY_PACKS.length} packs` },
   { feature: "Animation & micro-interactions", boring: "Static SVG only", winkfold: "Idle SVG motion, cursor eye-tracking, portrait reactions, reduced-motion aware" },
   { feature: "React Server Components", boring: "Client component", winkfold: "Native @winkfold/avatars/server subpath with 0 KB client JS" },
   { feature: "Strict CSP (no unsafe-inline)", boring: "Inline SVG attributes", winkfold: "embedStyles={false} + static CSS or nonce via <WinkfoldProvider>" },
@@ -103,8 +103,8 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all eight packs and measures about 106.4 KiB even with `variant="blocks"`.',
-      "Single-pack React imports range from 19.1 KiB for Bloom to 40.5 KiB for Doodles. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all nine packs and measures about 164.6 KiB even with `variant="blocks"`.',
+      "Single-pack React imports range from 19.1 KiB for Bloom to 72.5 KiB for Planets. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {
@@ -114,15 +114,6 @@ const MIGRATION_FAQS = [
       "Add `&format=png` to the URL for emails and Open Graph cards.",
     ],
   },
-] as const;
-
-const WILDFLOWERS = [
-  { id: "blush-spray", x: 33, y: 17, rootX: 13 }, { id: "blue-star", x: 101, y: 54, rootX: 53 },
-  { id: "golden-spray", x: 45, y: 104, rootX: 53 }, { id: "coral-poppy", x: 145, y: 97, rootX: 139 },
-  { id: "periwinkle-daisy", x: 211, y: 77, rootX: 214 }, { id: "tall-buttercup", x: 337, y: 53, rootX: 346 },
-  { id: "little-buttercup", x: 268, y: 104, rootX: 306 }, { id: "field-buttercup", x: 368, y: 104, rootX: 346 },
-  { id: "cornflower", x: 461, y: 70, rootX: 445 }, { id: "lavender-buds", x: 407, y: 116, rootX: 441 },
-  { id: "orange-cup", x: 554, y: 102, rootX: 545 },
 ] as const;
 
 const SAMPLE_NAMES = ["Maria Mitchell", "Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Hedy Lamarr"] as const;
@@ -261,7 +252,7 @@ export default function BoringAvatarsAlternativePage() {
           <div className="wf-docs-section-header">
             <h2 id="two-step-migration" className="wf-docs-section-title">Migrate in two minutes</h2>
             <p className="wf-docs-lead">
-              Swap the npm package, update the import, and pick one of the 8 packs. Full version notes live in{" "}
+              Swap the npm package, update the import, and pick one of the {LIBRARY_PACKS.length} packs. Full version notes live in{" "}
               <a href={`${GITHUB_URL}/blob/main/MIGRATION.md`} target="_blank" rel="noreferrer" className="wf-docs-link">
                 MIGRATION.md
               </a>.
@@ -307,7 +298,7 @@ export default function BoringAvatarsAlternativePage() {
         </section>
       </div>
 
-      <GardenIllustration source="/react-wildflowers.svg" viewBox="0 -10 600 161" plants={WILDFLOWERS} />
+      <LavenderField />
     </main>
   );
 }

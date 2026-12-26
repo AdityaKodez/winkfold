@@ -18,12 +18,12 @@ import { paletteColors, paletteJsx, type PaletteSelection } from "@/lib/library-
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
 import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
 import { DocsToc } from "./docs-toc";
-import HarvestGarden from "./harvest-garden";
 import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 import { GridAvatar, itemsByPack, type LibraryAvatarItem } from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
+import SunflowerField from "./sunflower-field";
 
 let inspectorPreload: Promise<unknown> | null = null;
 function preloadInspector() {
@@ -58,7 +58,8 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
   onInspect: OpenInspector;
   onCopy: (id: string, snippet: string) => void;
 }) {
-  const svgHref = buildAvatarHref({ avatar: item.id, shape, palette, download: true, name: item.name });
+  const { name } = item;
+  const svgHref = buildAvatarHref({ avatar: item.id, shape, palette, download: true, name });
 
   return (
     <li
@@ -73,11 +74,11 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
         onPointerEnter={preloadInspector}
         onFocus={preloadInspector}
         onClick={event => onInspect(item, event.currentTarget)}
-        aria-label={`Open ${item.name} details`}
-        title={`View ${item.name}`}
+        aria-label={`Open ${name} details`}
+        title={`View ${name}`}
       >
         <GridAvatar
-          name={item.name}
+          name={name}
           avatar={item.id}
           shape={shape}
           palette={palette}
@@ -88,20 +89,20 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
           idPrefix={`wf-c${item.index}`}
         />
       </button>
-      <span className="wf-docs-caption wf-lib-card-name">{item.name}</span>
+      <span className="wf-docs-caption wf-lib-card-name">{name}</span>
       <div className="wf-lib-card-actions">
         <button
           type="button"
           className="wf-lib-mini-link"
           data-copied={isCopied ? "true" : undefined}
-          onClick={() => onCopy(item.id, buildAvatarSnippet(item.id, item.name, shape, palette))}
-          title={isCopied ? "Copied JSX" : `Copy JSX for ${item.name}`}
-          aria-label={`Copy JSX for ${item.name}`}
+          onClick={() => onCopy(item.id, buildAvatarSnippet(item.id, name, shape, palette))}
+          title={isCopied ? "Copied JSX" : `Copy JSX for ${name}`}
+          aria-label={`Copy JSX for ${name}`}
         >
           {isCopied ? "copied" : "copy"}
         </button>
         <span aria-hidden="true" className="wf-docs-subtitle-sep">·</span>
-        <a href={svgHref} download className="wf-lib-mini-link" title={`Download ${item.name} SVG`} aria-label={`Download ${item.name} SVG`}>
+        <a href={svgHref} download className="wf-lib-mini-link" title={`Download ${name} SVG`} aria-label={`Download ${name} SVG`}>
           svg
         </a>
       </div>
@@ -181,7 +182,7 @@ export default function LibraryShowcase({
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
 }) {
-  const { shape, palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
+  const { palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [sectionId, setSectionId] = useState("");
   const [packShapes, setPackShapes] = useState(() =>
     Object.fromEntries(PACKS.map(pack => [pack.id, selectedShape]))
@@ -387,7 +388,7 @@ export default function LibraryShowcase({
         })}
       </div>
 
-      <HarvestGarden shape={shape} palette={palette} onInspect={openInspector} />
+      <SunflowerField />
 
       <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} onRandom={rollAvatar} />
 

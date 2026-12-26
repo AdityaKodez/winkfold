@@ -8,6 +8,7 @@ import { useTheme } from "next-themes";
 import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
 import type { IceAudioController } from "@/lib/ice-shatter";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
+import { animateThemeIcon, ThemeIcon } from "./icons";
 import "./site-nav.css";
 
 const subscribe = () => () => {};
@@ -268,38 +269,15 @@ function GitHubStarControl({
   );
 }
 
-// Matching cubic segments let the sun's right edge fold into the crescent.
-const SUN = "M9 5.9C10.7 5.9 12.1 7.3 12.1 9C12.1 10.7 10.7 12.1 9 12.1C7.3 12.1 5.9 10.7 5.9 9C5.9 7.3 7.3 5.9 9 5.9Z";
-const MOON = "M8.6 3C7.2 7.6 10.9 11.4 15 10.2C14.5 13.1 12 15.1 9 15.1C5.6 15.1 2.9 12.4 2.9 9C2.9 5.8 5.4 3.2 8.6 3Z";
-
 function ThemeToggleButton() {
   const { resolvedTheme, setTheme } = useTheme();
   const icon = useRef<SVGSVGElement>(null);
-  const reducedMotion = useReducedMotion();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const isDark = mounted && resolvedTheme === "dark";
   const themeLabel = mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle color theme";
   const toggleTheme = () => {
     setTheme(isDark ? "light" : "dark");
-    if (icon.current && !reducedMotion) {
-      const [disc, rays] = icon.current.querySelectorAll("path");
-      const running = [...disc.getAnimations(), ...rays.getAnimations()];
-      if (running.length) {
-        running.forEach(animation => animation.reverse());
-        return;
-      }
-      const direction = isDark ? "reverse" : "normal";
-      // Theme changes disable CSS transitions across the page, including the navbar.
-      if (CSS.supports("d", `path("${SUN}")`)) {
-        disc.animate([{ d: `path("${SUN}")` }, { d: `path("${MOON}")` }],
-          { duration: 310, direction, easing: "ease-in-out" });
-      }
-      rays.animate([
-        { transform: "none", opacity: 1 },
-        { transform: "rotate(-26deg) scale(.5)", opacity: 0, offset: 0.52 },
-        { transform: "rotate(-26deg) scale(.5)", opacity: 0 },
-      ], { duration: 310, direction, easing: "ease-in-out" });
-    }
+    if (icon.current) animateThemeIcon(icon.current, !isDark);
   };
 
   const handleThemeShortcut = useEffectEvent((e: KeyboardEvent) => {
@@ -326,11 +304,7 @@ function ThemeToggleButton() {
       title={`${themeLabel} (D)`}
     >
       {mounted ? (
-        <svg ref={icon} className="wf-nav-theme-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"
-          fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
-          <path d={isDark ? MOON : SUN} />
-          <path opacity={isDark ? 0 : 1} style={{ transformOrigin: "9px 9px" }} d="m9 2.1.1 1.4M9 14.6l-.1 1.3M2.1 9.1l1.3-.1M14.6 8.9l1.3.1M4.1 4.1l1 1m7.8 7.8 1 1m.1-9.8-1 1m-7.9 7.8-1 1" />
-        </svg>
+        <ThemeIcon ref={icon} className="wf-nav-theme-icon" dark={isDark} />
       ) : (
         <span className="wf-nav-theme-dot" aria-hidden="true" />
       )}
