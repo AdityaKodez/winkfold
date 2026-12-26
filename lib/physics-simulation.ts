@@ -3,7 +3,7 @@
 import type MatterNS from "matter-js";
 import { animatedBundle, loadFieldArt } from "./field-art";
 import { desktopFillLimit, mobileFillLimit } from "./hero-lineup";
-import { createIceShardSvg, ICE_SHARD_SHAPES, ICE_SHATTER_EVENT, isIceShatterDetail, type IceShatterDetail } from "./ice-shatter";
+import type { IceShatterDetail } from "./ice-shatter";
 import { createSnowBank } from "./snow-bank";
 
 export type PhysicsPiece = { id: string; name: string; src: string; still: string };
@@ -76,6 +76,18 @@ const ARROW_VELOCITY: Record<string, [number, number]> = {
   ArrowLeft: [-12, -9], ArrowRight: [12, -9], ArrowUp: [0, -18], ArrowDown: [0, 10],
 };
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+function isIceShatterDetail(value: unknown): value is IceShatterDetail {
+  if (typeof value !== "object" || value === null) return false;
+  const x = Reflect.get(value, "x");
+  const y = Reflect.get(value, "y");
+  const size = Reflect.get(value, "size");
+  return (
+    typeof x === "number" && Number.isFinite(x) &&
+    typeof y === "number" && Number.isFinite(y) &&
+    typeof size === "number" && Number.isFinite(size) && size > 0
+  );
+}
 
 function preloadAndDecode(url: string, decodedUrls: Set<string>): Promise<void> {
   if (decodedUrls.has(url)) return Promise.resolve();
@@ -575,10 +587,9 @@ export function createPhysicsSimulation(
     wake();
   };
 
-  const spawnIceShatter = (detail: IceShatterDetail): boolean => {
-    if (!arranged) { window.clearTimeout(entranceTimer); entranceTimer = undefined; arrange(true); }
+  const spawnIceShatter = (detail: IceShatterDetail, { ICE_SHARD_SHAPES, createIceShardSvg }: typeof import("./ice-shatter")) => {
     stageRect = stage.getBoundingClientRect();
-    if (!width || !height || stageRect.width <= 0 || stageRect.height <= 0) return false;
+    if (!width || !height || stageRect.width <= 0 || stageRect.height <= 0) return;
 
     const originX = clamp(detail.x - stageRect.left, sideGap + 14, width - sideGap - 14);
     const originY = clamp(detail.y - stageRect.top, 14, Math.max(24, height - 40));
@@ -648,13 +659,19 @@ export function createPhysicsSimulation(
     stage.append(frag);
     Composite.add(engine.world, newBodies);
     wake();
-    return true;
   };
 
   const handleIceShatter = (event: Event) => {
     if (motion.matches || document.hidden || !isInView || !(event instanceof CustomEvent)) return;
-    if (!isIceShatterDetail(event.detail)) return;
-    if (spawnIceShatter(event.detail)) event.preventDefault();
+    const detail: unknown = event.detail;
+    if (!isIceShatterDetail(detail)) return;
+    if (!arranged) { window.clearTimeout(entranceTimer); entranceTimer = undefined; arrange(true); }
+    const rect = stage.getBoundingClientRect();
+    if (!width || !height || rect.width <= 0 || rect.height <= 0) return;
+    event.preventDefault();
+    void import("./ice-shatter").then((ice) => {
+      if (!signal.aborted && !motion.matches && !document.hidden && isInView) spawnIceShatter(detail, ice);
+    }, (error) => console.error("Unable to load ice shatter", error));
   };
 
   const launchFace: LaunchFace = (piece, source) => {
@@ -1077,7 +1094,7 @@ export function createPhysicsSimulation(
   stage.addEventListener("click", activate);
   document.addEventListener("visibilitychange", visibility);
   window.addEventListener("scroll", refreshStageRect, { capture: true, passive: true });
-  window.addEventListener(ICE_SHATTER_EVENT, handleIceShatter);
+  window.addEventListener("winkfold:ice-shatter", handleIceShatter);
 
   return () => {
     generation++;
@@ -1095,7 +1112,7 @@ export function createPhysicsSimulation(
     stage.removeEventListener("lostpointercapture", end); stage.removeEventListener("keydown", keyboard);
     stage.removeEventListener("click", activate); document.removeEventListener("visibilitychange", visibility);
     window.removeEventListener("scroll", refreshStageRect, { capture: true });
-    window.removeEventListener(ICE_SHATTER_EVENT, handleIceShatter);
+    window.removeEventListener("winkfold:ice-shatter", handleIceShatter);
     stopBrush(); releasePointer(); clearDynamicProps(); bodyToProp.clear();
     for (const bank of snowBanks) bank.reset();
     cancelAnimationFrame(frame); Composite.clear(engine.world, false); Engine.clear(engine);
