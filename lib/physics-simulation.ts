@@ -166,8 +166,8 @@ export function createPhysicsSimulation(
     void pendingStills?.then((bundle) => {
       if (!bundle || signal.aborted) return;
       stillRaw = bundle;
-      if (!arranged) baseImgs.forEach((img, index) => { img.src = stillUrl(pieces[index]); });
       if (stage.clientWidth > MOBILE_BP) {
+        if (!arranged) baseImgs.forEach((img, index) => { img.src = stillUrl(pieces[index]); });
         void loadFieldArt(animatedBundle, signal).then((animBundle) => {
           if (animBundle && !signal.aborted) animatedRaw = animBundle;
         });
@@ -309,6 +309,8 @@ export function createPhysicsSimulation(
       if (prop.pendingReveal) {
         if (!sleeping && prop.body.position.y < actionsBottom + prop.radius * 1.4) continue;
         prop.pendingReveal = false;
+        const still = stillUrl(prop.piece);
+        if (prop.img.getAttribute("src") !== still) prop.img.src = still;
         prop.element.style.visibility = "";
         if (!motion.matches) prop.img.animate([{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { duration: 140, easing: "ease-out" });
       }
@@ -518,7 +520,7 @@ export function createPhysicsSimulation(
     return chosen;
   };
 
-  const createDynamicEl = (piece: PhysicsPiece, size: number, kind: "spawned" | "fill", animated = false) => {
+  const createDynamicEl = (piece: PhysicsPiece, size: number, kind: "spawned" | "fill", animated = false, deferSrc = false) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `field-piece is-${kind}`;
@@ -531,7 +533,7 @@ export function createPhysicsSimulation(
     source.srcset = piece.still;
     const img = document.createElement("img");
     img.decoding = "async";
-    img.src = !motion.matches && animated ? piece.src : stillUrl(piece);
+    if (!deferSrc) img.src = !motion.matches && animated ? piece.src : stillUrl(piece);
     img.alt = "";
     img.draggable = false;
     picture.append(source, img);
@@ -819,6 +821,7 @@ export function createPhysicsSimulation(
     const gutter = (usableW - Math.max(headline?.width ?? width, colliderWidth)) / 2 - 20;
     const spacing = Math.max(avgSize, ...metrics.map(m => m.width)) * 1.1;
     const dropAtSides = !isMobile && gutter >= spacing;
+    const deferReveal = drop && !dropAtSides;
     const fillCols = clamp(Math.floor((usableW - avgSize * 0.6) / (avgSize * 1.24)) + 1, 4, 7);
     const fillRowStep = Math.max(82, avgSize * 1.9);
     const fillStart = 340 + avgSize * 1.85;
@@ -849,8 +852,10 @@ export function createPhysicsSimulation(
       }
       const current = img.getAttribute("src");
       const keepAnim = !drop && !motion.matches && !isMobile && (current === piece.src || current === animatedUrl(piece));
-      const still = stillUrl(piece);
-      if (!keepAnim && current !== still) img.src = still;
+      if (!deferReveal) {
+        const still = stillUrl(piece);
+        if (!keepAnim && current !== still) img.src = still;
+      }
       if (keepAnim) animatedCount++;
       element.removeAttribute("data-moving");
       return registerProp({ piece, element, img, body, offsetX: m.left + r, offsetY: m.top + r, radius: r, offscreen: drop, moving: false, animated: keepAnim });
@@ -863,7 +868,7 @@ export function createPhysicsSimulation(
         const piece = fillSource[k % fillSource.length];
         const size = Math.round(avgSize * FILL_VARIATIONS[k % FILL_VARIATIONS.length]);
         const r = size / 2;
-        const { button: element, img } = createDynamicEl(piece, size, "fill", false);
+        const { button: element, img } = createDynamicEl(piece, size, "fill", false, deferReveal);
         frag.append(element);
         const isBlock = piece.id.startsWith("blocks/") || piece.id.startsWith("stamps/");
         const tilt = (FILL_TILTS[k % FILL_TILTS.length] * Math.PI) / 180;
@@ -901,7 +906,7 @@ export function createPhysicsSimulation(
       });
     }
     for (const prop of props) {
-      prop.pendingReveal = drop && !dropAtSides;
+      prop.pendingReveal = deferReveal;
       prop.element.style.visibility = prop.pendingReveal ? "hidden" : "";
     }
 
