@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import catalog from "@winkfold/avatars/catalog";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
+import NavLogoArtwork from "@/components/nav-logo-artwork";
 import TracwellAnalytics from "@/components/tracwell-analytics";
 import { getGitHubStars } from "@/lib/github";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
@@ -100,7 +101,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           defaultTheme="system"
           enableSystem
         >
-          <SiteNav initialStars={githubStars} />
+          <SiteNav initialStars={githubStars} logoArtwork={<NavLogoArtwork />} />
           {children}
         </ThemeProvider>
         <TracwellAnalytics />
