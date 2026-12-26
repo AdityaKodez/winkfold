@@ -7,7 +7,6 @@ import { defaultHeroSlug } from "@/lib/hero-lineup";
 import { createSpringSystem, REDUCED_MOTION_QUERY, useReducedMotion } from "@/lib/motion";
 import type { TitleSponsor } from "@/lib/title-sponsor";
 import { BlurReveal, BlurText } from "./blur-text";
-import BridgeWalker from "./bridge-walker";
 import InstallCommand from "./install-command";
 import type { LaunchFace } from "./physics-field";
 import { SponsorSlot } from "./sponsor-pill";
@@ -16,6 +15,7 @@ import snowRight from "@/public/snow-right.webp";
 import "./hero.css";
 
 const PhysicsField = dynamic(() => import("./physics-field"));
+const BridgeWalker = dynamic(() => import("./bridge-walker"));
 
 type LineupEntry = readonly [pack: string, name: string, slug?: string];
 function heroAvatar([pack, name, slug = defaultHeroSlug(name)]: LineupEntry) {
