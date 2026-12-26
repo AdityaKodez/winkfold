@@ -928,6 +928,12 @@ export function createPhysicsSimulation(
     for (const prop of props) {
       prop.pendingReveal = deferReveal;
       prop.element.style.visibility = prop.pendingReveal ? "hidden" : "";
+      // Warm the network still while hidden. Do not call stillUrl() here — that
+      // would eagerly create blob URLs from the SVG bundle. Reveal still assigns
+      // the source (and keeps the animated-source check) without waiting on load.
+      if (prop.pendingReveal && !stills.has(prop.piece.id) && !stillRaw?.[prop.piece.id]) {
+        void preloadAndDecode(prop.piece.still, decodedUrls);
+      }
     }
 
     if (!drop && (isMobile || extraCount > 0)) {
