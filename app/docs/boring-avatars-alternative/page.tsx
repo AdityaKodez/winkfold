@@ -16,7 +16,7 @@ import LinkArrow from "@/components/link-arrow";
 import { packageName, packageVersion } from "@/lib/avatar-package";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import "../docs.css";
 
 export const revalidate = 300;
@@ -136,7 +136,6 @@ const PAGE_JSON_LD = {
       headline: PAGE_TITLE,
       description: PAGE_DESCRIPTION,
       url: `${SITE_URL}/docs/boring-avatars-alternative`,
-      dateModified: LAST_CONTENT_UPDATE,
       image: `${SITE_URL}/opengraph-image.png`,
       inLanguage: "en-US",
       author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },

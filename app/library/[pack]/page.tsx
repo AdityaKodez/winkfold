@@ -13,7 +13,7 @@ import { PackCharacterGrid, PackShelf, PackZipButton } from "@/components/pack-l
 import { packageName, packageVersion } from "@/lib/avatar-package";
 import { PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import { AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
+import { AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { getLiveSponsors } from "@/lib/sponsor-store";
@@ -124,7 +124,6 @@ export function UserAvatar({ name }: { name: string }) {
         name: `${packageName}/${pack.id}`,
         version: packageVersion,
         codeRepository: GITHUB_URL,
-        downloadUrl: NPM_URL,
         license: "https://opensource.org/licenses/MIT",
         programmingLanguage: ["TypeScript", "React", "SVG"],
         author: { "@type": "Person", name: "Aditya", url: AUTHOR_URL },

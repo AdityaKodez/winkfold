@@ -21,7 +21,7 @@ import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, LAST_CONTENT_UPDATE, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import "./docs.css";
 
@@ -93,7 +93,6 @@ const DOCS_JSON_LD = {
       headline: DOCS_TITLE,
       description: DOCS_DESCRIPTION,
       url: `${SITE_URL}/docs`,
-      dateModified: LAST_CONTENT_UPDATE,
       image: `${SITE_URL}/opengraph-image.png`,
       inLanguage: "en-US",
       author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },
