@@ -120,7 +120,7 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
 
 ## Hosted Image API
 - Endpoint: \`GET ${SITE_URL}/api/avatar\`
-- Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\`, \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
+- Query params: \`name\`, \`variant\` (or \`pack\`), \`avatar\` (full ID like \`stamps/wink\`, or a pack name like \`stamps\`), \`size\` (16-512, default 64), \`shape\`, \`square\`, \`season\`, \`colors\`, \`palette\`, \`background\`, \`format\` (\`svg\` | \`png\`), \`motion\` (\`auto\` | \`always\` | \`off\`), \`reaction\`, \`title\`, \`download=1\`.
 - Catalog JSON: \`GET ${SITE_URL}/api/avatars\`
 `;
 
