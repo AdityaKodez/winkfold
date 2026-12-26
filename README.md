@@ -380,7 +380,7 @@ Use the hosted endpoint directly in `<img>` tags, Markdown, emails, or Open Grap
 />
 ```
 
-**Supported query parameters:** `name`, `variant` (or `pack`), `avatar`, `size` (`16`–`512`, default `64`), `shape`, `square`, `season`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
+**Supported query parameters:** `name`, `variant` (or `pack`), `avatar` (a full ID like `stamps/wink`, or a pack name like `stamps`), `size` (`16`–`512`, default `64`), `shape`, `square`, `season`, `colors` / `palette`, `background`, `format` (`svg` | `png`), `motion` (`auto` | `always` | `off`), `reaction`, `title`, and `download=1`.
 
 The full avatar catalog is also exposed as JSON at `GET https://winkfold.dev/api/avatars`.
 

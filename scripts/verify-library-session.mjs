@@ -938,6 +938,14 @@ try {
     const bytes = Buffer.from(await zip.arrayBuffer());
     assert.equal(bytes.readUInt16LE(bytes.length - 12), 50, pack);
   }
+  for (const pack of new Set(ALL_AVATARS.map(item => item.pack))) {
+    const byVariant = await (await fetch(`${baseUrl}/api/avatar?variant=${pack}&name=Ada`)).text();
+    assert.ok(byVariant.includes(`data-wf-pack="${pack}"`), pack);
+    for (const query of [`avatar=${pack}`, `avatar=%20${pack.toUpperCase()}%20`, `avatar=${pack}&variant=all`, `avatar=all&variant=${pack}`]) {
+      const response = await fetch(`${baseUrl}/api/avatar?${query}&name=Ada`);
+      assert.equal(await response.text(), byVariant, query);
+    }
+  }
   const blotsResponse = await fetch(`${baseUrl}/api/avatar?variant=blots&name=Ada`);
   assert.equal(blotsResponse.status, 200);
   assert.match(await blotsResponse.text(), /data-wf-pack="blots"/);
