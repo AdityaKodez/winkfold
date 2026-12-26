@@ -7,7 +7,8 @@ import { STAMPS_ART } from "../seasons/stamps.js";
 import { PIXELS_ART } from "../seasons/pixels.js";
 import { BLOTS_ART } from "../seasons/blots.js";
 import { BAUHAUS_ART } from "../seasons/bauhaus.js";
+import { PLANETS_ART } from "./planets-art.js";
 import type { CompiledAvatar } from "./types.js";
 
-export { DOODLES_ART, BLOCKS_ART, PROFILES_ART, BLOOM_ART, STAMPS_ART, PIXELS_ART, BLOTS_ART, BAUHAUS_ART };
-export const ALL_AVATAR_ART: readonly CompiledAvatar[] = [...DOODLES_ART, ...BLOCKS_ART, ...PROFILES_ART, ...BLOOM_ART, ...STAMPS_ART, ...PIXELS_ART, ...BLOTS_ART, ...BAUHAUS_ART];
+export { DOODLES_ART, BLOCKS_ART, PROFILES_ART, BLOOM_ART, STAMPS_ART, PIXELS_ART, BLOTS_ART, BAUHAUS_ART, PLANETS_ART };
+export const ALL_AVATAR_ART: readonly CompiledAvatar[] = [...DOODLES_ART, ...BLOCKS_ART, ...PROFILES_ART, ...BLOOM_ART, ...STAMPS_ART, ...PIXELS_ART, ...BLOTS_ART, ...BAUHAUS_ART, ...PLANETS_ART];

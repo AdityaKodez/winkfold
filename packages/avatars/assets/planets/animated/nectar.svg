@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-nectar-title" data-avatar="planets-nectar">
+<title id="wf-planets-nectar-title">Nectar</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-nectar"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-nectar"] [data-part="wind"] { animation: wf-planets-wind-4 8.75s ease-in-out infinite; }
+  [data-avatar="planets-nectar"] [data-part="current"] { animation: wf-planets-current 8.75s ease-in-out infinite; }
+  @keyframes wf-planets-wind-4 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(-4deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(2deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-nectar-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-nectar-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.186 0.31 0.124 0 -0.021 0.186 0.31 0.124 0 -0.021 0.186 0.31 0.124 0 -0.021 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#FF9064" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-nectar-bloom" cx="1%" cy="9%" r="53%">
+    <stop stop-color="#FFF1BC" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#FF556D" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#FF556D" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#FF556D" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-nectar-rim" cx="1%" cy="9%" r="77%">
+    <stop stop-color="#FFF1BC"/>
+    <stop offset=".22" stop-color="#FFF1BC" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#FF9A90" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#FF556D" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#FF556D" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-nectar-shade" x1="89%" y1="82%" x2="12%" y2="18%">
+    <stop stop-color="#460D32" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#460D32" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-nectar-scatter" cx="82%" cy="12%" r="38%">
+    <stop stop-color="#FFF1BC" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#FF556D" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#FF556D" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-nectar-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="23" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-nectar-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-nectar-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-nectar-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-nectar-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAABAUDBgACBwEI/8QAGgEAAgMBAQAAAAAAAAAAAAAAAwUCBAYBAP/aAAwDAQACEAMQAAAA7GsBGxuyFBmAvvJoI3JSVYXonnAc0Es1da3OphN0ObUba6synVOZPBVolLVZMwNMuwLS/wBVpPVUqzH8+bnFia7Ab0afpadlU0bZ1Z+UQWFv1g9oFiyFI6Eau87HTNKxo9BGhkUNUMkGZNX9CygKc7uGtb1VMIjqTwLqsALIioszM8H/xAAnEAACAgIBBAEEAwEAAAAAAAABAgARAwQhBRIiMRMQFEFRIGFxQv/aAAgBAQABPwDNugfmZ9ywSJs5mefKRYJhIJmbkVH1MrPaqSY+ptIecbTJjyKPK1P9iZi4XyIImVzcyZBUysI93cIct43NXQGwttkUV7/cx4/teFpr455mUDIpudV6cz26Mf8AJtjHi11/5YrzZuZwFMYgwqKg1i8+yyPkAxkVfMKLgQIp5jMEQMbJmxtZVJIJi7RzWjijXE6xp5nJ+Lmvx+am/g+J2/AuM/JoTv5ompra4ZR5f2IMZRO0e7gxO93MiBVpmsR2wjiVhL2Jv6quUYTrGo2dAUXyEz6uTEaIg13y8AHia+owAHcePUxaXYpbJNzZw4AQKub3VKLUZu9VyKeMhuY+vvjJ7zc0Ora/UMfxF+1jGCsP3NvWUnyUGZMS4HL4+L9rNF1dmLKKnVN9kJVTXE3NpiCe6bmZmvmbeXmjNg0lgmau5k18quGPBmnv5mI8/UbKNjGVIphDrX7r/SYwx66k2J1fdVi3M2tsUZvbjAmjMucZLtpme+AfpobKhwSeBE2lc92N5sdQGJfIi5udWtG5FTd6iX7qJqbG1+zNt79NGN/Wyg8ai7gVeTRm51Iuau6m3vuQVBmxnYrcLs9kzKvabjvf12GIFgzK5vhiZkyHm/UysGNAzIO61aZSEWlmZ2Zzf8P/xAAiEQACAgEEAQUAAAAAAAAAAAABAgADBBESIUEQBRMxMmH/2gAIAQIBAT8AA1lSAjQiMVp0YmD1FgfoCJRatqqR3KxujM1Y+Y9rPpuPAlOmvK7pjWrVZwNoMcNU24cgx7WcAdSig3N+TGxK6wOJZi12DgaHox1asleolT2EBVmJie2gBiqAPC0C0cynHSsAARRB4//EACIRAAICAgICAgMAAAAAAAAAAAECAxEABBIhBSIQURMyQf/aAAgBAwEBPwCHURa6yGNeNVjukI5MesG97dJ6/d5yDJyB6rNYiRAwyRzEt3WSTmWuR9VzXC3fHllIwKUQGzx/kWhAjK2Mn3HaPko9RmlqS7FSSt19ZM660dIKweUZJAsgtfvNzS4y2q1Xd1mvqbE1X+uDhqxBR/Bm5tMXIuxjMWN5+NXHeORGtJQydmJsnrJZLJCjr4//2Q==" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-nectar-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-nectar-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-nectar-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-nectar-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-nectar-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-nectar-scatter)" stroke-width="7" filter="url(#wf-planets-nectar-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-nectar-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

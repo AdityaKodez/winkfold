@@ -66,7 +66,7 @@ Replace \`boring-avatars\` with a pack component such as \`BlocksAvatar\` and re
 Import \`${packageName}/styles.css\` and set \`embedStyles={false}\` (or wrap your app in \`<WinkfoldProvider embedStyles={false}>\`) to emit zero inline \`<style>\` tags, including on interactive \`AvatarGroup\` / \`BlocksAvatarGroup\`. Alternatively pass \`nonce={cspNonce}\` on components or \`<WinkfoldProvider nonce={cspNonce}>\`.
 
 ## Hosted Image API
-- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork.
+- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork. Planets ignore \`season\` and use \`colors\` for the clouds and rim.
 - SVG / PNG endpoint: ${SITE_URL}/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96
 - Add \`&format=png\` for rasterized PNG output (emails, Open Graph cards, Markdown)
 - Catalog JSON: ${SITE_URL}/api/avatars

@@ -304,7 +304,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop" id="season">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
-              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original.</p>
+              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim.</p>
               <SeasonExample />
             </div>
           </div>
@@ -393,6 +393,7 @@ export default async function DocsPage() {
             <h2 id="strict-csp" className="wf-docs-section-title">Strict CSP</h2>
             <p className="wf-docs-lead">If your Content Security Policy blocks inline styles, load the pack stylesheet and disable embedded styles. You can also pass a <code>nonce</code> to <code>WinkfoldProvider</code>.</p>
           </div>
+          <p className="wf-docs-lead">Planets embed their cloud textures in the SVG. Allow <code>data:</code> in <code>img-src</code> when using inline planets.</p>
           <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
 

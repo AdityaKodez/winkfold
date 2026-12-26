@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-glacier-title" data-avatar="planets-glacier">
+<title id="wf-planets-glacier-title">Glacier</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-glacier"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-glacier"] [data-part="wind"] { animation: wf-planets-wind-0 8.25s ease-in-out infinite; }
+  [data-avatar="planets-glacier"] [data-part="current"] { animation: wf-planets-current 8.25s ease-in-out infinite; }
+  @keyframes wf-planets-wind-0 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(2deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(-1deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-glacier-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-glacier-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.198 0.33 0.132 0 0.013 0.198 0.33 0.132 0 0.013 0.198 0.33 0.132 0 0.013 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#4C9EFF" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-glacier-bloom" cx="5%" cy="95%" r="53%">
+    <stop stop-color="#A9EAFF" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#31BFFF" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#31BFFF" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#31BFFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-glacier-rim" cx="5%" cy="95%" r="77%">
+    <stop stop-color="#A9EAFF"/>
+    <stop offset=".22" stop-color="#A9EAFF" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#66D2FF" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#31BFFF" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#31BFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-glacier-shade" x1="85%" y1="15%" x2="15%" y2="86%">
+    <stop stop-color="#021731" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#021731" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-glacier-scatter" cx="15%" cy="15%" r="38%">
+    <stop stop-color="#A9EAFF" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#31BFFF" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#31BFFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-glacier-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="19" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-glacier-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-glacier-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-glacier-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-glacier-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAABAYDBQcCAQAI/8QAGQEAAwEBAQAAAAAAAAAAAAAAAwQFAgEG/9oADAMBAAIQAxAAAADKhy4vbQ68WyFmmF66mBoGM+IehfuuRb0IbQwfbREuPQIe9zIZ3WpzVEPYCRGxeevlS/sSApHteSaK5A8plalc25LvMqPZ0jLedctdXLf0qKGH0MsUK9qtlHl8E5u4uEHlTmipvjGTDRUPlQnPXl9xCcOnBtVcZldiswVz15A408v/xAAoEAACAgIDAAEDAwUAAAAAAAABAgADBBEFEiExECJRBhNBFDJhkaH/2gAIAQEAAT8AssbcLMZYWjbnzOmhGQzX1dD+IU1HQmPSZ01FXz2MNQgGMNH6Nikb/dZU/wCmMtC+aZzFGz9mOstpYj2lJclR8KdT+RDSNfY2zHBG9xm1CQfon6UVVNmRZ8xuFwKrNl2bX8CNRj1IOuNtf4JEc4/T7sdQG/xMrj8O7t1PUmZPGXVElfR+RHLrtbF2I1Ib+0xkZToiaMHCm8drnMbhsGo70JZj4HXqQsvwMC4FfBL/ANOYloYo3szOAysfbVgsomTiKSVvr6mZHF62aiTLK7Kz1ddw1o/q/P4mfzCVg9WnI87bskNLuavL/Ji81b59xEp5yxSNncxucS09Xmdx+HnqWAHaZ/EX4jbr9EyaO3l9ej+ZZxjttqjuX8hbY503hMuU2KCZegEKwEgif1JTR/mUcxbX8mVctTkeWamXiYuZT9mty7HtwrdHYEtx2T5jLbrSk6jUbr2+jGrBfSS3HYexxHYg/MFzr6DMblLKyAGiXU59JVwO2plYYG9L7P2NOAVOplY46+ARsd0cnREvstB0YwYiGn30GWUxwVMx86ykjRmTSOx8luMvutR0C+FdyzHVx2H+pdgox7FfZfjBB4pjJr8iWswlrTZBn//EACgRAAICAQIEBQUAAAAAAAAAAAECAAMRBEESISIxBRAUYZEyQlFxgf/aAAgBAgEBPwCxXJPMy2p87xUz3jV+WaX+gg++Mw1qwxz+BNRonGWFYYe3Iy1D2XP6PeHO801Wuv8AvKLE0Nycxc2YPV1d+sR6qNUOpOr4Mu8OsUngHGPxvAq8uGAhhGJUQ3JnqX+iLhhlWzjfcSnU5UZldmJkPvLK1UHIhsNT5Qmf/8QAIBEAAgICAQUBAAAAAAAAAAAAAQIAAxEhBBASQVFxYv/aAAgBAwEBPwAERWEJgboOSh8k/IL/AEsrtVvJH2KffQKW0mfsHGtG+6A31/oSnk51nB9RbgRvUAGsRWmjDQrQB6dHaxLdRLMRbFgJMwGG5//Z" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-glacier-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-glacier-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-glacier-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-glacier-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-glacier-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-glacier-scatter)" stroke-width="7" filter="url(#wf-planets-glacier-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-glacier-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

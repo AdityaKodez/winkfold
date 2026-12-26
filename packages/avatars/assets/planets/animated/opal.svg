@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-opal-title" data-avatar="planets-opal">
+<title id="wf-planets-opal-title">Opal</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-opal"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-opal"] [data-part="wind"] { animation: wf-planets-wind-0 7s ease-in-out infinite; }
+  [data-avatar="planets-opal"] [data-part="current"] { animation: wf-planets-current 7s ease-in-out infinite; }
+  @keyframes wf-planets-wind-0 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(2deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(-1deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-opal-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-opal-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.149 0.249 0.099 0 0.041 0.149 0.249 0.099 0 0.041 0.149 0.249 0.099 0 0.041 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#E787AA" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-opal-bloom" cx="67%" cy="112%" r="42%">
+    <stop stop-color="#C1FFFF" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#42DFFF" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#42DFFF" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#42DFFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-opal-rim" cx="67%" cy="112%" r="52%">
+    <stop stop-color="#C1FFFF"/>
+    <stop offset=".22" stop-color="#C1FFFF" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#7AEDFF" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#42DFFF" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#42DFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-opal-shade" x1="37%" y1="2%" x2="63%" y2="98%">
+    <stop stop-color="#090824" stop-opacity="0.02"/>
+    <stop offset=".44" stop-color="#090824" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-opal-scatter" cx="2%" cy="63%" r="25%">
+    <stop stop-color="#C1FFFF" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#42DFFF" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#42DFFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-opal-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="9" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-opal-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-opal-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-opal-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-opal-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCACAAIADASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAECBAMFBgcI/8QAGQEBAQEBAQEAAAAAAAAAAAAAAAECAwQF/9oADAMBAAIQAxAAAAD6OEeXTEwAAAAAAAAEIgQG8hjiZ3WiWlVjLbKQt1UwuOm0uFSaYoa2HH37OOpx567iGlxum7jo8Tp0C55XXRHOzjocnO5ZnoZ6axfNoaXnOn+97PT6Hm2H2cvSafnWHvz76rxC7Y7CPIx1jrc3Eh3+y8vy89+w7/wza+D0clDRw93y9vj1Cxnax1ik2OOgsy6qhJaKoXMuudu4t8/k6bqrGeXz5DGGQgEyASIiSIkSIonLEWxcTGJEQkRasRTEDEDEDQSIi5GJgCtYiRiRIiEiISIh/8QAMxAAAgECAgcGBQQDAAAAAAAAAAECAxEEEgUTITFRUmEQFTJBkaEGFEBCgSAwYnEzQ1P/2gAIAQEAAT8A+guX/euXLly5mMyMw5mczmczmczmcv2XMyHNGc1jNYazqazqazqZ+pn6mdmcUxTHV6jqjqjqsdV8R1VzDrQ5h14dTXrqa/8Aia/+LNfHgxV4cWRrJ7pCqMU1xHiIeW0eJl5RHXqP7kiVeMfFVsPFUf8Ar7jxtFbto8dwgx4+a+1L+2PSM+EPU7xl5uHuLSD54Cx8uMfxIWNfAjjqW6V0U8RCSvCYq/N6onpGK/xwb6vYippGS2yrQgVdMYSN08RKTXkmPT9D/VRbfUnp2tywiT+IKu7PFFXTk3vxD/DJabgtrrz9WS0zSe+U5flnfGH5anud8UOFVfkWm6K3VJpdWUtPbE4Yj1ZS+IcQt+WojD6ew9RrNmpyMPpNyV41FUXR7TEabxE9s66h0RV0xTV1eVRktK1p+Gl6k8fi5K2ZJE8TUfjrslXpecpNjxNPkkx4yC3U/c7xa3RO8Jcp3hPlPn4/ciOJoSIVYb4VXFkMdiqXitUXuYPS6zLJUcJ8GTxVJPbJyY8bbwxRLHVuZIeLm9jmx4lczPmv7HipDxM+I68+ZmvnzM10uY10l5irS4kcQ0U8U4+GbI4mE/Fv4o1vAdV8RzZnM45mZmYuXLly4psUxVDMZi5cuXLly/bcuXLil237bly5f9Ny/wBXcv8AXX/Tft//xAApEQACAQIDBwQDAAAAAAAAAAAAAQMCEQQSUQUQEyEwMUEiIzJCQ4Gx/9oACAECAQE/AOpcvvcqOK32M1b+rLSPwZJdB0S6HuLwKTUj2NSl6mv6UbLw9Pe7/ZTgMLT+OkUEFPJUoyRGWJlWGw9feilk2yYa/jyHMOV6nFY5GZ2Z2KRilLly5cuXLl+tcvu//8QAKBEAAQMCBQEJAAAAAAAAAAAAAAECBBESAxMUUWEhMDEyQEFCUpGh/9oACAEDAQE/AOxoWlhYWFhaJEdsJDEicfgkQ0nBpE2HROB8VUFlYbfCz7FmP9KILKxPkLjvX3Gau5nLuNk4idzhkyvR7UUzDMLy8vUuUvEeVKlSpUqVK+R//9k="/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAECAwQFBwYI/8QAGgEBAAMBAQEAAAAAAAAAAAAAAAECAwQFBv/aAAwDAQACEAMQAAAA+jiJy2kIGJgCGJFMNdi5du4joqo29E/OyT6F6C5TdPUTnPw/mOYar6Ts6di8zj1Y9PyOUTOuZPHpUv3Ha/P2Xhp5GvHJ8e4pIi4qC50OZvniqUCLyzYgbiEiISSD/8QANBAAAQMBBQQHBwUAAAAAAAAAAQACEQMEBQYSEyExUXEQFEFhcoGRFSAiMEJSUzJAgqGx/9oACAEBAAE/APlZlPRIUhSp6ZRdCNVGstccVrd61u8LVWqtVagVS0hu8p1q7j5p1uaN72he0af3/wBIXhS/Iuv0/wAgQtzDue0oWrl6oWnmm2gcR/itd/UaBINQNPAbXK1YpAJENHbNR0n0VTFj/oqz4WI4mtB+ushiS0HtrJuJ7S1uyrX9AUzFjxE1T/JkJmLWGJ0nnnlVLFVM7TnHhdmCoYjs9QxrDk4QrTez35gamXubv8yn3gG/oDfPajeVQiM8cl188SV18jcSPNC8n/e5C9Km7OULy4hpTLwp8C3wmFTvR7T8NY8n7UaxKNRZ1mWZZjxWcrOVqFCsR2qfclSpUqVKn9jPRK//xAAiEQABAwQCAgMAAAAAAAAAAAABAAIDBBITMQUgEZEyQ1L/2gAIAQIBAT8A6mVoWUnQKyH8lZQsrVFxlJD8hcUIqRuom+kY6U7ib6RpaJ31tT+Lon6HhF5KuVyuV57f/8QAIREAAgIBBAIDAAAAAAAAAAAAAAECBBIDERRCIEFRUpH/2gAIAQMBAT8A8YVdSXoVGZwZjpzQ6s/gncfVKI7U33Zyp/d/ormou4rkuyizNmRuZGT8Nzc//9k=" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-opal-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-opal-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-opal-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-opal-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-opal-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-opal-scatter)" stroke-width="7" filter="url(#wf-planets-opal-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-opal-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

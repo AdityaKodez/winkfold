@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-ember-title" data-avatar="planets-ember">
+<title id="wf-planets-ember-title">Ember</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-avatar="planets-ember"] [data-part] { transform-origin: 50px 50px; }
+  [data-avatar="planets-ember"] [data-part="wind"] { animation: wf-planets-wind-4 7.75s ease-in-out infinite; }
+  [data-avatar="planets-ember"] [data-part="current"] { animation: wf-planets-current 7.75s ease-in-out infinite; }
+  @keyframes wf-planets-wind-4 {
+    0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    30% { transform: translate(2px,-2px) rotate(-4deg) scale(1.21); }
+    66% { transform: translate(-3px,2px) rotate(2deg) scale(1.15); }
+  }
+  @keyframes wf-planets-current {
+    0%,100% { opacity: 0; transform: translate(-5px,2px) scale(1.14); }
+    48% { opacity: .91; transform: translate(0,0) scale(1); }
+    83% { opacity: .18; transform: translate(5px,-2px) scale(1.13); }
+  }
+}
+</style>
+<defs>
+  <clipPath id="wf-planets-ember-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-ember-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.27 0.449 0.18 0 -0.01 0.27 0.449 0.18 0 -0.01 0.27 0.449 0.18 0 -0.01 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#D72A25" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-ember-bloom" cx="95%" cy="95%" r="53%">
+    <stop stop-color="#FFDFAE" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#FF5C44" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#FF5C44" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#FF5C44" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-ember-rim" cx="95%" cy="95%" r="77%">
+    <stop stop-color="#FFDFAE"/>
+    <stop offset=".22" stop-color="#FFDFAE" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#FF9673" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#FF5C44" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#FF5C44" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-ember-shade" x1="15%" y1="15%" x2="85%" y2="86%">
+    <stop stop-color="#180E2B" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#180E2B" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-ember-scatter" cx="15%" cy="85%" r="38%">
+    <stop stop-color="#FFDFAE" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#FF5C44" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#FF5C44" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-ember-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="28" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-ember-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-ember-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-ember-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-ember-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  <image data-part="current" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,/9j/2wBDAAcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/2wBDAQcHBwcHBwgICAgLCwoLCxAODQ0OEBgREhESERgkFhoWFhoWJCAmHx0fJiA5LScnLTlCNzQ3Qk9HR09kX2SDg7D/wgARCABQAFADASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAABQACAwQGAQf/xAAaAQACAwEBAAAAAAAAAAAAAAAEBQEDBgIA/9oADAMBAAIQAxAAAADwRJH9rvLXrK58doBnweLhbuKUPpRZK58KSWgwvZ4Xettns3vANML9OrV8ppmZmEey5yXdbbdZPGM2vIsy3uQ/S5puCw78+YbJPUnbrwpCrorQOkQMS91oc9RRip9e3GUG2666KyqzDS1dg1NiKC7I23E12SWI7IFg9lJov//EACgQAAICAgEDAwUAAwAAAAAAAAECAAMEEQUSITEQE1EGIjJBYRVCcf/aAAgBAQABPwD1AJgWYGOi0m0nvMm7qYjcT7vE9kkeIamH+vqBuIkWtS6iWotWOqr+xDWz2TFwLW0ETZnFcFsA5CCPwXEqpDa3r1HYwN8SrfVvcIZscTjePbIvA0SDMfj8XAoUlRvUzOVK7SvsBMnkrwfyPqF3PEq7sAZx2Et+KNdxOMwKMasuv5fM5TNIBG4+WA5JG5dYbWJhRh5EVGP6mtdtd4ZhVNZaBOJ4pauOr+zR6dk/JmVkChWTxOQy+tjowWFjABrcbDxbiNsAJTxWERo26h4bG39rd5/gexK6afTH05iBTbloh/7+pynKYPGYzU1OC3xM/lmvYkGPaWMV1EVgR5i5NuwNylrnIAJ3KaLwQbH6V/plfIVYy6D9Rl/1JkdHRU3SJdm23sWdyTC7GOxI0DKdkgRVmJV7jLpe86Ew1J0C5jXtafuYy3WvMcNuIhJ7mBQvmBBuVVjsAIuMficX7YtTepyDH3TFYRzsQ9v7uVqdRl1EBJBmLUAocytVIGvMwgpdN+NicmmrQR4InV0jWp1MW7+J5P8AIoCp/YVJlVJ8kRbSm13K7DWQ4Pef/8QAJhEAAgIBAwMDBQAAAAAAAAAAAQIAAwQFEUESITEQE3EUFVFhkv/aAAgBAgEBPwD0yH2CICQXMd66U7kAR9eorsKdBYDkeufatCJY3DTNy7dQvCISEHExMFEI6kBHJMbPpQbsG+Np9zxeWI+RNWz/AK6xaKASqN/Rmm6cybPYO8sQjwNhMm5K9kCgufAjYvvEC4+eFEowcXHG6IAfzARLr1BIlgC5yEknqUwL33lj9Kj9w2BF7mXo7knf4n//xAAmEQACAgEDAgYDAAAAAAAAAAABAgADBAUREiExBhATQVFxYoGh/9oACAEDAQE/AJXWXM0rFCvbewBFa/0yqnIy72IUnrDooIXe3ZvjbyQss0RDkesg6ArMbFTGQIn27TIyQqEVtsYvh29nPGxCv3G8P5v4fozAxWwF9FTytYgsdugEy81K0KIQSZRYG7kMZp2Ndapte1hWD1MGWtKE0jfb3Yy7UMm5uPYfAliOe56mYuG/EHvMdmfTGAAHFh2ht2XifeUVc3J9gItLWWABSBKXRAFA+5//2Q==" opacity="0"/>
+  <rect width="100" height="100" fill="url(#wf-planets-ember-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-ember-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-ember-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-ember-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-ember-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-ember-scatter)" stroke-width="7" filter="url(#wf-planets-ember-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-ember-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>

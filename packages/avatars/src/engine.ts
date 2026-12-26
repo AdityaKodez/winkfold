@@ -329,11 +329,12 @@ export function resolveFromPool(
   const palette = resolvePalette(options.colors);
   const paletteColor = sanitizeCssColor(palette ? palette[hashSeed(`${seed}::wf-color`) % palette.length] : undefined);
   const backdropColor = sanitizeCssColor(options.background);
-  const season = resolveSeason(options.season);
+  const planet = item.pack === "planets";
+  const season = planet ? undefined : resolveSeason(options.season);
   if (season) item = seasonalArt(item, season, Boolean(paletteColor));
 
   let color = paletteColor ?? item.defaultBg;
-  let inkColor = item.defaultInk;
+  let inkColor = planet ? paletteColor : item.defaultInk;
   if (item.framedBody) {
     if (paletteColor || season) inkColor = silhouetteInk(color);
     if (shape !== "auto" && backdropColor) inkColor = backdropColor;
@@ -369,6 +370,7 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   blots: centeredParts,
   pixels: centeredParts,
   bauhaus: centeredParts,
+  planets: "",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -465,8 +467,8 @@ export function buildAvatarCss(
   return css;
 }
 
-const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL|HALFTONE|CONTOUR|RIM)__/g;
-const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8, HALFTONE: 9, CONTOUR: 10, RIM: 11 };
+const TOKEN_RE = /__(BLOB|BG|SKIN|INK|RX|CLIP|CLIP_SHAPE|ART_ID|FRAMED_FILL|HALFTONE|CONTOUR|RIM|TINT)__/g;
+const TOKEN_IDS: Record<string, number> = { BLOB: 0, BG: 1, SKIN: 2, INK: 3, RX: 4, CLIP: 5, CLIP_SHAPE: 6, ART_ID: 7, FRAMED_FILL: 8, HALFTONE: 9, CONTOUR: 10, RIM: 11, TINT: 12 };
 
 function buildStampAutoPath(isSmall: boolean): string {
   const min = 4, max = 124, ch = isSmall ? 4 : 3, r = isSmall ? 7.2 : 6;
@@ -773,7 +775,11 @@ export function buildAvatarSvg(
   let stampContour = "";
   let rimFill = "";
   let clipShape = item.defaultClip ?? '<circle cx="60" cy="60" r="52"/>';
-  if (item.pack === "profiles" && shape !== "auto") {
+  if (item.pack === "planets") {
+    clipShape = shape === "squircle" ? squirclePathEl(0, 0, 100, 100)
+      : shape === "square" ? '<rect width="100" height="100"/>'
+      : '<circle cx="50" cy="50" r="50"/>';
+  } else if (item.pack === "profiles" && shape !== "auto") {
     if (item.clipTopY !== undefined) {
       if (isBoxFramed) clipShape = `<rect x="8" y="${item.clipTopY}" width="104" height="${+(112 - item.clipTopY).toFixed(2)}"/>`;
     } else if (shape === "squircle") clipShape = squirclePathEl(8, 8, 104, 104);
@@ -828,6 +834,7 @@ export function buildAvatarSvg(
     stampHalftone,
     stampContour,
     rimFill,
+    inkColor ? `url(#${uniqueToken}-color)` : "none",
   ]);
 
   let innerMarkup = body;

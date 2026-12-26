@@ -87,7 +87,7 @@ export function buildAvatarHref({
     ...(download ? { download: "1" } : {}),
   });
   if (shape !== "auto") params.set("shape", shape);
-  if (season) params.set("season", season);
+  if (season && !avatar.startsWith("planets/")) params.set("season", season);
   if (palette !== "default") {
     if (color) params.set("colors", color);
     else {

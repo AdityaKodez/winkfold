@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
   if (!edition) return new Response("Invalid season", { status: 400, headers: PUBLIC_CORS_HEADERS });
-  const { season, cacheControl } = edition;
+  const { cacheControl } = edition;
   const format = params.get("format")?.trim().toLowerCase() === "png" ? "png" : "svg";
   const name = params.get("name")?.slice(0, 120) || "Winkfold";
   const variant: AvatarVariant = parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
@@ -92,7 +92,8 @@ export async function GET(request: NextRequest) {
     : rawTitle.slice(0, 120);
   const download = parseBoolParam(params.get("download")) === true;
 
-  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, season, colors, shape, square, background });
+  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, season: edition.season, colors, shape, square, background });
+  const { season } = resolved;
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
   const baseCacheKey = `${resolved.id}|${season ?? ""}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
   // Use the small stamp cutout on seasonal exports while preserving existing image URLs.
@@ -126,7 +127,7 @@ export async function GET(request: NextRequest) {
     body = svg.svg;
     etag = svg.etag;
     headers["Content-Type"] = "image/svg+xml; charset=utf-8";
-    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox" + (resolved.pack === "planets" ? "; img-src data:" : "");
   }
   headers.ETag = etag;
 

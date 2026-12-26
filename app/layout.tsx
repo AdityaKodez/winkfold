@@ -33,7 +33,7 @@ const quicksand = localFont({
 });
 
 const SITE_TITLE = "Winkfold - Animated SVG Avatars for React, RSC & the Web";
-const SITE_DESCRIPTION = `${catalog.length} handcrafted animated SVG avatars across 8 packs. A zero-dependency boring-avatars replacement for React, Server Components, Web Components, and the free URL API.`;
+const SITE_DESCRIPTION = `${catalog.length} handcrafted animated SVG avatars across 9 packs. A zero-dependency boring-avatars replacement for React, Server Components, Web Components, and the free URL API.`;
 
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 

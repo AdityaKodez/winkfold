@@ -76,7 +76,7 @@ export function TeamRoster({ members }: { members: string[] }) {
 
 const COMPARISON_ROWS = [
   { feature: "Deterministic from name / email", boring: "Yes", winkfold: "Yes (same prop API)" },
-  { feature: "Artwork & styles", boring: "6 procedural geometric patterns", winkfold: `${catalog.length} handcrafted animated SVG characters across 8 packs` },
+  { feature: "Artwork & styles", boring: "6 procedural geometric patterns", winkfold: `${catalog.length} handcrafted animated SVG characters across 9 packs` },
   { feature: "Animation & micro-interactions", boring: "Static SVG only", winkfold: "Idle SVG motion, cursor eye-tracking, portrait reactions, reduced-motion aware" },
   { feature: "React Server Components", boring: "Client component", winkfold: "Native @winkfold/avatars/server subpath with 0 KB client JS" },
   { feature: "Strict CSP (no unsafe-inline)", boring: "Inline SVG attributes", winkfold: "embedStyles={false} + static CSS or nonce via <WinkfoldProvider>" },
@@ -103,7 +103,7 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all eight packs and measures about 106.4 KiB even with `variant="blocks"`.',
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all nine packs and measures about 164.9 KiB even with `variant="blocks"`.',
       "Single-pack React imports range from 19.1 KiB for Bloom to 40.5 KiB for Doodles. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
@@ -261,7 +261,7 @@ export default function BoringAvatarsAlternativePage() {
           <div className="wf-docs-section-header">
             <h2 id="two-step-migration" className="wf-docs-section-title">Migrate in two minutes</h2>
             <p className="wf-docs-lead">
-              Swap the npm package, update the import, and pick one of the 8 packs. Full version notes live in{" "}
+              Swap the npm package, update the import, and pick one of the 9 packs. Full version notes live in{" "}
               <a href={`${GITHUB_URL}/blob/main/MIGRATION.md`} target="_blank" rel="noreferrer" className="wf-docs-link">
                 MIGRATION.md
               </a>.

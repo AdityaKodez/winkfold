@@ -1465,5 +1465,185 @@
     "still": "/art/bauhaus/still/streak.svg",
     "slug": "streak",
     "defaultBg": "#A1CAD7"
+  },
+  {
+    "id": "planets/opal",
+    "pack": "planets",
+    "name": "Opal",
+    "src": "/art/planets/animated/opal.svg",
+    "still": "/art/planets/still/opal.svg",
+    "slug": "opal",
+    "defaultBg": "#E787AA"
+  },
+  {
+    "id": "planets/vesper",
+    "pack": "planets",
+    "name": "Vesper",
+    "src": "/art/planets/animated/vesper.svg",
+    "still": "/art/planets/still/vesper.svg",
+    "slug": "vesper",
+    "defaultBg": "#742BFD"
+  },
+  {
+    "id": "planets/sol",
+    "pack": "planets",
+    "name": "Sol",
+    "src": "/art/planets/animated/sol.svg",
+    "still": "/art/planets/still/sol.svg",
+    "slug": "sol",
+    "defaultBg": "#FF9817"
+  },
+  {
+    "id": "planets/viridian",
+    "pack": "planets",
+    "name": "Viridian",
+    "src": "/art/planets/animated/viridian.svg",
+    "still": "/art/planets/still/viridian.svg",
+    "slug": "viridian",
+    "defaultBg": "#03965A"
+  },
+  {
+    "id": "planets/sirocco",
+    "pack": "planets",
+    "name": "Sirocco",
+    "src": "/art/planets/animated/sirocco.svg",
+    "still": "/art/planets/still/sirocco.svg",
+    "slug": "sirocco",
+    "defaultBg": "#4975FF"
+  },
+  {
+    "id": "planets/lagoon",
+    "pack": "planets",
+    "name": "Lagoon",
+    "src": "/art/planets/animated/lagoon.svg",
+    "still": "/art/planets/still/lagoon.svg",
+    "slug": "lagoon",
+    "defaultBg": "#0FBACF"
+  },
+  {
+    "id": "planets/cerise",
+    "pack": "planets",
+    "name": "Cerise",
+    "src": "/art/planets/animated/cerise.svg",
+    "still": "/art/planets/still/cerise.svg",
+    "slug": "cerise",
+    "defaultBg": "#ED2556"
+  },
+  {
+    "id": "planets/mistral",
+    "pack": "planets",
+    "name": "Mistral",
+    "src": "/art/planets/animated/mistral.svg",
+    "still": "/art/planets/still/mistral.svg",
+    "slug": "mistral",
+    "defaultBg": "#A0BADA"
+  },
+  {
+    "id": "planets/citrine",
+    "pack": "planets",
+    "name": "Citrine",
+    "src": "/art/planets/animated/citrine.svg",
+    "still": "/art/planets/still/citrine.svg",
+    "slug": "citrine",
+    "defaultBg": "#FFC10C"
+  },
+  {
+    "id": "planets/iris",
+    "pack": "planets",
+    "name": "Iris",
+    "src": "/art/planets/animated/iris.svg",
+    "still": "/art/planets/still/iris.svg",
+    "slug": "iris",
+    "defaultBg": "#EF77C9"
+  },
+  {
+    "id": "planets/glacier",
+    "pack": "planets",
+    "name": "Glacier",
+    "src": "/art/planets/animated/glacier.svg",
+    "still": "/art/planets/still/glacier.svg",
+    "slug": "glacier",
+    "defaultBg": "#4C9EFF"
+  },
+  {
+    "id": "planets/dune",
+    "pack": "planets",
+    "name": "Dune",
+    "src": "/art/planets/animated/dune.svg",
+    "still": "/art/planets/still/dune.svg",
+    "slug": "dune",
+    "defaultBg": "#EB9569"
+  },
+  {
+    "id": "planets/pollen",
+    "pack": "planets",
+    "name": "Pollen",
+    "src": "/art/planets/animated/pollen.svg",
+    "still": "/art/planets/still/pollen.svg",
+    "slug": "pollen",
+    "defaultBg": "#A0D238"
+  },
+  {
+    "id": "planets/umbra",
+    "pack": "planets",
+    "name": "Umbra",
+    "src": "/art/planets/animated/umbra.svg",
+    "still": "/art/planets/still/umbra.svg",
+    "slug": "umbra",
+    "defaultBg": "#775DEC"
+  },
+  {
+    "id": "planets/nectar",
+    "pack": "planets",
+    "name": "Nectar",
+    "src": "/art/planets/animated/nectar.svg",
+    "still": "/art/planets/still/nectar.svg",
+    "slug": "nectar",
+    "defaultBg": "#FF9064"
+  },
+  {
+    "id": "planets/silva",
+    "pack": "planets",
+    "name": "Silva",
+    "src": "/art/planets/animated/silva.svg",
+    "still": "/art/planets/still/silva.svg",
+    "slug": "silva",
+    "defaultBg": "#49AB9B"
+  },
+  {
+    "id": "planets/frost",
+    "pack": "planets",
+    "name": "Frost",
+    "src": "/art/planets/animated/frost.svg",
+    "still": "/art/planets/still/frost.svg",
+    "slug": "frost",
+    "defaultBg": "#B0C7D3"
+  },
+  {
+    "id": "planets/mulberry",
+    "pack": "planets",
+    "name": "Mulberry",
+    "src": "/art/planets/animated/mulberry.svg",
+    "still": "/art/planets/still/mulberry.svg",
+    "slug": "mulberry",
+    "defaultBg": "#EC4090"
+  },
+  {
+    "id": "planets/brine",
+    "pack": "planets",
+    "name": "Brine",
+    "src": "/art/planets/animated/brine.svg",
+    "still": "/art/planets/still/brine.svg",
+    "slug": "brine",
+    "defaultBg": "#6BB2CA"
+  },
+  {
+    "id": "planets/ember",
+    "pack": "planets",
+    "name": "Ember",
+    "src": "/art/planets/animated/ember.svg",
+    "still": "/art/planets/still/ember.svg",
+    "slug": "ember",
+    "defaultBg": "#D72A25"
   }
 ]

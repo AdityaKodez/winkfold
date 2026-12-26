@@ -115,7 +115,7 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
   return WinkfoldServerAvatar;
 }
 
-export function createStaticAvatarGroupComponent(
+export function createStaticAvatarGroupComponent<P extends StaticAvatarGroupProps = StaticAvatarGroupProps>(
   pool: readonly CompiledAvatar[],
   AvatarComp: ReturnType<typeof createStaticAvatarComponent>,
   displayName = "AvatarGroup"
@@ -124,7 +124,7 @@ export function createStaticAvatarGroupComponent(
     names, avoidDuplicates = false, max = 5, size = 36, overlap, variant, colors, season, shape = "circle",
     motion = "hover", background, embedStyles = true, nonce, ringColor = "var(--wf-ring, Canvas)",
     ringWidth = 2, className, style, ...rest
-  }: StaticAvatarGroupProps) {
+  }: P) {
     const visible = names.slice(0, Math.max(1, max)).map((entry) => (typeof entry === "string" ? { name: entry } : entry));
     const overrides = avoidDuplicates ? groupAvatarOverrides(pool, visible, variant, colors) : undefined;
     const visibleKeys = buildStableKeys(visible, (item) => `${item.name}:${item.avatar ?? ""}`);

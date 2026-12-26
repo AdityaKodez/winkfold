@@ -122,6 +122,10 @@
       "types": "./dist/bauhaus.d.ts",
       "import": "./dist/bauhaus.js"
     },
+    "./planets": {
+      "types": "./dist/planets.d.ts",
+      "import": "./dist/planets.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",
     "./catalog": "./catalog.json",

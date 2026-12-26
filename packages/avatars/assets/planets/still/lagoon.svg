@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="wf-planets-lagoon-title" data-avatar="planets-lagoon">
+<title id="wf-planets-lagoon-title">Lagoon</title>
+
+<defs>
+  <clipPath id="wf-planets-lagoon-clip"><circle cx="50" cy="50" r="50"/></clipPath>
+  <filter id="wf-planets-lagoon-color" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <feColorMatrix values="0.193 0.321 0.129 0 0.021 0.193 0.321 0.129 0 0.021 0.193 0.321 0.129 0 0.021 0 0 0 1 0"/>
+    <feComponentTransfer result="tone"><feFuncR type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncG type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/><feFuncB type="table" tableValues=".02 .16 .30 .45 .60 .745 .85 .91 .945 .97 .985"/></feComponentTransfer>
+    <feFlood flood-color="#0FBACF" flood-opacity=".85"/>
+    <feBlend in2="tone" mode="overlay"/>
+  </filter>
+  <radialGradient id="wf-planets-lagoon-bloom" cx="5%" cy="5%" r="53%">
+    <stop stop-color="#C4FFFA" stop-opacity=".72"/>
+    <stop offset=".28" stop-color="#2FCAFF" stop-opacity=".38"/>
+    <stop offset=".64" stop-color="#2FCAFF" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#2FCAFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="wf-planets-lagoon-rim" cx="5%" cy="5%" r="77%">
+    <stop stop-color="#C4FFFA"/>
+    <stop offset=".22" stop-color="#C4FFFA" stop-opacity=".94"/>
+    <stop offset=".54" stop-color="#71E1FD" stop-opacity=".68"/>
+    <stop offset=".84" stop-color="#2FCAFF" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#2FCAFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wf-planets-lagoon-shade" x1="85%" y1="85%" x2="15%" y2="15%">
+    <stop stop-color="#031132" stop-opacity="0.35"/>
+    <stop offset=".44" stop-color="#031132" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="wf-planets-lagoon-scatter" cx="85%" cy="15%" r="38%">
+    <stop stop-color="#C4FFFA" stop-opacity=".88"/>
+    <stop offset=".4" stop-color="#2FCAFF" stop-opacity=".63"/>
+    <stop offset="1" stop-color="#2FCAFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wf-planets-lagoon-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".865" seed="14" numOctaves="2"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -.58"/>
+  </filter>
+  <filter id="wf-planets-lagoon-mist" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.6"/></filter>
+  <filter id="wf-planets-lagoon-soft" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.7"/></filter>
+  <filter id="wf-planets-lagoon-haze" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.15"/></filter>
+</defs>
+<g clip-path="url(#wf-planets-lagoon-clip)">
+<g filter="none">
+  <image data-part="wind" x="-2" y="-2" width="104" height="104" href="data:image/jpeg;base64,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"/>
+  
+  <rect width="100" height="100" fill="url(#wf-planets-lagoon-shade)"/>
+  <rect width="100" height="100" fill="url(#wf-planets-lagoon-bloom)"/>
+  <rect width="100" height="100" filter="url(#wf-planets-lagoon-grain)" opacity=".038"/>
+  <g fill="none" stroke="url(#wf-planets-lagoon-rim)">
+    <g stroke-width="13" filter="url(#wf-planets-lagoon-mist)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke="url(#wf-planets-lagoon-scatter)" stroke-width="7" filter="url(#wf-planets-lagoon-soft)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width="3.15" filter="url(#wf-planets-lagoon-haze)"><circle cx="50" cy="50" r="50"/></g>
+    <g stroke-width=".84" opacity=".72"><circle cx="50" cy="50" r="50"/></g>
+  </g>
+</g>
+</g>
+</svg>
