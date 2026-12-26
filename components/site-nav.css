@@ -588,6 +588,14 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   .wf-nav-github { height: 34px; padding: 0 10.5px 1px 9.5px; }
   .wf-nav-menu-toggle { width: 34px; height: 34px; border-radius: 10px; }
 }
+@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
+  .wf-nav[data-home="true"] .wf-nav-logo {
+    animation: wf-logo-hop var(--logo-intro) ease-in-out;
+  }
+  .wf-nav[data-home="true"] :is(.wf-nav-mark, .wf-nav-face, .wf-nav-open-eye, .wf-nav-mark-wink, .wf-nav-blush, .wf-nav-heart, .wf-nav-spark) {
+    animation: none;
+  }
+}
 @media (max-width: 360px) {
   .wf-nav { --nav-height: 54px; }
   .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner {
