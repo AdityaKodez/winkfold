@@ -184,5 +184,17 @@ export const AVATAR_IDS: readonly AvatarId[] = [
   "planets/frost",
   "planets/mulberry",
   "planets/brine",
-  "planets/ember"
+  "planets/ember",
+  "petals/alstro",
+  "petals/magnolia",
+  "petals/cosmos",
+  "petals/sonata",
+  "petals/lily",
+  "petals/hibiscus",
+  "petals/anemone",
+  "petals/plumeria",
+  "petals/lotus",
+  "petals/poppy",
+  "petals/sakura",
+  "petals/dahlia"
 ];

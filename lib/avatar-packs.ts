@@ -153,9 +153,24 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Planets - Animated Gradient SVG Avatars",
     seoKeywords: ["planet avatars", "animated gradient avatars", "faceless avatars"],
   },
+  {
+    id: "petals",
+    label: "Petals",
+    unit: "flowers",
+    sampleId: "petals/alstro",
+    component: "PetalsAvatar",
+    groupComponent: "PetalsAvatarGroup",
+    bundleSize: "~286 KiB gz",
+    shortSummary: "Twelve sunlit flowers with translucent petals and real shadows.",
+    description: "Every flower is modeled petal by petal and lit like a macro photo. Leave it loose with a transparent background, or pick a shape to set it against a soft sky with more flowers out of focus behind it.",
+    interaction: "Gentle sway, stamens that move in depth and a petal flutter on click",
+    bestFor: "Wellness, lifestyle, gifting and creative profiles",
+    seoTitle: "Petals - Animated Flower Avatars",
+    seoKeywords: ["flower avatars", "floral profile pictures", "animated flower avatars", "faceless avatars"],
+  },
 ];
 
-const LIBRARY_RANK = ["planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+const LIBRARY_RANK = ["petals", "planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
 
 export const LIBRARY_PACKS: readonly PackMeta[] = [
   ...LIBRARY_RANK.map((id) => {

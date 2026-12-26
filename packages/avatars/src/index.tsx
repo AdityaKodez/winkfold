@@ -13,6 +13,7 @@ import {
   type ResolvedAvatar, type StampAvatarId,
   type BauhausAvatarId,
   type PlanetAvatarId,
+  type PetalAvatarId,
 } from "./core.js";
 
 export const Avatar = createAvatarComponent(ALL_AVATARS, "Avatar", PROFILES_REACTION_CSS);
@@ -32,4 +33,5 @@ export type {
   ResolvedAvatar, StampAvatarId, WinkfoldConfig, WinkfoldProviderProps,
   BauhausAvatarId,
   PlanetAvatarId,
+  PetalAvatarId,
 };

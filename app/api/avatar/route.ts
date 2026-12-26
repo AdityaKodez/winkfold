@@ -127,7 +127,7 @@ export async function GET(request: NextRequest) {
     body = svg.svg;
     etag = svg.etag;
     headers["Content-Type"] = "image/svg+xml; charset=utf-8";
-    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox" + (resolved.pack === "planets" ? "; img-src data:" : "");
+    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox" + (resolved.pack === "planets" || resolved.pack === "petals" ? "; img-src data:" : "");
   }
   headers.ETag = etag;
 

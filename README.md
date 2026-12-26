@@ -21,7 +21,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **183 handcrafted avatars** across nine packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, **Blots**, **Bauhaus**, and **Planets**), all rendered as crisp inline SVG.
+- **195 handcrafted avatars** across ten packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, **Blots**, **Bauhaus**, **Planets**, and **Petals**), all rendered as crisp inline SVG.
 - **Deterministic by default** - pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** - supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** - cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -98,6 +98,7 @@ In Next.js Server Components, pass preset names like `colors="vivid"`. If you ne
 | **Blots** | 20 | Minimal ink faces | Tilt and click pop | `@winkfold/avatars/blots` |
 | **Bauhaus** | 25 | Geometric silhouettes | Tilt and click pop | `@winkfold/avatars/bauhaus` |
 | **Planets** | 20 | Luminous atmospheres | Flowing cloud layers | `@winkfold/avatars/planets` |
+| **Petals** | 12 | Path-traced flowers | Swaying petals and stamens | `@winkfold/avatars/petals` |
 
 > `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
 
@@ -114,6 +115,18 @@ import { PlanetsAvatar } from "@winkfold/avatars/planets";
 ```
 
 Use `variant="planets"` for a seeded choice or `/api/avatar?avatar=planets/viridian&shape=square` for a URL. The SVG embeds JPEG texture layers. Inline use requires `img-src data:` under a restrictive Content Security Policy.
+
+## Petals
+
+Petals has 12 flowers, modeled petal by petal and path-traced so light passes through them. With `auto` the flower is loose on a transparent background. With `circle`, `squircle` or `square` it sits on a full-bleed sky with more flowers out of focus behind it. There is no border in any shape.
+
+```tsx
+import { PetalsAvatar } from "@winkfold/avatars/petals";
+
+<PetalsAvatar avatar="petals/cosmos" shape="squircle" size={64} motion="auto" />
+```
+
+Use `variant="petals"` for a seeded choice or `/api/avatar?avatar=petals/lily&shape=square` for a URL. Petals ignore `season`. Pass `colors` to recolor a flower, or `background` to replace the sky. Like Planets, the SVG embeds JPEG textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
 
 ## Bauhaus
 
@@ -253,11 +266,12 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/blots` | `BlotsAvatar`, `BlotsAvatarGroup`, `renderBlotsSvg`, `renderBlotsDataUri`, `resolveBlotsAvatar` |
 | `@winkfold/avatars/bauhaus` | `BauhausAvatar`, `BauhausAvatarGroup`, `renderBauhausSvg`, `renderBauhausDataUri`, `resolveBauhausAvatar` |
 | `@winkfold/avatars/planets` | `PlanetsAvatar`, `PlanetsAvatarGroup`, `renderPlanetsSvg`, `renderPlanetsDataUri`, `resolvePlanetsAvatar` |
+| `@winkfold/avatars/petals` | `PetalsAvatar`, `PetalsAvatarGroup`, `renderPetalsSvg`, `renderPetalsDataUri`, `resolvePetalsAvatar` |
 | `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 183 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 195 avatars |
 
 ---
 
@@ -270,7 +284,7 @@ All standard `<svg>` props are forwarded to the root SVG element.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | `"Winkfold"` | Deterministic seed (username, email, ID, etc.). |
-| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus" \| "planets"` | `"all"` | Selects a character pack. |
+| `variant` | `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus" \| "planets" \| "petals"` | `"all"` | Selects a character pack. |
 | `avatar` | `AvatarId \| string` | - | Pin a specific character by ID (`"doodles/winking"`) or slug (`"winking"`). |
 | `size` | `number \| string` | `40` | Width and height in pixels or any CSS length. |
 | `colors` | `readonly string[] \| PaletteName` | Pack default | Custom hex/CSS color array or a built-in palette name. |
@@ -339,7 +353,7 @@ For one pack, switch to its named component and remove the old `variant` prop. F
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors` also accepts named `PALETTES`). |
-| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus" \| "planets"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
+| `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus" \| "planets" \| "petals"` | Defaults to `"all"` (hashes across Doodles, Blocks, and Profiles). |
 | `square` | `square` or `shape` | `square={true}` maps to `shape="square"`; `square={false}` maps to `shape="circle"`; omitted uses `shape="auto"`. |
 | - | `avatar="doodles/winking"` | Pin a specific character by ID or slug. |
 | - | `motion`, `interactive`, `reaction`, `src`, `onImageError`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |

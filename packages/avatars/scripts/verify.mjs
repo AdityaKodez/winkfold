@@ -45,11 +45,13 @@ import { StampsAvatar, StampsAvatarGroup, STAMPS_AVATARS, renderStampsSvg } from
 import { PixelsAvatar, PixelsAvatarGroup, PIXELS_AVATARS, renderPixelsSvg } from "../dist/pixels.js";
 import { BlotsAvatar, BlotsAvatarGroup, BLOTS_AVATARS, renderBlotsSvg } from "../dist/blots.js";
 import { PLANETS_AVATARS, renderPlanetsSvg } from "@winkfold/avatars/planets";
+import { PETALS_AVATARS, renderPetalsSvg } from "@winkfold/avatars/petals";
 
 // 1. Catalog counts
 const bauhaus = await import("@winkfold/avatars/bauhaus");
-assert.equal(ALL_AVATARS.length, 183);
+assert.equal(ALL_AVATARS.length, 195);
 assert.equal(PLANETS_AVATARS.length, 20);
+assert.equal(PETALS_AVATARS.length, 12);
 assert.equal(BLOOM_AVATARS.length, 8);
 assert.equal(STAMPS_AVATARS.length, 16);
 assert.equal(PIXELS_AVATARS.length, 16);
@@ -132,6 +134,34 @@ for (const item of ALL_AVATARS) {
   for (const shape of ["auto", "circle", "squircle", "square"]) {
     const opts = { avatar: item.id, shape, idPrefix: "test", motion: "off", size: 32 };
     const original = renderAvatarSvg(opts);
+    if (item.pack === "petals") {
+      assert.equal(renderPetalsSvg(opts), original);
+      const frame = original.match(/<clipPath id="test-frame">(.*?)<\/clipPath>/)?.[1];
+      if (shape === "auto") {
+        assert.ok(!frame && !original.includes('data-layer="backdrop"'), `${item.id} must stay loose without a shape`);
+        const placed = renderPetalsSvg({ ...opts, background: "#FFE08A" });
+        assert.ok(placed.includes('<clipPath id="test-frame"><circle cx="50" cy="50" r="50"/>') && placed.includes('height="100" fill="#FFE08A"'));
+      } else {
+        // The backdrop reaches the clip on every side, so no frame has an edge or a ring of its own.
+        assert.ok(original.includes('<rect width="100" height="100" fill="url(#test-sky)"/>'), `${item.id} / ${shape}`);
+        if (shape === "square") assert.equal(frame, '<rect width="100" height="100"/>');
+        else if (shape === "squircle") assert.match(frame, /^<path d="M50 0C.*Z"\/>$/);
+        else assert.equal(frame, '<circle cx="50" cy="50" r="50"/>');
+      }
+      for (const [, ref] of original.matchAll(/(?:url\(|href=")#([^)"]+)/g)) {
+        assert.ok(original.includes(`id="${ref}"`), `${item.id} / ${shape} points to a missing ${ref}`);
+      }
+      for (const colors of ["mono", "ocean", [item.defaultBg], ["#FF0088"]]) {
+        const colored = renderPetalsSvg({ ...opts, colors });
+        const { color } = resolveAvatar({ ...opts, colors });
+        assert.ok(colored.includes(`<feFlood flood-color="${color}"`));
+        assert.equal(colored.split('filter="url(#test-color)"').length - 1, original.includes('id="test-depth"') ? 2 : 1);
+        assert.ok(!unresolvedTokenRe.test(colored));
+        for (const season of ["auto", ...SEASONS]) assert.equal(renderAvatarSvg({ ...opts, season, colors }), colored);
+      }
+      for (const season of ["auto", ...SEASONS]) assert.equal(renderAvatarSvg({ ...opts, season }), original);
+      continue;
+    }
     if (item.pack === "planets") {
       assert.equal(renderPlanetsSvg(opts), original);
       const frame = original.match(/<clipPath[^>]*>(.*?)<\/clipPath>/)?.[1];
@@ -177,7 +207,7 @@ for (const item of ALL_AVATARS) {
     assert.equal(renderAvatarSvg(opts), original, "An edition must never modify the original");
   }
 }
-for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets"]) {
+for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets", "petals"]) {
   const opts = { name: "Aditya", variant, colors: "ocean" };
   const base = resolveAvatar(opts);
   for (const season of ["auto", ...SEASONS]) {
@@ -842,7 +872,7 @@ assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 assert.ok(distStyles.includes('img[data-wf-image]') && distStyles.includes('svg[data-wf-photo] img'), "Static CSS must size and crop web photos");
 assert.ok(distStyles.includes("corner-shape:squircle"), "Static CSS must include CSS squircle corner rule for photos");
-for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets"]) {
+for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets", "petals"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
@@ -1014,6 +1044,7 @@ const cssBudgets = [
   // Preserve the original 26 KiB allowance plus 4 KiB for the 25 silhouette animations.
   ["../dist/styles.css", 30 * 1024],
   ["../dist/styles/planets.css", 2 * 1024],
+  ["../dist/styles/petals.css", 5 * 1024],
   ["../dist/styles/bauhaus.css", 5 * 1024],
 ];
 for (const [rel, maxGz] of cssBudgets) {

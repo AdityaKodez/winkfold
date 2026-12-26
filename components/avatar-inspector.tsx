@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
 import { pickStampInk, renderAvatarSvg } from "@winkfold/avatars/core";
+import { isSeasonless } from "@/lib/avatar-engine";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { PACKS, avatarAnchorId } from "@/lib/avatar-packs";
 import { LIBRARY_PALETTES, paletteColors, paletteJsx, type PaletteSelection } from "@/lib/library-palettes";
@@ -334,13 +335,13 @@ const InspectorHeader = memo(function InspectorHeader({
         </div>
 
         {usesPaintedPalette ? (
-          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title={target.pack === "planets" ? "Original planet palette" : "Bloom painted gradient palette"}>
-            {target.pack === "planets" ? (
+          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title={target.pack === "planets" ? "Original planet palette" : target.pack === "petals" ? "Original flower colors" : "Bloom painted gradient palette"}>
+            {isSeasonless(target.pack) ? (
               <InspectorAvatar avatar={target.id} size={12} shape="circle" motion="off" embedStyles={false} role="presentation" />
             ) : (
               <span className="wf-inspector-color-dot wf-inspector-color-dot-bloom" aria-hidden="true" />
             )}
-            <span>{target.pack === "planets" ? "Original" : "Painted"}</span>
+            <span>{isSeasonless(target.pack) ? "Original" : "Painted"}</span>
           </span>
         ) : (
           <button
@@ -631,7 +632,7 @@ function AvatarInspectorDialog({
   const reducedMotion = useReducedMotion();
   const [reaction, setReaction] = useState<ProfileReaction | null>(null);
   const [reactionTick, setReactionTick] = useState(0);
-  const supportsSeasons = target.pack !== "planets";
+  const supportsSeasons = !isSeasonless(target.pack);
   const season = supportsSeasons ? selectedSeason : undefined;
   const [showSeasons, setSeasonsOpen] = useState(false);
   const seasonsOpen = supportsSeasons && showSeasons;
@@ -885,7 +886,7 @@ function AvatarInspectorDialog({
   ), [target.pack, step, items, index, position, initial.seedName, colors, edition, effectiveShape]);
 
   const accentHex = resolved.color.toUpperCase();
-  const usesPaintedPalette = (target.pack === "bloom" || target.pack === "planets") && palette === "default";
+  const usesPaintedPalette = (target.pack === "bloom" || isSeasonless(target.pack)) && palette === "default";
   const download = {
     avatar: target.id, shape: effectiveShape, palette, season, download: true,
     name: palette !== "default" ? seed : target.seedName,

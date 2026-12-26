@@ -126,6 +126,10 @@
       "types": "./dist/planets.d.ts",
       "import": "./dist/planets.js"
     },
+    "./petals": {
+      "types": "./dist/petals.d.ts",
+      "import": "./dist/petals.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",
     "./catalog": "./catalog.json",

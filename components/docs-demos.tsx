@@ -286,6 +286,7 @@ function InteractivePreview({ props }: Pick<ReturnType<typeof useIdentity>, "pro
 export function SeasonExample() {
   const { props, attrs, component } = useIdentity();
   const [season, setSeason] = useState<AvatarSeason>("auto");
+  if (props.variant === "petals") return <p>Petals keep their original artwork year-round. Choose a palette to recolor them.</p>;
   if (props.variant === "planets") return <p>Planets keep their original artwork year-round. Choose a palette to recolor them.</p>;
   return (
     <>

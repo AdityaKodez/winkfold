@@ -6,6 +6,7 @@ import {
   BLOTS_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_REACTION_CSS, STAMPS_AVATARS, buildAvatarStylesheet,
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
+  PETALS_AVATARS,
 } from "../dist/core.js";
 
 const distDir = path.join(fileURLToPath(new URL("..", import.meta.url)), "dist");
@@ -24,6 +25,7 @@ const bundles = [
   [path.join(stylesDir, "pixels.css"), PIXELS_AVATARS, false],
   [path.join(stylesDir, "bauhaus.css"), BAUHAUS_AVATARS, false],
   [path.join(stylesDir, "planets.css"), PLANETS_AVATARS, false],
+  [path.join(stylesDir, "petals.css"), PETALS_AVATARS, false],
 ];
 
 // Join neighbouring rules that share a body. Their order, and so the cascade, is unchanged.

@@ -66,7 +66,7 @@ In Next.js Server Components, pass preset names like \`colors="vivid"\`. The roo
 - \`colors?: readonly string[] | PaletteName\`: Hex/CSS array or preset (\`sunny\`, \`vivid\`, \`pastel\`, \`editorial\`, \`ocean\`, \`candy\`, \`earth\`, \`mono\`, \`boring\`).
 - \`shape?: "auto" | "circle" | "squircle" | "square"\` (default \`"auto"\`).
 - \`square?: boolean\`: \`boring-avatars\` alias (\`true\` -> \`"square"\`, \`false\` -> \`"circle"\`).
-- \`season?: "auto" | "spring" | "summer" | "autumn" | "winter"\` preserves identity. Omit for original art. Auto switches March 1, June 1, September 1 and December 1 at midnight UTC. Server and file output captures the season at render time. Planets ignore \`season\` and use \`colors\` for the clouds and rim.
+- \`season?: "auto" | "spring" | "summer" | "autumn" | "winter"\` preserves identity. Omit for original art. Auto switches March 1, June 1, September 1 and December 1 at midnight UTC. Server and file output captures the season at render time. Planets ignore \`season\` and use \`colors\` for the clouds and rim. Petals ignore \`season\` too.
 - \`motion?: "auto" | "hover" | "always" | "off"\` (default \`"auto"\`, respects \`prefers-reduced-motion\`).
 - \`interactive?: boolean\` (default \`false\`): Cursor eye-tracking, reactions, tilt, and keyboard focus.
 - \`reaction?: "delight" | "curious" | "sleepy" | null\` & \`onReaction\`: Controlled reactions for \`profiles\`.

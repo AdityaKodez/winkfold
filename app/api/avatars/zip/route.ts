@@ -7,6 +7,7 @@ import {
   BLOTS_AVATARS,
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
+  PETALS_AVATARS,
   DOODLES_AVATARS,
   PIXELS_AVATARS,
   PROFILES_AVATARS,
@@ -21,6 +22,7 @@ import {
   type Season,
 } from "@winkfold/avatars/core";
 import { PUBLIC_CORS_HEADERS, VALID_SHAPES, VALID_VARIANTS, corsPreflight, matchesIfNoneMatch, parseColorsParam, parseSeasonParam, parseSizeParam } from "@/lib/avatar-api";
+import { isSeasonless } from "@/lib/avatar-engine";
 import { LruCache } from "@/lib/lru-cache";
 import { createZip, type ZipEntryInput, type ZipIndex } from "@/lib/zip";
 
@@ -36,6 +38,7 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   blots: BLOTS_AVATARS,
   bauhaus: BAUHAUS_AVATARS,
   planets: PLANETS_AVATARS,
+  petals: PETALS_AVATARS,
 };
 
 const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string; index?: ZipIndex }>(64);
@@ -102,7 +105,7 @@ export function GET(request: NextRequest) {
   const { cacheControl } = edition;
   const rawPack = (params.get("pack") ?? params.get("variant"))?.trim().toLowerCase();
   const pack: ZipPackParam = rawPack && VALID_VARIANTS.has(rawPack as ZipPackParam) ? (rawPack as ZipPackParam) : "all";
-  const season = pack === "planets" ? undefined : edition.season;
+  const season = isSeasonless(pack) ? undefined : edition.season;
   const rawShape = params.get("shape")?.trim().toLowerCase();
   const shape: AvatarShape = rawShape && VALID_SHAPES.has(rawShape as AvatarShape) ? (rawShape as AvatarShape) : "auto";
   const size = parseSizeParam(params.get("size"), 128, 32);

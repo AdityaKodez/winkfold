@@ -133,6 +133,10 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
     el.style.setProperty("--wf-shift-x", `${(nx * 4.0).toFixed(2)}px`);
     el.style.setProperty("--wf-shift-y", `${(ny * 3.0).toFixed(2)}px`);
     el.style.setProperty("--wf-tilt", `${(nx * 4.5).toFixed(2)}deg`);
+  } else if (pack === "petals") {
+    el.style.setProperty("--wf-shift-x", `${(nx * 1.5).toFixed(2)}px`);
+    el.style.setProperty("--wf-shift-y", `${(ny * 1.5).toFixed(2)}px`);
+    el.style.setProperty("--wf-tilt", `${(nx * 6).toFixed(2)}deg`);
   } else {
     // These eyes already swing close to the inset at the peak of their animation.
     const { wfId, wfShape } = el.dataset;
@@ -215,6 +219,9 @@ interface PoolIndex {
 }
 
 const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
+
+/** Packs whose artwork stays the same all year. */
+export const isSeasonless = (pack: string): boolean => pack === "planets" || pack === "petals";
 
 export function isDefaultPack(pack: string): boolean {
   return pack === "doodles" || pack === "blocks" || pack === "profiles";
@@ -314,12 +321,11 @@ export function resolveFromPool(
   const palette = resolvePalette(options.colors);
   const paletteColor = sanitizeCssColor(palette ? palette[hashSeed(`${seed}::wf-color`) % palette.length] : undefined);
   const backdropColor = sanitizeCssColor(options.background);
-  const planet = item.pack === "planets";
-  const season = planet ? undefined : resolveSeason(options.season);
+  const season = isSeasonless(item.pack) ? undefined : resolveSeason(options.season);
   if (season) item = seasonalArt(item, season, Boolean(paletteColor));
 
   let color = paletteColor ?? item.defaultBg;
-  let inkColor = planet ? paletteColor : item.defaultInk;
+  let inkColor = isSeasonless(item.pack) ? paletteColor : item.defaultInk;
   if (item.framedBody) {
     if (paletteColor || season) inkColor = silhouetteInk(color);
     if (shape !== "auto" && backdropColor) inkColor = backdropColor;
@@ -356,6 +362,7 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   pixels: centeredParts,
   bauhaus: centeredParts,
   planets: "",
+  petals: "",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -391,6 +398,18 @@ const faceInteractiveCss = (sel: string, tilt = false) => {
     `${active}[data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
   return tilt ? `@media (prefers-reduced-motion:no-preference){${rules}}` : rules;
 };
+
+// The stamens stand above the petals, so they travel further as the flower leans.
+const petalsInteractiveCss = (sel: string) => {
+  const active = `${sel}[data-wf-interactive="true"]:not([data-wf-motion="off"])`;
+  return `@media (prefers-reduced-motion:no-preference){` +
+    `${active} [data-part="face"]{transform-origin:50px 50px;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg))}` +
+    `${active} [data-part="lean"]{transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px))}` +
+    `${active} :is([data-part="face"],[data-part="lean"]){transition:transform 260ms cubic-bezier(.23,1,.32,1)}` +
+    `${active}[data-wf-tracking="true"] :is([data-part="face"],[data-part="lean"]){transition:transform 70ms linear}` +
+    `${active}[data-wf-pop="true"] [data-part="face"]{animation:wf-petals-open 620ms cubic-bezier(.23,1,.32,1)}}`;
+};
+const PETALS_OPEN_KEYFRAMES = "@keyframes wf-petals-open{0%{transform:scale(1)}26%{transform:scale(.86) rotate(-16deg)}66%{transform:scale(1.03) rotate(4deg)}100%{transform:scale(1)}}";
 
 const cssCache = new WeakMap<CompiledAvatar, { slots: (string | undefined)[]; profileCss?: string }>();
 
@@ -430,6 +449,7 @@ export function buildAvatarCss(
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
+    else if (item.pack === "petals") parts.push(petalsInteractiveCss(rootSel) + PETALS_OPEN_KEYFRAMES);
     else if (usesTilt(item.pack) && motion !== "off") parts.push(faceInteractiveCss(rootSel, true) + POP_KEYFRAME_BLOCKS);
   }
 
@@ -609,9 +629,17 @@ function recolorBloomStops(markup: string): string {
   });
 }
 
-function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
+function getBodyTemplate({ item, shape, inkColor, backdropColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
+  if (item.pack === "petals" && (shape !== "auto" || backdropColor)) {
+    // Loose flowers carry no backdrop. A shape, or a chosen background, brings one in.
+    // Every petal clears the frame, with room left for the sway.
+    const scale = isBoxFramed ? 0.96 : 0.92;
+    return variants[isBoxFramed ? "framedBox" : "framedCircle"] ??= compileTemplate(
+      `${item.framedFill}<g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${item.body}</g>`
+    );
+  }
   if (item.framedBody && shape !== "auto") {
     return variants.framed ??= compileTemplate(item.framedBody);
   }
@@ -704,7 +732,8 @@ export function buildAvatarStylesheet(
     for (const pack of packs) {
       if (usesTilt(pack)) parts.push(faceInteractiveCss(`[data-wf-pack="${pack}"]`, true));
     }
-    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps")) parts.push(POP_KEYFRAME_BLOCKS);
+    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps" && pack !== "petals")) parts.push(POP_KEYFRAME_BLOCKS);
+    if (packs.has("petals")) parts.push(petalsInteractiveCss('[data-wf-pack="petals"]') + PETALS_OPEN_KEYFRAMES);
     if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
@@ -755,6 +784,8 @@ export function buildAvatarSvg(
     ? `<path fill="${color}" d="${item.blobPath}"/>`
     : "";
 
+  // A palette color re-dyes these textures. Without one they keep their own pigments.
+  const tinted = isSeasonless(item.pack) && inkColor;
   let framedFill = isBoxFramed && item.framedFill ? item.framedFill : "";
   let stampHalftone = "";
   let stampContour = "";
@@ -808,7 +839,7 @@ export function buildAvatarSvg(
     blobMarkup,
     color,
     color,
-    inkColor ?? item.defaultInk ?? "#22204F",
+    item.pack === "petals" ? backdropColor ?? `url(#${uniqueToken}-sky)` : inkColor ?? item.defaultInk ?? "#22204F",
     shape === "auto" ? "26" : "0",
     `${uniqueToken}-head`,
     clipShape,
@@ -817,10 +848,13 @@ export function buildAvatarSvg(
     stampHalftone,
     stampContour,
     rimFill,
-    inkColor ? `url(#${uniqueToken}-color)` : "none",
+    tinted ? `url(#${uniqueToken}-color)` : "none",
   ]);
 
   let innerMarkup = body;
+  if (item.pack === "petals" && (shape !== "auto" || backdropColor)) {
+    innerMarkup = wrapClip(frameClipId, frameElement(shape, 100), body);
+  }
   if (item.pack === "doodles") {
     if (shape === "auto") {
       if (backdropColor) innerMarkup = frameElement(shape, 100, backdropColor) + `<g transform="translate(7 7) scale(0.86)">${body}</g>`;

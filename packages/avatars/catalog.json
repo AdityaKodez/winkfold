@@ -1645,5 +1645,113 @@
     "still": "/art/planets/still/ember.svg",
     "slug": "ember",
     "defaultBg": "#D72A25"
+  },
+  {
+    "id": "petals/alstro",
+    "pack": "petals",
+    "name": "Alstro",
+    "src": "/art/petals/animated/alstro.svg",
+    "still": "/art/petals/still/alstro.svg",
+    "slug": "alstro",
+    "defaultBg": "#F0492E"
+  },
+  {
+    "id": "petals/magnolia",
+    "pack": "petals",
+    "name": "Magnolia",
+    "src": "/art/petals/animated/magnolia.svg",
+    "still": "/art/petals/still/magnolia.svg",
+    "slug": "magnolia",
+    "defaultBg": "#F3E3BE"
+  },
+  {
+    "id": "petals/cosmos",
+    "pack": "petals",
+    "name": "Cosmos",
+    "src": "/art/petals/animated/cosmos.svg",
+    "still": "/art/petals/still/cosmos.svg",
+    "slug": "cosmos",
+    "defaultBg": "#E2207F"
+  },
+  {
+    "id": "petals/sonata",
+    "pack": "petals",
+    "name": "Sonata",
+    "src": "/art/petals/animated/sonata.svg",
+    "still": "/art/petals/still/sonata.svg",
+    "slug": "sonata",
+    "defaultBg": "#F4EFE2"
+  },
+  {
+    "id": "petals/lily",
+    "pack": "petals",
+    "name": "Lily",
+    "src": "/art/petals/animated/lily.svg",
+    "still": "/art/petals/still/lily.svg",
+    "slug": "lily",
+    "defaultBg": "#EE3A80"
+  },
+  {
+    "id": "petals/hibiscus",
+    "pack": "petals",
+    "name": "Hibiscus",
+    "src": "/art/petals/animated/hibiscus.svg",
+    "still": "/art/petals/still/hibiscus.svg",
+    "slug": "hibiscus",
+    "defaultBg": "#FF7A44"
+  },
+  {
+    "id": "petals/anemone",
+    "pack": "petals",
+    "name": "Anemone",
+    "src": "/art/petals/animated/anemone.svg",
+    "still": "/art/petals/still/anemone.svg",
+    "slug": "anemone",
+    "defaultBg": "#5B35DC"
+  },
+  {
+    "id": "petals/plumeria",
+    "pack": "petals",
+    "name": "Plumeria",
+    "src": "/art/petals/animated/plumeria.svg",
+    "still": "/art/petals/still/plumeria.svg",
+    "slug": "plumeria",
+    "defaultBg": "#FFC860"
+  },
+  {
+    "id": "petals/lotus",
+    "pack": "petals",
+    "name": "Lotus",
+    "src": "/art/petals/animated/lotus.svg",
+    "still": "/art/petals/still/lotus.svg",
+    "slug": "lotus",
+    "defaultBg": "#F2659B"
+  },
+  {
+    "id": "petals/poppy",
+    "pack": "petals",
+    "name": "Poppy",
+    "src": "/art/petals/animated/poppy.svg",
+    "still": "/art/petals/still/poppy.svg",
+    "slug": "poppy",
+    "defaultBg": "#4F9FF0"
+  },
+  {
+    "id": "petals/sakura",
+    "pack": "petals",
+    "name": "Sakura",
+    "src": "/art/petals/animated/sakura.svg",
+    "still": "/art/petals/still/sakura.svg",
+    "slug": "sakura",
+    "defaultBg": "#FFB3C8"
+  },
+  {
+    "id": "petals/dahlia",
+    "pack": "petals",
+    "name": "Dahlia",
+    "src": "/art/petals/animated/dahlia.svg",
+    "still": "/art/petals/still/dahlia.svg",
+    "slug": "dahlia",
+    "defaultBg": "#F2512F"
   }
 ]

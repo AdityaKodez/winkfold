@@ -3,6 +3,7 @@ import {
   BLOTS_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS, PROFILES_BASE_RULES, PROFILES_REACTION_CSS, STAMPS_AVATARS,
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
+  PETALS_AVATARS,
 } from "./generated/index.js";
 import {
   buildAvatarCss, buildAvatarStylesheet as buildStylesheetFromPool, buildAvatarSvg, hashSeed,
@@ -19,12 +20,14 @@ export type {
   BloomAvatarId, CompiledAvatar, DoodleAvatarId, BlotAvatarId, PixelAvatarId, ProfileAvatarId, ProfileReaction, StampAvatarId,
   BauhausAvatarId,
   PlanetAvatarId,
+  PetalAvatarId,
 } from "./generated/types.js";
 export type { AvatarBaseOptions, AvatarStylesheetOptions, BuiltAvatarSvg, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar };
 export {
   ALL_AVATARS, BLOCKS_AVATARS, BLOOM_AVATARS, DOODLES_AVATARS, PALETTES, BLOTS_AVATARS, PIXELS_AVATARS, PROFILES_AVATARS,
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
+  PETALS_AVATARS,
   PROFILES_BASE_RULES, PROFILES_REACTION_CSS, STAMPS_AVATARS, buildAvatarCss, buildAvatarSvg, hashSeed,
   normalizeColor, pickContrastInk, pickStampInk, relativeLuminance, renderSvgFromPool, resolveFromPool,
   resolvePalette, resolveShape, serializeBuiltSvg, tintColor, toSvgDataUri,

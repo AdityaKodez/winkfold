@@ -44,6 +44,7 @@ const PACK_GRIDS: Record<AvatarPack, ComponentType<PackGridProps>> = {
   blots: dynamic(() => import("./pack-grids/blots")),
   bauhaus: dynamic(() => import("./pack-grids/bauhaus")),
   planets: dynamic(() => import("./pack-grids/planets")),
+  petals: dynamic(() => import("./pack-grids/petals")),
 };
 
 export function PackCharacterGrid(props: PackGridProps) {
