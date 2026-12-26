@@ -321,9 +321,10 @@ export function createPhysicsSimulation(
       if (prop.pendingReveal) {
         if (!sleeping && prop.body.position.y < actionsBottom + prop.radius * 1.4) continue;
         prop.pendingReveal = false;
-        if (!prop.animated) {
+        const current = prop.img.getAttribute("src");
+        if (!prop.animated || (current !== prop.piece.src && current !== animations.get(prop.piece.id))) {
           const still = stillUrl(prop.piece);
-          if (prop.img.getAttribute("src") !== still) prop.img.src = still;
+          if (current !== still) prop.img.src = still;
         }
         prop.element.style.visibility = "";
         if (!motion.matches) prop.img.animate([{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { duration: 140, easing: "ease-out" });
