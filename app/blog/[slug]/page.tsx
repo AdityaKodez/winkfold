@@ -101,8 +101,8 @@ export default async function BlogPostPage(props: BlogPageProps) {
         <div className="wf-docs-sections">
           <section className="wf-docs-section" aria-labelledby="live-preview">
             <div className="wf-docs-section-header">
-              <h2 id="live-preview" className="wf-docs-section-title">Try the Winkfold packs</h2>
-              <p className="wf-docs-lead">These packs use the same seed, &ldquo;Alex&rdquo;. Hover or activate a face to see it respond.</p>
+              <h2 id="live-preview" className="wf-docs-section-title">One seed. {LIBRARY_PACKS.length} packs.</h2>
+              <p className="wf-docs-lead">Every face uses the seed &ldquo;Alex&rdquo;. Hover, click, or press Enter on a face to see what it does.</p>
             </div>
             <InteractiveAvatarZone className="wf-docs-preview-row">
               {LIBRARY_PACKS.map(({ id, label }) => (
@@ -159,7 +159,7 @@ export default async function BlogPostPage(props: BlogPageProps) {
 
           {codeExamples?.length ? (
             <section className="wf-docs-section" aria-labelledby="examples">
-              <h2 id="examples" className="wf-docs-section-title">Code examples</h2>
+              <h2 id="examples" className="wf-docs-section-title">Try the code</h2>
               {codeExamples.map(({ title, code, language }) => (
                 <div key={title} className="wf-docs-section">
                   <h3 className="wf-docs-prop-title">{title}</h3>
@@ -175,7 +175,7 @@ export default async function BlogPostPage(props: BlogPageProps) {
           </section>
 
           <section className="wf-docs-section" aria-labelledby="related">
-            <h2 id="related" className="wf-docs-section-title">Related guides</h2>
+            <h2 id="related" className="wf-docs-section-title">More avatar guides</h2>
             <ul className="wf-docs-lead">
               {post.relatedSlugs.map((slug) => {
                 const related = findBlogPost(slug);
@@ -187,8 +187,8 @@ export default async function BlogPostPage(props: BlogPageProps) {
               })}
             </ul>
             <p className="wf-docs-lead">
-              Browse the <IntentLink href="/library" className="wf-docs-link">Avatar Library</IntentLink>{" "}
-              or read the <IntentLink href="/docs" className="wf-docs-link">Winkfold documentation</IntentLink>.
+              Want to see the faces? Try the <IntentLink href="/library" className="wf-docs-link">avatar library</IntentLink>.
+              For props and imports, head to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>.
             </p>
           </section>
         </div>

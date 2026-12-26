@@ -8,7 +8,7 @@ import "../docs/docs.css";
 export const revalidate = 300;
 
 const title = "Winkfold Blog";
-const description = "Technical guides to choosing, rendering, and embedding avatars in React, Next.js, email, and on the web.";
+const description = "Pick an avatar pack, render SVG in React or Next.js, or drop a PNG into an email. Here's how.";
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 export const metadata: Metadata = buildPageMetadata({ title: "Blog", description, path: "/blog" });
