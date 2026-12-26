@@ -127,18 +127,6 @@ export function createIceShardSvg(shapeIndex: number): SVGSVGElement {
   return svg;
 }
 
-export function isIceShatterDetail(value: unknown): value is IceShatterDetail {
-  if (typeof value !== "object" || value === null) return false;
-  const x = Reflect.get(value, "x");
-  const y = Reflect.get(value, "y");
-  const size = Reflect.get(value, "size");
-  return (
-    typeof x === "number" && Number.isFinite(x) &&
-    typeof y === "number" && Number.isFinite(y) &&
-    typeof size === "number" && Number.isFinite(size) && size > 0
-  );
-}
-
 /**
  * Dispatches the ice shatter event. Returns true if a listener (e.g., PhysicsField)
  * claimed the event via preventDefault().
