@@ -1,0 +1,24 @@
+name: winkfold
+description: Deterministic, animated SVG avatars for Flutter and Dart, ported byte-for-byte from @winkfold/avatars.
+version: 2.7.0
+homepage: https://winkfold.dev
+repository: https://github.com/adityakodez/winkfold
+issue_tracker: https://github.com/adityakodez/winkfold/issues
+license: MIT
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.0.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/compiled-art.json
