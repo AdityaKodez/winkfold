@@ -3,6 +3,7 @@ import catalog from "@winkfold/avatars/catalog";
 import Hero from "@/components/hero";
 import JsonLd from "@/components/json-ld";
 import { packageName, packageVersion } from "@/lib/avatar-package";
+import { animatedBundle, stillBundle } from "@/lib/field-art";
 import { defaultHeroSlug, heroLineup } from "@/lib/hero-lineup";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, NPM_URL, SITE_NAME, SITE_URL, X_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
@@ -84,6 +85,9 @@ export default async function Home() {
   const { titleSponsor } = await getLiveSponsors();
   return (
     <>
+      {/* Without a head start these lose to the opening drop, which then requests every face separately. */}
+      <link rel="preload" as="fetch" href={stillBundle} crossOrigin="anonymous" fetchPriority="low" media="(prefers-reduced-motion: no-preference)" />
+      <link rel="preload" as="fetch" href={animatedBundle} crossOrigin="anonymous" fetchPriority="low" media="(prefers-reduced-motion: no-preference) and (min-width: 681px)" />
       <JsonLd data={HOME_JSON_LD} />
       <Hero lineup={faces} pieceIndices={pieceIndices} packageName={packageName} titleSponsor={titleSponsor} />
     </>

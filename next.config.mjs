@@ -12,13 +12,13 @@ const nextConfig = {
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   env: { WINKFOLD_ART_QUERY: artVersion ? `?v=${artVersion}` : "" },
   async headers() {
-    const noIndexApi = ["/api/sponsor-checkout", "/api/dodo-webhook"].map(source => ({
+    const noIndexRoutes = ["/api/sponsor-checkout", "/api/dodo-webhook", "/sponsor/checkout/:path*"].map(source => ({
       source,
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
     }));
-    if (!artVersion) return noIndexApi;
+    if (!artVersion) return noIndexRoutes;
     return [
-      ...noIndexApi,
+      ...noIndexRoutes,
       ...["/art/:pack/:edition/:slug.svg", "/art/field-:edition.json", "/art/audience.svg"].map(source => ({
         source,
         has: [{ type: "query", key: "v", value: artVersion }],

@@ -6,4 +6,3 @@ export const X_HANDLE = "@AdiKodez";
 export const X_URL = "https://x.com/AdiKodez";
 export const AUTHOR_NAME = "Aditya";
 export const AUTHOR_URL = "https://github.com/adityakodez";
-export const LAST_CONTENT_UPDATE = "2026-12-14";

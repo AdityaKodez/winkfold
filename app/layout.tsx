@@ -99,7 +99,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           attribute="class"
           defaultTheme="system"
           enableSystem
-          disableTransitionOnChange
         >
           <SiteNav initialStars={githubStars} />
           {children}
