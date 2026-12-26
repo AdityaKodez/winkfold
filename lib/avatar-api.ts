@@ -112,6 +112,8 @@ export function matchesIfNoneMatch(header: string | null, etag: string): boolean
 
 export function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape, palette: PaletteSelection): string {
   const params = new URLSearchParams({ pack });
+  // ZIPs are cached as immutable, so the full library needs a new URL whenever a pack is added.
+  if (pack === "all") params.set("v", String(PACKS.length));
   if (shape !== "auto") params.set("shape", shape);
   if (palette !== "default") params.set("palette", palette);
   return `/api/avatars/zip?${params}`;
