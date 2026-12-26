@@ -36,6 +36,10 @@ const alternatives = "best-dicebear-alternatives";
 const selection = "where-to-find-better-avatars";
 const server = "deterministic-svg-avatars-react-nextjs";
 const api = "free-avatar-url-api-svg-png";
+const gravatar = "gravatar-alternative-without-email";
+const photoFallback = "react-avatar-fallback-broken-image";
+const shadcn = "shadcn-avatar-fallback-without-initials";
+const vue = "vue-avatar-web-component";
 const apiUrl = SITE_URL + "/api/avatar";
 const blocksBundleSize = LIBRARY_PACKS.find((pack) => pack.id === "blocks")?.bundleSize;
 
@@ -311,6 +315,279 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { q: "Can I use the avatar URL as my Open Graph image?", a: ["Yes, if a square preview is what you want. If you need a title, branding, or a wider layout, put the avatar into the card and link to the finished image."] },
     ],
     relatedSlugs: [server, selection, alternatives],
+  },
+  {
+    slug: gravatar,
+    title: "A Gravatar Alternative for React Apps Without Email",
+    description: "Replace Gravatar's email lookup with local SVG avatars in React. Keep uploaded photos and get a stable fallback from an account ID, with no avatar service request.",
+    publishedAt: publishDate,
+    updatedAt: publishDate,
+    readingTime: "3 min read",
+    keywords: ["Gravatar alternative for React apps without email", "self-hosted Gravatar alternative", "local SVG avatars", "avatar fallback without third-party requests"],
+    intro: "If all you want from Gravatar is a face for people who haven't uploaded a photo, you don't need an email or a lookup. Give Winkfold an opaque account ID and render the fallback as SVG in your own app. The same ID and settings pick the same face.",
+    sections: [
+      {
+        title: "Keep your uploads. Drop the lookup.",
+        paragraphs: [
+          "Find where your app builds Gravatar URLs. Keep photos users uploaded to your app. Delete the Gravatar branch and use a generated face in its place. If you stored Gravatar URLs in the same field as uploads, separate them before you switch, or the browser will still make the old request.",
+          "Seed the SVG with a stable, opaque ID, not the display name. A rename should not give someone a new face. Don't pass secrets into rendered markup and don't use an email-derived identifier just because the old helper already computes one.",
+          "Gravatar is still a better fit if users expect the photo they manage across sites. A generated SVG won't copy that photo, and switching changes what those accounts look like. You can tell people before the switch or give them a way to upload their own picture.",
+        ],
+        links: [{ label: "Gravatar's avatar URL documentation", href: "https://docs.gravatar.com/sdk/images/" }],
+      },
+      {
+        title: "Check what the browser actually requests",
+        paragraphs: [
+          "Open the Network panel and reload a page with an uploaded photo, an account without a photo, and a legacy account that used Gravatar. The upload should still load. The other two should render inline SVG, with no request to Gravatar or another avatar generator.",
+          "This removes one third-party request path. It doesn't make the rest of your app private or GDPR compliant on its own. If your uploaded photos still load from an external host, that host still gets a request.",
+        ],
+      },
+    ],
+    comparisonTable: {
+      caption: "What changes when you stop calling Gravatar?",
+      headers: ["", "Gravatar lookup", "Local Winkfold SVG"],
+      rows: [
+        ["Input", "Email-derived identifier", "Opaque account ID"],
+        ["Output", "User's Gravatar photo or a default image", "A generated face, not the user's photo"],
+        ["Request", "Browser fetches an external image URL", "Fallback renders inline, without an avatar host"],
+      ],
+    },
+    codeExamples: [
+      {
+        title: "Render a same-origin upload or a local fallback in React",
+        language: "tsx",
+        code: [
+          'import { BlocksAvatar } from "' + packageName + '/blocks";',
+          "",
+          "type Member = { id: string; displayName: string; uploadedPhotoKey?: string };",
+          "",
+          "export function MemberRow({ member }: { member: Member }) {",
+          "  const photo = member.uploadedPhotoKey",
+          '    ? "/uploads/avatars/" + encodeURIComponent(member.uploadedPhotoKey)',
+          "    : undefined;",
+          "  return (",
+          "    <div>",
+          "      <BlocksAvatar name={member.id} src={photo} size={40}",
+          '        shape="circle" motion="off" alt="" aria-hidden="true" />',
+          "      <span>{member.displayName}</span>",
+          "    </div>",
+          "  );",
+          "}",
+        ].join("\n"),
+      },
+    ],
+    faqs: [
+      { q: "Do I need a Gravatar account or an email address?", a: ["No. The local renderer doesn't call Gravatar. Use a stable account ID as the seed."] },
+      { q: "Does this send a request to Winkfold?", a: ["No. The package draws the fallback in your app. The hosted Winkfold URL API is a different option and does make an image request."] },
+      { q: "Will two accounts always get different faces?", a: ["No. Deterministic means the same input gives the same result, not that the artwork never repeats."] },
+    ],
+    relatedSlugs: [photoFallback, alternatives, server],
+  },
+  {
+    slug: photoFallback,
+    title: "React Avatar Fallback for Broken Image URLs",
+    description: "Show the user's photo when it works and a deterministic SVG when it doesn't. Handle missing URLs, 404s, and changed photos with Winkfold's React avatar.",
+    publishedAt: publishDate,
+    updatedAt: publishDate,
+    readingTime: "3 min read",
+    keywords: ["React avatar fallback for broken image URLs", "deterministic SVG fallback React", "default profile picture from user ID", "React avatar image onError"],
+    intro: "A missing photo and a broken photo aren't the same thing. The first has no URL. The second looks fine until the browser tries to load it. Pass both to the same avatar component and give it a stable seed for the fallback.",
+    sections: [
+      {
+        title: "Let the browser try the photo",
+        paragraphs: [
+          "Pass the photo URL as src and the user's ID as name. Winkfold's React component renders SVG right away if src is missing. If there's a URL, it renders an img and switches to SVG when the browser fires an error. No separate fetch to see if the image exists.",
+          "A slow image isn't an error. While the request is pending, the img is still there, at the same size as the fallback. If you want an illustrated placeholder while the photo is loading too, use a component with an explicit loading state, like Radix Avatar.",
+          "Use the client React import for browser errors, even if the rest of your Next.js page is a Server Component. The /server renderer can choose a photo or SVG from the props it gets, but it can't react to an image failing in the browser.",
+        ],
+      },
+      {
+        title: "Try a real 404, then change the URL",
+        paragraphs: [
+          "Test with no src, a good photo, and a URL that returns 404. Then change the failed URL to a working one. Winkfold remembers the failed URL, but it will try a different URL. If you replace the bytes at the same URL, use a versioned URL so the browser sees the update too.",
+          "Keep width and height fixed across both states. When the user's name is already next to the avatar, use an empty alt for the photo and hide the decorative SVG from assistive tech. If the avatar opens a profile, give the surrounding link a name instead.",
+        ],
+      },
+    ],
+    comparisonTable: {
+      caption: "What shows up in each photo state?",
+      headers: ["Input", "What renders"],
+      rows: [
+        ["No src", "The seeded SVG immediately"],
+        ["Pending photo", "The img at the requested size; no SVG yet"],
+        ["Successful photo", "The uploaded image"],
+        ["Failed photo", "The seeded SVG after the browser reports an error"],
+      ],
+    },
+    codeExamples: [
+      {
+        title: "Use a single pack for the photo and its fallback",
+        language: "tsx",
+        code: [
+          'import { BlocksAvatar } from "' + packageName + '/blocks";',
+          "",
+          "type Props = { id: string; name: string; photoUrl?: string | null };",
+          "",
+          "export function CommentAuthor({ id, name, photoUrl }: Props) {",
+          "  return (",
+          "    <div>",
+          "      <BlocksAvatar name={id} src={photoUrl?.trim() || undefined}",
+          '        size={32} shape="circle" motion="off" alt="" aria-hidden="true" />',
+          "      <span>{name}</span>",
+          "    </div>",
+          "  );",
+          "}",
+        ].join("\n"),
+      },
+    ],
+    faqs: [
+      { q: "Do I need to write my own onError handler?", a: ["No. The React avatar switches to SVG itself. Use onImageError only if you need to observe the failure."] },
+      { q: "Why not pass the display name as the seed?", a: ["Names change and different people can share a name. A stable account ID keeps the fallback steady across renames."] },
+      { q: "Can I use a different size on the profile page?", a: ["Yes. Keep the seed and pack the same and set size to match the surface."] },
+    ],
+    relatedSlugs: [shadcn, gravatar, selection],
+  },
+  {
+    slug: shadcn,
+    title: "shadcn AvatarFallback Without Initials",
+    description: "Keep shadcn/ui's Avatar and AvatarImage. Put a seeded Winkfold SVG inside the Radix AvatarFallback and keep your Tailwind sizing and photo behavior.",
+    publishedAt: publishDate,
+    updatedAt: publishDate,
+    readingTime: "3 min read",
+    keywords: ["shadcn AvatarFallback without initials", "shadcn SVG avatar fallback", "Radix AvatarFallback custom content", "Tailwind illustrated avatar placeholder"],
+    intro: "You don't have to replace your shadcn Avatar to get rid of the initials. Keep AvatarImage in charge of the photo. Swap the text inside AvatarFallback for a Winkfold SVG, seeded with the user's ID.",
+    sections: [
+      {
+        title: "Keep one component in charge of loading",
+        paragraphs: [
+          "This example uses the Radix version of the shadcn/ui Avatar. AvatarImage handles photo loading, and AvatarFallback shows its children while there's no loaded image. Use the Winkfold component without src. Giving it the photo too makes two components responsible for the same job.",
+          "Leave delayMs unset if you want a face right away. If fast photos flash the fallback on every load, try a short delay. With a delay, the fallback won't show until the timer ends, even when there's no photo.",
+        ],
+        links: [
+          { label: "shadcn/ui Avatar (Radix)", href: "https://ui.shadcn.com/docs/components/radix/avatar" },
+          { label: "Radix Avatar loading and fallback props", href: "https://www.radix-ui.com/primitives/docs/components/avatar" },
+        ],
+      },
+      {
+        title: "Match the slot, not the photo",
+        paragraphs: [
+          "Give the outer Avatar a fixed size and match it with the SVG's dimensions. The sample uses Tailwind's default size-10 (40 px at a 16 px root font size) and a 40 px circle. If your theme changes that scale, match the SVG to your slot instead of assuming the default.",
+          "Try a working photo, no photo, and a broken URL. The row should stay the same height. This example puts a name beside the avatar, so the image and SVG are decorative. If the avatar is the only way to open a profile, give the link or button its own accessible name.",
+        ],
+      },
+    ],
+    codeExamples: [
+      {
+        title: "Replace the fallback text, not the avatar wrapper",
+        language: "tsx",
+        code: [
+          'import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";',
+          'import { BlocksAvatar } from "' + packageName + '/blocks";',
+          "",
+          "type Props = { id: string; name: string; photoUrl?: string };",
+          "",
+          "export function MemberAvatar({ id, name, photoUrl }: Props) {",
+          "  return (",
+          '    <div className="flex items-center gap-2">',
+          '      <Avatar className="size-10" aria-hidden="true">',
+          '        {photoUrl && <AvatarImage src={photoUrl} alt="" />}',
+          "        <AvatarFallback>",
+          '          <BlocksAvatar name={id} size={40} shape="circle" motion="off" />',
+          "        </AvatarFallback>",
+          "      </Avatar>",
+          "      <span>{name}</span>",
+          "    </div>",
+          "  );",
+          "}",
+        ].join("\n"),
+      },
+    ],
+    faqs: [
+      { q: "Can AvatarFallback render an SVG instead of text?", a: ["Yes. Put the Winkfold React avatar inside it as a child. Keep AvatarImage as its sibling."] },
+      { q: "Do I need another Tailwind plugin?", a: ["No. Use your existing Avatar styles for the slot. The default Winkfold component handles its SVG styles."] },
+      { q: "Will the generated face cover a photo that loaded?", a: ["No. Radix hides the fallback once AvatarImage has loaded the photo."] },
+    ],
+    relatedSlugs: [photoFallback, selection, server],
+  },
+  {
+    slug: vue,
+    title: "A Vue Avatar Web Component With No React",
+    description: "Use the winkfold-avatar Web Component in Vue 3 and Vite. Register it once, set isCustomElement, and update the SVG with a reactive seed.",
+    publishedAt: publishDate,
+    updatedAt: publishDate,
+    readingTime: "3 min read",
+    keywords: ["Vue avatar Web Component", "deterministic SVG avatar in Vue 3", "winkfold-avatar with Vite", "Vue isCustomElement avatar"],
+    intro: "Winkfold ships a browser-native avatar element. Import it once in a Vue app, then use <winkfold-avatar> in a template. No React wrapper, no hosted image request for the SVG, and the seed can be a regular Vue binding.",
+    sections: [
+      {
+        title: "Tell Vue and the browser about the tag",
+        paragraphs: [
+          "In a Vue 3 app built with Vite, set compilerOptions.isCustomElement in the Vue plugin. Match winkfold-avatar so Vue compiles it as a native element instead of looking for a Vue component. Restart the dev server after changing vite.config.ts.",
+          "Import @winkfold/avatars/web/register in the browser entry, usually src/main.ts. That side-effect import registers the element with the browser. The compiler setting doesn't register it, and the import alone doesn't change how Vue compiles your templates. In an SSR app, run registration in a client-only entry.",
+        ],
+        links: [{ label: "Vue's custom element integration guide", href: "https://vuejs.org/guide/extras/web-components.html#using-custom-elements-in-vue" }],
+      },
+      {
+        title: "Bind an ID and let the element redraw",
+        paragraphs: [
+          "The element watches the name attribute. Bind name with Vue's .attr modifier to write it as an attribute. Keep the same ID and pack to get the same face across views. Change the ID and the element redraws without Vue having to render the SVG itself.",
+          "The SVG lives in a shadow root by default. Use attributes like size, shape and motion rather than trying to reach its internal SVG with a scoped Vue style. Drop motion=\"off\" and add the interactive attribute if you want to try the pointer and click effects instead.",
+        ],
+      },
+    ],
+    codeExamples: [
+      { title: "Install Winkfold in your Vue app", language: "bash", code: "npm install " + packageName },
+      {
+        title: "Configure the Vue plugin in vite.config.ts",
+        language: "tsx",
+        code: [
+          'import { defineConfig } from "vite";',
+          'import vue from "@vitejs/plugin-vue";',
+          "",
+          "export default defineConfig({",
+          "  plugins: [vue({",
+          "    template: {",
+          '      compilerOptions: { isCustomElement: (tag) => tag === "winkfold-avatar" },',
+          "    },",
+          "  })],",
+          "});",
+        ].join("\n"),
+      },
+      {
+        title: "Register the element in src/main.ts before mounting Vue",
+        language: "tsx",
+        code: 'import "' + packageName + '/web/register";',
+      },
+      {
+        title: "Render the selected member in a .vue file",
+        language: "html",
+        code: [
+          '<script setup lang="ts">',
+          'import { computed, ref } from "vue";',
+          "",
+          "const members = [",
+          '  { id: "member-42", name: "Ada" },',
+          '  { id: "member-81", name: "Grace" },',
+          "];",
+          "const index = ref(0);",
+          "const member = computed(() => members[index.value] ?? members[0]!);",
+          "</script>",
+          "",
+          "<template>",
+          '  <winkfold-avatar :name.attr="member.id" variant="blocks"',
+          '    shape="circle" size="48" motion="off" aria-hidden="true"></winkfold-avatar>',
+          "  <span>{{ member.name }}</span>",
+          '  <button type="button" @click="index = (index + 1) % members.length">Next member</button>',
+          "</template>",
+        ].join("\n"),
+      },
+    ],
+    faqs: [
+      { q: "Does the Web Component need React?", a: ["No. Use the /web/register export in your Vue app. It registers a native custom element, not a React component."] },
+      { q: "Why does Vue say it failed to resolve winkfold-avatar?", a: ["Check that isCustomElement is in the Vite Vue plugin's template compiler options. If there's no warning but the tag stays blank, check the registration import in the browser entry."] },
+      { q: "Will a new seed always look different?", a: ["No. A new seed reruns the selection, but the artwork pool is finite. Use the avatar attribute with a full artwork ID if you need to pin a particular face."] },
+    ],
+    relatedSlugs: [api, photoFallback, selection],
   },
 ];
 
