@@ -168,7 +168,7 @@ function renderIntoContainer(
     const motion: AvatarMotion = options.motion ?? "auto";
     const built = buildAvatarSvg(
       ALL_AVATARS,
-      { ...options, size, motion, interactive, reaction: interactive || options.reaction ? (options.reaction ?? "delight") : null, idPrefix: instanceToken },
+      { ...options, size, motion, interactive, idPrefix: instanceToken },
       PROFILES_REACTION_CSS,
       embedStyles
     );
