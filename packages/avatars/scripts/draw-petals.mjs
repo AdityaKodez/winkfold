@@ -15,6 +15,33 @@ const catalog = new URL("../catalog.json", import.meta.url);
 const TEXTURE = 460, FRILL = 220;
 const round = (n, digits = 2) => +n.toFixed(digits);
 
+function motionFrames(kind, direction) {
+  const sign = value => round(value * direction, 1);
+  const motions = {
+    breeze: {
+      sway: `0%,100% { transform: rotate(0deg) scale(.985); } 28% { transform: rotate(${sign(3.8)}deg) scale(1.005); } 55% { transform: rotate(${sign(-2.8)}deg) scale(.975); } 78% { transform: rotate(${sign(.6)}deg) scale(.985); }`,
+      heart: `0%,100% { transform: translate(0,0) rotate(0deg) scale(1); } 36% { transform: translate(${sign(.5)}px,-.7px) rotate(${sign(1.8)}deg) scale(1.02,.99); } 72% { transform: translate(${sign(-.4)}px,.3px) rotate(${sign(-1.4)}deg) scale(.99,1.01); }`,
+      glint: `0%,100% { opacity: .55; } 40% { opacity: .95; } 54% { opacity: .35; }`,
+    },
+    weighted: {
+      sway: `0%,100% { transform: rotate(0deg) scale(.99); } 22% { transform: rotate(${sign(-1.4)}deg) scale(.995); } 48% { transform: rotate(${sign(3.2)}deg) scale(.965); } 72% { transform: rotate(${sign(.8)}deg) scale(.98); }`,
+      heart: `0%,100% { transform: translate(0,0) rotate(0deg) scale(1); } 42% { transform: translate(${sign(.2)}px,-.9px) rotate(${sign(.8)}deg) scale(1.05,.96); } 76% { transform: translate(${sign(-.2)}px,.25px) rotate(${sign(-.6)}deg) scale(.99,1.02); }`,
+      glint: `0%,100% { opacity: .45; } 34% { opacity: .8; } 48% { opacity: .3; } 76% { opacity: .9; }`,
+    },
+    nod: {
+      sway: `0%,100% { transform: rotate(0deg) scale(.99); } 26% { transform: rotate(${sign(1.3)}deg) scale(1); } 45% { transform: rotate(${sign(-2.8)}deg) scale(.985); } 65% { transform: rotate(${sign(.8)}deg) scale(.98); } 82% { transform: rotate(${sign(-.2)}deg) scale(.99); }`,
+      heart: `0%,100% { transform: translate(0,0) rotate(0deg) scale(1); } 34% { transform: translate(${sign(.3)}px,-1px) rotate(${sign(1.2)}deg) scale(1.03,.98); } 68% { transform: translate(${sign(-.2)}px,.35px) rotate(${sign(-.8)}deg) scale(.99,1.02); }`,
+      glint: `0%,100% { opacity: .5; } 32% { opacity: .95; } 46% { opacity: .4; }`,
+    },
+    delicate: {
+      sway: `0%,100% { transform: rotate(0deg) scale(.99); } 36% { transform: rotate(${sign(2)}deg) scale(1); } 68% { transform: rotate(${sign(-1.6)}deg) scale(.985); }`,
+      heart: `0%,100% { transform: translate(0,0) rotate(0deg) scale(1); } 38% { transform: translate(${sign(.3)}px,-.5px) rotate(${sign(1.2)}deg) scale(1.015,.995); } 74% { transform: translate(${sign(-.25)}px,.2px) rotate(${sign(-1)}deg) scale(.995,1.005); }`,
+      glint: `0%,100% { opacity: .35; } 34% { opacity: .75; } 50% { opacity: .28; } 72% { opacity: .95; } 86% { opacity: .4; }`,
+    },
+  };
+  return motions[kind] ?? motions.breeze;
+}
+
 async function load(file) {
   const { data, info } = await sharp(path.join(renders, file)).ensureAlpha().raw({ depth: "uchar" }).toBuffer({ resolveWithObject: true });
   return { data, size: info.width };
@@ -174,7 +201,7 @@ const entries = JSON.parse(await readFile(catalog, "utf8")).filter(row => row.pa
 for (const dir of ["animated", "still"]) await mkdir(new URL(`${dir}/`, root), { recursive: true });
 
 for (const [i, flower] of flowers.entries()) {
-  const { slug, name, accent, line, shadow = line, base = shadow, tone = line, tint = 0.12, stretch, finish = {}, quality = 72, throat, strokes = {} } = flower;
+  const { slug, name, motion = "breeze", accent, line, shadow = line, base = shadow, tone = line, tint = 0.12, stretch, finish = {}, quality = 72, throat, strokes = {} } = flower;
   const id = `wf-petals-${slug}`;
   const bloom = await load(`${slug}-bloom.png`), heart = existsSync(path.join(renders, `${slug}-heart.png`)) && await load(`${slug}-heart.png`);
   const petals = await texture(bloom, [0, 0, 100, 100], finish, quality);
@@ -189,22 +216,16 @@ for (const [i, flower] of flowers.entries()) {
     <feComposite in2="SourceAlpha" operator="in" result="gold"/>
     <feMerge><feMergeNode in="petals"/><feMergeNode in="gold"/></feMerge>` : `
     <feComposite in2="SourceAlpha" operator="in"/>`;
-  const time = round(7.2 + i * 5 % 12 / 4);
+  const time = round(7.2 + i * 5 % 12 / 4), frames = motionFrames(motion, i % 2 ? -1 : 1);
   const style = `<style>
 @media (prefers-reduced-motion: no-preference) {
   [data-avatar="petals-${slug}"] [data-part] { transform-origin: 50px 50px; }
-  [data-avatar="petals-${slug}"] [data-part="sway"] { animation: wf-petals-sway-${i % 2} ${time}s ease-in-out infinite; }
-  [data-avatar="petals-${slug}"] [data-part="heart"] { animation: wf-petals-heart ${round(time * 0.62)}s ease-in-out infinite; }
-  @keyframes wf-petals-sway-${i % 2} {
-    0%,100% { transform: rotate(0deg) scale(.985); }
-    32% { transform: rotate(${i % 2 ? -3.2 : 3.2}deg) scale(1); }
-    68% { transform: rotate(${i % 2 ? 2.4 : -2.4}deg) scale(.97); }
-  }
-  @keyframes wf-petals-heart {
-    0%,100% { transform: translate(0,0) rotate(0deg); }
-    38% { transform: translate(.5px,-.6px) rotate(1.6deg); }
-    74% { transform: translate(-.5px,.3px) rotate(-1.4deg); }
-  }
+  [data-avatar="petals-${slug}"] [data-part="sway"] { animation: wf-petals-${slug}-sway ${time}s ease-in-out infinite; }
+  [data-avatar="petals-${slug}"] [data-part="heart"] { animation: wf-petals-${slug}-heart ${round(time * 0.62)}s ease-in-out infinite; }
+  [data-avatar="petals-${slug}"] [data-part="glint"] { animation: wf-petals-${slug}-glint ${round(time * 0.8)}s ease-in-out infinite; }
+  @keyframes wf-petals-${slug}-sway { ${frames.sway} }
+  @keyframes wf-petals-${slug}-heart { ${frames.heart} }
+  @keyframes wf-petals-${slug}-glint { ${frames.glint} }
 }
 </style>`;
   const map = await loadMap(path.join(renders, `${slug}-map.npy`)), petal = await loadMap(path.join(renders, `${slug}-frill-map.npy`));
@@ -242,7 +263,7 @@ ${box ? `  <clipPath id="${id}-core"><path transform="scale(.05)" clip-rule="eve
 </defs>
 <g data-part="face"><g data-part="sway">
   <g filter="none"><g clip-path="url(#${id}-rim)"><image width="100" height="100" href="${petals.href}"/></g>${drawn(`${id}-line`, lines, line, 1)}</g>
-  ${sparkles(lines)}
+  <g data-part="glint">${sparkles(lines)}</g>
 ${box ? `  <g data-part="lean"><g data-part="heart"><g clip-path="url(#${id}-core)"><image x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" preserveAspectRatio="none" href="${stamens.href}"/></g></g></g>
 ` : ""}</g></g>
 </svg>

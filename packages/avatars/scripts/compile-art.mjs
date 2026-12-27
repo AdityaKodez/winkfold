@@ -238,7 +238,7 @@ function compilePetal({ id, name, slug, defaultBg }, svg) {
     .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-")
     .replace(`flood-color="${defaultBg}"`, 'flood-color="__BG__"')
     .replaceAll('filter="none"', 'filter="__TINT__"');
-  const collars = markup.match(/<g data-layer="collars">[\s\S]*?(?=\n<\/defs>\n<g data-part="face">)/)?.[0];
+  const collars = markup.match(/<g data-layer="collars">[\s\S]*?(?=\s*<\/defs>\s*<g data-part="face">)/)?.[0];
   const defs = collars?.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
   const frames = [...(collars ?? "").matchAll(/<g data-collar="(\w+)">([\s\S]*?<\/g>)<\/g>/g)].map(([, shape, art]) => [shape, minifySvgBody(art)]);
   if (!defs || frames.length !== 3 || !markup.includes("__BG__") || markup.split("__TINT__").length !== 5 || markup.includes(prefix)) {
