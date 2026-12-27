@@ -103,8 +103,8 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all ten packs and measures about 437 KiB even with `variant="blocks"`.',
-      "Single-pack React imports range from 19.1 KiB for Bloom to about 286 KiB for Petals, which embeds photographic textures. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all ten packs and measures about 556 KiB even with `variant="blocks"`.',
+      "Single-pack React imports range from 19.1 KiB for Bloom to about 405 KiB for Petals, which embeds photographic textures. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {
