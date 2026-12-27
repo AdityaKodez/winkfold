@@ -20,5 +20,18 @@
     "createdAt": 1796659861561,
     "expiresAt": 1796746561561,
     "submissionHash": "92b6e4b24bc93270ef19438b56c43e477847159b097ed85dec40a87ba72c1a51"
+  },
+  "live/petals": {
+    "id": "67670251-d625-45e8-a6d1-e0af88a9fc0a",
+    "state": "paid",
+    "dodoId": "sub_0Nuzyo1vP7RH8J7RF3c8X",
+    "company": "mighthelp Analytics",
+    "website": "https://analytics.mighthelp.org/?utm_source=winkfold&utm_medium=sponsor&utm_campaign=avatar-pack-2027-01",
+    "tagline": "Simple web analytics with a live globe. 1$ a month.",
+    "logoPath": "logos/67670251-d625-45e8-a6d1-e0af88a9fc0a.png",
+    "lastEventAt": 1798381417123,
+    "paidAt": 1798381417999,
+    "paidThroughAt": 1801059817121,
+    "subscriptionStatus": "active"
   }
 }
