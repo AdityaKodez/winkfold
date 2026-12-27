@@ -7,6 +7,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- `<WinkfoldProvider embedStyles={...} nonce={...}>` and `useWinkfoldConfig()` (exported from `@winkfold/avatars` and pack subpaths) for app-wide strict-CSP configuration without repeating props on every avatar.
+- Optional `nonce` prop on `Avatar`, `AvatarGroup`, pack-specific components, `/server` components, `@winkfold/avatars/core` (`renderAvatarSvg` / `serializeBuiltSvg`), and `@winkfold/avatars/web` (`<winkfold-avatar embed-styles="false" nonce="...">` / `mountAvatar`), plus `embedStyles` support in `/core` and `/web`.
+- Group interactive member rules (`[data-wf-member]`) in prebuilt `@winkfold/avatars/styles.css` and per-pack `@winkfold/avatars/styles/<pack>.css` stylesheets.
+- MIT `LICENSE` and artwork provenance `NOTICE` files at the repository root and in the published `@winkfold/avatars` package.
+- Comprehensive [`MIGRATION.md`](./MIGRATION.md) covering `boring-avatars` drop-in migration, `v1` â†’ `v2` upgrade notes, bundler/ESM guidance, and versioning policy.
+
+### Changed
+
+### Fixed
+- Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.
+
+## [2.8.0] - 2026-12-27
+
+### Added
 - Petals adds 12 path-traced flowers with translucent petals and drawn edges, bringing the catalog to 195 avatars across ten packs.
 - Use `variant="petals"` or import `PetalsAvatar` and `PetalsAvatarGroup` from `@winkfold/avatars/petals`. `auto` keeps the flower loose on a transparent background; `circle`, `squircle` and `square` fill the shape with more petals, without a backdrop or border.
 - Petals includes a dedicated stylesheet at `@winkfold/avatars/styles/petals.css`. Like Planets, it needs `data:` in `img-src` under a restrictive Content Security Policy.
@@ -63,20 +77,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - Expanded the catalog from 80 to 118 avatars. Expanding Blocks from 20 to 26 changes unpinned name-to-avatar selection for `variant="all"` and `variant="blocks"`; pinned avatar IDs remain stable.
-
-## [Unreleased]
-
-### Added
-- `<WinkfoldProvider embedStyles={...} nonce={...}>` and `useWinkfoldConfig()` (exported from `@winkfold/avatars` and pack subpaths) for app-wide strict-CSP configuration without repeating props on every avatar.
-- Optional `nonce` prop on `Avatar`, `AvatarGroup`, pack-specific components, `/server` components, `@winkfold/avatars/core` (`renderAvatarSvg` / `serializeBuiltSvg`), and `@winkfold/avatars/web` (`<winkfold-avatar embed-styles="false" nonce="...">` / `mountAvatar`), plus `embedStyles` support in `/core` and `/web`.
-- Group interactive member rules (`[data-wf-member]`) in prebuilt `@winkfold/avatars/styles.css` and per-pack `@winkfold/avatars/styles/<pack>.css` stylesheets.
-- MIT `LICENSE` and artwork provenance `NOTICE` files at the repository root and in the published `@winkfold/avatars` package.
-- Comprehensive [`MIGRATION.md`](./MIGRATION.md) covering `boring-avatars` drop-in migration, `v1` â†’ `v2` upgrade notes, bundler/ESM guidance, and versioning policy.
-
-### Changed
-
-### Fixed
-- Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.
 
 ## [2.0.0] - 2026-12-08
 
