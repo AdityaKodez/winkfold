@@ -277,6 +277,19 @@ html.dark .wf-lib-roll::before { background: radial-gradient(ellipse, #000, tran
   }
 }
 
+/* Skip style, layout and paint for packs far from the viewport. A fragment jump needs real section heights.
+   Placeholders sit near the average pack height; `auto` remembers the real one once rendered. */
+@supports (overflow-clip-margin: 32px) and (contain-intrinsic-size: auto 600px) {
+  .wf-lib-page .wf-docs-sections:not(:has(:target)) > .wf-docs-section:nth-of-type(n+2) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+    overflow-clip-margin: 32px;
+  }
+  @media (max-width: 440px) {
+    .wf-lib-page .wf-docs-sections:not(:has(:target)) > .wf-docs-section:nth-of-type(n+2) { contain-intrinsic-size: auto 1000px; }
+  }
+}
+
 .wf-lib-card-name {
   text-align: center; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere;
   transition: color 150ms var(--ease-out);
