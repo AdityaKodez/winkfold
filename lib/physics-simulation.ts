@@ -285,27 +285,21 @@ export function createPhysicsSimulation(
     return prop;
   };
 
-  const syncTransform = (prop: Prop, force = false) => {
+  const writeTransform = (prop: Prop | IceShard, force: boolean) => {
     const { body, element } = prop;
-    const off = body.position.y + prop.radius < -24;
-    if (off && prop.offscreen && !force) return;
-    prop.offscreen = off;
-    const tx = Math.round((body.position.x - prop.offsetX) * 10) / 10;
-    const ty = Math.round((body.position.y - prop.offsetY) * 10) / 10;
-    const ang = Math.round(body.angle * 1000) / 1000;
+    const tx = Math.round((body.position.x - prop.offsetX) * 10);
+    const ty = Math.round((body.position.y - prop.offsetY) * 10);
+    const ang = Math.round(body.angle * 1000);
     if (!force && tx === prop.lastX && ty === prop.lastY && ang === prop.lastAngle) return;
     prop.lastX = tx; prop.lastY = ty; prop.lastAngle = ang;
-    element.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${ang}rad)`;
+    element.style.transform = `translate3d(${tx / 10}px, ${ty / 10}px, 0) rotate(${ang / 1000}rad)`;
   };
 
-  const syncShardTransform = (shard: IceShard, force = false) => {
-    const { body, element } = shard;
-    const tx = Math.round((body.position.x - shard.offsetX) * 10) / 10;
-    const ty = Math.round((body.position.y - shard.offsetY) * 10) / 10;
-    const ang = Math.round(body.angle * 1000) / 1000;
-    if (!force && tx === shard.lastX && ty === shard.lastY && ang === shard.lastAngle) return;
-    shard.lastX = tx; shard.lastY = ty; shard.lastAngle = ang;
-    element.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${ang}rad)`;
+  const syncTransform = (prop: Prop, force: boolean) => {
+    const off = prop.body.position.y + prop.radius < -24;
+    if (off && prop.offscreen && !force) return;
+    prop.offscreen = off;
+    writeTransform(prop, force);
   };
 
   const draw = (force = false) => {
@@ -350,7 +344,7 @@ export function createPhysicsSimulation(
         if (shouldMove) shard.element.dataset.moving = "";
         else shard.element.removeAttribute("data-moving");
       } else if (!shouldMove && !force) continue;
-      syncShardTransform(shard, force);
+      writeTransform(shard, force);
     }
     if (entranceClear) {
       entering = false;
@@ -657,7 +651,7 @@ export function createPhysicsSimulation(
       shard.fadeTimer = window.setTimeout(() => beginShardExit(shard), 4500 + Math.random() * 1400);
       shards.push(shard);
       newBodies.push(body);
-      syncShardTransform(shard, true);
+      writeTransform(shard, true);
     }
 
     stage.append(frag);
