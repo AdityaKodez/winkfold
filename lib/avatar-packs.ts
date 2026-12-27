@@ -162,7 +162,7 @@ export const PACKS: readonly PackMeta[] = [
     groupComponent: "PetalsAvatarGroup",
     bundleSize: "~286 KiB gz",
     shortSummary: "Twelve sunlit flowers with translucent petals and real shadows.",
-    description: "Every flower is modeled petal by petal and lit like a macro photo. Leave it loose with a transparent background, or pick a shape to set it against a soft sky with more flowers out of focus behind it.",
+    description: "Every flower is modeled petal by petal and lit like a macro photo, then finished with drawn edges and highlights. Leave it loose, or pick a shape and more petals grow in to fill it. There is no backdrop either way.",
     interaction: "Gentle sway, stamens that move in depth and a petal flutter on click",
     bestFor: "Wellness, lifestyle, gifting and creative profiles",
     seoTitle: "Petals - Animated Flower Avatars",

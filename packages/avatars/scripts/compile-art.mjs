@@ -235,17 +235,18 @@ function compilePetal({ id, name, slug, defaultBg }, svg) {
   const markup = rawBody
     .replaceAll(`id="${prefix}`, 'id="__ART_ID__-')
     .replaceAll(`href="#${prefix}`, 'href="#__ART_ID__-')
-    .replaceAll(`fill="url(#${prefix}sky)"`, 'fill="__INK__"')
     .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-")
     .replace(`flood-color="${defaultBg}"`, 'flood-color="__BG__"')
     .replaceAll('filter="none"', 'filter="__TINT__"');
-  const backdrop = markup.match(/<g data-layer="backdrop">[\s\S]*?(?=\n<\/defs>\n<g data-part="face">)/)?.[0];
-  if (!backdrop?.includes("__INK__") || !markup.includes("__BG__") || markup.split("__TINT__").length !== (backdrop.includes("-depth") ? 3 : 2) || markup.includes(prefix)) {
+  const collars = markup.match(/<g data-layer="collars">[\s\S]*?(?=\n<\/defs>\n<g data-part="face">)/)?.[0];
+  const defs = collars?.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
+  const frames = [...(collars ?? "").matchAll(/<g data-collar="(\w+)">([\s\S]*?<\/g>)<\/g>/g)].map(([, shape, art]) => [shape, minifySvgBody(art)]);
+  if (!defs || frames.length !== 3 || !markup.includes("__BG__") || markup.split("__TINT__").length !== 5 || markup.includes(prefix)) {
     throw new Error(`Unexpected flower artwork: ${id}`);
   }
   return {
     id, slug, pack: "petals", name, viewBox: vb, defaultBg, animRules, keyframes,
-    framedFill: minifySvgBody(backdrop), body: minifySvgBody(markup.replace(backdrop, "")),
+    framedFill: minifySvgBody(defs), collars: Object.fromEntries(frames), body: minifySvgBody(markup.replace(collars, "")),
   };
 }
 
@@ -491,6 +492,7 @@ export interface CompiledAvatar {
   readonly topFill?: string;
   readonly framedBody?: string;
   readonly framedFill?: string;
+  readonly collars?: Readonly<Record<string, string>>;
   readonly framedOverlay?: string;
   readonly framedHair?: string;
   readonly hideHeadwearOnFramed?: boolean;

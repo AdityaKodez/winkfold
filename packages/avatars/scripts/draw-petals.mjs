@@ -5,13 +5,14 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { collar, ink, lit, loadMap, outline } from "./petals/ink.mjs";
 import { flowers } from "./petals/scenes.mjs";
 
 const renders = process.argv[2];
 if (!renders) throw new Error("Usage: node scripts/draw-petals.mjs <directory with the render.py output>");
 const root = new URL("../assets/petals/", import.meta.url);
 const catalog = new URL("../catalog.json", import.meta.url);
-const TEXTURE = 460;
+const TEXTURE = 460, FRILL = 220;
 const round = (n, digits = 2) => +n.toFixed(digits);
 
 async function load(file) {
@@ -94,7 +95,7 @@ function grade(value, mean, { contrast = 1.1, vivid = 1.12, lift = 1.04 }) {
 }
 
 /** Crop, grade and pad the pixels past the outline so the clip never picks up a fringe. */
-async function texture({ data, size }, box, finish, quality) {
+async function texture({ data, size }, box, finish, quality, detail = TEXTURE) {
   const pixels = Buffer.from(data);
   for (let i = 0; i < pixels.length; i += 4) {
     // Half covered pixels carry denoiser noise, so only solid ones may color the rim.
@@ -103,7 +104,7 @@ async function texture({ data, size }, box, finish, quality) {
     for (let j = 0; j < 3; j++) pixels[i + j] = Math.min(255, Math.max(0, grade(pixels[i + j], mean, finish)));
   }
   const [x, y, w, h] = box.map(n => Math.round(n / 100 * size));
-  const [tw, th] = [box[2], box[3]].map(n => Math.max(8, Math.round(n / 100 * TEXTURE)));
+  const [tw, th] = [box[2], box[3]].map(n => Math.max(8, Math.round(n / 100 * detail)));
   const cropped = await sharp(pixels, { raw: { width: size, height: size, channels: 4 } })
     .extract({ left: x, top: y, width: w, height: h }).png().toBuffer();
   // Stack ever wider blurs under the sharp pixels to extend the rim colors outward.
@@ -149,11 +150,31 @@ function toneMatrix({ data }) {
   return `${warm} ${row} ${row} 0 0 0 0 1`;
 }
 
+/** Color the root of a loose petal like the flower's own throat, and tone it all down so the flower in front stands out. */
+function shade({ data }, map, base, tint, amount) {
+  const [deep, tone] = [base, tint].map(color => [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16)));
+  for (let i = 0; i < map.size ** 2; i++) {
+    const t = Math.min(1, Math.max(0, (map.data[i * 3 + 2] - 0.4) / 0.58)), depth = 0.75 * (1 - t * t * (3 - 2 * t));
+    for (let j = 0; j < 3; j++) {
+      data[i * 4 + j] += (deep[j] - data[i * 4 + j]) * depth;
+      data[i * 4 + j] += (tone[j] - data[i * 4 + j]) * amount;
+    }
+  }
+}
+
+/** Rims are drawn twice: a thin line all around, then strokes that swell and taper like a pressed brush. */
+const drawn = (id, lines, color, width) => `<g transform="scale(.1)" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${lines.vein}" fill="${color}" stroke="none" opacity=".5"/>
+    <path id="${id}" d="${lines.rim}" stroke-width="${round(8 * width)}" opacity=".75"/>
+    <path d="${lines.press}" fill="${color}" stroke="none"/>
+${lines.fine && `    <path d="${lines.fine}" stroke-width="${round(5 * width)}" opacity=".55"/>\n`}  </g>`;
+const sparkles = lines => `<path transform="scale(.1)" d="${lines.light}" fill="#FFF" opacity=".95"/>`;
+
 const entries = JSON.parse(await readFile(catalog, "utf8")).filter(row => row.pack !== "petals");
 for (const dir of ["animated", "still"]) await mkdir(new URL(`${dir}/`, root), { recursive: true });
 
 for (const [i, flower] of flowers.entries()) {
-  const { slug, name, accent, sky, blur, glow = "#FFF6E4", neighbors = [], glowing = 0.5, stem = "#6E8F52", finish = {}, quality = 72, throat } = flower;
+  const { slug, name, accent, line, shadow = line, base = shadow, tone = line, tint = 0.12, stretch, finish = {}, quality = 72, throat, strokes = {} } = flower;
   const id = `wf-petals-${slug}`;
   const bloom = await load(`${slug}-bloom.png`), heart = existsSync(path.join(renders, `${slug}-heart.png`)) && await load(`${slug}-heart.png`);
   const petals = await texture(bloom, [0, 0, 100, 100], finish, quality);
@@ -163,7 +184,9 @@ for (const [i, flower] of flowers.entries()) {
   // A throat without stamens keeps its own gold when recolored, picked out by how much red outweighs blue.
   const gold = throat ? `
     <feComposite in2="SourceAlpha" operator="in" result="petals"/>
-    <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.9 0 -1.9 0 -.95" result="gold"/>
+    <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.9 0 -1.9 0 -.72"/>
+    <feGaussianBlur stdDeviation=".4"/>
+    <feComposite in2="SourceAlpha" operator="in" result="gold"/>
     <feMerge><feMergeNode in="petals"/><feMergeNode in="gold"/></feMerge>` : `
     <feComposite in2="SourceAlpha" operator="in"/>`;
   const time = round(7.2 + i * 5 % 12 / 4);
@@ -184,20 +207,24 @@ for (const [i, flower] of flowers.entries()) {
   }
 }
 </style>`;
-  const plants = neighbors.length ? `  <filter id="${id}-depth" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur ?? 2.3}"/></filter>
-  <g filter="url(#${id}-depth)">
-    <path d="M52 50C55 74 63 88 76 108${i % 3 ? "" : "M50 52C44 76 30 86 20 106"}" transform="rotate(${i * 37 % 56 - 34} 50 50)" fill="none" stroke="${stem}" stroke-width="3.4" opacity=".7"/>
-    <g filter="none">${neighbors.map(([x, y, size, spin, opacity = 0.9]) => `<use href="#${id}-bloom" transform="translate(${x} ${y}) rotate(${spin}) scale(${size}) translate(-50 -50)" opacity="${opacity}"/>`).join("")}</g>
-  </g>
-` : "";
-  const backdrop = `<g data-layer="backdrop"><defs>
-  <linearGradient id="${id}-sky" x1=".2" y1="0" x2=".75" y2="1">${sky.map((color, j) => `<stop${j ? ` offset="${round(j / (sky.length - 1))}"` : ""} stop-color="${color}"/>`).join("")}</linearGradient>
-  <radialGradient id="${id}-light" cx=".16" cy=".08" r="1.05"><stop stop-color="${glow}" stop-opacity="${glowing}"/><stop offset=".45" stop-color="${glow}" stop-opacity=".06"/><stop offset=".62" stop-color="#0B1030" stop-opacity="0"/><stop offset="1" stop-color="#0B1030" stop-opacity=".2"/></radialGradient>
-  <radialGradient id="${id}-shade" cx=".53" cy=".55" r=".5"><stop offset=".55" stop-color="#0B1030" stop-opacity=".22"/><stop offset="1" stop-color="#0B1030" stop-opacity="0"/></radialGradient>
+  const map = await loadMap(path.join(renders, `${slug}-map.npy`)), petal = await loadMap(path.join(renders, `${slug}-frill-map.npy`));
+  const lines = ink(map, { seed: i + 3, ...strokes }), frillLines = ink(petal, { seed: i + 5, veins: 6, sparkle: 1, glint: 0.46, root: 0, scale: 1.9 });
+  const loose = await load(`${slug}-frill.png`);
+  shade(loose, petal, base, tone, tint);
+  const reach = bounds(loose), frill = await texture(loose, reach, finish, 66, FRILL);
+  // Extra petals grow out from behind the flower until they fill the shape, so it needs no backdrop.
+  const collars = `<g data-layer="collars"><defs>
+  <clipPath id="${id}-edge"><use href="#${id}-hem" transform="scale(.1)"/></clipPath>
+  <g id="${id}-under"><g clip-path="url(#${id}-edge)"><image x="${reach[0]}" y="${reach[1]}" width="${reach[2]}" height="${reach[3]}" preserveAspectRatio="none" href="${frill.href}"/></g>${drawn(`${id}-hem`, frillLines, line, 1.9)}</g>
+  <g id="${id}-glint">${sparkles(frillLines)}</g>
+  <g id="${id}-over"><g transform="scale(.1)" fill="none" stroke="${line}" stroke-linejoin="round"><use href="#${id}-hem" stroke-width="110" opacity=".2"/><use href="#${id}-hem" stroke-width="60" opacity=".25"/></g><use href="#${id}-under"/></g>
+  <radialGradient id="${id}-shade"><stop offset=".76" stop-color="${shadow}" stop-opacity=".6"/><stop offset="1" stop-color="${shadow}" stop-opacity="0"/></radialGradient>
 </defs>
-  <rect width="100" height="100" fill="url(#${id}-sky)"/>
-${plants}  <rect width="100" height="100" fill="url(#${id}-light)"/>
-  <rect width="100" height="100" fill="url(#${id}-shade)"/>
+${["circle", "squircle", "square"].map(shape => {
+    const petals = collar(shape, outline(petal), i + 9, stretch), scale = shape === "circle" ? 0.78 : 0.8;
+    const place = ({ turn, out, length, across }, part) => `<use href="#${id}-${part}" transform="translate(50 50)rotate(${round(turn, 1)})translate(${round(out, 1)})scale(${round(length)} ${round(across)})translate(0-50)"/>`;
+    return `<g data-collar="${shape}"><g filter="none"><circle cx="50" cy="50" r="32" fill="${line}"/>${petals.map(p => place(p, p.over ? "over" : "under")).join("")}<circle cx="51" cy="52" r="${shape === "circle" ? 36 : 37}" fill="url(#${id}-shade)"/>${lit(petals, petal, map, scale, frillLines.light).map(p => place(p, "glint")).join("")}</g></g>`;
+  }).join("\n")}
 </g>`;
   for (const kind of ["animated", "still"]) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="${id}-title" data-avatar="petals-${slug}">
@@ -211,16 +238,17 @@ ${box ? `  <clipPath id="${id}-core"><path transform="scale(.05)" clip-rule="eve
     <feFlood flood-color="${accent}"/>
     <feComposite in2="tone" operator="arithmetic" k1="1.05" k2=".32" k3=".38" k4="-.12"/>${gold}
   </filter>
-  ${backdrop}
+  ${collars}
 </defs>
 <g data-part="face"><g data-part="sway">
-  <g filter="none"><g id="${id}-bloom" clip-path="url(#${id}-rim)"><image width="100" height="100" href="${petals.href}"/></g></g>
+  <g filter="none"><g clip-path="url(#${id}-rim)"><image width="100" height="100" href="${petals.href}"/></g>${drawn(`${id}-line`, lines, line, 1)}</g>
+  ${sparkles(lines)}
 ${box ? `  <g data-part="lean"><g data-part="heart"><g clip-path="url(#${id}-core)"><image x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" preserveAspectRatio="none" href="${stamens.href}"/></g></g></g>
 ` : ""}</g></g>
 </svg>
 `;
     await writeFile(new URL(`${kind}/${slug}.svg`, root), svg);
-    if (kind === "still") console.log(`${slug}: ${(petals.bytes / 1024).toFixed(1)} + ${(stamens.bytes / 1024).toFixed(1)} KiB textures, ${(svg.length / 1024).toFixed(1)} KiB SVG`);
+    if (kind === "still") console.log(`${slug}: ${(petals.bytes / 1024).toFixed(1)} + ${(stamens.bytes / 1024).toFixed(1)} + ${(frill.bytes / 1024).toFixed(1)} KiB textures, ${(svg.length / 1024).toFixed(1)} KiB SVG`);
   }
   entries.push({ id: `petals/${slug}`, pack: "petals", name, src: `/art/petals/animated/${slug}.svg`, still: `/art/petals/still/${slug}.svg`, slug, defaultBg: accent });
 }

@@ -124,7 +124,7 @@ Use `variant="planets"` for a seeded choice or `/api/avatar?avatar=planets/virid
 
 ## Petals
 
-Petals has 12 flowers, modeled petal by petal and path-traced so light passes through them. With `auto` the flower is loose on a transparent background. With `circle`, `squircle` or `square` it sits on a full-bleed sky with more flowers out of focus behind it. There is no border in any shape.
+Petals has 12 flowers, modeled petal by petal, path-traced so light passes through them, then finished with drawn petal edges and highlights. With `auto` the flower is loose on a transparent background. With `circle`, `squircle` or `square` more petals grow out from behind the flower until they fill the shape, so there is no backdrop and no border.
 
 ```tsx
 import { PetalsAvatar } from "@winkfold/avatars/petals";
@@ -132,7 +132,7 @@ import { PetalsAvatar } from "@winkfold/avatars/petals";
 <PetalsAvatar avatar="petals/cosmos" shape="squircle" size={64} motion="auto" />
 ```
 
-Use `variant="petals"` for a seeded choice or `/api/avatar?avatar=petals/lily&shape=square` for a URL. Petals ignore `season`. Pass `colors` to recolor a flower, or `background` to replace the sky. Like Planets, the SVG embeds JPEG textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
+Use `variant="petals"` for a seeded choice or `/api/avatar?avatar=petals/lily&shape=square` for a URL. Petals ignore `season`. Pass `colors` to recolor a flower, or `background` to put a color behind it. Like Planets, the SVG embeds JPEG textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
 
 ## Bauhaus
 

@@ -7,8 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- Petals adds 12 path-traced flowers with translucent petals, bringing the catalog to 195 avatars across ten packs.
-- Use `variant="petals"` or import `PetalsAvatar` and `PetalsAvatarGroup` from `@winkfold/avatars/petals`. `auto` keeps the flower loose on a transparent background; `circle`, `squircle` and `square` place it on a full-bleed sky without a border.
+- Petals adds 12 path-traced flowers with translucent petals and drawn edges, bringing the catalog to 195 avatars across ten packs.
+- Use `variant="petals"` or import `PetalsAvatar` and `PetalsAvatarGroup` from `@winkfold/avatars/petals`. `auto` keeps the flower loose on a transparent background; `circle`, `squircle` and `square` fill the shape with more petals, without a backdrop or border.
 - Petals includes a dedicated stylesheet at `@winkfold/avatars/styles/petals.css`. Like Planets, it needs `data:` in `img-src` under a restrictive Content Security Policy.
 
 ## [2.7.0] - 2026-12-26

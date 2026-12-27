@@ -600,6 +600,7 @@ interface BodyVariants {
   framed?: CompiledTemplate;
   framedCircle?: CompiledTemplate;
   framedBox?: CompiledTemplate;
+  collars?: Partial<Record<AvatarShape, CompiledTemplate>>;
   bloomRecolored?: CompiledTemplate;
 }
 
@@ -629,15 +630,13 @@ function recolorBloomStops(markup: string): string {
   });
 }
 
-function getBodyTemplate({ item, shape, inkColor, backdropColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
+function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
-  if (item.pack === "petals" && (shape !== "auto" || backdropColor)) {
-    // Loose flowers carry no backdrop. A shape, or a chosen background, brings one in.
-    // Every petal clears the frame, with room left for the sway.
-    const scale = isBoxFramed ? 0.96 : 0.92;
-    return variants[isBoxFramed ? "framedBox" : "framedCircle"] ??= compileTemplate(
-      `${item.framedFill}<g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${item.body}</g>`
+  if (item.collars && shape !== "auto") {
+    // More petals fill the shape behind the flower. They stay put while it sways.
+    return (variants.collars ??= {})[shape] ??= compileTemplate(
+      `${item.framedFill}${item.collars[shape]}<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>`
     );
   }
   if (item.framedBody && shape !== "auto") {
@@ -839,7 +838,7 @@ export function buildAvatarSvg(
     blobMarkup,
     color,
     color,
-    item.pack === "petals" ? backdropColor ?? `url(#${uniqueToken}-sky)` : inkColor ?? item.defaultInk ?? "#22204F",
+    inkColor ?? item.defaultInk ?? "#22204F",
     shape === "auto" ? "26" : "0",
     `${uniqueToken}-head`,
     clipShape,
@@ -852,8 +851,8 @@ export function buildAvatarSvg(
   ]);
 
   let innerMarkup = body;
-  if (item.pack === "petals" && (shape !== "auto" || backdropColor)) {
-    innerMarkup = wrapClip(frameClipId, frameElement(shape, 100), body);
+  if (item.pack === "petals" && backdropColor) {
+    innerMarkup = frameElement(shape, 100, backdropColor) + (shape === "auto" ? `<g transform="translate(50 50) scale(0.88) translate(-50 -50)">${body}</g>` : body);
   }
   if (item.pack === "doodles") {
     if (shape === "auto") {

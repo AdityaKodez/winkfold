@@ -136,18 +136,12 @@ for (const item of ALL_AVATARS) {
     const original = renderAvatarSvg(opts);
     if (item.pack === "petals") {
       assert.equal(renderPetalsSvg(opts), original);
-      const frame = original.match(/<clipPath id="test-frame">(.*?)<\/clipPath>/)?.[1];
-      if (shape === "auto") {
-        assert.ok(!frame && !original.includes('data-layer="backdrop"'), `${item.id} must stay loose without a shape`);
-        const placed = renderPetalsSvg({ ...opts, background: "#FFE08A" });
-        assert.ok(placed.includes('<clipPath id="test-frame"><circle cx="50" cy="50" r="50"/>') && placed.includes('height="100" fill="#FFE08A"'));
-      } else {
-        // The backdrop reaches the clip on every side, so no frame has an edge or a ring of its own.
-        assert.ok(original.includes('<rect width="100" height="100" fill="url(#test-sky)"/>'), `${item.id} / ${shape}`);
-        if (shape === "square") assert.equal(frame, '<rect width="100" height="100"/>');
-        else if (shape === "squircle") assert.match(frame, /^<path d="M50 0C.*Z"\/>$/);
-        else assert.equal(frame, '<circle cx="50" cy="50" r="50"/>');
-      }
+      const petalCount = original.match(/href="#test-(?:under|over)"/g)?.length ?? 0;
+      const backed = renderPetalsSvg({ ...opts, background: "#FFE08A" });
+      // Shapes are filled by petals alone. A backdrop appears only when one is asked for.
+      assert.ok(shape === "auto" ? petalCount === 0 : petalCount >= 20, `${item.id} / ${shape}`);
+      assert.ok(!original.includes("test-frame") && !original.includes("<rect"), `${item.id} / ${shape} must not bring a backdrop`);
+      assert.ok(backed.includes('fill="#FFE08A"') && !original.includes("#FFE08A"));
       for (const [, ref] of original.matchAll(/(?:url\(|href=")#([^)"]+)/g)) {
         assert.ok(original.includes(`id="${ref}"`), `${item.id} / ${shape} points to a missing ${ref}`);
       }
@@ -155,7 +149,7 @@ for (const item of ALL_AVATARS) {
         const colored = renderPetalsSvg({ ...opts, colors });
         const { color } = resolveAvatar({ ...opts, colors });
         assert.ok(colored.includes(`<feFlood flood-color="${color}"`));
-        assert.equal(colored.split('filter="url(#test-color)"').length - 1, original.includes('id="test-depth"') ? 2 : 1);
+        assert.equal(colored.split('filter="url(#test-color)"').length - 1, shape === "auto" ? 1 : 2);
         assert.ok(!unresolvedTokenRe.test(colored));
         for (const season of ["auto", ...SEASONS]) assert.equal(renderAvatarSvg({ ...opts, season, colors }), colored);
       }

@@ -18,7 +18,7 @@ const packBudgetsKiB = {
   blots: 21,
   bauhaus: 26,
   planets: 75,
-  petals: 305,
+  petals: 410,
 };
 const catalog = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"));
 assert.deepEqual(new Set(Object.keys(packBudgetsKiB)), new Set(catalog.map(item => item.pack)),
@@ -80,8 +80,8 @@ const renderAvatar = (component, variant = "") => `
 
 // The root and core renderers include both embedded texture phases of all 20 planets.
 const planetTexturesKiB = 60;
-// One petal texture, one stamen texture and their vector outlines for each of the 12 flowers.
-const flowerTexturesKiB = 290;
+// Petal, stamen and loose petal textures, drawn lines and shape layouts for each of the 12 flowers.
+const flowerTexturesKiB = 390;
 await checkBundle("", ["default"], 112 + planetTexturesKiB + flowerTexturesKiB, renderAvatar("Avatar", 'variant: "blocks"'));
 for (const [pack, maxKiB] of Object.entries(packBudgetsKiB)) {
   const component = `${pack[0].toUpperCase()}${pack.slice(1)}Avatar`;

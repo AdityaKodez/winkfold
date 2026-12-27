@@ -4,7 +4,10 @@
 
 Each flower renders twice with transparency: `<slug>-bloom.png` holds the petals,
 with the shadows the stamens cast on them, and `<slug>-heart.png` holds the
-stamens alone, so the two can move apart in the SVG.
+stamens alone, so the two can move apart in the SVG. `<slug>-frill.png` is one
+loose petal that fills out the shapes. The `-map.npy` files next to them record
+which petal each pixel belongs to and where on it, which places the drawn lines.
+Pass --maps to redo only those and the frill.
 """
 import math
 import os
@@ -27,6 +30,7 @@ def option(name, default):
 
 SIZE = int(option("--size", 1024))
 SAMPLES = int(option("--samples", 256))
+MAPS = "--maps" in args
 ONLY = set(filter(None, option("--only", "").split(",")))
 NU, NV = 320, 260
 
@@ -506,6 +510,57 @@ def fit(scene, objects):
     eye.data.shift_x, eye.data.shift_y = center / (2 * radius)
 
 
+def write_map(scene, petals, path):
+    """Save (petal number, across, along) for every pixel."""
+    for i, obj in enumerate(petals):
+        m = bpy.data.materials.new("map")
+        m.use_nodes = True
+        n, l = m.node_tree.nodes, m.node_tree.links
+        n.clear()
+        uv, split, join = n.new("ShaderNodeUVMap"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeCombineXYZ")
+        flat, out = n.new("ShaderNodeEmission"), n.new("ShaderNodeOutputMaterial")
+        l.new(uv.outputs[0], split.inputs[0])
+        join.inputs["X"].default_value = i + 1
+        l.new(split.outputs["X"], join.inputs["Y"])
+        l.new(split.outputs["Y"], join.inputs["Z"])
+        l.new(join.outputs[0], flat.inputs["Color"])
+        l.new(flat.outputs[0], out.inputs["Surface"])
+        obj.data.materials[0] = m
+        obj.visible_camera, obj.is_holdout = True, False
+    scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = 1, False, 0
+    # A hair-thin filter reads one petal per pixel instead of blending two.
+    scene.cycles.pixel_filter_type, scene.cycles.filter_width = "BOX", .01
+    scene.render.image_settings.file_format, scene.render.image_settings.color_depth = "OPEN_EXR", "32"
+    scene.render.filepath = path + ".exr"
+    bpy.ops.render.render(write_still=True)
+    image = bpy.data.images.load(path + ".exr")
+    image.colorspace_settings.name = "Non-Color"
+    w, h = image.size
+    data = np.empty(w * h * 4, np.float32)
+    image.pixels.foreach_get(data)
+    np.save(path + ".npy", data.reshape(h, w, 4)[::-1, :, :3])
+    os.remove(path + ".exr")
+
+
+def draw_frill(slug, spec):
+    """One petal lying flat, root at the left edge, tip pointing right."""
+    rng = np.random.default_rng(spec.get("seed", 7) + 500)
+    scene = scene_setup({**spec, "ambient": spec.get("ambient", .5) + .1})
+    p = {**spec["whorls"][0], "rise": 16, "fall": -4, "bend": 1, "height": 0, "inner": 0, "scroll": .35, "twist": 0, **spec.get("frill", {})}
+    pos, uv, pigment = petal(p, rng, NU, NV, (1100, 900))
+    root = bpy.data.objects.new("root", None)
+    bpy.context.collection.objects.link(root)
+    obj = mesh_object("petal", pos.reshape(-1, 3), grid_faces(NU, NV), None, petal_material(p, pigment), root, uv.reshape(-1, 2))
+    x = max(pos[..., 0].max(), 2 * np.abs(pos[..., 1]).max())
+    eye = scene.camera
+    eye.data.type, eye.data.ortho_scale = "ORTHO", x * 1.04
+    eye.location.x = x * .5
+    scene.render.resolution_x = scene.render.resolution_y = 640
+    scene.render.filepath = os.path.join(OUT, f"{slug}-frill.png")
+    bpy.ops.render.render(write_still=True)
+    write_map(scene, [obj], os.path.join(OUT, f"{slug}-frill-map"))
+
+
 def draw(slug, spec):
     rng = np.random.default_rng(spec.get("seed", 7))
     scene = scene_setup(spec)
@@ -543,8 +598,9 @@ def draw(slug, spec):
     if heart:
         solid = heart.data.materials[0]
         heart.data.materials[0] = heart_material(hidden=True)
-    bpy.ops.render.render(write_still=True)
-    if heart:
+    if not MAPS:
+        bpy.ops.render.render(write_still=True)
+    if heart and not MAPS:
         heart.data.materials[0] = solid
         for obj in petals:
             # Stamens that stand clear of the petals must never be cut by one.
@@ -554,9 +610,13 @@ def draw(slug, spec):
                 obj.is_holdout = True
         scene.render.filepath = os.path.join(OUT, f"{slug}-heart.png")
         bpy.ops.render.render(write_still=True)
+    if heart:
+        heart.hide_render = True
+    write_map(scene, petals[:-1], os.path.join(OUT, f"{slug}-map"))
 
 
 for slug, spec in SPECIES.items():
     if not ONLY or slug in ONLY:
         draw(slug, spec)
+        draw_frill(slug, spec)
         print("rendered", slug, flush=True)
