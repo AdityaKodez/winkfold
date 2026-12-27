@@ -74,8 +74,12 @@ export async function GET(request: NextRequest) {
   const { cacheControl } = edition;
   const format = params.get("format")?.trim().toLowerCase() === "png" ? "png" : "svg";
   const name = params.get("name")?.slice(0, 120) || "Winkfold";
-  const variant: AvatarVariant = parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
-  const avatar = params.get("avatar")?.trim().slice(0, 80) || undefined;
+  const avatarParam = params.get("avatar");
+  // A bare pack name in `avatar` (e.g. `avatar=stamps`) selects that pack.
+  const avatarVariant = parseEnum(avatarParam, VALID_VARIANTS);
+  const avatarPack = avatarVariant === "all" ? undefined : avatarVariant;
+  const variant: AvatarVariant = avatarPack ?? parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
+  const avatar = avatarPack ? undefined : avatarParam?.trim().slice(0, 80) || undefined;
   const size = parseSizeParam(params.get("size"), 64, 16);
   const shape: AvatarShape | undefined = parseEnum(params.get("shape"), VALID_SHAPES);
   const square = parseBoolParam(params.get("square"));
