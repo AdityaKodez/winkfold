@@ -18,6 +18,7 @@ import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LibrarySessionPage from "@/components/library-session-page";
 import NewsletterSignup from "@/components/newsletter-signup";
+import SignupFaces from "@/components/signup-faces";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
@@ -402,7 +403,7 @@ export default async function DocsPage() {
           <DocsFaq items={DOCS_FAQS} />
         </section>
       </div>
-      <NewsletterSignup source="Winkfold Docs" />
+      <NewsletterSignup source="Winkfold Docs" faces={<SignupFaces />} />
       <LavenderField />
     </LibrarySessionPage>
   );

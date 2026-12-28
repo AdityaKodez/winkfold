@@ -24,6 +24,7 @@ import { SponsorSlot } from "./sponsor-pill";
 import { GridAvatar, itemsByPack, type LibraryAvatarItem } from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
 import NewsletterSignup from "./newsletter-signup";
+import SignupFaces from "./signup-faces";
 import SunflowerField from "./sunflower-field";
 
 let inspectorPreload: Promise<unknown> | null = null;
@@ -388,7 +389,7 @@ export default function LibraryShowcase({
         })}
       </div>
 
-      <NewsletterSignup source="Winkfold Library" />
+      <NewsletterSignup source="Winkfold Library" faces={<SignupFaces />} />
       <SunflowerField />
 
       <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} onRandom={rollAvatar} />

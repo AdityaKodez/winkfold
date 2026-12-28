@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode, type SubmitEvent } from "react";
 import { applyPointerTracking, resetPointerTracking } from "@winkfold/avatars/interact";
 import { createNewsletterForm } from "@/lib/newsletter-form";
-import { BAUHAUS_ART } from "@/packages/avatars/dist/seasons/bauhaus.js";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
-import { createGridAvatar } from "./grid-avatar";
 import "./newsletter-signup.css";
 
 const submit = createNewsletterForm(
@@ -15,8 +13,6 @@ const submit = createNewsletterForm(
 // Without Loops settings the form stays off the live site, but still renders in development.
 const enabled = submit !== null || process.env.NODE_ENV === "development";
 const subscribe = () => () => {};
-const GridAvatar = createGridAvatar(BAUHAUS_ART);
-const faces = ["frill", "cuppa", "dizzy", "clover", "fizz"];
 const messages = {
   idle: "",
   pending: "",
@@ -26,7 +22,7 @@ const messages = {
   unconfigured: "Signup isn’t connected yet. Add the Loops variables from docs/newsletter.md.",
 };
 
-export default function NewsletterSignup({ source, heading: Heading = "h2" }: { source: string; heading?: "h1" | "h2" }) {
+export default function NewsletterSignup({ source, faces, heading: Heading = "h2" }: { source: string; faces: ReactNode; heading?: "h1" | "h2" }) {
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const id = useId();
   const root = useRef<HTMLElement>(null);
@@ -93,11 +89,7 @@ export default function NewsletterSignup({ source, heading: Heading = "h2" }: { 
       <p>Get an email when a new pack or a big update is out. Unsubscribe anytime.</p>
       <InteractiveAvatarZone>
         <div className="wf-signup-faces" data-waiting="" aria-hidden="true">
-          {faces.map((face, index) => (
-            <span key={face}>
-              <GridAvatar name={face} avatar={`bauhaus/${face}`} shape="auto" palette="default" size={72} interactive idPrefix={`wf-su${index}`} />
-            </span>
-          ))}
+          {faces}
         </div>
       </InteractiveAvatarZone>
       <form method="post" onSubmit={handleSubmit} aria-labelledby={id} aria-busy={pending}>

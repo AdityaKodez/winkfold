@@ -1,5 +1,3 @@
-"use client";
-
 import { memo } from "react";
 import type { AvatarShape, CompiledAvatar } from "@winkfold/avatars/art";
 import { buildAvatarSvg, escapeXml } from "@/lib/avatar-engine";

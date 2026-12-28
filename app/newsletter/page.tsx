@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import NewsletterSignup from "@/components/newsletter-signup";
+import SignupFaces from "@/components/signup-faces";
 import TulipField from "@/components/tulip-field";
 import { buildPageMetadata } from "@/lib/seo";
 import "@winkfold/avatars/styles/bauhaus.css";
@@ -17,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function NewsletterPage() {
   return (
     <main className="wf-newsletter-page">
-      <NewsletterSignup source="Winkfold Newsletter Page" heading="h1" />
+      <NewsletterSignup source="Winkfold Newsletter Page" faces={<SignupFaces />} heading="h1" />
       <TulipField />
     </main>
   );
