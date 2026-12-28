@@ -517,8 +517,12 @@ function squirclePathD(x: number, y: number, w: number, h: number): string {
   return d + "Z";
 }
 
-const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) =>
-  `<path d="${squirclePathD(x, y, w, h)}"${fill ? ` fill="${fill}"` : ""}/>`;
+const squirclePaths: Record<string, string> = {};
+const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) => {
+  const key = `${x},${y},${w},${h}`;
+  const d = squirclePaths[key] ??= squirclePathD(x, y, w, h);
+  return `<path d="${d}"${fill ? ` fill="${fill}"` : ""}/>`;
+};
 
 function buildStampBoxPath(isSmall: boolean): string {
   const bxr = isSmall ? 7.8 : 6.4;
