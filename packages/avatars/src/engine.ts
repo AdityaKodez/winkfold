@@ -167,10 +167,12 @@ export function resetPointerTracking(el: SVGSVGElement, pack: string): void {
 const FNV_PRIME = 16777619;
 
 function hashPart(input: string, hash: number): number {
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, FNV_PRIME);
+  let i = 0;
+  for (; i + 1 < input.length; i += 2) {
+    hash = Math.imul(hash ^ input.charCodeAt(i), FNV_PRIME);
+    hash = Math.imul(hash ^ input.charCodeAt(i + 1), FNV_PRIME);
   }
+  if (i < input.length) hash = Math.imul(hash ^ input.charCodeAt(i), FNV_PRIME);
   return hash >>> 0;
 }
 
