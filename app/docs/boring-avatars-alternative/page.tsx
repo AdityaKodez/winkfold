@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Avatar, { type AvatarPack } from "@winkfold/avatars/server";
+import Avatar from "@winkfold/avatars/server";
 import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import "@/app/avatar-base.css";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import CodeBlock from "@/components/code-block";
-import MigrationExample from "@/components/migration-example";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
@@ -17,6 +15,7 @@ import { packageName, packageVersion } from "@/lib/avatar-package";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
+import LazyMigrationExample from "./lazy-migration-example";
 import "../docs.css";
 
 export const revalidate = 300;
@@ -117,10 +116,6 @@ const MIGRATION_FAQS = [
 ] as const;
 
 const SAMPLE_NAMES = ["Maria Mitchell", "Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Hedy Lamarr"] as const;
-
-const MIGRATION_FACES = Object.fromEntries(LIBRARY_PACKS.map(({ id }) => [
-  id, <Avatar key={id} name="Alex" variant={id} size={32} motion="hover" embedStyles={false} role="presentation" />,
-])) as Record<AvatarPack, ReactNode>;
 
 const PAGE_JSON_LD = {
   "@context": "https://schema.org",
@@ -268,7 +263,7 @@ export default function BoringAvatarsAlternativePage() {
               Pick a pack below to update the example. Try Blocks for beam, Bloom for marble, or Pixels for pixel.
             </p>
           </div>
-          <MigrationExample faces={MIGRATION_FACES} />
+          <LazyMigrationExample />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="rsc-csp">

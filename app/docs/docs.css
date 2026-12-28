@@ -386,7 +386,9 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   display: flex; gap: 22px; margin-top: 10px; color: var(--muted-ink); font-size: 0.8125rem;
 }
 .wf-docs-migration-shapes span { display: flex; align-items: center; gap: 7px; }
+.wf-docs-migration-placeholder { min-block-size: 768px; }
 @media (max-width: 590px) {
+  .wf-docs-migration-placeholder { min-block-size: 906px; }
   .wf-docs-migration-packs { grid-template-columns: repeat(2, 1fr); }
   .wf-docs-migration-shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.75rem; }
   .wf-docs-migration-shapes span { flex-direction: column; gap: 4px; }
@@ -394,6 +396,7 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   .wf-docs-comparison .wf-docs-try-arrow { width: 28px; right: 14px; top: 14px; }
 }
 @media (max-width: 450px) {
+  .wf-docs-migration-placeholder { min-block-size: 944px; }
   .wf-docs-comparison thead th { font-size: clamp(0.8125rem, 4vw, 0.875rem); }
   .wf-docs-comparison thead th:first-child { padding-right: 6px; }
   .wf-docs-comparison .wf-docs-try-arrow { display: none; }
