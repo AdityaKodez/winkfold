@@ -17,7 +17,7 @@ export default function FlowerBed({ species }: { species: SpeciesId }) {
     if (!host || !tag) return;
 
     // A canvas can only be handed to a worker once, so every run gets its own.
-    const surface = document.createElement("canvas");
+    let surface = document.createElement("canvas");
     host.prepend(surface);
     let worker: Worker | undefined;
     let send: ((input: BedInput) => void) | undefined;
@@ -43,18 +43,36 @@ export default function FlowerBed({ species }: { species: SpeciesId }) {
       send({ type: "visible", value: visible });
     }
 
+    function drawHere() {
+      void import("@/lib/flower-bed-engine").then(({ createBed }) => {
+        if (!disposed) connect(createBed(surface, species, reducedMotion, show));
+      });
+    }
+
+    // The worker can be blocked or fail to load or run. A transferred canvas can't be taken back, so draw on a new one.
+    function abandonWorker() {
+      worker?.terminate();
+      worker = undefined;
+      send = undefined;
+      const fresh = document.createElement("canvas");
+      surface.replaceWith(fresh);
+      surface = fresh;
+      show(null);
+      drawHere();
+    }
+
     function start() {
-      if ("transferControlToOffscreen" in surface) {
+      if (!("transferControlToOffscreen" in surface)) return drawHere();
+      try {
         const thread = new Worker(new URL("../lib/flower-bed-thread.ts", import.meta.url), { type: "module" });
+        worker = thread;
+        thread.onerror = abandonWorker;
         const canvas = surface.transferControlToOffscreen();
         thread.onmessage = ({ data }: MessageEvent<BedLabel>) => show(data);
         thread.postMessage({ canvas, species, reducedMotion }, [canvas]);
-        worker = thread;
         connect((input) => thread.postMessage(input));
-      } else {
-        void import("@/lib/flower-bed-engine").then(({ createBed }) => {
-          if (!disposed) connect(createBed(surface, species, reducedMotion, show));
-        });
+      } catch {
+        abandonWorker();
       }
     }
 
