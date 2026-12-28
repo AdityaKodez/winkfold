@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes, type SVGProps } from "react";
+import { useId, type HTMLAttributes, type ImgHTMLAttributes, type SVGProps } from "react";
 import type { AvatarId, AvatarMotion, AvatarShape, AvatarVariant, CompiledAvatar } from "../generated/types.js";
 import type { PaletteName } from "../palettes.js";
 import {
@@ -99,8 +99,8 @@ export function createStaticAvatarComponent<P extends StaticAvatarProps = Static
         width={size}
         height={size}
         fill="none"
-        className={[built.rootClass, className].filter(Boolean).join(" ") || undefined}
-        style={{ ...BASE_AVATAR_STYLE, ...style } as CSSProperties}
+        className={built.rootClass && className ? `${built.rootClass} ${className}` : built.rootClass || className || undefined}
+        style={style ? { ...BASE_AVATAR_STYLE, ...style } : BASE_AVATAR_STYLE}
         {...built.dataAttributes}
         data-wf-motion={motion}
         data-pa-reaction={built.resolved.pack === "profiles" && activeReaction ? activeReaction : undefined}
