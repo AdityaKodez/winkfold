@@ -20,13 +20,13 @@ export interface PackGridProps {
 export function createPackGrid(items: readonly CompiledAvatar[]) {
   const GridAvatar = createGridAvatar(items);
 
-  return function PackGrid({ packId, packLabel, firstIndex, sponsor }: PackGridProps) {
+  return function PackGrid({ packLabel, firstIndex, sponsor }: PackGridProps) {
     const { selectedShape, palette } = useLibraryDisplaySession();
     const colors = paletteColors(palette);
     return (
       <InteractiveAvatarZone>
         <ul className="wf-lib-grid" aria-label={`${packLabel} avatars`}>
-          {sponsor && <PackSponsorCard pack={packId} packLabel={packLabel} sponsor={sponsor} />}
+          {sponsor && <PackSponsorCard packLabel={packLabel} sponsor={sponsor} items={items} palette={palette} Avatar={GridAvatar} />}
           {items.map((item, index) => {
             const svgHref = buildAvatarHref({
               avatar: item.id,

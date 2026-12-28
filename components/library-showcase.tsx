@@ -131,13 +131,12 @@ const LibraryPackSection = memo(function LibraryPackSection({
         <div className="wf-lib-pack-title-row">
           <h2 id={pack.id} className="wf-docs-section-title"><IntentLink href={`/library/${pack.id}`} className="wf-lib-pack-title-link">{pack.label}</IntentLink></h2>
           <span className="wf-docs-prop-default">{items.length} {pack.unit}</span>
-          {(activeSponsor || sponsorPackIds.has(pack.id)) && (
+          {!activeSponsor && sponsorPackIds.has(pack.id) && (
             <>
               <span className="wf-docs-subtitle-sep" aria-hidden="true">·</span>
               <SponsorSlot
-                sponsor={sponsor}
                 href={`/sponsor/checkout/${pack.id}`}
-                label={activeSponsor ? "by" : ""}
+                label=""
                 placeholder="Your brand"
                 hint={`Sponsor ${pack.label} · $9 / month`}
                 variant="bare"
@@ -159,7 +158,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
       </div>
       <InteractiveAvatarZone>
         <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-          {activeSponsor && <PackSponsorCard pack={pack.id} packLabel={pack.label} sponsor={activeSponsor} />}
+          {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={GridAvatar} />}
           {items.map((item) => (
             <LibraryAvatarCard
               key={item.id}

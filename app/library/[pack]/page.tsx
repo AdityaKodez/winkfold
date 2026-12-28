@@ -153,11 +153,10 @@ export function UserAvatar({ name }: { name: string }) {
         </div>
         <p className="wf-docs-summary">{pack.shortSummary}</p>
         <div className="wf-lib-pack-head">
-          {(activeSponsor || hasSponsorProduct(pack.id)) && (
+          {!activeSponsor && hasSponsorProduct(pack.id) && (
             <SponsorSlot
-              sponsor={sponsor}
               href={`/sponsor/checkout/${pack.id}`}
-              label={activeSponsor ? "Sponsored by" : ""}
+              label=""
               placeholder="Your brand"
               hint={`Sponsor ${pack.label} · $9 / month`}
               variant="bare"

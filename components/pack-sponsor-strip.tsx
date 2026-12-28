@@ -45,7 +45,7 @@ function PackSponsor({ pack, sponsor, compact }: { pack: PackMeta; sponsor?: Spo
       <SponsorPill
         className="wf-pack-sponsor-link"
         sponsor={sponsor}
-        label={compact ? `${pack.label} sponsor` : `${pack.label} sponsored by`}
+        label={compact ? `${pack.label} sponsor` : "Sponsor"}
         variant="hero"
       />
     );
