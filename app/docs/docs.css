@@ -87,6 +87,11 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
   letter-spacing: -0.01em; line-height: 1.2;
 }
 .wf-docs-preview { display: flex; align-items: center; padding-top: 6px; }
+@media (scripting: enabled) {
+  .wf-docs-preview[data-paused]:not(:hover, :focus-within) > [data-wf-motion="auto"] * {
+    animation-play-state: paused !important;
+  }
+}
 .wf-docs-preview-group { padding-top: 36px; }
 .wf-docs-stack {
   --wf-overflow-bg: var(--ink);

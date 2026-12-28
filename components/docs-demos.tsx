@@ -20,14 +20,17 @@ import { SponsorSlot } from "./sponsor-pill";
 const subscribe = () => () => {};
 const Avatar = memo(WinkfoldAvatar);
 const REACTIONS: readonly ProfileReaction[] = ["delight", "curious", "sleepy"];
-const SIZES = [24, 32, 40, 56, 80] as const;
-const SHAPES = ["auto", "circle", "squircle", "square"] as const;
+function exampleOptions<K extends string, V extends string | number>(key: K, values: readonly V[]) {
+  return values.map(label => ({ label, override: { [key]: label } as Record<K, V> }));
+}
+
 const EXAMPLES = {
-  variant: PLAYGROUND_VARIANTS.map((variant) => ({ label: variant, override: { variant } })),
-  shape: SHAPES.map((shape) => ({ label: shape, override: { shape } })),
-  size: SIZES.map((size) => ({ label: size, override: { size } })),
+  variant: exampleOptions("variant", PLAYGROUND_VARIANTS),
+  shape: exampleOptions("shape", ["auto", "circle", "squircle", "square"] as const),
+  size: exampleOptions("size", [24, 32, 40, 56, 80]),
 };
 const SEASON_OPTIONS = ["auto", ...SEASONS] as const;
+const HOVER = ' motion="hover"';
 
 function useIdentity() {
   const { rawName, previewName, pack } = useLibraryPlaygroundSession();
@@ -38,11 +41,13 @@ function useIdentity() {
   const attrs = `name=${toJsxAttr(name)}`
     + (shape === "auto" ? "" : ` shape="${shape}"`)
     + paletteJsx(colors);
-  return { rawName, props, attrs, palette, ...packExample(pack) };
+  const { component, importLine } = packExample(pack);
+  const jsx = (size: number, before = "", after = HOVER, tag = component) => `<${tag} ${attrs}${before} size={${size}}${after} />`;
+  return { rawName, props, jsx, palette, importLine };
 }
 
 export function NamePlayground({ packSponsors }: { packSponsors: Partial<Record<AvatarPack, Sponsor>> }) {
-  const { rawName, props, attrs, component, importLine } = useIdentity();
+  const { rawName, props, jsx, importLine } = useIdentity();
   return (
     <div className="wf-docs-try">
       <div className="wf-lineup-stage">
@@ -71,7 +76,7 @@ export function NamePlayground({ packSponsors }: { packSponsors: Partial<Record<
         </div>
       </div>
 
-      <CodeBlock language="tsx" code={`${importLine}\n\n<${component} ${attrs} size={56} interactive />`} compact />
+      <CodeBlock language="tsx" code={`${importLine}\n\n${jsx(56, "", " interactive")}`} compact />
     </div>
   );
 }
@@ -284,13 +289,14 @@ function InteractivePreview({ props }: Pick<ReturnType<typeof useIdentity>, "pro
 }
 
 export function SeasonExample() {
-  const { props, attrs, component } = useIdentity();
+  const { props, jsx } = useIdentity();
   const [season, setSeason] = useState<AvatarSeason>("auto");
-  if (props.variant === "petals") return <p>Petals keep their original artwork year-round. Choose a palette to recolor them.</p>;
-  if (props.variant === "planets") return <p>Planets keep their original artwork year-round. Choose a palette to recolor them.</p>;
+  if (props.variant === "petals" || props.variant === "planets") {
+    return <p>{props.variant === "petals" ? "Petals" : "Planets"} keep their original artwork year-round. Choose a palette to recolor them.</p>;
+  }
   return (
     <>
-      <CodeBlock language="tsx" code={`<${component} ${attrs} season="${season}" size={48} motion="hover" />`} compact />
+      <CodeBlock language="tsx" code={jsx(48, ` season="${season}"`)} compact />
       <div className="wf-docs-preview-row wf-docs-seasons" role="group" aria-label="Avatar season">
         {SEASON_OPTIONS.map(option => (
           <button key={option} type="button" className="wf-docs-preview-item wf-docs-try-pick"
@@ -306,28 +312,39 @@ export function SeasonExample() {
 
 type ExampleKind = "usage" | "name" | "variant" | "size" | "shape" | "colors" | "motion" | "interactive";
 
+function observePreview(preview: HTMLDivElement | null) {
+  if (!preview) return;
+  if (!window.IntersectionObserver) return void preview.removeAttribute("data-paused");
+  const observer = new IntersectionObserver(([entry]) => preview.toggleAttribute("data-paused", !entry.isIntersecting));
+  observer.observe(preview);
+  return () => observer.disconnect();
+}
+
 export function IdentityExample({ kind }: { kind: ExampleKind }) {
-  const { props, attrs, palette, component, importLine } = useIdentity();
+  const { props, jsx, palette, importLine } = useIdentity();
   const examples = kind === "colors"
     ? [...new Set([props.colors ?? "vivid", "editorial", "ocean", "mono", "vivid"] as const)].slice(0, 4)
         .map((colors) => ({ label: typeof colors === "string" ? colors : palette, override: { colors, size: 48 } }))
     : kind === "variant" || kind === "shape" || kind === "size" ? EXAMPLES[kind] : [];
+  const interactive = jsx(56, "", " interactive");
   const code = {
-    usage: `${importLine}\n\nexport function UserAvatar() {\n  return <${component} ${attrs} size={56} interactive />;\n}`,
-    name: `<${component} ${attrs} size={52} />`,
-    variant: `<Avatar ${attrs} variant="${props.variant}" size={52} motion="hover" />`,
-    size: `<${component} ${attrs} size={80} motion="hover" />`,
-    shape: `<${component} ${attrs}${props.shape === "auto" ? ' shape="auto"' : ""} size={52} motion="hover" />`,
-    colors: `<${component} ${attrs}${props.colors ? "" : ' colors="vivid"'} size={48} motion="hover" />`,
-    motion: `<${component} ${attrs} size={56} motion="hover" />`,
-    interactive: `<${component} ${attrs} size={56} interactive />`,
+    usage: `${importLine}\n\nexport function UserAvatar() {\n  return ${interactive};\n}`,
+    name: jsx(52, "", ""),
+    variant: jsx(52, ` variant="${props.variant}"`, HOVER, "Avatar"),
+    size: jsx(80),
+    shape: jsx(52, props.shape === "auto" ? ' shape="auto"' : ""),
+    colors: jsx(48, props.colors ? "" : ' colors="vivid"'),
+    motion: jsx(56),
+    interactive,
   }[kind];
 
   return (
     <>
       <CodeBlock language="tsx" code={code} compact={kind !== "usage"} />
       {kind === "usage" || kind === "name" ? (
-        <div className="wf-docs-preview"><Avatar {...props} size={kind === "usage" ? 56 : 52} interactive={kind === "usage"} title embedStyles={false} /></div>
+        <div className="wf-docs-preview" ref={observePreview} data-paused="">
+          <Avatar {...props} size={kind === "usage" ? 56 : 52} interactive={kind === "usage"} title embedStyles={false} />
+        </div>
       ) : kind === "motion" ? (
         <div className="wf-docs-preview-row">
           <div className="wf-docs-preview-item"><Avatar {...props} size={56} motion="hover" title embedStyles={false} /><span className="wf-docs-caption">hover to play</span></div>
