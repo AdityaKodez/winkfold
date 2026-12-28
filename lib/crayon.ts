@@ -17,7 +17,8 @@ export type Random = ReturnType<typeof createRandom>;
 export const pick = <T,>(random: Random, items: readonly T[]) => items[Math.floor(random() * items.length)];
 
 function makeCanvas(width: number, height: number) {
-  const canvas = document.createElement("canvas");
+  // In a worker there's no document. Both kinds of canvas draw the same way.
+  const canvas = typeof document === "undefined" ? new OffscreenCanvas(1, 1) as unknown as HTMLCanvasElement : document.createElement("canvas");
   canvas.width = Math.max(1, Math.ceil(width));
   canvas.height = Math.max(1, Math.ceil(height));
   return canvas;
