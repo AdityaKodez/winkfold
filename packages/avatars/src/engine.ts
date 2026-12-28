@@ -536,17 +536,14 @@ function buildStampSquirclePath(small: boolean): string {
   return o.slice(0, 81) + right + `${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + left + o.slice(132);
 }
 
-// 128x128 superellipse paths with bottom perforations seated on the exact curve.
-const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
-  auto: buildStampAutoPath(false),
-  auto24: buildStampAutoPath(true),
-  circle: buildStampCirclePath(false),
-  circle24: buildStampCirclePath(true),
-  squircle: buildStampSquirclePath(false),
-  squircle24: buildStampSquirclePath(true),
-  square: buildStampBoxPath(false),
-  square24: buildStampBoxPath(true),
-};
+const stampPaths: Record<string, string> = {};
+function stampPath(shape: AvatarShape, small: boolean): string {
+  const key = `${shape}${small ? "24" : ""}`;
+  return stampPaths[key] ??= shape === "auto" ? buildStampAutoPath(small)
+    : shape === "circle" ? buildStampCirclePath(small)
+    : shape === "squircle" ? buildStampSquirclePath(small)
+    : buildStampBoxPath(small);
+}
 
 // Only the last full-size print per stamp is retained, even with custom palettes.
 const stampHalftones = new WeakMap<CompiledAvatar, { color: string; shape: AvatarShape; markup: string }>();
@@ -826,8 +823,7 @@ export function buildAvatarSvg(
     rimFill = rim ? `fill="${rim}"` : 'fill="#000000" opacity="0.36"';
   } else if (item.pack === "stamps") {
     const isStampSmall = typeof options.size === "number" && options.size <= 28;
-    const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
-    clipShape = `<path id="${uniqueToken}-s" d="${STAMP_PATHS[pathKey]}"/>`;
+    clipShape = `<path id="${uniqueToken}-s" d="${stampPath(shape, isStampSmall)}"/>`;
     if (season) {
       stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="#222248" stroke-opacity="0.25" stroke-width="${isStampSmall ? 3 : 1.6}"/>`;
     } else {
