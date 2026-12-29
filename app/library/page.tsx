@@ -3,6 +3,7 @@ import catalog from "@winkfold/avatars/catalog";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import LibrarySessionPage from "@/components/library-session-page";
+import SignupFaces from "@/components/signup-faces";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import { PACKS, LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
@@ -76,6 +77,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
         titleSponsor={titleSponsor}
         packSponsors={packSponsors}
         initialDisplay={{ shape: session.initial.shape, palette: session.initial.palette }}
+        signupFaces={<SignupFaces />}
       />
     </LibrarySessionPage>
   );

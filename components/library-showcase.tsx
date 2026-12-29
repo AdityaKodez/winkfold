@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/art";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
@@ -24,7 +24,6 @@ import {
 } from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
 import NewsletterSignup from "./newsletter-signup";
-import SignupFaces from "./signup-faces";
 import SunflowerField from "./sunflower-field";
 
 let inspectorPreload: Promise<unknown> | null = null;
@@ -188,11 +187,12 @@ const LibraryPackSection = memo(function LibraryPackSection({
 });
 
 export default function LibraryShowcase({
-  titleSponsor, packSponsors, initialDisplay,
+  titleSponsor, packSponsors, initialDisplay, signupFaces,
 }: {
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
   initialDisplay: LibraryGridDisplay;
+  signupFaces: ReactNode;
 }) {
   const { palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [sectionId, setSectionId] = useState("");
@@ -401,7 +401,7 @@ export default function LibraryShowcase({
         })}
       </div>
 
-      <NewsletterSignup source="Winkfold Library" faces={<SignupFaces />} />
+      <NewsletterSignup source="Winkfold Library" faces={signupFaces} />
       <SunflowerField />
 
       <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} onRandom={rollAvatar} />
