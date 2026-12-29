@@ -65,7 +65,7 @@ html.dark .wf-wish-bloom { opacity: var(--light, 0); }
     animation: wf-wish-turn 7s -3.5s ease-in-out infinite alternate;
   }
 }
-@keyframes wf-missing-appear { from { opacity: 0; transform: translateY(8px); } }
+@keyframes wf-missing-appear { from { transform: translateY(8px); } }
 @keyframes wf-missing-rise { from { opacity: 0; transform: translateY(32%); } }
 @keyframes wf-wish-unfold { from { opacity: 0; transform: rotate(-24deg) scale(0.2); } }
 @keyframes wf-wish-turn {
