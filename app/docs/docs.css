@@ -386,7 +386,10 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   display: flex; gap: 22px; margin-top: 10px; color: var(--muted-ink); font-size: 0.8125rem;
 }
 .wf-docs-migration-shapes span { display: flex; align-items: center; gap: 7px; }
-.wf-docs-migration-placeholder { min-block-size: 768px; }
+.wf-docs-migration-placeholder {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px;
+  min-block-size: 768px; content-visibility: auto;
+}
 @media (max-width: 590px) {
   .wf-docs-migration-placeholder { min-block-size: 906px; }
   .wf-docs-migration-packs { grid-template-columns: repeat(2, 1fr); }

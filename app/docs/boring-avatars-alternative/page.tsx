@@ -11,8 +11,9 @@ import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
+import { MigrationPropTable, migrationCode } from "@/components/migration-prop-table";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { LIBRARY_PACKS, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import LazyMigrationExample from "./lazy-migration-example";
@@ -21,6 +22,7 @@ import "../docs.css";
 export const revalidate = 300;
 
 const PAGE_TITLE = "boring-avatars Alternative for React & Next.js";
+const DEFAULT_MIGRATION_PACK = findAvatarPack("blocks")!;
 const PAGE_DESCRIPTION = `Drop-in zero-dependency replacement for boring-avatars with ${catalog.length} animated SVG avatars, cursor eye-tracking, React Server Components (0 KB client JS), strict CSP, and a free URL API.`;
 
 export const metadata: Metadata = buildPageMetadata({
@@ -263,7 +265,20 @@ export default function BoringAvatarsAlternativePage() {
               Pick a pack below to update the example. Try Blocks for beam, Bloom for marble, or Pixels for pixel.
             </p>
           </div>
-          <LazyMigrationExample />
+          <LazyMigrationExample>
+            <MigrationPropTable component={DEFAULT_MIGRATION_PACK.component} />
+            <div className="wf-code-tray">
+              <div className="wf-code-header"><span className="wf-code-lang">TSX</span></div>
+              <div className="wf-code-card">
+                <pre className="wf-code-pre" tabIndex={0} aria-label="TSX code">
+                  <code className="wf-code-body">{migrationCode(
+                    DEFAULT_MIGRATION_PACK.component,
+                    `import { ${DEFAULT_MIGRATION_PACK.component} } from "@winkfold/avatars/blocks";`,
+                  )}</code>
+                </pre>
+              </div>
+            </div>
+          </LazyMigrationExample>
         </section>
 
         <section className="wf-docs-section" aria-labelledby="rsc-csp">
