@@ -576,7 +576,10 @@ function buildStampHalftone({ item, color, shape }: ResolvedAvatar): string {
   return markup;
 }
 
-function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): void {
+let parsedKeyframes: WeakMap<CompiledAvatar, { raw: string; blocks: string[] }> | undefined;
+
+function parseKeyframes(raw: string): string[] {
+  const blocks: string[] = [];
   let i = 0;
   while (i < raw.length) {
     const start = raw.indexOf("@keyframes", i);
@@ -588,12 +591,24 @@ function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): 
       if (raw[j] === "{") depth++;
       else if (raw[j] === "}" && --depth === 0) { end = j; break; }
     }
-    const block = raw.slice(start, end + 1);
+    blocks.push(raw.slice(start, end + 1));
+    i = end + 1;
+  }
+  return blocks;
+}
+
+function collectUniqueKeyframes(item: CompiledAvatar, raw: string, seen: Set<string>, out: string[]): void {
+  const cache = parsedKeyframes ??= new WeakMap();
+  let parsed = cache.get(item);
+  if (!parsed || parsed.raw !== raw) {
+    parsed = { raw, blocks: parseKeyframes(raw) };
+    cache.set(item, parsed);
+  }
+  for (const block of parsed.blocks) {
     if (!seen.has(block)) {
       seen.add(block);
       out.push(block);
     }
-    i = end + 1;
   }
 }
 
@@ -704,7 +719,7 @@ export function buildAvatarStylesheet(
     }
     const rootSel = `[data-wf-id="${item.id}"]`;
     if (item.baseRules) parts.push(item.baseRules.replaceAll("{R}", rootSel));
-    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item.keyframes, seenKeyframes, keyframes);
+    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item, item.keyframes, seenKeyframes, keyframes);
     if (wantsAnim && item.animRules) {
       animBlocks.push(item.animRules.replaceAll("{S}", rootSel));
     }
