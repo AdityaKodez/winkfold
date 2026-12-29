@@ -24,6 +24,7 @@ jobs:
           npm --workspace=@winkfold/avatars test
 
       - run: npm run test:newsletter
+      - run: npm run test:pack-grid
 
       - name: Typecheck and lint
         run: |

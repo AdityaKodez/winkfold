@@ -75,9 +75,11 @@ export function PackCharacterGrid(props: PackGridProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ packId: AvatarPack; Grid: ComponentType<PackGridProps> } | null>(null);
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
+  const [styleErrorPack, setStyleErrorPack] = useState<AvatarPack | null>(null);
   const loadAttemptKey = `${props.packId}:${selectedShape}:${palette}`;
   const ClientGrid = loaded && loaded.packId === props.packId ? loaded.Grid : null;
-  const showLoadError = loadErrorKey === loadAttemptKey;
+  if (loadErrorKey && loadErrorKey !== loadAttemptKey) setLoadErrorKey(null);
+  const showLoadError = loadErrorKey === loadAttemptKey || styleErrorPack === props.packId;
 
   const [ssrState] = useState<{ key: string; html: string } | null>(() => {
     if (renderPackGridHtml) {
@@ -103,10 +105,16 @@ export function PackCharacterGrid(props: PackGridProps) {
   const needsClientGrid = !matchesInitial || activeSsrHtml === null;
 
   useEffect(() => {
+    let cancelled = false;
     const raf = window.requestAnimationFrame(() => {
-      void PACK_STYLE_LOADERS[props.packId]();
+      void PACK_STYLE_LOADERS[props.packId]().catch(() => {
+        if (!cancelled) setStyleErrorPack(props.packId);
+      });
     });
-    return () => window.cancelAnimationFrame(raf);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+    };
   }, [props.packId]);
 
   useEffect(() => {
@@ -141,7 +149,7 @@ export function PackCharacterGrid(props: PackGridProps) {
 
   const loadErrorUi = showLoadError ? (
     <div className="wf-lib-grid-error" role="alert">
-      <p className="wf-docs-lead">Couldn’t load this pack’s artwork.</p>
+      <p className="wf-docs-lead">Couldn’t finish loading this pack.</p>
       <button
         type="button"
         className="wf-docs-link"
@@ -153,7 +161,12 @@ export function PackCharacterGrid(props: PackGridProps) {
   ) : null;
 
   if (ClientGrid) {
-    return <ClientGrid {...props} />;
+    return (
+      <>
+        {loadErrorUi}
+        <ClientGrid {...props} />
+      </>
+    );
   }
   if (activeSsrHtml !== null) {
     return (

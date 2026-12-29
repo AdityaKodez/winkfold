@@ -32,7 +32,17 @@ test("packGridSsrKey includes every displayed sponsor field", () => {
       logo: "/acme.svg",
       tagline: "Ships widgets",
     }),
-    "doodles:Acme:https://acme.example:/acme.svg:Ships widgets",
+    `doodles:${JSON.stringify(["Acme", "https://acme.example", "/acme.svg", "Ships widgets"])}`,
+  );
+  assert.notEqual(
+    packGridSponsorSignature({
+      name: "Acme",
+      href: "https://example.com/path:https://other.example/next",
+    }),
+    packGridSponsorSignature({
+      name: "Acme:https://example.com/path",
+      href: "https://other.example/next",
+    }),
   );
   assert.notEqual(
     packGridSponsorSignature({
@@ -51,7 +61,7 @@ test("packGridSsrKey includes every displayed sponsor field", () => {
 });
 
 test("readReusablePackGridSsr skips missing or mismatched sponsor signatures", () => {
-  const expected = "doodles:Acme:https://acme.example:/acme.svg:Ships widgets";
+  const expected = `doodles:${JSON.stringify(["Acme", "https://acme.example", "/acme.svg", "Ships widgets"])}`;
   const matching = {
     getAttribute(name) {
       return name === "data-ssr-key" ? expected : null;
@@ -61,7 +71,7 @@ test("readReusablePackGridSsr skips missing or mismatched sponsor signatures", (
   const stale = {
     getAttribute(name) {
       return name === "data-ssr-key"
-        ? "doodles:Acme:https://acme.example:/acme.svg:Old tagline"
+        ? `doodles:${JSON.stringify(["Acme", "https://acme.example", "/acme.svg", "Old tagline"])}`
         : null;
     },
     innerHTML: "<ul data-sponsor=\"stale\">grid</ul>",
