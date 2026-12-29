@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
 import { splitPetalLayers } from "../packages/avatars/scripts/petals/ink.mjs";
@@ -12,6 +13,71 @@ const packageDirectory = path.join(rootDirectory, "packages", "avatars");
 const assets = path.join(packageDirectory, "assets");
 const output = path.join(rootDirectory, "public", "art");
 const downloads = path.join(rootDirectory, "public", "downloads");
+const manifestPath = path.join(rootDirectory, "node_modules", ".cache", "winkfold-prepare-art.json");
+const generated = path.join(packageDirectory, "src", "generated");
+const catalogPath = path.join(packageDirectory, "catalog.json");
+const dist = path.join(packageDirectory, "dist");
+const modules = path.join(rootDirectory, "node_modules");
+
+async function listFiles(directory, skip = () => false) {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (skip(file, entry.name)) continue;
+    if (entry.isDirectory()) files.push(...await listFiles(file, skip));
+    else files.push(file);
+  }
+  return files;
+}
+
+async function fingerprint() {
+  const files = [
+    fileURLToPath(import.meta.url),
+    path.join(rootDirectory, "lib", "hero-lineup.js"),
+    path.join(rootDirectory, "lib", "audience-pages.js"),
+    path.join(rootDirectory, "package-lock.json"),
+    ...["typescript", "rolldown"].map(name => path.join(modules, name, "package.json")),
+    ...await listFiles(packageDirectory, (file, name) =>
+      file === dist || name === "node_modules" || name === ".git" || name.endsWith(".tgz")),
+  ].sort();
+  const bytes = await Promise.all(files.map(file => readFile(file)));
+  const hash = createHash("sha256").update(process.version);
+  files.forEach((file, i) => {
+    hash.update(JSON.stringify(path.relative(rootDirectory, file)));
+    hash.update(createHash("sha256").update(bytes[i]).digest());
+  });
+  return hash.digest("hex");
+}
+
+async function outputMetadata(filename) {
+  const files = [
+    catalogPath,
+    path.join(downloads, filename),
+    ...(await Promise.all([generated, dist, output].map(directory => listFiles(directory)))).flat(),
+  ].sort();
+  return Promise.all(files.map(async file => {
+    const { size, mtimeMs } = await stat(file);
+    return [path.relative(rootDirectory, file), size, mtimeMs];
+  }));
+}
+
+async function cachedSummary() {
+  try {
+    const { input, outputs, summary } = JSON.parse(await readFile(manifestPath, "utf8"));
+    const filename = /^Prepared ([\w.-]+\.tgz) \([1-9]\d* files\)$/.exec(summary)?.[1];
+    if (filename && input === await fingerprint() && isDeepStrictEqual(outputs, await outputMetadata(filename))) {
+      return summary;
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+const cached = await cachedSummary();
+if (cached) {
+  console.log(cached);
+  process.exit(0);
+}
 
 // 1. Compile source SVGs into compact TypeScript data modules
 execFileSync(
@@ -21,7 +87,7 @@ execFileSync(
 );
 
 // 2. Build ESM + TypeScript declarations into packages/avatars/dist
-const tscEntry = path.join(rootDirectory, "node_modules", "typescript", "bin", "tsc");
+const tscEntry = path.join(modules, "typescript", "bin", "tsc");
 execFileSync(
   process.execPath,
   [tscEntry, "-p", path.join(packageDirectory, "tsconfig.json")],
@@ -47,7 +113,7 @@ await mkdir(output, { recursive: true });
 await cp(assets, output, { recursive: true });
 
 // A single content key lets returning visitors reuse both editions of each face.
-const catalog = JSON.parse(await readFile(path.join(packageDirectory, "catalog.json"), "utf8"));
+const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
 const artHash = createHash("sha256");
 const filesToHash = catalog.flatMap(({ pack, slug, src, still, id }) => {
   if (id !== `${pack}/${slug}` || src !== `/art/${pack}/animated/${slug}.svg` || still !== `/art/${pack}/still/${slug}.svg`) {
@@ -141,4 +207,15 @@ for (const required of requiredPaths) {
     throw new Error(`The packed avatar library is missing ${required}.`);
   }
 }
-console.log(`Prepared ${filename} (${files.length} files)`);
+const summary = `Prepared ${filename} (${files.length} files)`;
+const pendingManifest = `${manifestPath}.${process.pid}`;
+try {
+  const input = await fingerprint();
+  const outputs = await outputMetadata(filename);
+  await mkdir(path.dirname(manifestPath), { recursive: true });
+  await writeFile(pendingManifest, JSON.stringify({ input, outputs, summary }));
+  await rename(pendingManifest, manifestPath);
+} catch {
+  await rm(pendingManifest, { force: true }).catch(() => {});
+}
+console.log(summary);
