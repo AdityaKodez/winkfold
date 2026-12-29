@@ -1,13 +1,12 @@
 "use client";
 
-import { memo, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
-import WinkfoldAvatar, { type AvatarProps } from "@winkfold/avatars/art/react";
+import { useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/art";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { lineupPreview, type docsIdentity } from "@/lib/docs-previews";
 import { useReducedMotion } from "@/lib/motion";
+import { DocsAvatar } from "./docs-preview";
 import "./pack-lineup.css";
-
-const Avatar = memo(WinkfoldAvatar);
 
 // Empty space below and above each pack's native silhouettes, as a percentage of the artwork.
 // Dropping each pack by its own space keeps the whole row on the field instead of hovering over it.
@@ -21,21 +20,17 @@ function spaceAround(pack: AvatarPack, shape: AvatarShape) {
   return shape === "auto" || pack === "pixels" ? NATIVE_SPACE[pack] : [0, 0] as const;
 }
 
-export default function PackLineup({ name, variant, shape, colors, onPick }: {
-  name: string;
-  variant: AvatarPack;
-  shape: AvatarShape;
-  colors: AvatarProps["colors"];
+export default function PackLineup({ onPick, ...identity }: ReturnType<typeof docsIdentity> & {
   onPick: (pack: AvatarPack) => void;
 }) {
   const reduced = useReducedMotion();
   // Undefined until the first interaction, so a restored pack appears in place without sliding there.
   const [pointed, setPointed] = useState<number | null>();
-  const selected = LIBRARY_PACKS.findIndex(pack => pack.id === variant);
+  const selected = LIBRARY_PACKS.findIndex(pack => pack.id === identity.variant);
   const tagged = pointed ?? selected;
 
   function place(index: number) {
-    const [feet, head] = spaceAround(LIBRARY_PACKS[index].id, shape);
+    const [feet, head] = spaceAround(LIBRARY_PACKS[index].id, identity.shape);
     // Faces before the selected one keep their side, and faces after it make room.
     const shift = index < selected ? 0 : index === selected ? 0.5 : 1;
     return { "--i": index, "--shift": shift, "--feet": feet, "--head": head } as CSSProperties;
@@ -80,10 +75,7 @@ export default function PackLineup({ name, variant, shape, colors, onPick }: {
             onClick={event => pick(event, pack.id)}
           >
             <span className="wf-lineup-face">
-              <Avatar
-                name={name} variant={pack.id} shape={shape} colors={colors} size={56} interactive
-                motion={index === selected ? "auto" : "hover"} embedStyles={false} role="presentation" tabIndex={-1}
-              />
+              <DocsAvatar slot={`lineup:${pack.id}`} {...lineupPreview(identity, pack.id)} />
             </span>
           </button>
         ))}

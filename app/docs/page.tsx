@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-// The live demos already load this renderer. Pass avatar IDs instead of duplicating each SVG in the RSC payload.
-import Avatar from "@winkfold/avatars/art/react";
-import { BlotsAvatarGroup } from "@winkfold/avatars/blots";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
 import "@/app/avatar-base.css";
 import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
-import { CopyImportRow, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { CopyImportRow, GroupExample, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { DocsDeferredAvatar, DocsPreviewProvider } from "@/components/docs-preview";
 import { DocsToc, type DocsTocGroup } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
@@ -25,6 +23,7 @@ import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
+import { getDocsPreviewSnapshot } from "./preview-art";
 import "./docs.css";
 
 const DOCS_TITLE = "Docs - React, Next.js RSC & Avatar API";
@@ -206,7 +205,7 @@ export default async function DocsPage() {
   const [{ titleSponsor, packSponsors }, session] = await Promise.all([
     getLiveSponsors(), getInitialLibrarySession(),
   ]);
-  return (
+  const page = (
     <LibrarySessionPage className="wf-docs" {...session}>
       <JsonLd data={DOCS_JSON_LD} />
       <DeferredAvatarStyles />
@@ -326,11 +325,7 @@ export default async function DocsPage() {
             <p className="wf-docs-lead">Set <code>max</code> to choose how many faces appear at first. Click <code>+N</code> to reveal the rest in the same row. Hover or focus a face to see its name. <code>avoidDuplicates</code> tries another face when two members share a character and color.</p>
           </div>
           <CodeBlock language="tsx" code={GROUP_SNIPPET} />
-          <div className="wf-docs-preview wf-docs-preview-group">
-            <div className="wf-docs-stack">
-              <BlotsAvatarGroup names={GROUP_NAMES} avoidDuplicates size={44} max={GROUP_MAX} shape="circle" interactive embedStyles={false} />
-            </div>
-          </div>
+          <GroupExample names={GROUP_NAMES} max={GROUP_MAX} />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="assign-avatars">
@@ -359,7 +354,7 @@ export default async function DocsPage() {
             {SUBPATH_PACKS.map((p) => (
               <CopyImportRow key={p.id} copy={`import { ${p.comp} } from "@winkfold/avatars/${p.id}";`} meta={p.meta} sponsor={packSponsors[p.id]} sponsorHref={hasSponsorProduct(p.id) ? `/sponsor/checkout/${p.id}` : undefined} sponsorLabel={p.label}>
                 <span className="wf-docs-row-main">
-                  <Avatar avatar={p.avatar} size={28} motion="hover" embedStyles={false} />
+                  <DocsDeferredAvatar avatar={p.avatar} size={28} motion="hover" />
                   <span className="wf-docs-row-text">
                     <span className="wf-docs-row-name"><span className="wf-docs-row-prefix">@winkfold/avatars/</span>{p.id}</span>
                     <span className="wf-docs-row-desc"><code>{p.comp}</code> · {p.desc}</span>
@@ -370,7 +365,7 @@ export default async function DocsPage() {
             {EXTRA_SUBPATHS.map((row) => (
               <CopyImportRow key={row.subpath} copy={row.copy} meta={row.meta}>
                 <span className="wf-docs-row-main">
-                  <Avatar avatar={row.avatar} size={28} shape={row.shape} motion={row.motion} embedStyles={false} />
+                  <DocsDeferredAvatar avatar={row.avatar} size={28} shape={row.shape} motion={row.motion} />
                   <span className="wf-docs-row-text">
                     <span className="wf-docs-row-name"><span className="wf-docs-row-prefix">@winkfold/avatars/</span>{row.subpath}</span>
                     <span className="wf-docs-row-desc">{row.desc}</span>
@@ -407,4 +402,5 @@ export default async function DocsPage() {
       <LavenderField />
     </LibrarySessionPage>
   );
+  return <DocsPreviewProvider snapshot={getDocsPreviewSnapshot(session.initial)}>{page}</DocsPreviewProvider>;
 }
