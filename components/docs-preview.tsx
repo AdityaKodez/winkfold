@@ -27,12 +27,14 @@ const DocsPreviewContext = createContext<{
   snapshot: DocsPreviewSnapshot;
   art: Awaited<ReturnType<typeof importArt>> | null;
   edited: boolean;
+  failed: boolean;
   requestArt: (forEdit?: boolean) => void;
 } | null>(null);
 
 export function DocsPreviewProvider({ snapshot, children }: { snapshot: DocsPreviewSnapshot; children: ReactNode }) {
   const [art, setArt] = useState<Awaited<ReturnType<typeof importArt>> | null>(null);
   const [edited, setEdited] = useState(false);
+  const [failed, setFailed] = useState(false);
   const pending = useRef(false);
   const requestArt = useCallback((forEdit = false) => {
     if (forEdit) setEdited(true);
@@ -42,10 +44,13 @@ export function DocsPreviewProvider({ snapshot, children }: { snapshot: DocsPrev
       artPromise = undefined;
       throw error;
     });
-    void artPromise.then(setArt, () => { pending.current = false; });
+    void artPromise.then(setArt, () => {
+      pending.current = false;
+      setFailed(true);
+    });
   }, []);
   return (
-    <DocsPreviewContext value={{ snapshot, art, edited, requestArt }}>
+    <DocsPreviewContext value={{ snapshot, art, edited, failed, requestArt }}>
       <InteractiveAvatarZone selector="svg[data-wf-docs-interactive]" matchAvatarBehavior>
         {children}
       </InteractiveAvatarZone>
@@ -110,12 +115,19 @@ export function useDocsVisibility(eager = false) {
 }
 
 export function DocsDeferredAvatar({ eager = false, ...props }: PreviewAvatarProps & { eager?: boolean }) {
-  const { art, edited, requestArt } = useDocsPreviews();
+  const { art, edited, failed, requestArt } = useDocsPreviews();
   const { show, ref } = useDocsVisibility(eager || edited);
   const signature = JSON.stringify(props);
   useEffect(() => {
     if (show && !art) requestArt();
   }, [art, requestArt, show, signature]);
   if (show && art) return <art.Avatar {...props} embedStyles={false} />;
-  return <span ref={ref} aria-hidden="true" style={{ display: "block", width: props.size, height: props.size, flex: "none" }} />;
+  const unavailable = show && failed ? "Preview unavailable" : undefined;
+  return (
+    <span ref={ref} aria-hidden={unavailable ? undefined : "true"} role={unavailable ? "img" : undefined}
+      aria-label={unavailable} title={unavailable}
+      style={{ display: unavailable ? "grid" : "block", placeItems: unavailable ? "center" : undefined, width: props.size, height: props.size, flex: "none" }}>
+      {unavailable ? "—" : null}
+    </span>
+  );
 }
