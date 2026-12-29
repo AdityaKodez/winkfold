@@ -74,21 +74,10 @@ export function PackCharacterGrid(props: PackGridProps) {
   const ssrKey = packGridSsrKey(props.packId, props.sponsor);
   const rootRef = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ packId: AvatarPack; Grid: ComponentType<PackGridProps> } | null>(null);
-  const [loadError, setLoadError] = useState<{
-    packId: AvatarPack;
-    shape: typeof selectedShape;
-    palette: typeof palette;
-    token: number;
-  } | null>(null);
-  const [retryToken, setRetryToken] = useState(0);
+  const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
+  const loadAttemptKey = `${props.packId}:${selectedShape}:${palette}`;
   const ClientGrid = loaded && loaded.packId === props.packId ? loaded.Grid : null;
-  const showLoadError = Boolean(
-    loadError
-    && loadError.packId === props.packId
-    && loadError.shape === selectedShape
-    && loadError.palette === palette
-    && loadError.token === retryToken,
-  );
+  const showLoadError = loadErrorKey === loadAttemptKey;
 
   const [ssrState] = useState<{ key: string; html: string } | null>(() => {
     if (renderPackGridHtml) {
@@ -135,19 +124,12 @@ export function PackCharacterGrid(props: PackGridProps) {
         if (!cancelled) setLoaded({ packId: props.packId, Grid: mod.default });
       })
       .catch(() => {
-        if (!cancelled) {
-          setLoadError({
-            packId: props.packId,
-            shape: selectedShape,
-            palette,
-            token: retryToken,
-          });
-        }
+        if (!cancelled) setLoadErrorKey(loadAttemptKey);
       });
     return () => {
       cancelled = true;
     };
-  }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette, retryToken]);
+  }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette, loadAttemptKey]);
 
   function syncPendingDownloadHref(event: MouseEvent<HTMLDivElement>) {
     const target = event.target;
@@ -157,36 +139,39 @@ export function PackCharacterGrid(props: PackGridProps) {
     syncPackGridDownloadLink(link, selectedShape, selectedPalette);
   }
 
+  const loadErrorUi = showLoadError ? (
+    <div className="wf-lib-grid-error" role="alert">
+      <p className="wf-docs-lead">Couldn’t load this pack’s artwork.</p>
+      <button
+        type="button"
+        className="wf-docs-link"
+        onClick={() => window.location.reload()}
+      >
+        Retry
+      </button>
+    </div>
+  ) : null;
+
   if (ClientGrid) {
     return <ClientGrid {...props} />;
   }
   if (activeSsrHtml !== null) {
     return (
-      <InteractiveAvatarZone>
-        <div
-          ref={rootRef}
-          id="wf-pack-grid-root"
-          data-pack={props.packId}
-          data-ssr-key={ssrKey}
-          onClickCapture={syncPendingDownloadHref}
-          dangerouslySetInnerHTML={{ __html: activeSsrHtml }}
-        />
-      </InteractiveAvatarZone>
+      <>
+        {loadErrorUi}
+        <InteractiveAvatarZone>
+          <div
+            ref={rootRef}
+            id="wf-pack-grid-root"
+            data-pack={props.packId}
+            data-ssr-key={ssrKey}
+            onClickCapture={syncPendingDownloadHref}
+            dangerouslySetInnerHTML={{ __html: activeSsrHtml }}
+          />
+        </InteractiveAvatarZone>
+      </>
     );
   }
-  if (showLoadError) {
-    return (
-      <div className="wf-lib-grid-error" role="alert">
-        <p className="wf-docs-lead">Couldn’t load this pack’s artwork.</p>
-        <button
-          type="button"
-          className="wf-docs-link"
-          onClick={() => setRetryToken((token) => token + 1)}
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  if (loadErrorUi) return loadErrorUi;
   return null;
 }
