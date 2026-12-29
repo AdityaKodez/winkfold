@@ -6,6 +6,7 @@ export default function LazyMigrationExample({ children }: { children: ReactNode
   const placeholder = useRef<HTMLDivElement>(null);
   const [Example, setExample] = useState<ComponentType | null>(null);
   const [failed, setFailed] = useState(false);
+  const [fallbackFocused, setFallbackFocused] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -29,8 +30,15 @@ export default function LazyMigrationExample({ children }: { children: ReactNode
     };
   }, []);
 
-  return Example ? <Example /> : (
-    <div ref={placeholder} className="wf-docs-migration-placeholder">
+  return Example && !fallbackFocused ? <Example /> : (
+    <div
+      ref={placeholder}
+      className="wf-docs-migration-placeholder"
+      onFocus={() => setFallbackFocused(true)}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) setFallbackFocused(false);
+      }}
+    >
       {children}
       {failed && <p role="status">The example couldn’t load. Reload the page to try again.</p>}
     </div>
