@@ -1,18 +1,10 @@
 "use client";
 
-import catalog from "@winkfold/avatars/catalog";
 import type { AvatarPack, AvatarShape, CompiledAvatar } from "@winkfold/avatars/art";
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PACKS } from "@/lib/avatar-packs";
 import type { PaletteSelection } from "@/lib/library-palettes";
 import { libraryGridSsrArtwork } from "@/lib/pack-grid-ssr";
 import { renderGridAvatar, type GridAvatarProps } from "./grid-avatar";
-
-export const gridItems = catalog.map(({ id, slug, name, pack }, index) => ({ id, slug, name, pack: pack as AvatarPack, index }));
-export type LibraryAvatarItem = (typeof gridItems)[number];
-export const itemsByPack = Object.fromEntries(PACKS.map(({ id }) => [
-  id, gridItems.filter(item => item.pack === id),
-]));
 
 export type LibraryGridDisplay = { shape: AvatarShape; palette: PaletteSelection };
 

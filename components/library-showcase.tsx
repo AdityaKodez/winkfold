@@ -19,8 +19,7 @@ import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 import {
-  GridAvatar, gridItems, itemsByPack, LibraryGridArtwork, useLibraryGridArtwork,
-  type LibraryAvatarItem, type LibraryGridDisplay,
+  GridAvatar, LibraryGridArtwork, useLibraryGridArtwork, type LibraryGridDisplay,
 } from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
 import NewsletterSignup from "./newsletter-signup";
@@ -33,9 +32,9 @@ function preloadInspector() {
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
 
 const sponsorPackIds = new Set(packPlacements.map(pack => pack.id));
-const totalCount = gridItems.length;
+type LibraryAvatarItem = InspectorTarget & { index: number };
 
-function linkedAvatar() {
+function linkedAvatar(gridItems: readonly LibraryAvatarItem[]) {
   const { hash } = window.location;
   if (!hash.startsWith("#avatar-")) return;
   return gridItems.find(item => avatarAnchorId(item.id) === hash.slice(1));
@@ -187,13 +186,18 @@ const LibraryPackSection = memo(function LibraryPackSection({
 });
 
 export default function LibraryShowcase({
-  titleSponsor, packSponsors, initialDisplay, signupFaces,
+  titleSponsor, packSponsors, gridItems, initialDisplay, signupFaces,
 }: {
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
+  gridItems: readonly LibraryAvatarItem[];
   initialDisplay: LibraryGridDisplay;
   signupFaces: ReactNode;
 }) {
+  const totalCount = gridItems.length;
+  const itemsByPack = useMemo(() => Object.fromEntries(PACKS.map(({ id }) => [
+    id, gridItems.filter(item => item.pack === id),
+  ])), [gridItems]);
   const { palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [sectionId, setSectionId] = useState("");
   const [packShapes, setPackShapes] = useState(() =>
@@ -300,10 +304,10 @@ export default function LibraryShowcase({
   const openInspector = useCallback<OpenInspector>((target, opener) => {
     inspectorOpener.current = opener;
     const hash = `#${avatarAnchorId(target.id)}`;
-    if (linkedAvatar()) window.history.replaceState(window.history.state, "", hash);
+    if (linkedAvatar(gridItems)) window.history.replaceState(window.history.state, "", hash);
     else window.history.pushState({ wfInspectorScrollY: window.scrollY }, "", hash);
     showInspector(target);
-  }, [showInspector]);
+  }, [gridItems, showInspector]);
 
   const lastRoll = useRef(-1);
   function rollAvatar(button: HTMLButtonElement) {
@@ -320,7 +324,7 @@ export default function LibraryShowcase({
 
   useEffect(() => {
     function syncInspector() {
-      const target = linkedAvatar();
+      const target = linkedAvatar(gridItems);
       if (target) return showInspector(target);
       // Going back to a pack hash can scroll to its heading instead of the opener.
       if (window.location.hash && inspectorScrollY.current !== null) {
@@ -332,7 +336,7 @@ export default function LibraryShowcase({
     syncInspector();
     window.addEventListener("hashchange", syncInspector);
     return () => window.removeEventListener("hashchange", syncInspector);
-  }, [showInspector]);
+  }, [gridItems, showInspector]);
 
   // A keyed dialog can unmount while its replacement is opening.
   useEffect(() => {
