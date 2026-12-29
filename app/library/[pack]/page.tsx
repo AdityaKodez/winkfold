@@ -12,6 +12,7 @@ import LibraryShapeDock from "@/components/library-shape-dock";
 import { PackCharacterGrid, PackZipButton } from "@/components/pack-library-view";
 import { packageName, packageVersion } from "@/lib/avatar-package";
 import { LIBRARY_PACKS, PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
+import { packGridSsrKey } from "@/lib/pack-grid-client";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
@@ -206,7 +207,7 @@ export function UserAvatar({ name }: { name: string }) {
         <section className="wf-docs-section" aria-labelledby="pack-characters">
           <h2 id="pack-characters" className="wf-docs-section-title">Characters</h2>
           <PackCharacterGrid
-            key={`${pack.id}:${activeSponsor?.name ?? ""}:${activeSponsor?.href ?? ""}:${activeSponsor?.logo ?? ""}:${activeSponsor?.tagline ?? ""}`}
+            key={packGridSsrKey(pack.id, activeSponsor)}
             packId={pack.id}
             packLabel={pack.label}
             firstIndex={ALL_AVATAR_ART.findIndex(item => item.pack === pack.id)}
