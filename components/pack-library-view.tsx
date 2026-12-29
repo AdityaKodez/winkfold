@@ -1,13 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import { useContext, useEffect, useState, type ComponentType } from "react";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import IntentLink from "@/components/intent-link";
+import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { DownloadIcon } from "@/components/icons";
 import { buildZipHref } from "@/lib/avatar-api";
-import { useLibraryDisplaySession } from "@/lib/library-session";
+import { InitialLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
+import { renderPackGridHtml } from "@/lib/pack-grid-ssr";
 import type { PackGridProps } from "./pack-grids/create-pack-grid";
 
 export function PackZipButton({
@@ -33,23 +34,99 @@ export function PackZipButton({
   );
 }
 
-// Each page shows one pack, so load only that pack's artwork.
-const PACK_GRIDS: Record<AvatarPack, ComponentType<PackGridProps>> = {
-  doodles: dynamic(() => import("./pack-grids/doodles")),
-  blocks: dynamic(() => import("./pack-grids/blocks")),
-  profiles: dynamic(() => import("./pack-grids/profiles")),
-  bloom: dynamic(() => import("./pack-grids/bloom")),
-  stamps: dynamic(() => import("./pack-grids/stamps")),
-  pixels: dynamic(() => import("./pack-grids/pixels")),
-  blots: dynamic(() => import("./pack-grids/blots")),
-  bauhaus: dynamic(() => import("./pack-grids/bauhaus")),
-  planets: dynamic(() => import("./pack-grids/planets")),
-  petals: dynamic(() => import("./pack-grids/petals")),
+// Each page shows one pack; load its artwork chunk only if the user changes shape or palette.
+const PACK_GRID_LOADERS: Record<AvatarPack, () => Promise<{ default: ComponentType<PackGridProps> }>> = {
+  doodles: () => import("./pack-grids/doodles"),
+  blocks: () => import("./pack-grids/blocks"),
+  profiles: () => import("./pack-grids/profiles"),
+  bloom: () => import("./pack-grids/bloom"),
+  stamps: () => import("./pack-grids/stamps"),
+  pixels: () => import("./pack-grids/pixels"),
+  blots: () => import("./pack-grids/blots"),
+  bauhaus: () => import("./pack-grids/bauhaus"),
+  planets: () => import("./pack-grids/planets"),
+  petals: () => import("./pack-grids/petals"),
+};
+
+const PACK_STYLE_LOADERS: Record<AvatarPack, () => Promise<unknown>> = {
+  doodles: () => import("@winkfold/avatars/styles/doodles.css"),
+  blocks: () => import("@winkfold/avatars/styles/blocks.css"),
+  profiles: () => import("@winkfold/avatars/styles/profiles.css"),
+  bloom: () => import("@winkfold/avatars/styles/bloom.css"),
+  stamps: () => import("@winkfold/avatars/styles/stamps.css"),
+  pixels: () => import("@winkfold/avatars/styles/pixels.css"),
+  blots: () => import("@winkfold/avatars/styles/blots.css"),
+  bauhaus: () => import("@winkfold/avatars/styles/bauhaus.css"),
+  planets: () => import("@winkfold/avatars/styles/planets.css"),
+  petals: () => import("@winkfold/avatars/styles/petals.css"),
 };
 
 export function PackCharacterGrid(props: PackGridProps) {
-  const Grid = PACK_GRIDS[props.packId];
-  return <Grid {...props} />;
+  const initial = useContext(InitialLibrarySession);
+  const { selectedShape, palette } = useLibraryDisplaySession();
+  const matchesInitial = selectedShape === initial.shape && palette === initial.palette;
+  const [loaded, setLoaded] = useState<{ packId: AvatarPack; Grid: ComponentType<PackGridProps> } | null>(null);
+  const ClientGrid = loaded?.packId === props.packId ? loaded.Grid : null;
+
+  const [ssrState] = useState<{ packId: AvatarPack; html: string } | null>(() => {
+    if (renderPackGridHtml) {
+      return {
+        packId: props.packId,
+        html: renderPackGridHtml({
+          packId: props.packId,
+          packLabel: props.packLabel,
+          firstIndex: props.firstIndex,
+          shape: initial.shape,
+          palette: initial.palette,
+          sponsor: props.sponsor,
+        }),
+      };
+    }
+    if (typeof document !== "undefined") {
+      const el = document.getElementById("wf-pack-grid-root");
+      if (el && el.getAttribute("data-pack") === props.packId) {
+        return { packId: props.packId, html: el.innerHTML };
+      }
+    }
+    return null;
+  });
+
+  const activeSsrHtml = ssrState?.packId === props.packId ? ssrState.html : null;
+  const needsClientGrid = !matchesInitial || activeSsrHtml === null;
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      void PACK_STYLE_LOADERS[props.packId]();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [props.packId]);
+
+  useEffect(() => {
+    if (!needsClientGrid || ClientGrid) return;
+    let cancelled = false;
+    void PACK_GRID_LOADERS[props.packId]().then((mod) => {
+      if (!cancelled) setLoaded({ packId: props.packId, Grid: mod.default });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsClientGrid, ClientGrid, props.packId]);
+
+  if (ClientGrid) {
+    return <ClientGrid {...props} />;
+  }
+  if (activeSsrHtml !== null) {
+    return (
+      <InteractiveAvatarZone>
+        <div
+          id="wf-pack-grid-root"
+          data-pack={props.packId}
+          dangerouslySetInnerHTML={{ __html: activeSsrHtml }}
+        />
+      </InteractiveAvatarZone>
+    );
+  }
+  return null;
 }
 
 export function PackShelf({ packId }: { packId: AvatarPack }) {

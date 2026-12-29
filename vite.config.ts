@@ -26,6 +26,23 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: "pack-grid-ssr-client-stub",
+      enforce: "pre",
+      resolveId(id) {
+        if (
+          this.environment?.name === "client" &&
+          (id === "@/lib/pack-grid-ssr" || id.endsWith("/lib/pack-grid-ssr") || id.endsWith("/lib/pack-grid-ssr.tsx"))
+        ) {
+          return fileURLToPath(new URL("./lib/pack-grid-ssr.client.ts", import.meta.url));
+        }
+      },
+      load(id) {
+        if (this.environment?.name === "client" && id.endsWith("/lib/pack-grid-ssr.tsx")) {
+          return "export const renderPackGridHtml = null;\n";
+        }
+      },
+    },
     vinext({ cache: { data: kvDataAdapter() } }),
     cloudflare({
       viteEnvironment: {

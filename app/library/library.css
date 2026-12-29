@@ -292,8 +292,8 @@ html.dark .wf-lib-roll::before { background: radial-gradient(ellipse, #000, tran
 
 /* avatar-styles.css arrives after first paint. Start petals on its resting transforms so they don't all transition. */
 @media (prefers-reduced-motion: no-preference) {
-  .wf-lib-page [data-wf-pack="petals"] [data-part="face"] { transform-origin: 50px 50px; transform: translate(var(--wf-shift-x, 0px), var(--wf-shift-y, 0px)) rotate(var(--wf-tilt, 0deg)); }
-  .wf-lib-page [data-wf-pack="petals"] [data-part="lean"] { transform: translate(var(--wf-shift-x, 0px), var(--wf-shift-y, 0px)); }
+  :is(.wf-lib-page, .wf-lib-pack-page) [data-wf-pack="petals"] [data-part="face"] { transform-origin: 50px 50px; transform: translate(var(--wf-shift-x, 0px), var(--wf-shift-y, 0px)) rotate(var(--wf-tilt, 0deg)); }
+  :is(.wf-lib-page, .wf-lib-pack-page) [data-wf-pack="petals"] [data-part="lean"] { transform: translate(var(--wf-shift-x, 0px), var(--wf-shift-y, 0px)); }
 }
 
 .wf-lib-card-name {
