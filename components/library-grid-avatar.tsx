@@ -61,8 +61,8 @@ export function useLibraryGridArtwork(
     display.shape !== initialDisplay.shape || display.palette !== initialDisplay.palette);
 
   useLayoutEffect(() => {
-    root.current?.toggleAttribute("data-wf-awaits-preview", restoringDisplay && !artwork);
-  }, [artwork, restoringDisplay]);
+    root.current?.toggleAttribute("data-wf-awaits-preview", restoringDisplay && !artwork && !failed);
+  }, [artwork, failed, restoringDisplay]);
 
   useEffect(() => {
     if (!needsArtwork || artwork) return;
