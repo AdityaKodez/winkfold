@@ -207,7 +207,7 @@ export function sanitizeCssColor(color: string | undefined): string | undefined 
 export const stripXmlInvalid = (value: string): string => value.replace(XML_INVALID_RE, "");
 
 export const escapeXml = (value: string): string =>
-  value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "");
+  XML_ESCAPE_RE.test(value) ? value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "") : value;
 
 export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape {
   return shape ?? (square === true ? "square" : square === false ? "circle" : "auto");
