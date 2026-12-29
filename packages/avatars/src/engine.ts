@@ -662,20 +662,25 @@ function recolorBloomStops(markup: string): string {
 function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean, size?: number | string): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
-  if (item.collars && shape !== "auto") {
+  if (shape === "auto") {
+    return item.pack === "bloom" && inkColor
+      ? variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body))
+      : variants.base ??= compileTemplate(item.body);
+  }
+  if (item.collars) {
     const petals = isSmall(size) ? "painted" : "drawn";
     // More petals fill the shape behind the flower. They stay put while it sways.
     return (variants.collars ??= {})[`${shape}-${petals}`] ??= compileTemplate(
       `${item.framePetals![petals]}${item.framedFill}${item.collars[shape]}<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>`
     );
   }
-  if (item.framedBody && shape !== "auto") {
+  if (item.framedBody) {
     return variants.framed ??= compileTemplate(item.framedBody);
   }
   if (item.pack === "bloom" && inkColor) {
     return variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body));
   }
-  const framed = item.pack === "profiles" && shape !== "auto";
+  const framed = item.pack === "profiles";
   const hair = framed && isBoxFramed && item.framedHair;
   if (hair || (framed && item.hideHeadwearOnFramed)) {
     const key = hair ? "framedBox" : "framedCircle";
