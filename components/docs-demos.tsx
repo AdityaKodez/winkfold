@@ -194,19 +194,25 @@ export function GroupExample({ names, max }: { names: readonly string[]; max: nu
   const { edited } = useDocsPreviews();
   const { show, ref } = useDocsVisibility(edited);
   const [Group, setGroup] = useState<typeof import("@winkfold/avatars/blots").BlotsAvatarGroup>();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!show) return;
     let active = true;
     void import("@winkfold/avatars/blots").then(({ BlotsAvatarGroup }) => {
       if (active) setGroup(() => BlotsAvatarGroup);
-    }, () => {});
+    }, () => {
+      if (active) setFailed(true);
+    });
     return () => { active = false; };
   }, [show]);
   return (
     <div className="wf-docs-preview wf-docs-preview-group">
       <div className="wf-docs-stack">
         {Group ? <Group names={names} avoidDuplicates size={size} max={max} shape="circle" interactive embedStyles={false} />
-          : <span ref={ref} aria-hidden="true" style={{ display: "block", width, maxWidth: "100%", height: size }} />}
+          : <span ref={ref} aria-hidden={failed ? undefined : "true"} className={failed ? "wf-docs-caption" : undefined}
+              style={{ display: "block", width, maxWidth: "100%", height: size }}>
+              {failed ? "Preview unavailable" : null}
+            </span>}
       </div>
     </div>
   );
