@@ -434,7 +434,7 @@ Before `dev` and `build`, `scripts/prepare-art.mjs` compiles the SVG sources, bu
 | `npm run lint` | Run ESLint across the repository |
 | `npm run test:package` | Run `@winkfold/avatars` package verification tests |
 | `npm run newsletter:preview -- planets` | Render an offline example of [The Winkfold Post](docs/newsletter.md) |
-| `npm test` | Run newsletter, package and end-to-end verification suites |
+| `npm test` | Run newsletter, pack-grid, package and end-to-end verification suites |
 
 ### Cloudflare hosting
 

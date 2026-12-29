@@ -89,6 +89,7 @@ test("buildSyncedPackDownloadHref matches the current selection after switching 
     palette: "default",
   });
   assert.match(afterCircle, /[?&]shape=circle(?:&|$)/);
+  assert.match(afterCircle, /[?&]download=1(?:&|$)/);
 
   // Repro: Auto -> Circle rewrite, then back to Auto before the client grid loads.
   const afterAuto = buildSyncedPackDownloadHref(afterCircle, buildHref, {
@@ -97,6 +98,7 @@ test("buildSyncedPackDownloadHref matches the current selection after switching 
   });
   assert.doesNotMatch(afterAuto, /shape=/);
   assert.match(afterAuto, /avatar=petals%2Fbloom/);
+  assert.match(afterAuto, /[?&]download=1(?:&|$)/);
 
   const afterPalette = buildSyncedPackDownloadHref(afterAuto, buildHref, {
     shape: "square",
@@ -106,6 +108,7 @@ test("buildSyncedPackDownloadHref matches the current selection after switching 
   assert.match(afterPalette, /[?&]shape=square(?:&|$)/);
   assert.match(afterPalette, /[?&]palette=mono(?:&|$)/);
   assert.match(afterPalette, /[?&]name=Bloom(?:&|$)/);
+  assert.match(afterPalette, /[?&]download=1(?:&|$)/);
 });
 
 test("revokeBlobHref only revokes blob URLs", () => {
