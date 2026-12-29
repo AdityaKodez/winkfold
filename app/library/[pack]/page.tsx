@@ -166,6 +166,10 @@ export function UserAvatar({ name }: { name: string }) {
   return (
     <LibrarySessionPage className="wf-docs wf-lib-pack-page" {...session}>
       <JsonLd data={jsonLd} />
+      <noscript>
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/library/avatar-styles.css" />
+      </noscript>
 
       <IntentLink href="/library" className="wf-lib-pack-back">
         <PackArrow direction="left" />
@@ -202,6 +206,7 @@ export function UserAvatar({ name }: { name: string }) {
         <section className="wf-docs-section" aria-labelledby="pack-characters">
           <h2 id="pack-characters" className="wf-docs-section-title">Characters</h2>
           <PackCharacterGrid
+            key={`${pack.id}:${activeSponsor?.name ?? ""}:${activeSponsor?.href ?? ""}:${activeSponsor?.logo ?? ""}`}
             packId={pack.id}
             packLabel={pack.label}
             firstIndex={ALL_AVATAR_ART.findIndex(item => item.pack === pack.id)}

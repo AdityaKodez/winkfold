@@ -1,10 +1,10 @@
 "use client";
 
-import { useContext, useEffect, useState, type ComponentType } from "react";
+import { useContext, useEffect, useState, type ComponentType, type MouseEvent } from "react";
 import type { AvatarPack } from "@winkfold/avatars/core";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import { DownloadIcon } from "@/components/icons";
-import { buildZipHref } from "@/lib/avatar-api";
+import { buildAvatarHref, buildZipHref } from "@/lib/avatar-api";
 import { InitialLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
 import { renderPackGridHtml } from "@/lib/pack-grid-ssr";
 import type { PackGridProps } from "./pack-grids/create-pack-grid";
@@ -102,13 +102,34 @@ export function PackCharacterGrid(props: PackGridProps) {
   useEffect(() => {
     if (!needsClientGrid || ClientGrid) return;
     let cancelled = false;
-    void PACK_GRID_LOADERS[props.packId]().then((mod) => {
-      if (!cancelled) setLoaded({ packId: props.packId, Grid: mod.default });
-    });
+    void PACK_GRID_LOADERS[props.packId]()
+      .then((mod) => {
+        if (!cancelled) setLoaded({ packId: props.packId, Grid: mod.default });
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [needsClientGrid, ClientGrid, props.packId]);
+  }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette]);
+
+  function syncPendingDownloadHref(event: MouseEvent<HTMLDivElement>) {
+    if (matchesInitial) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a.wf-lib-mini-link[href]");
+    if (!link) return;
+    const params = new URL(link.href, window.location.origin).searchParams;
+    const avatar = params.get("avatar");
+    if (!avatar) return;
+    const name = link.closest("li")?.querySelector(".wf-lib-card-name")?.textContent ?? undefined;
+    link.href = buildAvatarHref({
+      avatar,
+      shape: selectedShape,
+      palette,
+      download: true,
+      name,
+    });
+  }
 
   if (ClientGrid) {
     return <ClientGrid {...props} />;
@@ -119,6 +140,7 @@ export function PackCharacterGrid(props: PackGridProps) {
         <div
           id="wf-pack-grid-root"
           data-pack={props.packId}
+          onClickCapture={syncPendingDownloadHref}
           dangerouslySetInnerHTML={{ __html: activeSsrHtml }}
         />
       </InteractiveAvatarZone>

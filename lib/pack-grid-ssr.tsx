@@ -40,6 +40,7 @@ export function renderPackGridHtml(props: {
       shape={props.shape}
       palette={props.palette}
       sponsor={props.sponsor}
+      staticLogo
     />,
   );
 }
