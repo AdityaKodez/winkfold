@@ -8,7 +8,7 @@ import { renderGridAvatar, type GridAvatarProps } from "./grid-avatar";
 
 export type LibraryGridDisplay = { shape: AvatarShape; palette: PaletteSelection };
 
-const artworkLoaders: Record<AvatarPack, () => Promise<readonly CompiledAvatar[]>> = {
+const artworkLoaders: Record<Exclude<AvatarPack, "fruits">, () => Promise<readonly CompiledAvatar[]>> = {
   doodles: () => import("@/packages/avatars/dist/seasons/doodles.js").then(mod => mod.DOODLES_ART),
   blocks: () => import("@/packages/avatars/dist/seasons/blocks.js").then(mod => mod.BLOCKS_ART),
   profiles: () => import("@/packages/avatars/dist/seasons/profiles.js").then(mod => mod.PROFILES_ART),
@@ -23,7 +23,7 @@ const artworkLoaders: Record<AvatarPack, () => Promise<readonly CompiledAvatar[]
 
 const artworkPromises = new Map<AvatarPack, Promise<readonly CompiledAvatar[]>>();
 
-function loadArtwork(pack: AvatarPack) {
+function loadArtwork(pack: Exclude<AvatarPack, "fruits">) {
   let promise = artworkPromises.get(pack);
   if (!promise) {
     promise = artworkLoaders[pack]();
@@ -57,12 +57,12 @@ export function useLibraryGridArtwork(
     !!findSsrPreview(`wf-c${firstIndex}-preview`, displayKey(initialDisplay)));
   const [restoringDisplay] = useState(() =>
     typeof document !== "undefined" && !!document.querySelector(".wf-lib-page > script[data-restore=display]"));
-  const needsArtwork = firstIndex !== undefined && (restoringDisplay || !hasSsrArtwork ||
+  const needsArtwork = pack !== "fruits" && firstIndex !== undefined && (restoringDisplay || !hasSsrArtwork ||
     display.shape !== initialDisplay.shape || display.palette !== initialDisplay.palette);
 
   useLayoutEffect(() => {
-    root.current?.toggleAttribute("data-wf-awaits-preview", restoringDisplay && !artwork && !failed);
-  }, [artwork, failed, restoringDisplay]);
+    root.current?.toggleAttribute("data-wf-awaits-preview", pack !== "fruits" && restoringDisplay && !artwork && !failed);
+  }, [artwork, failed, pack, restoringDisplay]);
 
   useEffect(() => {
     if (!needsArtwork || artwork) return;

@@ -1,10 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/art";
+import "@winkfold/avatars/styles/fruits.css";
+import { FruitGridAvatar } from "./pack-grids/fruits";
+import { loadFruitRenderer } from "./fruit-inspector";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS, LIBRARY_PACKS, avatarAnchorId, randomAvatarIndex } from "@/lib/avatar-packs";
@@ -13,7 +17,7 @@ import { copyText } from "@/lib/clipboard";
 import { useLibraryDisplaySession } from "@/lib/library-session";
 import { paletteColors, paletteJsx, type PaletteSelection } from "@/lib/library-palettes";
 import { isSponsorActive, type Sponsor, type TitleSponsor } from "@/lib/title-sponsor";
-import type { InspectorTarget, OpenInspector } from "./avatar-inspector";
+import type { FruitRenderer, InspectorTarget, OpenInspector } from "./avatar-inspector";
 import { DocsToc } from "./docs-toc";
 import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
@@ -40,12 +44,12 @@ function linkedAvatar(gridItems: readonly LibraryAvatarItem[]) {
   return gridItems.find(item => avatarAnchorId(item.id) === hash.slice(1));
 }
 
-function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, palette: PaletteSelection): string {
+function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, palette: PaletteSelection, tag = "Avatar"): string {
   const parts = [`avatar="${avatarId}"`];
   if (shape !== "auto") parts.push(`shape="${shape}"`);
   if (palette !== "default") parts.push(`name=${toJsxAttr(name)}${paletteJsx(paletteColors(palette))}`);
   parts.push("interactive");
-  return `<Avatar ${parts.join(" ")} />`;
+  return `<${tag} ${parts.join(" ")} />`;
 }
 
 const LibraryAvatarCard = memo(function LibraryAvatarCard({
@@ -59,6 +63,8 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
   onCopy: (id: string, snippet: string) => void;
 }) {
   const { name } = item;
+  const isFruit = item.pack === "fruits";
+  const CardAvatar = isFruit ? FruitGridAvatar : GridAvatar;
   const svgHref = buildAvatarHref({ avatar: item.id, shape, palette, download: true, name });
 
   return (
@@ -77,7 +83,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
         aria-label={`Open ${name} details`}
         title={`View ${name}`}
       >
-        <GridAvatar
+        <CardAvatar
           name={name}
           avatar={item.id}
           shape={shape}
@@ -95,7 +101,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
           type="button"
           className="wf-lib-mini-link"
           data-copied={isCopied ? "true" : undefined}
-          onClick={() => onCopy(item.id, buildAvatarSnippet(item.id, name, shape, palette))}
+          onClick={() => onCopy(item.id, buildAvatarSnippet(item.id, name, shape, palette, isFruit ? "FruitsAvatar" : undefined))}
           title={isCopied ? "Copied JSX" : `Copy JSX for ${name}`}
           aria-label={`Copy JSX for ${name}`}
         >
@@ -166,7 +172,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
       <InteractiveAvatarZone>
         <LibraryGridArtwork value={artwork}>
           <ul ref={root} className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-            {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={GridAvatar} />}
+            {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={pack.id === "fruits" ? FruitGridAvatar : GridAvatar} />}
             {items.map((item) => (
               <LibraryAvatarCard
                 key={item.id}
@@ -194,6 +200,7 @@ export default function LibraryShowcase({
   initialDisplay: LibraryGridDisplay;
   signupFaces: ReactNode;
 }) {
+  const router = useRouter();
   const totalCount = gridItems.length;
   const itemsByPack = useMemo(() => Object.fromEntries(PACKS.map(({ id }) => [
     id, gridItems.filter(item => item.pack === id),
@@ -204,7 +211,8 @@ export default function LibraryShowcase({
     Object.fromEntries(PACKS.map(pack => [pack.id, selectedShape]))
   );
   const packNodesRef = useRef<Partial<Record<AvatarPack, HTMLElement>>>({});
-  const visiblePacksRef = useRef<Set<AvatarPack>>(new Set([LIBRARY_PACKS[0].id]));
+  // Fruits is short enough that the next pack can share the first screen.
+  const visiblePacksRef = useRef<Set<AvatarPack>>(new Set(LIBRARY_PACKS.slice(0, 2).map(pack => pack.id)));
   const prevShapeRef = useRef<AvatarShape>(selectedShape);
 
   // Stable refs let memoized sections skip renders when a different pack changes.
@@ -278,6 +286,7 @@ export default function LibraryShowcase({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspected, setInspected] = useState<InspectorTarget | null>(null);
   const [inspectorSession, setInspectorSession] = useState(0);
+  const [fruitRenderer, setFruitRenderer] = useState<FruitRenderer | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
@@ -308,6 +317,17 @@ export default function LibraryShowcase({
     else window.history.pushState({ wfInspectorScrollY: window.scrollY }, "", hash);
     showInspector(target);
   }, [gridItems, showInspector]);
+
+  useEffect(() => {
+    if (inspected?.pack !== "fruits" || fruitRenderer?.shape === selectedShape) return;
+    const controller = new AbortController();
+    void loadFruitRenderer(selectedShape, controller.signal).then(renderer => {
+      if (!controller.signal.aborted) setFruitRenderer(renderer);
+    }).catch(() => {
+      if (!controller.signal.aborted) router.replace("/library/fruits");
+    });
+    return () => controller.abort();
+  }, [inspected, selectedShape, fruitRenderer, router]);
 
   const lastRoll = useRef(-1);
   function rollAvatar(button: HTMLButtonElement) {
@@ -413,11 +433,12 @@ export default function LibraryShowcase({
       {inspectorSession > 0 && (
         <AvatarInspector
           session={inspectorSession}
-          items={inspected ? itemsByPack[inspected.pack] : []}
-          target={inspected}
+          items={inspected ? (itemsByPack[inspected.pack] ?? []) : []}
+          target={inspected?.pack === "fruits" && fruitRenderer?.shape !== selectedShape ? null : inspected}
           shape={selectedShape}
           palette={selectedPalette}
           onClose={closeInspector}
+          fruitRenderer={fruitRenderer}
         />
       )}
       <span className="wf-docs-sr" aria-live="polite">{copiedId ? "Avatar JSX copied to clipboard" : ""}</span>

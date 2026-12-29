@@ -7,6 +7,8 @@
   :is([aria-labelledby="usage"], [aria-labelledby="server-api"], .wf-docs-prop) > :is(.wf-code-tray, .wf-docs-preview, .wf-docs-preview-row)
 ) { visibility: hidden; }
 .wf-docs > script[data-restore="display"] ~ * :is(.wf-lib-card-stage, a[download]) { visibility: hidden; }
+/* Lazy images without a box don't load, so the outdated shape is never fetched or shown. */
+.wf-docs > script[data-restore="display"] ~ * .wf-lib-card-stage > img { display: none; }
 .wf-docs > script[data-restore="display"] ~ .wf-lib-shape-dock-wrap,
 .wf-docs > script[data-restore="display"] ~ * .wf-lib-shape-dock-wrap { display: none; }
 .wf-docs-wildflowers {

@@ -1,10 +1,10 @@
-import type { AvatarPack, AvatarShape } from "@winkfold/avatars/core";
-import { findAvatarPack } from "./avatar-packs";
+import type { AvatarShape } from "@winkfold/avatars/core";
+import { SHARED_PACKS, type SharedPack } from "./avatar-packs";
 import { isLibraryPalette, type PaletteSelection } from "./library-palettes";
 
 export interface LibrarySessionState {
   readonly rawName: string;
-  readonly pack: AvatarPack;
+  readonly pack: SharedPack;
   readonly shape: AvatarShape;
   readonly palette: PaletteSelection;
 }
@@ -21,7 +21,7 @@ export const DEFAULT_SESSION: LibrarySessionState = {
   palette: "default",
 };
 
-export const isPack = (v: unknown): v is AvatarPack => typeof v === "string" && !!findAvatarPack(v);
+export const isPack = (v: unknown): v is SharedPack => SHARED_PACKS.some(pack => pack.id === v);
 export const isShape = (v: unknown): v is AvatarShape => v === "auto" || v === "circle" || v === "squircle" || v === "square";
 export const isPalette = (v: unknown): v is PaletteSelection => v === "default" || isLibraryPalette(v);
 

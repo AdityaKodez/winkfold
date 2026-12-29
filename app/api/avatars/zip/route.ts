@@ -21,6 +21,7 @@ import {
   type PaletteName,
   type Season,
 } from "@winkfold/avatars/core";
+import { FRUITS_AVATARS } from "@winkfold/avatars/fruits/server";
 import { PUBLIC_CORS_HEADERS, VALID_SHAPES, VALID_VARIANTS, corsPreflight, matchesIfNoneMatch, parseColorsParam, parseSeasonParam, parseSizeParam } from "@/lib/avatar-api";
 import { isSeasonless } from "@/lib/avatar-engine";
 import { LruCache } from "@/lib/lru-cache";
@@ -28,7 +29,7 @@ import { createZip, type ZipEntryInput, type ZipIndex } from "@/lib/zip";
 
 type ZipPackParam = AvatarPack | "all";
 const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
-  all: ALL_AVATARS,
+  all: [...ALL_AVATARS, ...FRUITS_AVATARS],
   doodles: DOODLES_AVATARS,
   blocks: BLOCKS_AVATARS,
   profiles: PROFILES_AVATARS,
@@ -39,6 +40,7 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   bauhaus: BAUHAUS_AVATARS,
   planets: PLANETS_AVATARS,
   petals: PETALS_AVATARS,
+  fruits: FRUITS_AVATARS,
 };
 
 const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string; index?: ZipIndex }>(64);

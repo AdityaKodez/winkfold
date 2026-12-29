@@ -127,7 +127,7 @@ function useAvatarInteractions({
     el.removeAttribute("data-wf-pop");
     void el.getBoundingClientRect();
     el.setAttribute("data-wf-pop", "true");
-    popTimerRef.current = window.setTimeout(() => el.removeAttribute("data-wf-pop"), 350);
+    popTimerRef.current = window.setTimeout(() => el.removeAttribute("data-wf-pop"), el.dataset.wfPack === "fruits" ? 650 : 350);
   }, [svgRef]);
 
   const handlePointerEnter = useCallback((event: PointerEvent<SVGSVGElement>) => {

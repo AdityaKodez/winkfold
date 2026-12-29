@@ -13,7 +13,7 @@ for (const id of AVATAR_IDS) {
 
 export interface AssignAvatarsOptions {
   /** Applies to new assignments only. Defaults to the standard name-based pool. */
-  variant?: AvatarVariant;
+  variant?: AvatarVariant | "fruits";
   /** Previously saved full IDs, keyed by stable user ID. */
   existing?: Readonly<Record<string, string | null | undefined>>;
 }

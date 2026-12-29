@@ -9,6 +9,7 @@ import {
   type AvatarMotion,
   type AvatarShape,
   type AvatarVariant,
+  type CompiledAvatar,
   type ProfileReaction,
 } from "@winkfold/avatars/core";
 import {
@@ -24,6 +25,7 @@ import {
   parseSeasonParam,
   parseSizeParam,
 } from "@/lib/avatar-api";
+import { isSeasonless } from "@/lib/avatar-engine";
 import { LruCache } from "@/lib/lru-cache";
 
 export const runtime = "nodejs";
@@ -40,28 +42,30 @@ const computeEtag = (body: string | Uint8Array) =>
   `"${createHash("sha256").update(body).digest("base64url").slice(0, 20)}"`;
 
 function getOrBuildSvg(
+  pool: readonly CompiledAvatar[],
   cacheKey: string,
   options: Parameters<typeof buildAvatarSvg>[1],
   size: number
 ): { svg: string; etag: string } {
   return svgCache.getOrCreate(cacheKey, () => {
-    const built = buildAvatarSvg(ALL_AVATARS, options, PROFILES_REACTION_CSS);
+    const built = buildAvatarSvg(pool, options, PROFILES_REACTION_CSS);
     const svg = serializeBuiltSvg(built, size);
     return { svg, etag: computeEtag(svg) };
   });
 }
 
 async function buildPngOnMiss(
+  pool: readonly CompiledAvatar[],
   cacheKey: string,
   options: Parameters<typeof buildAvatarSvg>[1],
   size: number
 ) {
   // Defer native/WASM initialization until a PNG is needed. Recheck after the import
   // in case another request rendered the same image while the module loaded.
-  const { renderPng } = await import("@/lib/render-png");
+  const { decodeWebp, renderPng } = await import("@/lib/render-png");
+  const built = buildAvatarSvg(pool, options, PROFILES_REACTION_CSS);
+  const svg = await decodeWebp(serializeBuiltSvg(built, size));
   return pngCache.getOrCreate(cacheKey, () => {
-    const built = buildAvatarSvg(ALL_AVATARS, options, PROFILES_REACTION_CSS);
-    const svg = serializeBuiltSvg(built, size);
     const bytes = renderPng(svg, size);
     return { bytes, etag: computeEtag(bytes) };
   });
@@ -78,8 +82,12 @@ export async function GET(request: NextRequest) {
   // A bare pack name in `avatar` (e.g. `avatar=stamps`) selects that pack.
   const avatarVariant = parseEnum(avatarParam, VALID_VARIANTS);
   const avatarPack = avatarVariant === "all" ? undefined : avatarVariant;
-  const variant: AvatarVariant = avatarPack ?? parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
+  const requested = avatarPack ?? parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
   const avatar = avatarPack ? undefined : avatarParam?.trim().slice(0, 80) || undefined;
+  const fruits = avatar ? /^fruits\//i.test(avatar) : requested === "fruits";
+  const variant: AvatarVariant | undefined = requested === "fruits" ? undefined : requested;
+  // Fruits is not in the shared pool. Load its paintings only when one is requested.
+  const pool = fruits ? (await import("@winkfold/avatars/fruits/server")).FRUITS_AVATARS : ALL_AVATARS;
   const size = parseSizeParam(params.get("size"), 64, 16);
   const shape: AvatarShape | undefined = parseEnum(params.get("shape"), VALID_SHAPES);
   const square = parseBoolParam(params.get("square"));
@@ -96,7 +104,7 @@ export async function GET(request: NextRequest) {
     : rawTitle.slice(0, 120);
   const download = parseBoolParam(params.get("download")) === true;
 
-  const resolved = resolveFromPool(ALL_AVATARS, { name, variant, avatar, season: edition.season, colors, shape, square, background });
+  const resolved = resolveFromPool(pool, { name, variant, avatar, season: edition.season, colors, shape, square, background });
   const { season } = resolved;
   const titleKey = typeof title === "string" ? `s:${title}` : title ? `t:${resolved.seed}` : "f";
   const baseCacheKey = `${resolved.id}|${season ?? ""}|${resolved.shape}|${resolved.color}|${resolved.inkColor ?? ""}|${resolved.backdropColor ?? ""}|${motion}|${reaction ?? ""}|${size}|${titleKey}`;
@@ -120,18 +128,18 @@ export async function GET(request: NextRequest) {
   let body: BodyInit;
   let etag: string;
   if (format === "png") {
-    const png = pngCache.get(baseCacheKey) ?? await buildPngOnMiss(baseCacheKey, options, size);
+    const png = pngCache.get(baseCacheKey) ?? await buildPngOnMiss(pool, baseCacheKey, options, size);
     body = png.bytes;
     etag = png.etag;
     headers["Content-Type"] = "image/png";
     headers["Content-Length"] = String(png.bytes.byteLength);
   } else {
     const svgCacheKey = `${baseCacheKey}|${resolved.seed.replaceAll("%", "%25").replaceAll("|", "%7C")}`;
-    const svg = getOrBuildSvg(svgCacheKey, options, size);
+    const svg = getOrBuildSvg(pool, svgCacheKey, options, size);
     body = svg.svg;
     etag = svg.etag;
     headers["Content-Type"] = "image/svg+xml; charset=utf-8";
-    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox" + (resolved.pack === "planets" || resolved.pack === "petals" ? "; img-src data:" : "");
+    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox" + (isSeasonless(resolved.pack) ? "; img-src data:" : "");
   }
   headers.ETag = etag;
 

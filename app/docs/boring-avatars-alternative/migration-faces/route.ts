@@ -1,12 +1,12 @@
 import { renderAvatarSvg } from "@winkfold/avatars/core";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { SHARED_PACKS } from "@/lib/avatar-packs";
 import { withNoIndex } from "@/lib/seo";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
 
 export function GET() {
-  return withNoIndex(Response.json(Object.fromEntries(LIBRARY_PACKS.map(({ id }) => [
+  return withNoIndex(Response.json(Object.fromEntries(SHARED_PACKS.map(({ id }) => [
     id,
     renderAvatarSvg({
       name: "Alex", variant: id, size: 32, motion: "hover", embedStyles: false,

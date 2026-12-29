@@ -1,5 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { ALL_AVATAR_ART, type AvatarPack, type AvatarShape } from "@winkfold/avatars/art";
+import auto from "@/public/art/field-fruits-grid-auto.json";
+import circle from "@/public/art/field-fruits-grid-circle.json";
+import square from "@/public/art/field-fruits-grid-square.json";
+import squircle from "@/public/art/field-fruits-grid-squircle.json";
 import { createGridAvatar } from "@/components/grid-avatar";
 import { PackGridList } from "@/components/pack-grid-list";
 import type { PaletteSelection } from "@/lib/library-palettes";
@@ -12,14 +16,16 @@ type PackEntry = {
 
 export const libraryGridSsrArtwork = ALL_AVATAR_ART;
 
-const packCache = new Map<AvatarPack, PackEntry>();
+const packCache = new Map<string, PackEntry>();
+const fruitPreviews = { auto, circle, square, squircle };
 
-function getPackEntry(packId: AvatarPack): PackEntry {
-  let entry = packCache.get(packId);
+function getPackEntry(packId: AvatarPack, shape: AvatarShape): PackEntry {
+  const key = packId === "fruits" ? `fruits/${shape}` : packId;
+  let entry = packCache.get(key);
   if (!entry) {
-    const items = ALL_AVATAR_ART.filter((item) => item.pack === packId);
+    const items = packId === "fruits" ? fruitPreviews[shape] as typeof ALL_AVATAR_ART : ALL_AVATAR_ART.filter((item) => item.pack === packId);
     entry = { items, Avatar: createGridAvatar(items) };
-    packCache.set(packId, entry);
+    packCache.set(key, entry);
   }
   return entry;
 }
@@ -32,7 +38,7 @@ export function renderPackGridHtml(props: {
   palette: PaletteSelection;
   sponsor?: Sponsor;
 }): string {
-  const { items, Avatar } = getPackEntry(props.packId);
+  const { items, Avatar } = getPackEntry(props.packId, props.shape);
   return renderToStaticMarkup(
     <PackGridList
       items={items}

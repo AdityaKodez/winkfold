@@ -6,6 +6,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import catalog from "@winkfold/avatars/catalog" with { type: "json" };
 import { ALL_AVATARS, resolveAvatar, resolveSeason } from "@winkfold/avatars/core";
 
 const ROOT_DIR = fileURLToPath(new URL("..", import.meta.url));
@@ -344,7 +345,11 @@ async function checkSquareRefresh(cdp, session) {
     requestAnimationFrame(function sample() {
       const avatar = document.querySelector("[data-avatar-card] svg[data-wf-shape]");
       const selected = document.querySelector('.wf-lib-shape-pill[aria-checked="true"]');
+      const image = document.querySelector("[data-avatar-card] img");
       if (avatar?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(avatar.dataset.wfShape);
+      if (image?.currentSrc && image.checkVisibility({ visibilityProperty: true })) {
+        visibleShapes.add(new URL(image.currentSrc).searchParams.get("shape") ?? "auto");
+      }
       if (selected?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(selected.ariaLabel.toLowerCase());
       if (!window.stopSampling) requestAnimationFrame(sample);
     });
@@ -521,8 +526,8 @@ try {
     assert.deepEqual(initial.links, initial.packs);
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
     assert.deepEqual(initial.cards, initial.packs.flatMap(pack =>
-      ALL_AVATARS.filter(item => item.pack === pack).map(item => item.id)), "Preserve catalog order within each pack");
-    assert.equal(initial.cards.length, ALL_AVATARS.length);
+      catalog.filter(item => item.pack === pack).map(item => item.id)), "Preserve catalog order within each pack");
+    assert.equal(initial.cards.length, catalog.length);
 
     // Inspect the actual HTML sent to this browser, before React can correct a wrong shape.
     await session.evalJson(`document.querySelector('[role="radio"][aria-label="Square"]').click()`);
@@ -870,6 +875,66 @@ try {
     assert.deepEqual(freshSession.errors, [], `Unexpected fresh-session errors: ${freshSession.errors.join("; ")}`);
   } finally {
     await freshSession.dispose();
+  }
+
+  const fruits = await openSessionPage(browser.cdp, `${baseUrl}/library/fruits`);
+  try {
+    const kiwi = `document.querySelector('.wf-lib-grid svg[data-wf-id="fruits/kiwi"]')`;
+    await fruits.waitFor(`!document.querySelector("main > script:not([type])") && ${kiwi}?.tabIndex === 0`, "interactive fruit cards");
+    for (const shape of ["auto", "square", "circle", "squircle"]) {
+      if (shape !== "auto") {
+        const label = shape[0].toUpperCase() + shape.slice(1);
+        await fruits.evalJson(`document.querySelector('.wf-lib-shape-pill[aria-label="${label}"]').click()`);
+      }
+      await fruits.waitFor(`document.querySelectorAll('.wf-lib-grid svg[data-wf-pack="fruits"][data-wf-shape="${shape}"][data-wf-interactive="true"]').length === 20`, `${shape} previews`);
+      const result = await fruits.evalJson(`(() => {
+        const avatar = ${kiwi};
+        const rect = avatar.getBoundingClientRect();
+        avatar.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: rect.right - 2, clientY: rect.top }));
+        const tilt = parseFloat(avatar.style.getPropertyValue("--wf-tilt"));
+        avatar.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Enter" }));
+        const keyboard = avatar.dataset.wfPop === "true";
+        avatar.removeAttribute("data-wf-pop");
+        avatar.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        return { tilt, keyboard, pop: avatar.dataset.wfPop, layers: avatar.querySelectorAll("image").length,
+          href: avatar.closest("li").querySelector("a[download]").href };
+      })()`);
+      assert.ok(result.tilt > 0 && result.keyboard && result.pop === "true" && result.layers > 1, `${shape} interaction`);
+      assert.equal(new URL(result.href).searchParams.get("shape") ?? "auto", shape);
+      const response = await fetch(result.href);
+      assert.ok(response.ok);
+      const download = await response.text();
+      assert.ok(download.includes("data:image/webp;base64,") && download.includes("@keyframes"));
+    }
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    }, fruits.sessionId);
+    assert.equal(await fruits.evalJson(`(() => {
+      const avatar = ${kiwi};
+      avatar.focus();
+      avatar.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      return avatar.getAnimations({ subtree: true }).length;
+    })()`), 0, "Fruits respects reduced motion");
+    assert.deepEqual(fruits.errors, []);
+  } finally {
+    await fruits.dispose();
+  }
+
+  const fruitLink = await openSessionPage(browser.cdp, `${baseUrl}/library#avatar-fruits-kiwi`);
+  try {
+    await fruitLink.waitFor(`Boolean(document.querySelector('.wf-inspector-hero svg[data-wf-id="fruits/kiwi"] image'))`, "linked Kiwi inspector");
+    const snippet = await copyCode(fruitLink, ".wf-inspector-code-tray .wf-code-copy");
+    assert.ok(snippet.includes("@winkfold/avatars/fruits/kiwi") && !snippet.includes("avatar="));
+    const { renderFruitsSvg } = await import("@winkfold/avatars/fruits/server");
+    const copied = await copyCode(fruitLink, ".wf-inspector-primary-btn");
+    const textures = svg => svg.match(/data:image\/webp;base64,[^"]+/g);
+    assert.deepEqual(textures(copied), textures(renderFruitsSvg({ avatar: "fruits/kiwi" })), "Copy the full Kiwi textures");
+    await fruitLink.evalJson(`document.querySelector('.wf-inspector-browse [aria-label="Next avatar"]').click()`);
+    await fruitLink.waitFor(`Boolean(document.querySelector('.wf-inspector-hero svg[data-wf-id="fruits/orange"] image'))`, "inspect the next fruit");
+    assert.ok(await fruitLink.evalJson(`Boolean(document.querySelector(".wf-inspector-color-swatch image"))`));
+    assert.deepEqual(fruitLink.errors, []);
+  } finally {
+    await fruitLink.dispose();
   }
 
   // 7. Favicon, public API CORS, and XML 1.0 control sanitization

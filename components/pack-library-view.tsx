@@ -3,7 +3,7 @@
 import {
   useContext, useEffect, useRef, useState, type ComponentType, type MouseEvent,
 } from "react";
-import type { AvatarPack } from "@winkfold/avatars/core";
+import type { AvatarPack, AvatarShape } from "@winkfold/avatars/core";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import { DownloadIcon } from "@/components/icons";
 import { buildZipHref } from "@/lib/avatar-api";
@@ -41,7 +41,7 @@ export function PackZipButton({
 }
 
 // Each page shows one pack; load its artwork chunk only if the user changes shape or palette.
-const PACK_GRID_LOADERS: Record<AvatarPack, () => Promise<{ default: ComponentType<PackGridProps> }>> = {
+const PACK_GRID_LOADERS: Record<AvatarPack, (shape: AvatarShape) => Promise<{ default: ComponentType<PackGridProps> }>> = {
   doodles: () => import("./pack-grids/doodles"),
   blocks: () => import("./pack-grids/blocks"),
   profiles: () => import("./pack-grids/profiles"),
@@ -52,6 +52,7 @@ const PACK_GRID_LOADERS: Record<AvatarPack, () => Promise<{ default: ComponentTy
   bauhaus: () => import("./pack-grids/bauhaus"),
   planets: () => import("./pack-grids/planets"),
   petals: () => import("./pack-grids/petals"),
+  fruits: async shape => (await import("./pack-grids/fruits")).loadFruitPackGrid(shape),
 };
 
 const PACK_STYLE_LOADERS: Record<AvatarPack, () => Promise<unknown>> = {
@@ -65,6 +66,7 @@ const PACK_STYLE_LOADERS: Record<AvatarPack, () => Promise<unknown>> = {
   bauhaus: () => import("@winkfold/avatars/styles/bauhaus.css"),
   planets: () => import("@winkfold/avatars/styles/planets.css"),
   petals: () => import("@winkfold/avatars/styles/petals.css"),
+  fruits: () => import("@winkfold/avatars/styles/fruits.css"),
 };
 
 export function PackCharacterGrid(props: PackGridProps) {
@@ -73,11 +75,11 @@ export function PackCharacterGrid(props: PackGridProps) {
   const matchesInitial = selectedShape === initial.shape && palette === initial.palette;
   const ssrKey = packGridSsrKey(props.packId, props.sponsor);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [loaded, setLoaded] = useState<{ packId: AvatarPack; Grid: ComponentType<PackGridProps> } | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; Grid: ComponentType<PackGridProps> } | null>(null);
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
   const [styleErrorPack, setStyleErrorPack] = useState<AvatarPack | null>(null);
   const loadAttemptKey = `${props.packId}:${selectedShape}:${palette}`;
-  const ClientGrid = loaded && loaded.packId === props.packId ? loaded.Grid : null;
+  const gridKey = props.packId === "fruits" ? `fruits/${selectedShape}` : props.packId;
   if (loadErrorKey && loadErrorKey !== loadAttemptKey) setLoadErrorKey(null);
   const showLoadError = loadErrorKey === loadAttemptKey || styleErrorPack === props.packId;
 
@@ -103,6 +105,7 @@ export function PackCharacterGrid(props: PackGridProps) {
 
   const activeSsrHtml = ssrState?.key === ssrKey ? ssrState.html : null;
   const needsClientGrid = !matchesInitial || activeSsrHtml === null;
+  const ClientGrid = loaded?.key === gridKey && (props.packId !== "fruits" || needsClientGrid) ? loaded.Grid : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -127,9 +130,9 @@ export function PackCharacterGrid(props: PackGridProps) {
   useEffect(() => {
     if (!needsClientGrid || ClientGrid) return;
     let cancelled = false;
-    void PACK_GRID_LOADERS[props.packId]()
+    void PACK_GRID_LOADERS[props.packId](selectedShape)
       .then((mod) => {
-        if (!cancelled) setLoaded({ packId: props.packId, Grid: mod.default });
+        if (!cancelled) setLoaded({ key: gridKey, Grid: mod.default });
       })
       .catch(() => {
         if (!cancelled) setLoadErrorKey(loadAttemptKey);
@@ -137,7 +140,7 @@ export function PackCharacterGrid(props: PackGridProps) {
     return () => {
       cancelled = true;
     };
-  }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette, loadAttemptKey]);
+  }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette, loadAttemptKey, gridKey]);
 
   function syncPendingDownloadHref(event: MouseEvent<HTMLDivElement>) {
     const target = event.target;
@@ -160,11 +163,14 @@ export function PackCharacterGrid(props: PackGridProps) {
     </div>
   ) : null;
 
-  if (ClientGrid) {
+  // Hold the previous drawing until the next shape arrives. Downloads always
+  // follow the selected shape, even during that request.
+  const VisibleGrid = ClientGrid ?? (props.packId === "fruits" && needsClientGrid && loaded?.key.startsWith("fruits/") ? loaded.Grid : null);
+  if (VisibleGrid) {
     return (
       <>
         {loadErrorUi}
-        <ClientGrid {...props} />
+        <VisibleGrid {...props} />
       </>
     );
   }

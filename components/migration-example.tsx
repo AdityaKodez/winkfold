@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { AvatarPack } from "@winkfold/avatars/core";
+import type { SharedPack } from "@/lib/avatar-packs";
 import CodeBlock from "./code-block";
 import { MigrationPropTable, migrationCode } from "./migration-prop-table";
 import { PackChoices, packExample } from "./pack-choices";
 
 export default function MigrationExample() {
-  const [faces, setFaces] = useState<Partial<Record<AvatarPack, string>>>({});
-  const [pack, setPack] = useState<AvatarPack>("blocks");
+  const [faces, setFaces] = useState<Partial<Record<SharedPack, string>>>({});
+  const [pack, setPack] = useState<SharedPack>("blocks");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -16,7 +16,7 @@ export default function MigrationExample() {
       try {
         const response = await fetch("/docs/boring-avatars-alternative/migration-faces", { signal: controller.signal });
         if (!response.ok) return;
-        const markup: Record<AvatarPack, string> = await response.json();
+        const markup: Record<SharedPack, string> = await response.json();
         if (!controller.signal.aborted) setFaces(markup);
       } catch {
         // Pack selection still works without the decorative avatars.

@@ -13,6 +13,7 @@ export function PackGridList({
   packLabel,
   firstIndex,
   shape,
+  previewShape = shape,
   palette,
   sponsor,
   staticLogo = false,
@@ -22,6 +23,7 @@ export function PackGridList({
   packLabel: string;
   firstIndex: number;
   shape: AvatarShape;
+  previewShape?: AvatarShape;
   palette: PaletteSelection;
   sponsor?: Sponsor;
   staticLogo?: boolean;
@@ -44,7 +46,7 @@ export function PackGridList({
               <Avatar
                 name={item.name}
                 avatar={item.id}
-                shape={shape}
+                shape={previewShape}
                 palette={palette}
                 colors={colors}
                 size={56}

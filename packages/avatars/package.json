@@ -130,6 +130,18 @@
       "types": "./dist/petals.d.ts",
       "import": "./dist/petals.js"
     },
+    "./fruits": {
+      "types": "./dist/fruits.d.ts",
+      "import": "./dist/fruits.js"
+    },
+    "./fruits/server": {
+      "types": "./dist/fruits-server.d.ts",
+      "import": "./dist/fruits-server.js"
+    },
+    "./fruits/*": {
+      "types": "./dist/generated/single-fruit-*.d.ts",
+      "import": "./dist/generated/single-fruit-*.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles/*": "./dist/styles/*",
     "./catalog": "./catalog.json",

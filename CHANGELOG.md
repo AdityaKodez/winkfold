@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Fruits adds 20 painted fruit and vegetable slices, each with its own motion, bringing the catalog to 215 avatars across eleven packs. `auto` keeps the slice loose on a transparent background; `circle`, `squircle` and `square` carry its skin to the edge, without a backdrop.
+- Import `FruitsAvatar` from `@winkfold/avatars/fruits/server` for static rendering or `@winkfold/avatars/fruits` for interaction. The shared `Avatar`, `/server`, `/core` and `/web` entries exclude the paintings.
+- Fruits has its own stylesheet at `@winkfold/avatars/styles/fruits.css` and needs `data:` in `img-src` under a restrictive Content Security Policy.
+
+### Performance
+- Individual interactive imports such as `@winkfold/avatars/fruits/kiwi` include all four shapes for one fruit at 39–159 KiB gzipped. The whole pack weighs about 1.45 MiB gzipped. Library cards use smaller textures with the same animation layers.
+
 ## [2.8.2] - 2026-12-27
 
 ### Fixed

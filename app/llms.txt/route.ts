@@ -1,6 +1,6 @@
 import catalog from "@winkfold/avatars/catalog";
 import { packageName } from "@/lib/avatar-package";
-import { PACKS } from "@/lib/avatar-packs";
+import { PACKS, SHARED_PACKS } from "@/lib/avatar-packs";
 import { GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -53,7 +53,7 @@ ${packLines}
 See ${SITE_URL}/sponsor#sponsor-packs for current pricing, placements and availability. Only packs with a sponsorship checkout link are open. The suggested uses above describe where each style fits. They do not measure audience or traffic.
 
 ## Migrating from boring-avatars
-Replace \`boring-avatars\` with a pack component such as \`BlocksAvatar\` and remove the old \`variant\`. Keep \`name\`, \`size\`, \`colors\`, \`square\` and \`title\`. Use \`colors="boring"\` for the classic palette. The generic \`Avatar\` accepts \`variant="all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`. Pin a character with \`avatar="blocks/sunny-grin"\`.
+Replace \`boring-avatars\` with a pack component such as \`BlocksAvatar\` and remove the old \`variant\`. Keep \`name\`, \`size\`, \`colors\`, \`square\` and \`title\`. Use \`colors="boring"\` for the classic palette. The generic \`Avatar\` accepts \`variant="all" | ${SHARED_PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`. Pin a character with \`avatar="blocks/sunny-grin"\`.
 
 ## Subpath Exports
 - \`${packageName}\`: React \`Avatar\`, \`AvatarGroup\`, \`WinkfoldProvider\`, \`PALETTES\`, core helpers
@@ -66,7 +66,8 @@ Replace \`boring-avatars\` with a pack component such as \`BlocksAvatar\` and re
 Import \`${packageName}/styles.css\` and set \`embedStyles={false}\` (or wrap your app in \`<WinkfoldProvider embedStyles={false}>\`) to emit zero inline \`<style>\` tags, including on interactive \`AvatarGroup\` / \`BlocksAvatarGroup\`. Alternatively pass \`nonce={cspNonce}\` on components or \`<WinkfoldProvider nonce={cspNonce}>\`.
 
 ## Hosted Image API
-- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork. Planets ignore \`season\` and use \`colors\` for the clouds and rim. Petals ignore \`season\` too.
+- Optional seasonal art uses \`season="auto"\` or a fixed season (spring, summer, autumn, winter). Omit it for the original artwork. Planets ignore \`season\` and use \`colors\` for the clouds and rim. Petals and Fruits ignore \`season\` too.
+- Fruits has dedicated imports. Use \`@winkfold/avatars/fruits/server\` for static rendering, \`import Kiwi from "@winkfold/avatars/fruits/kiwi"\` with \`<Kiwi interactive />\` for just one fruit, or \`@winkfold/avatars/fruits\` for the full interactive pack (1.45 MiB gzipped). The URL API accepts \`avatar=fruits/kiwi\` and \`variant=fruits\`.
 - SVG / PNG endpoint: ${SITE_URL}/api/avatar?name=Maria+Mitchell&variant=blocks&shape=circle&size=96
 - Add \`&format=png\` for rasterized PNG output (emails, Open Graph cards, Markdown)
 - Catalog JSON: ${SITE_URL}/api/avatars

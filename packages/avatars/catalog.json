@@ -1753,5 +1753,185 @@
     "still": "/art/petals/still/dahlia.svg",
     "slug": "dahlia",
     "defaultBg": "#F2512F"
+  },
+  {
+    "id": "fruits/grapefruit",
+    "pack": "fruits",
+    "name": "Ruby grapefruit",
+    "src": "/art/fruits/animated/grapefruit.svg",
+    "still": "/art/fruits/still/grapefruit.svg",
+    "slug": "grapefruit",
+    "defaultBg": "#F2766B"
+  },
+  {
+    "id": "fruits/kiwi",
+    "pack": "fruits",
+    "name": "Kiwi",
+    "src": "/art/fruits/animated/kiwi.svg",
+    "still": "/art/fruits/still/kiwi.svg",
+    "slug": "kiwi",
+    "defaultBg": "#9CBF3B"
+  },
+  {
+    "id": "fruits/orange",
+    "pack": "fruits",
+    "name": "Orange",
+    "src": "/art/fruits/animated/orange.svg",
+    "still": "/art/fruits/still/orange.svg",
+    "slug": "orange",
+    "defaultBg": "#F59A2C"
+  },
+  {
+    "id": "fruits/mangosteen",
+    "pack": "fruits",
+    "name": "Mangosteen",
+    "src": "/art/fruits/animated/mangosteen.svg",
+    "still": "/art/fruits/still/mangosteen.svg",
+    "slug": "mangosteen",
+    "defaultBg": "#8A3B5E"
+  },
+  {
+    "id": "fruits/blueberry",
+    "pack": "fruits",
+    "name": "Blueberry",
+    "src": "/art/fruits/animated/blueberry.svg",
+    "still": "/art/fruits/still/blueberry.svg",
+    "slug": "blueberry",
+    "defaultBg": "#5B78B8"
+  },
+  {
+    "id": "fruits/red-onion",
+    "pack": "fruits",
+    "name": "Red onion",
+    "src": "/art/fruits/animated/red-onion.svg",
+    "still": "/art/fruits/still/red-onion.svg",
+    "slug": "red-onion",
+    "defaultBg": "#B0487E"
+  },
+  {
+    "id": "fruits/watermelon",
+    "pack": "fruits",
+    "name": "Watermelon",
+    "src": "/art/fruits/animated/watermelon.svg",
+    "still": "/art/fruits/still/watermelon.svg",
+    "slug": "watermelon",
+    "defaultBg": "#EE5A5F"
+  },
+  {
+    "id": "fruits/papaya",
+    "pack": "fruits",
+    "name": "Papaya",
+    "src": "/art/fruits/animated/papaya.svg",
+    "still": "/art/fruits/still/papaya.svg",
+    "slug": "papaya",
+    "defaultBg": "#F58A45"
+  },
+  {
+    "id": "fruits/coconut",
+    "pack": "fruits",
+    "name": "Coconut",
+    "src": "/art/fruits/animated/coconut.svg",
+    "still": "/art/fruits/still/coconut.svg",
+    "slug": "coconut",
+    "defaultBg": "#8C6146"
+  },
+  {
+    "id": "fruits/pineapple",
+    "pack": "fruits",
+    "name": "Pineapple",
+    "src": "/art/fruits/animated/pineapple.svg",
+    "still": "/art/fruits/still/pineapple.svg",
+    "slug": "pineapple",
+    "defaultBg": "#F2C33D"
+  },
+  {
+    "id": "fruits/passion-fruit",
+    "pack": "fruits",
+    "name": "Passion fruit",
+    "src": "/art/fruits/animated/passion-fruit.svg",
+    "still": "/art/fruits/still/passion-fruit.svg",
+    "slug": "passion-fruit",
+    "defaultBg": "#E9A92B"
+  },
+  {
+    "id": "fruits/peach",
+    "pack": "fruits",
+    "name": "Peach",
+    "src": "/art/fruits/animated/peach.svg",
+    "still": "/art/fruits/still/peach.svg",
+    "slug": "peach",
+    "defaultBg": "#F7A277"
+  },
+  {
+    "id": "fruits/strawberry",
+    "pack": "fruits",
+    "name": "Strawberry",
+    "src": "/art/fruits/animated/strawberry.svg",
+    "still": "/art/fruits/still/strawberry.svg",
+    "slug": "strawberry",
+    "defaultBg": "#E5404A"
+  },
+  {
+    "id": "fruits/fig",
+    "pack": "fruits",
+    "name": "Fig",
+    "src": "/art/fruits/animated/fig.svg",
+    "still": "/art/fruits/still/fig.svg",
+    "slug": "fig",
+    "defaultBg": "#B8475F"
+  },
+  {
+    "id": "fruits/tomato",
+    "pack": "fruits",
+    "name": "Tomato",
+    "src": "/art/fruits/animated/tomato.svg",
+    "still": "/art/fruits/still/tomato.svg",
+    "slug": "tomato",
+    "defaultBg": "#E24B33"
+  },
+  {
+    "id": "fruits/cucumber",
+    "pack": "fruits",
+    "name": "Cucumber",
+    "src": "/art/fruits/animated/cucumber.svg",
+    "still": "/art/fruits/still/cucumber.svg",
+    "slug": "cucumber",
+    "defaultBg": "#8DBB5A"
+  },
+  {
+    "id": "fruits/lotus-root",
+    "pack": "fruits",
+    "name": "Lotus root",
+    "src": "/art/fruits/animated/lotus-root.svg",
+    "still": "/art/fruits/still/lotus-root.svg",
+    "slug": "lotus-root",
+    "defaultBg": "#D9B89A"
+  },
+  {
+    "id": "fruits/red-cabbage",
+    "pack": "fruits",
+    "name": "Red cabbage",
+    "src": "/art/fruits/animated/red-cabbage.svg",
+    "still": "/art/fruits/still/red-cabbage.svg",
+    "slug": "red-cabbage",
+    "defaultBg": "#8E4A93"
+  },
+  {
+    "id": "fruits/avocado",
+    "pack": "fruits",
+    "name": "Avocado",
+    "src": "/art/fruits/animated/avocado.svg",
+    "still": "/art/fruits/still/avocado.svg",
+    "slug": "avocado",
+    "defaultBg": "#A9BF55"
+  },
+  {
+    "id": "fruits/starfruit",
+    "pack": "fruits",
+    "name": "Starfruit",
+    "src": "/art/fruits/animated/starfruit.svg",
+    "still": "/art/fruits/still/starfruit.svg",
+    "slug": "starfruit",
+    "defaultBg": "#EBC83F"
   }
 ]

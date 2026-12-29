@@ -1,13 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import type { AvatarPack } from "@winkfold/avatars/core";
-import { findAvatarPack, LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { findAvatarPack, SHARED_PACKS, type SharedPack } from "@/lib/avatar-packs";
 import { useReducedMotion } from "@/lib/motion";
 
-export const PLAYGROUND_VARIANTS = LIBRARY_PACKS.map(pack => pack.id);
+export const PLAYGROUND_VARIANTS = SHARED_PACKS.map(pack => pack.id);
 
-export function packExample(pack: AvatarPack) {
+export function packExample(pack: SharedPack) {
   const meta = findAvatarPack(pack);
   if (!meta) throw new Error(`Missing avatar pack: ${pack}`);
   return {
@@ -17,9 +16,9 @@ export function packExample(pack: AvatarPack) {
 }
 
 export function PackChoices({ pack, onPick, faces }: {
-  pack: AvatarPack;
-  onPick: (option: AvatarPack) => void;
-  faces: Partial<Record<AvatarPack, string>>;
+  pack: SharedPack;
+  onPick: (option: SharedPack) => void;
+  faces: Partial<Record<SharedPack, string>>;
 }) {
   const reduced = useReducedMotion();
   const selected = useRef<SVGSVGElement>(null);

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ALL_AVATAR_ART } from "@winkfold/avatars/art";
 import catalog from "@winkfold/avatars/catalog";
 import ServerCodeBlock from "@/components/server-code-block";
 import GardenIllustration from "@/components/garden-illustration";
@@ -118,10 +117,13 @@ export default async function PackLibraryPage({ params, searchParams }: PageProp
   ]);
   const sponsor = packSponsors[pack.id];
   const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
-  const subpathSnippet = `import { ${pack.component} } from "${packageName}/${pack.id}";
+  // Name-based selection needs the whole pack, so render Fruits on the server.
+  const isFruits = pack.id === "fruits";
+  const subpath = isFruits ? "fruits/server" : pack.id;
+  const subpathSnippet = `import { ${pack.component} } from "${packageName}/${subpath}";
 
 export function UserAvatar({ name }: { name: string }) {
-  return <${pack.component} name={name} size={48} shape="circle" interactive />;
+  return <${pack.component} name={name} size={48} shape="circle"${isFruits ? "" : " interactive"} />;
 }`;
 
   const apiPath = `/api/avatar?name=Maria+Mitchell&variant=${pack.id}&shape=circle&size=96`;
@@ -210,7 +212,7 @@ export function UserAvatar({ name }: { name: string }) {
             key={packGridSsrKey(pack.id, activeSponsor)}
             packId={pack.id}
             packLabel={pack.label}
-            firstIndex={ALL_AVATAR_ART.findIndex(item => item.pack === pack.id)}
+            firstIndex={catalog.findIndex(item => item.pack === pack.id)}
             sponsor={activeSponsor}
           />
         </section>
@@ -219,7 +221,7 @@ export function UserAvatar({ name }: { name: string }) {
           <div className="wf-docs-section-header">
             <h2 id="pack-react" className="wf-docs-section-title">Use {pack.label}</h2>
             <p className="wf-docs-lead">
-              Import just this pack from <code>{packageName}/{pack.id}</code>. See the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink> for Server Components and strict CSP, or use the <a href={apiPath} className="wf-docs-link">/api/avatar</a> endpoint.
+              {isFruits ? <>Render on the server from <code>{packageName}/{subpath}</code> with zero avatar JavaScript. For tilt and clicks, use <code>{packageName}/fruits/kiwi</code> for one fruit or <code>{packageName}/fruits</code> for all 20 ({pack.bundleSize}).</> : <>Import just this pack from <code>{packageName}/{pack.id}</code>.</>} See the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink> for Server Components and strict CSP, or use the <a href={apiPath} className="wf-docs-link">/api/avatar</a> endpoint.
             </p>
           </div>
           <ServerCodeBlock language="tsx" code={subpathSnippet} />

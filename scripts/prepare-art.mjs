@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import sharp from "sharp";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
 import { splitPetalLayers } from "../packages/avatars/scripts/petals/ink.mjs";
@@ -125,14 +126,51 @@ const filesToHash = catalog.flatMap(({ pack, slug, src, still, id }) => {
 const contents = await Promise.all(filesToHash.map(async file => {
   const target = path.join(rootDirectory, "public", file);
   const bytes = await readFile(target);
-  if (!file.startsWith("/art/petals/")) return bytes;
+  const fruit = file.startsWith("/art/fruits/");
+  if (!fruit && !file.startsWith("/art/petals/")) return bytes;
 
-  // Standalone SVGs always show the unframed flower. Hash and bundle only what we serve.
-  const { body } = splitPetalLayers(bytes.toString("utf8"), file);
+  // Standalone SVGs always show the unframed drawing. Hash and bundle only what we serve.
+  const body = fruit
+    ? bytes.toString("utf8").replace(/<defs data-layer="shapes">[\s\S]*?<\/defs>\n?/, "")
+    : splitPetalLayers(bytes.toString("utf8"), file).body;
   await writeFile(target, body);
   return Buffer.from(body);
 }));
 contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
+
+// Leave room for high-density displays and hover zoom on the 56px cards.
+// Keep the same moving layers, pivots, color filters and vector highlights.
+const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.js");
+const thumbnails = new Map();
+const previewScale = 144 / 224;
+async function previewDrawing(drawing) {
+  const sources = [...new Set(drawing.match(/data:image\/webp;base64,[^"]+/g))];
+  for (const source of sources) {
+    if (thumbnails.has(source)) continue;
+    const image = sharp(Buffer.from(source.split(",")[1], "base64"));
+    const { width, height } = await image.metadata();
+    const bytes = await image.resize(Math.ceil(width * previewScale), Math.ceil(height * previewScale), { fit: "fill" })
+      .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 })
+      .webp({ quality: 78, alphaQuality: 50, effort: 5 }).toBuffer();
+    thumbnails.set(source, `data:image/webp;base64,${bytes.toString("base64")}`);
+  }
+  return drawing.replace(/data:image\/webp;base64,[^"]+/g, source => thumbnails.get(source));
+}
+for (const shape of ["auto", "circle", "squircle", "square"]) {
+  const previews = [], originals = {};
+  for (const { body, shapes, ...item } of FRUITS_AVATARS) {
+    const drawing = shape === "auto" ? body : shapes[shape];
+    const layout = art => shape === "auto" ? { body: art, shapes: {} } : { body: "", shapes: { [shape]: art } };
+    previews.push({ ...item, ...layout(await previewDrawing(drawing)) });
+    originals[item.slug] = [...drawing.matchAll(/data:image\/webp;base64,([^"]+)/g)].map(match => match[1]);
+  }
+  for (const [kind, entries] of [["grid", previews], ["inspector", originals]]) {
+    const bundle = JSON.stringify(entries);
+    artHash.update(bundle);
+    await writeFile(path.join(output, `field-fruits-${kind}-${shape}.json`), bundle);
+  }
+}
+
 const { lineup, pieces } = heroLineup(catalog);
 const extras = lineup.filter(item => !pieces.includes(item));
 const art = new Map(filesToHash.map((file, i) => [file, contents[i].toString("utf8")]));
@@ -193,9 +231,13 @@ const requiredPaths = [
   "dist/bloom.d.ts",
   "dist/stamps.js",
   "dist/stamps.d.ts",
-  ...["blots", "bauhaus", "planets", "petals"].flatMap(pack => [
+  ...["blots", "bauhaus", "planets", "petals", "fruits"].flatMap(pack => [
     `dist/${pack}.js`, `dist/${pack}.d.ts`, `dist/styles/${pack}.css`,
   ]),
+  "dist/fruits-server.js",
+  "dist/fruits-server.d.ts",
+  ...catalog.filter(item => item.pack === "fruits").flatMap(({ slug }) =>
+    ["fruit", "single-fruit"].flatMap(prefix => [`dist/generated/${prefix}-${slug}.js`, `dist/generated/${prefix}-${slug}.d.ts`])),
   "dist/pixels.js",
   "dist/pixels.d.ts",
   "dist/styles.css",

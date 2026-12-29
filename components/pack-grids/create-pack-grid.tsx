@@ -1,6 +1,6 @@
 "use client";
 
-import type { AvatarPack, CompiledAvatar } from "@winkfold/avatars/art";
+import type { AvatarPack, AvatarShape, CompiledAvatar } from "@winkfold/avatars/art";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import { createGridAvatar } from "@/components/grid-avatar";
 import { PackGridList } from "@/components/pack-grid-list";
@@ -15,7 +15,7 @@ export interface PackGridProps {
   sponsor?: Sponsor;
 }
 
-export function createPackGrid(items: readonly CompiledAvatar[]) {
+export function createPackGrid(items: readonly CompiledAvatar[], previewShape?: AvatarShape) {
   const GridAvatar = createGridAvatar(items);
 
   return function PackGrid({ packLabel, firstIndex, sponsor }: PackGridProps) {
@@ -28,6 +28,7 @@ export function createPackGrid(items: readonly CompiledAvatar[]) {
           packLabel={packLabel}
           firstIndex={firstIndex}
           shape={selectedShape}
+          previewShape={previewShape}
           palette={palette}
           sponsor={sponsor}
         />

@@ -1,5 +1,8 @@
 import type { AvatarPack } from "@winkfold/avatars/core";
 
+/** Packs the shared `Avatar` can draw. Fruits is only available from its own import. */
+export type SharedPack = Exclude<AvatarPack, "fruits">;
+
 export interface PackMeta {
   readonly id: AvatarPack;
   readonly label: string;
@@ -168,9 +171,24 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Petals - Animated Flower Avatars",
     seoKeywords: ["flower avatars", "floral profile pictures", "animated flower avatars", "faceless avatars"],
   },
+  {
+    id: "fruits",
+    label: "Fruits",
+    unit: "slices",
+    sampleId: "fruits/grapefruit",
+    component: "FruitsAvatar",
+    groupComponent: "FruitsAvatarGroup",
+    bundleSize: "~1.45 MiB gz",
+    shortSummary: "Twenty painted fruit and vegetable slices that move from the inside.",
+    description: "Citrus segments shift, seeds jostle and onion rings ripple. Leave a slice loose, or pick a shape and its skin follows the edge. There is no backdrop either way.",
+    interaction: "Its own motion for every slice, cursor tilt and a squeeze on click",
+    bestFor: "Food, recipes, wellness and playful profiles",
+    seoTitle: "Fruits - Animated Fruit Slice Avatars",
+    seoKeywords: ["fruit avatars", "animated fruit avatars", "fruit slice profile pictures", "faceless avatars"],
+  },
 ];
 
-const LIBRARY_RANK = ["petals", "planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+const LIBRARY_RANK = ["fruits", "petals", "planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
 
 export const LIBRARY_PACKS: readonly PackMeta[] = [
   ...LIBRARY_RANK.map((id) => {
@@ -180,6 +198,8 @@ export const LIBRARY_PACKS: readonly PackMeta[] = [
   }),
   ...PACKS.filter((pack) => !(LIBRARY_RANK as readonly string[]).includes(pack.id)),
 ];
+
+export const SHARED_PACKS = LIBRARY_PACKS.filter((pack): pack is PackMeta & { readonly id: SharedPack } => pack.id !== "fruits");
 
 export function findAvatarPack(id: string): PackMeta | undefined {
   return PACKS.find((pack) => pack.id === id);

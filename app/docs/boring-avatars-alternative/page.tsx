@@ -13,7 +13,7 @@ import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
 import { MigrationPropTable, migrationCode } from "@/components/migration-prop-table";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { LIBRARY_PACKS, findAvatarPack } from "@/lib/avatar-packs";
+import { LIBRARY_PACKS, SHARED_PACKS, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import LazyMigrationExample from "./lazy-migration-example";
@@ -104,8 +104,8 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all ten packs and measures about 446 KiB even with `variant="blocks"`.',
-      "Single-pack React imports range from 19.1 KiB for Bloom to about 295 KiB for Petals, which embeds photographic textures. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes ten packs and measures about 444 KiB even with `variant="blocks"`.',
+      "Bloom weighs about 19 KiB and Petals weighs about 293 KiB. The full Fruits pack weighs 1.45 MiB. Individual Fruits imports range from 39 to 159 KiB. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {
@@ -181,7 +181,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
           <InteractiveAvatarZone>
           <div className="wf-docs-preview-row">
-            {LIBRARY_PACKS.map((pack, index) => (
+            {SHARED_PACKS.map((pack, index) => (
               <div key={pack.id} className="wf-docs-preview-item">
                 <Avatar
                   name={SAMPLE_NAMES[index] ?? "Maria Mitchell"}

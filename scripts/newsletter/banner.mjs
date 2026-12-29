@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { Resvg } from "@resvg/resvg-js";
+import { decodeWebp } from "../../lib/decode-webp.js";
 
 const root = new URL("../../", import.meta.url);
 const width = 1200;
@@ -18,7 +19,7 @@ async function avatarImage(id, [x, bottom, size, tilt]) {
   const [pack, slug] = id.split("/");
   const file = new URL(`packages/avatars/assets/${pack}/still/${slug}.svg`, root);
   // Rasterize each source independently so its filters, clip paths and JPEGs stay local.
-  const image = new Resvg(await readFile(file), {
+  const image = new Resvg(await decodeWebp(await readFile(file, "utf8")), {
     fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false },
   }).render().asPng();
   // A tilted square reaches further than a circle. Keep its corners inside the image.

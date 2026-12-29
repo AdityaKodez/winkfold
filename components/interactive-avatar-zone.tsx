@@ -48,7 +48,7 @@ function triggerInteraction(svg: SVGSVGElement) {
   window.clearTimeout(state.popTimer);
   state.popTimer = window.setTimeout(() => {
     svg.removeAttribute("data-wf-pop");
-  }, 280);
+  }, pack === "fruits" ? 650 : 280);
 }
 
 function findInteractiveSvg(target: EventTarget | null, root: HTMLElement): SVGSVGElement | null {
