@@ -400,18 +400,14 @@ export function UrlApiLink() {
 export function UrlApiExample() {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const { path, props } = useImageExample(64);
-  const { edited } = useDocsPreviews();
-  const { show, ref } = useDocsVisibility(edited);
   const fullUrl = `${origin || SITE_URL}${path}`;
   const options = JSON.stringify({ ...props, size: 96 }, null, 2);
   return (
     <>
       <CodeBlock language="html" code={`<img src="${fullUrl}" width="64" height="64" alt="${escapeHtmlAttr(props.name)}" />`} />
       <div className="wf-docs-preview">
-        {show ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={path} alt={props.name} width={56} height={56} className="wf-docs-live-img" />
-        ) : <span ref={ref} aria-hidden="true" style={{ display: "block", width: 56, height: 56 }} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={path} alt={props.name} width={56} height={56} loading="lazy" className="wf-docs-live-img" />
       </div>
       <CodeBlock language="ts" code={`import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg(${options});`} />
     </>
