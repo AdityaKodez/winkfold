@@ -348,6 +348,8 @@ html.dark .wf-lib-roll::before { background: radial-gradient(ellipse, #000, tran
   to { opacity: 0; transform: translateY(5px) scale(0.96); }
 }
 .wf-lib-grid-svg { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.wf-lib-grid-preview { display: contents; }
+.wf-lib-grid[data-wf-awaits-preview] .wf-lib-grid-preview { visibility: hidden; }
 .wf-lib-grid-svg[data-wf-interactive="true"] { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .wf-lib-shape-pill, .wf-lib-mini-link, .wf-lib-zip-btn, .wf-lib-card-name, .wf-lib-palette-trigger, .wf-lib-palette-option, .wf-lib-pack-back, .wf-lib-pack-shelf-link {

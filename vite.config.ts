@@ -39,7 +39,7 @@ export default defineConfig({
       },
       load(id) {
         if (this.environment?.name === "client" && id.endsWith("/lib/pack-grid-ssr.tsx")) {
-          return "export const renderPackGridHtml = null;\n";
+          return "export const renderPackGridHtml = null; export const libraryGridSsrArtwork = null;\n";
         }
       },
     },

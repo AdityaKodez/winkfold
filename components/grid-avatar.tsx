@@ -46,7 +46,7 @@ function getGridSvg(
   return entry;
 }
 
-interface GridAvatarProps {
+export interface GridAvatarProps {
   avatar: string;
   name: string;
   shape: AvatarShape;
@@ -62,25 +62,29 @@ interface GridAvatarProps {
 
 // Ultra-lean, zero-hook avatar renderer for Library grid cards.
 // Avoids mounting React hooks/effects per SVG while emitting identical DOM markup.
+export function renderGridAvatar(pool: readonly CompiledAvatar[], {
+  avatar, name, shape, palette, colors, size, interactive = false, motion = "hover", title, idPrefix, accessibleLabel,
+}: GridAvatarProps) {
+  const svg = getGridSvg(pool, avatar, name, shape, palette, colors, size, interactive, motion, title, idPrefix);
+  return (
+    <svg
+      viewBox={svg.viewBox}
+      width={size}
+      height={size}
+      fill="none"
+      {...svg.dataAttributes}
+      role={accessibleLabel ? "button" : undefined}
+      tabIndex={accessibleLabel ? 0 : -1}
+      aria-hidden={accessibleLabel ? undefined : true}
+      aria-label={accessibleLabel}
+      className={svg.className}
+      dangerouslySetInnerHTML={svg.html}
+    />
+  );
+}
+
 export function createGridAvatar(pool: readonly CompiledAvatar[]) {
-  return memo(function GridAvatar({
-    avatar, name, shape, palette, colors, size, interactive = false, motion = "hover", title, idPrefix, accessibleLabel,
-  }: GridAvatarProps) {
-    const svg = getGridSvg(pool, avatar, name, shape, palette, colors, size, interactive, motion, title, idPrefix);
-    return (
-      <svg
-        viewBox={svg.viewBox}
-        width={size}
-        height={size}
-        fill="none"
-        {...svg.dataAttributes}
-        role={accessibleLabel ? "button" : undefined}
-        tabIndex={accessibleLabel ? 0 : -1}
-        aria-hidden={accessibleLabel ? undefined : true}
-        aria-label={accessibleLabel}
-        className={svg.className}
-        dangerouslySetInnerHTML={svg.html}
-      />
-    );
+  return memo(function GridAvatar(props: GridAvatarProps) {
+    return renderGridAvatar(pool, props);
   });
 }

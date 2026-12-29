@@ -72,7 +72,11 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
     <LibrarySessionPage className="wf-docs wf-lib-page" {...session}>
       <JsonLd data={LIBRARY_JSON_LD} />
       <DeferredAvatarStyles />
-      <LibraryShowcase titleSponsor={titleSponsor} packSponsors={packSponsors} />
+      <LibraryShowcase
+        titleSponsor={titleSponsor}
+        packSponsors={packSponsors}
+        initialDisplay={{ shape: session.initial.shape, palette: session.initial.palette }}
+      />
     </LibrarySessionPage>
   );
 }

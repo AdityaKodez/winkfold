@@ -4,10 +4,7 @@ import dynamic from "next/dynamic";
 import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  ALL_AVATAR_ART as ALL_AVATARS,
-  type AvatarPack, type AvatarShape,
-} from "@winkfold/avatars/art";
+import type { AvatarPack, AvatarShape } from "@winkfold/avatars/art";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS, LIBRARY_PACKS, avatarAnchorId, randomAvatarIndex } from "@/lib/avatar-packs";
@@ -21,7 +18,10 @@ import { DocsToc } from "./docs-toc";
 import { animateDownload, DownloadIcon } from "./icons";
 import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
-import { GridAvatar, itemsByPack, type LibraryAvatarItem } from "./library-grid-avatar";
+import {
+  GridAvatar, gridItems, itemsByPack, LibraryGridArtwork, useLibraryGridArtwork,
+  type LibraryAvatarItem, type LibraryGridDisplay,
+} from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
 import NewsletterSignup from "./newsletter-signup";
 import SignupFaces from "./signup-faces";
@@ -34,12 +34,12 @@ function preloadInspector() {
 const AvatarInspector = dynamic(() => import("./avatar-inspector"), { ssr: false });
 
 const sponsorPackIds = new Set(packPlacements.map(pack => pack.id));
-const totalCount = ALL_AVATARS.length;
+const totalCount = gridItems.length;
 
 function linkedAvatar() {
   const { hash } = window.location;
   if (!hash.startsWith("#avatar-")) return;
-  return ALL_AVATARS.find(item => avatarAnchorId(item.id) === hash.slice(1));
+  return gridItems.find(item => avatarAnchorId(item.id) === hash.slice(1));
 }
 
 function buildAvatarSnippet(avatarId: string, name: string, shape: AvatarShape, palette: PaletteSelection): string {
@@ -113,19 +113,21 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
 });
 
 const LibraryPackSection = memo(function LibraryPackSection({
-  pack, items, sponsor, shape, palette, copiedId, onInspect, onCopy, sectionRef,
+  pack, items, sponsor, shape, palette, initialDisplay, copiedId, onInspect, onCopy, sectionRef,
 }: {
   pack: (typeof PACKS)[number];
   items: readonly LibraryAvatarItem[];
   sponsor?: Sponsor;
   shape: AvatarShape;
   palette: PaletteSelection;
+  initialDisplay: LibraryGridDisplay;
   copiedId: string | null;
   onInspect: OpenInspector;
   onCopy: (id: string, snippet: string) => void;
   sectionRef?: (el: HTMLElement | null) => void;
 }) {
   const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
+  const { artwork, failed, root } = useLibraryGridArtwork(pack.id, items[0]?.index, initialDisplay, { shape, palette });
   return (
     <section ref={sectionRef} data-pack-section={pack.id} className="wf-docs-section" aria-labelledby={pack.id}>
       <div className="wf-lib-pack-head">
@@ -157,31 +159,40 @@ const LibraryPackSection = memo(function LibraryPackSection({
           <span className="wf-lib-zip-label"><span className="wf-lib-zip-label-prefix">Download </span>ZIP</span>
         </a>
       </div>
+      {failed && (
+        <div className="wf-lib-grid-error" role="alert">
+          <p className="wf-docs-lead">Couldn’t finish loading this pack.</p>
+          <button type="button" className="wf-docs-link" onClick={() => window.location.reload()}>Retry</button>
+        </div>
+      )}
       <InteractiveAvatarZone>
-        <ul className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-          {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={GridAvatar} />}
-          {items.map((item) => (
-            <LibraryAvatarCard
-              key={item.id}
-              item={item}
-              shape={shape}
-              palette={palette}
-              isCopied={copiedId === item.id}
-              onInspect={onInspect}
-              onCopy={onCopy}
-            />
-          ))}
-        </ul>
+        <LibraryGridArtwork value={artwork}>
+          <ul ref={root} className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
+            {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={GridAvatar} />}
+            {items.map((item) => (
+              <LibraryAvatarCard
+                key={item.id}
+                item={item}
+                shape={shape}
+                palette={palette}
+                isCopied={copiedId === item.id}
+                onInspect={onInspect}
+                onCopy={onCopy}
+              />
+            ))}
+          </ul>
+        </LibraryGridArtwork>
       </InteractiveAvatarZone>
     </section>
   );
 });
 
 export default function LibraryShowcase({
-  titleSponsor, packSponsors,
+  titleSponsor, packSponsors, initialDisplay,
 }: {
   titleSponsor: TitleSponsor | null;
   packSponsors: Partial<Record<AvatarPack, Sponsor>>;
+  initialDisplay: LibraryGridDisplay;
 }) {
   const { palette, selectedShape, selectedPalette } = useLibraryDisplaySession();
   const [sectionId, setSectionId] = useState("");
@@ -297,7 +308,7 @@ export default function LibraryShowcase({
   const lastRoll = useRef(-1);
   function rollAvatar(button: HTMLButtonElement) {
     lastRoll.current = randomAvatarIndex(totalCount, lastRoll.current);
-    openInspector(ALL_AVATARS[lastRoll.current], button);
+    openInspector(gridItems[lastRoll.current], button);
   }
 
   const closeInspector = useCallback(() => {
@@ -380,6 +391,7 @@ export default function LibraryShowcase({
               sponsor={packSponsors[pack.id]}
               shape={packShapes[pack.id]}
               palette={palette}
+              initialDisplay={initialDisplay}
               copiedId={copiedId?.startsWith(prefix) ? copiedId : null}
               onInspect={openInspector}
               onCopy={handleCopySnippet}

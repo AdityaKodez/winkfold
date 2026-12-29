@@ -10,6 +10,8 @@ type PackEntry = {
   Avatar: ReturnType<typeof createGridAvatar>;
 };
 
+export const libraryGridSsrArtwork = ALL_AVATAR_ART;
+
 const packCache = new Map<AvatarPack, PackEntry>();
 
 function getPackEntry(packId: AvatarPack): PackEntry {
