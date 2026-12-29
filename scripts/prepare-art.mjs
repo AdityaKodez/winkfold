@@ -142,16 +142,17 @@ contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
 // Keep the same moving layers, pivots, color filters and vector highlights.
 const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.js");
 const thumbnails = new Map();
-const previewScale = 144 / 224;
+const previewScale = 144 / 200;
 async function previewDrawing(drawing) {
   const sources = [...new Set(drawing.match(/data:image\/webp;base64,[^"]+/g))];
   for (const source of sources) {
     if (thumbnails.has(source)) continue;
     const image = sharp(Buffer.from(source.split(",")[1], "base64"));
-    const { width, height } = await image.metadata();
-    const bytes = await image.resize(Math.ceil(width * previewScale), Math.ceil(height * previewScale), { fit: "fill" })
-      .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 })
-      .webp({ quality: 78, alphaQuality: 50, effort: 5 }).toBuffer();
+    const { width, height, hasAlpha } = await image.metadata();
+    let pipe = image.resize(Math.ceil(width * previewScale), Math.ceil(height * previewScale), { fit: "fill", kernel: "mitchell" })
+      .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 });
+    if (!hasAlpha) pipe = pipe.removeAlpha();
+    const bytes = await pipe.webp({ quality: 72, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
     thumbnails.set(source, `data:image/webp;base64,${bytes.toString("base64")}`);
   }
   return drawing.replace(/data:image\/webp;base64,[^"]+/g, source => thumbnails.get(source));

@@ -11,7 +11,7 @@ import { SHAPES, fromDisc } from "./fruits/shape.mjs";
 const root = new URL("../assets/fruits/", import.meta.url);
 const catalog = new URL("../catalog.json", import.meta.url);
 // Paint at twice the texture size, then shrink, so the paper grain stays fine.
-const TEXTURE = 224, SIZE = TEXTURE * 2, QUALITY = 76;
+const TEXTURE = 200, SIZE = TEXTURE * 2, QUALITY = 68, ALPHA_QUALITY = 26;
 const MARGIN = 0.93;
 // A moving part drawn for the circle also serves shapes that would bend it by less than this, out of 100.
 const SHARED_BEND = 1;
@@ -34,10 +34,18 @@ async function texture(data) {
   // Whole texture pixels only, or the crop would shift against its neighbors.
   const low = n => Math.max(0, (n >> 1) - 1), high = n => Math.min(TEXTURE, (n >> 1) + 2);
   const [left, top] = [low(x0), low(y0)], [width, height] = [high(x1) - left, high(y1) - top], k = 100 / TEXTURE;
-  const bytes = await sharp(data, { raw: { width: SIZE, height: SIZE, channels: 4 } })
+  let opaque = true;
+  for (let y = top * 2; y < (top + height) * 2 && opaque; y++) {
+    for (let x = left * 2; x < (left + width) * 2; x++) {
+      if (data[(y * SIZE + x) * 4 + 3] < 255) { opaque = false; break; }
+    }
+  }
+  let pipe = sharp(data, { raw: { width: SIZE, height: SIZE, channels: 4 } })
     .extract({ left: left * 2, top: top * 2, width: width * 2, height: height * 2 })
-    .resize(width, height, { kernel: "lanczos3" })
-    .webp({ quality: QUALITY, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
+    .resize(width, height, { kernel: "mitchell" });
+  if (opaque) pipe = pipe.removeAlpha();
+  const bytes = await pipe
+    .webp({ quality: QUALITY, alphaQuality: ALPHA_QUALITY, effort: 6, smartSubsample: true }).toBuffer();
   return `<image x="${round(left * k, 3)}" y="${round(top * k, 3)}" width="${round(width * k, 3)}" height="${round(height * k, 3)}" preserveAspectRatio="none" href="data:image/webp;base64,${bytes.toString("base64")}"/>`;
 }
 
@@ -66,33 +74,78 @@ function toneMatrix(buffers) {
   return `${row} ${row} ${row} 0 0 0 0 1`;
 }
 
+function mergeGlintPaths(list) {
+  const buckets = new Map();
+  for (const mark of list) {
+    const fill = mark.ink.toUpperCase();
+    const op = round(Math.round(mark.opacity * 10) / 10, 1);
+    if (op <= 0) continue;
+    const key = `${fill}|${op}`;
+    const prev = buckets.get(key);
+    buckets.set(key, prev ? prev + mark.d : mark.d);
+  }
+  let out = "";
+  for (const [key, d] of buckets) {
+    const [fill, op] = key.split("|");
+    out += `<path d="${d}" fill="${fill}" opacity="${op}"/>`;
+  }
+  return out;
+}
+
 async function draw(slug) {
   const fruit = makers[slug](), id = `wf-fruits-${slug}`, accent = accents[slug];
   if (!accent) throw new Error(`Missing accent color for ${slug}`);
   const [base, ...moving] = fruit.layerNames, known = new Set(fruit.layerNames);
   const disc = renderLayers(fruit, SIZE, "circle");
-  const shared = Object.fromEntries(await Promise.all(moving.map(async name => [name, await texture(disc[name])])));
+  const discMarks = placeMarks(fruit, "circle");
+  // Pick the 1-2 layers with the most glints to carry the 2 alternating shimmer phases
+  // (2 animated glint layers per fruit instead of 4 per moving part). Secondary parts keep
+  // all their glints as static highlights that move with their parent layer at 0 extra compositor cost.
+  const counts = new Map();
+  for (const mark of fruit.marks) {
+    const owner = known.has(mark.part) ? mark.part : base;
+    counts.set(owner, (counts.get(owner) ?? 0) + 1);
+  }
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  const splitTop = ranked.length === 1 || counts.get(ranked[1]) < 12;
+  const renderGlints = (marks, name) => {
+    const own = marks.filter(mark => (known.has(mark.part) ? mark.part : base) === name);
+    if (!own.length) return "";
+    if (splitTop) {
+      if (ranked[0] === name) {
+        return [0, 1].map(g => {
+          const sub = own.filter(mark => (mark.group & 1) === g);
+          return sub.length ? `<g data-part="glint-${g}">${mergeGlintPaths(sub)}</g>` : "";
+        }).join("");
+      }
+      return mergeGlintPaths(own);
+    }
+    if (ranked[0] === name) return `<g data-part="glint-0">${mergeGlintPaths(own)}</g>`;
+    if (ranked[1] === name) return `<g data-part="glint-1">${mergeGlintPaths(own)}</g>`;
+    return mergeGlintPaths(own);
+  };
+  const shared = Object.fromEntries(await Promise.all(moving.map(async name => [
+    name,
+    await texture(disc[name]) + renderGlints(discMarks, name),
+  ])));
   const drawings = {};
   let tone;
 
   for (const shape of SHAPES) {
     const buffers = shape === "circle" ? disc : renderLayers(fruit, SIZE, shape);
     if (shape === "auto") tone = toneMatrix(buffers);
-    const marks = placeMarks(fruit, shape), place = fromDisc(fruit, shape), half = shape === "auto" ? LOOSE : 1;
-    const glints = name => [0, 1, 2, 3].map(group => {
-      const own = marks.filter(mark => (known.has(mark.part) ? mark.part : base) === name && (mark.group & 3) === group);
-      return own.length ? `<g data-part="glint-${group}">${own.map(mark => `<path d="${mark.d}" fill="${mark.ink.toUpperCase()}" opacity="${mark.opacity}"/>`).join("")}</g>` : "";
-    }).join("");
+    const marks = shape === "circle" ? discMarks : placeMarks(fruit, shape);
+    const place = fromDisc(fruit, shape), half = shape === "auto" ? LOOSE : 1;
     const paint = async name => {
       if (shape === "circle") return shared[name];
-      if (bend(fruit, disc[name], shape) > SHARED_BEND) return texture(buffers[name]);
+      if (bend(fruit, disc[name], shape) > SHARED_BEND) return await texture(buffers[name]) + renderGlints(marks, name);
       return half === 1 ? shared[name] : `<g transform="translate(50 50) scale(${round(1 / half, 4)}) translate(-50 -50)">${shared[name]}</g>`;
     };
     const part = async name => {
       const [x, y] = place(...(fruit.pivots[name] ?? [0, 0])).map(v => round(50 + 50 * v / half));
-      return `<g transform="translate(${x} ${y})"><g data-part="${name}"><g transform="translate(${-x} ${-y})">${await paint(name)}${glints(name)}</g></g></g>`;
+      return `<g transform="translate(${x} ${y})"><g data-part="${name}"><g transform="translate(${-x} ${-y})">${await paint(name)}</g></g></g>`;
     };
-    const ground = await texture(buffers[base]) + glints(base), parts = (await Promise.all(moving.map(part))).join("");
+    const ground = await texture(buffers[base]) + renderGlints(marks, base), parts = (await Promise.all(moving.map(part))).join("");
     // In a shape the skin is the frame and stays put. Loose, the whole fruit performs.
     drawings[shape] = shape === "auto"
       ? `<g data-part="face"><g transform="translate(50 50) scale(${MARGIN})"><g data-part="fruit"><g transform="translate(-50 -50)">${ground}<g data-part="lean">${parts}</g></g></g></g></g>`

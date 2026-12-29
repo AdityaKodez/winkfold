@@ -153,7 +153,7 @@ export function choreography({ slug, layerNames }) {
       rules.push(`{S} [data-part="${target}"]{animation:${id}-${key} ${time}s ${ease}${late ? ` ${+(late - time).toFixed(2)}s` : ''} infinite}`)
     })
   }
-  for (let i = 0; i < 4; i++) rules.push(`{S} [data-part="glint-${i}"]{animation:${id}-glint ${time / 2}s ease-in-out${i ? ` ${+(-time / 8 * i).toFixed(2)}s` : ''} infinite}`)
+  for (let i = 0; i < 2; i++) rules.push(`{S} [data-part="glint-${i}"]{animation:${id}-glint ${time / 2}s ease-in-out${i ? ` ${+(-time / 4).toFixed(2)}s` : ''} infinite}`)
   frames.push(`@keyframes ${id}-glint{0%,100%{opacity:.68}28%{opacity:${glint[0]}}62%{opacity:${glint[1]}}}`)
   return { animRules: rules.join(''), keyframes: frames.join('') }
 }

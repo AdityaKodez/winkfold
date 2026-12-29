@@ -368,7 +368,7 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   bauhaus: centeredParts,
   planets: "",
   petals: "",
-  fruits: "",
+  fruits: "{R}{contain:layout style}",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -652,8 +652,12 @@ function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed:
   }
   if (item.shapes) {
     // The skin follows the edge of each shape, so every shape has its own painting.
-    return (variants.collars ??= {})[shape] ??= compileTemplate(
-      item.framedFill + (shape === "auto" ? item.body : `<g filter="__TINT__">${item.shapes[shape]}</g>`)
+    // Skip the color-tint <defs><filter> and wrapper <g> when no custom palette tint is applied.
+    const key = inkColor ? `${shape}-t` : shape;
+    return (variants.collars ??= {})[key] ??= compileTemplate(
+      inkColor
+        ? item.framedFill + (shape === "auto" ? item.body : `<g filter="__TINT__">${item.shapes[shape]}</g>`)
+        : (shape === "auto" ? item.body.replace(/^<g filter="__TINT__">([\s\S]*)<\/g>$/, "$1") : item.shapes[shape])
     );
   }
   if (item.framedBody && shape !== "auto") {

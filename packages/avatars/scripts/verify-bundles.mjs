@@ -20,7 +20,7 @@ const packBudgetsKiB = {
   planets: 75,
   petals: 300,
   // Four painted shapes for each of the 20 fruits.
-  fruits: 1520,
+  fruits: 880,
 };
 const catalog = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"));
 assert.deepEqual(new Set(Object.keys(packBudgetsKiB)), new Set(catalog.map(item => item.pack)),
@@ -91,7 +91,7 @@ for (const [pack, maxKiB] of Object.entries(packBudgetsKiB)) {
 }
 
 for (const item of catalog.filter(item => item.pack === "fruits")) {
-  await checkBundle(`/${item.id}`, ["FruitsAvatar"], 165, renderAvatar("FruitsAvatar"));
+  await checkBundle(`/${item.id}`, ["FruitsAvatar"], 108, renderAvatar("FruitsAvatar"));
 }
 await checkBundle("/interact", ["applyPointerTracking", "resetPointerTracking"], 1.35);
 await checkBundle("/assign", ["assignAvatars"], 4);
