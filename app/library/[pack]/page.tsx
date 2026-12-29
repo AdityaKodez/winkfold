@@ -206,7 +206,7 @@ export function UserAvatar({ name }: { name: string }) {
         <section className="wf-docs-section" aria-labelledby="pack-characters">
           <h2 id="pack-characters" className="wf-docs-section-title">Characters</h2>
           <PackCharacterGrid
-            key={`${pack.id}:${activeSponsor?.name ?? ""}:${activeSponsor?.href ?? ""}:${activeSponsor?.logo ?? ""}`}
+            key={`${pack.id}:${activeSponsor?.name ?? ""}:${activeSponsor?.href ?? ""}:${activeSponsor?.logo ?? ""}:${activeSponsor?.tagline ?? ""}`}
             packId={pack.id}
             packLabel={pack.label}
             firstIndex={ALL_AVATAR_ART.findIndex(item => item.pack === pack.id)}

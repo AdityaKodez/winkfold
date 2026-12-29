@@ -61,15 +61,16 @@ const PACK_STYLE_LOADERS: Record<AvatarPack, () => Promise<unknown>> = {
 
 export function PackCharacterGrid(props: PackGridProps) {
   const initial = useContext(InitialLibrarySession);
-  const { selectedShape, palette } = useLibraryDisplaySession();
+  const { selectedShape, selectedPalette, palette } = useLibraryDisplaySession();
   const matchesInitial = selectedShape === initial.shape && palette === initial.palette;
+  const ssrKey = `${props.packId}:${props.sponsor?.name ?? ""}:${props.sponsor?.href ?? ""}:${props.sponsor?.logo ?? ""}:${props.sponsor?.tagline ?? ""}`;
   const [loaded, setLoaded] = useState<{ packId: AvatarPack; Grid: ComponentType<PackGridProps> } | null>(null);
   const ClientGrid = loaded?.packId === props.packId ? loaded.Grid : null;
 
-  const [ssrState] = useState<{ packId: AvatarPack; html: string } | null>(() => {
+  const [ssrState] = useState<{ key: string; html: string } | null>(() => {
     if (renderPackGridHtml) {
       return {
-        packId: props.packId,
+        key: ssrKey,
         html: renderPackGridHtml({
           packId: props.packId,
           packLabel: props.packLabel,
@@ -82,14 +83,14 @@ export function PackCharacterGrid(props: PackGridProps) {
     }
     if (typeof document !== "undefined") {
       const el = document.getElementById("wf-pack-grid-root");
-      if (el && el.getAttribute("data-pack") === props.packId) {
-        return { packId: props.packId, html: el.innerHTML };
+      if (el && el.getAttribute("data-ssr-key") === ssrKey) {
+        return { key: ssrKey, html: el.innerHTML };
       }
     }
     return null;
   });
 
-  const activeSsrHtml = ssrState?.packId === props.packId ? ssrState.html : null;
+  const activeSsrHtml = ssrState?.key === ssrKey ? ssrState.html : null;
   const needsClientGrid = !matchesInitial || activeSsrHtml === null;
 
   useEffect(() => {
@@ -113,7 +114,6 @@ export function PackCharacterGrid(props: PackGridProps) {
   }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette]);
 
   function syncPendingDownloadHref(event: MouseEvent<HTMLDivElement>) {
-    if (matchesInitial) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     const link = target.closest<HTMLAnchorElement>("a.wf-lib-mini-link[href]");
@@ -125,7 +125,7 @@ export function PackCharacterGrid(props: PackGridProps) {
     link.href = buildAvatarHref({
       avatar,
       shape: selectedShape,
-      palette,
+      palette: selectedPalette,
       download: true,
       name,
     });
@@ -140,6 +140,7 @@ export function PackCharacterGrid(props: PackGridProps) {
         <div
           id="wf-pack-grid-root"
           data-pack={props.packId}
+          data-ssr-key={ssrKey}
           onClickCapture={syncPendingDownloadHref}
           dangerouslySetInnerHTML={{ __html: activeSsrHtml }}
         />
