@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import IntentLink from "@/components/intent-link";
 import { usePathname } from "next/navigation";
@@ -206,15 +205,18 @@ function NavSponsorLink({ sponsor }: { sponsor: NavSponsor }) {
       onBlur={() => setState("closed")}
       onClick={() => setState("closed")}
     >
-      <Image src={sponsor.logo} alt="" width={26} height={26} unoptimized />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={sponsor.logo} alt="" width={26} height={26} loading="lazy" decoding="async" style={{ color: "transparent" }} />
       <span className="wf-nav-sponsor-card">
         <span className="wf-nav-sponsor-surface">
           {state !== "idle" && (
-            <Image className="wf-nav-sponsor-preview" src={sponsor.preview} alt="" width={1200} height={630} unoptimized />
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="wf-nav-sponsor-preview" src={sponsor.preview} alt="" width={1200} height={630} loading="lazy" decoding="async" style={{ color: "transparent" }} />
           )}
           <span className="wf-nav-sponsor-body">
             <span className="wf-nav-sponsor-heading">
-              <Image src={sponsor.logo} alt="" width={22} height={22} unoptimized />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={sponsor.logo} alt="" width={22} height={22} loading="lazy" decoding="async" style={{ color: "transparent" }} />
               {sponsor.name}
               <span>Sponsored</span>
             </span>
