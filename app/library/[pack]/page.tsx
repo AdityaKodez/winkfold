@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ALL_AVATAR_ART } from "@winkfold/avatars/art";
 import catalog from "@winkfold/avatars/catalog";
-import CodeBlock from "@/components/code-block";
+import ServerCodeBlock from "@/components/server-code-block";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import LibrarySessionPage from "@/components/library-session-page";
 import LibraryShapeDock from "@/components/library-shape-dock";
-import { PackCharacterGrid, PackShelf, PackZipButton } from "@/components/pack-library-view";
+import { PackCharacterGrid, PackZipButton } from "@/components/pack-library-view";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
+import { LIBRARY_PACKS, PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
@@ -71,6 +71,38 @@ function PackArrow({ direction }: { direction: "left" | "right" }) {
       <path className="wf-lib-pack-arrow-shaft" d="M2.5 7h11.5" />
       <path className="wf-lib-pack-arrow-head" d="M10 3.25 14 7l-4 3.75" />
     </svg>
+  );
+}
+
+function PackShelf({ packId }: { packId: string }) {
+  return (
+    <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
+      <ul className="wf-lib-pack-shelf">
+        {LIBRARY_PACKS.map((candidate) => {
+          const active = candidate.id === packId;
+          return (
+            <li key={candidate.id} className="wf-lib-pack-shelf-item">
+              <IntentLink
+                href={`/library/${candidate.id}`}
+                className="wf-lib-pack-shelf-link"
+                aria-current={active ? "page" : undefined}
+              >
+                <span className="wf-lib-pack-shelf-label-wrap">
+                  <span className="wf-lib-pack-shelf-label">{candidate.label}</span>
+                  {active && (
+                    <span className="wf-lib-pack-shelf-underline" aria-hidden="true">
+                      <svg viewBox="0 0 48 7" preserveAspectRatio="none">
+                        <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
+                      </svg>
+                    </span>
+                  )}
+                </span>
+              </IntentLink>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -184,7 +216,7 @@ export function UserAvatar({ name }: { name: string }) {
               Import just this pack from <code>{packageName}/{pack.id}</code>. See the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink> for Server Components and strict CSP, or use the <a href={apiPath} className="wf-docs-link">/api/avatar</a> endpoint.
             </p>
           </div>
-          <CodeBlock language="tsx" code={subpathSnippet} />
+          <ServerCodeBlock language="tsx" code={subpathSnippet} />
         </section>
 
         <PackShelf packId={pack.id} />

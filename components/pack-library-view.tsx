@@ -2,9 +2,7 @@
 
 import { useContext, useEffect, useState, type ComponentType } from "react";
 import type { AvatarPack } from "@winkfold/avatars/core";
-import IntentLink from "@/components/intent-link";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { DownloadIcon } from "@/components/icons";
 import { buildZipHref } from "@/lib/avatar-api";
 import { InitialLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
@@ -127,36 +125,4 @@ export function PackCharacterGrid(props: PackGridProps) {
     );
   }
   return null;
-}
-
-export function PackShelf({ packId }: { packId: AvatarPack }) {
-  return (
-    <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
-      <ul className="wf-lib-pack-shelf">
-        {LIBRARY_PACKS.map((candidate) => {
-          const active = candidate.id === packId;
-          return (
-            <li key={candidate.id} className="wf-lib-pack-shelf-item">
-              <IntentLink
-                href={`/library/${candidate.id}`}
-                className="wf-lib-pack-shelf-link"
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="wf-lib-pack-shelf-label-wrap">
-                  <span className="wf-lib-pack-shelf-label">{candidate.label}</span>
-                  {active && (
-                    <span className="wf-lib-pack-shelf-underline" aria-hidden="true">
-                      <svg viewBox="0 0 48 7" preserveAspectRatio="none">
-                        <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
-                      </svg>
-                    </span>
-                  )}
-                </span>
-              </IntentLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
 }
