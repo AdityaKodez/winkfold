@@ -803,8 +803,9 @@ export function buildAvatarSvg(
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
   const isBoxFramed = shape === "squircle" || shape === "square";
 
-  const baseToken = options.idPrefix
-    ? options.idPrefix.replace(ID_UNSAFE_RE, "")
+  const idPrefix = options.idPrefix;
+  const baseToken = idPrefix
+    ? ID_UNSAFE_RE.test(idPrefix) ? idPrefix.replace(ID_UNSAFE_RE, "") : idPrefix
     // Both petal versions may sit on one page, so their shared IDs must not collide.
     : `wf-${frameHash(resolved).toString(36)}${item.framePetals && isSmall(options.size) ? "-s" : ""}`;
   const uniqueToken = season ? `${baseToken}-${season}` : baseToken;
