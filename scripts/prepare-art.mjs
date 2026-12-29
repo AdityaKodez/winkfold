@@ -61,11 +61,11 @@ async function outputMetadata(filename) {
   }));
 }
 
-async function cachedSummary() {
+async function cachedSummary(inputHash) {
   try {
     const { input, outputs, summary } = JSON.parse(await readFile(manifestPath, "utf8"));
     const filename = /^Prepared ([\w.-]+\.tgz) \([1-9]\d* files\)$/.exec(summary)?.[1];
-    if (filename && input === await fingerprint() && isDeepStrictEqual(outputs, await outputMetadata(filename))) {
+    if (filename && input === inputHash && isDeepStrictEqual(outputs, await outputMetadata(filename))) {
       return summary;
     }
   } catch {
@@ -73,7 +73,8 @@ async function cachedSummary() {
   }
 }
 
-const cached = await cachedSummary();
+const inputHash = await fingerprint().catch(() => undefined);
+const cached = inputHash && await cachedSummary(inputHash);
 if (cached) {
   console.log(cached);
   process.exit(0);
@@ -210,12 +211,16 @@ for (const required of requiredPaths) {
 const summary = `Prepared ${filename} (${files.length} files)`;
 const pendingManifest = `${manifestPath}.${process.pid}`;
 try {
-  const input = await fingerprint();
-  const outputs = await outputMetadata(filename);
-  await mkdir(path.dirname(manifestPath), { recursive: true });
-  await writeFile(pendingManifest, JSON.stringify({ input, outputs, summary }));
-  await rename(pendingManifest, manifestPath);
+  if (inputHash && await fingerprint() === inputHash) {
+    const outputs = await outputMetadata(filename);
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(pendingManifest, JSON.stringify({ input: inputHash, outputs, summary }));
+    await rename(pendingManifest, manifestPath);
+  } else {
+    await rm(manifestPath, { force: true });
+  }
 } catch {
   await rm(pendingManifest, { force: true }).catch(() => {});
+  await rm(manifestPath, { force: true }).catch(() => {});
 }
 console.log(summary);
