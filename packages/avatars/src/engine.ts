@@ -186,8 +186,16 @@ function hashField(hash: number, field: string): number {
   return hashPart(`${field}`, Math.imul(hash ^ ":".charCodeAt(0), FNV_PRIME));
 }
 
+const frameIdHashes = new WeakMap<CompiledAvatar, { id: string; hash: number }>();
+
 function frameHash({ item, seed, shape, color }: ResolvedAvatar): number {
-  const face = hashField(hashSeed(`${item.id}`), seed);
+  const id = item.id;
+  let prefix = frameIdHashes.get(item);
+  if (!prefix || prefix.id !== id) {
+    prefix = { id, hash: hashSeed(`${id}`) };
+    frameIdHashes.set(item, prefix);
+  }
+  const face = hashField(prefix.hash, seed);
   return hashField(hashField(face, shape), color);
 }
 
