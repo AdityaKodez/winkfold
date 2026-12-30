@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
@@ -144,31 +145,39 @@ const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.
 const thumbnails = new Map();
 const previewScale = 144 / 200;
 const textureOutput = path.join(output, "fruit-textures");
+const fruitShapes = ["auto", "circle", "squircle", "square"];
+const texturePattern = /data:image\/webp;base64,[^"]+/g;
+const fruitDrawing = ({ body, shapes }, shape) => shape === "auto" ? body : shapes[shape];
 await rm(textureOutput, { recursive: true, force: true });
 await mkdir(textureOutput, { recursive: true });
-async function previewDrawing(drawing) {
-  const sources = [...new Set(drawing.match(/data:image\/webp;base64,[^"]+/g))];
-  for (const source of sources) {
-    if (thumbnails.has(source)) continue;
+const textureSources = [...new Set(fruitShapes.flatMap(shape =>
+  FRUITS_AVATARS.flatMap(avatar => fruitDrawing(avatar, shape).match(texturePattern) ?? [])
+))];
+const queue = textureSources.entries();
+const encoded = [];
+await Promise.all(Array.from({ length: Math.min(4, availableParallelism(), textureSources.length) }, async () => {
+  for (const [index, source] of queue) {
     const image = sharp(Buffer.from(source.split(",")[1], "base64"));
     const { width, height, hasAlpha } = await image.metadata();
     let pipe = image.resize(Math.ceil(width * previewScale), Math.ceil(height * previewScale), { fit: "fill", kernel: "mitchell" })
       .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 });
     if (!hasAlpha) pipe = pipe.removeAlpha();
-    const bytes = await pipe.webp({ quality: 72, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
-    const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 24);
-    const filename = `${digest}.webp`;
-    await writeFile(path.join(textureOutput, filename), bytes);
-    thumbnails.set(source, `/art/fruit-textures/${filename}`);
+    encoded[index] = await pipe.webp({ quality: 72, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
   }
-  return drawing.replace(/data:image\/webp;base64,[^"]+/g, source => thumbnails.get(source));
+}));
+for (const [index, source] of textureSources.entries()) {
+  const bytes = encoded[index];
+  const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 24);
+  const filename = `${digest}.webp`;
+  await writeFile(path.join(textureOutput, filename), bytes);
+  thumbnails.set(source, `/art/fruit-textures/${filename}`);
 }
-for (const shape of ["auto", "circle", "squircle", "square"]) {
+for (const shape of fruitShapes) {
   const previews = [], originals = {};
   for (const { body, shapes, ...item } of FRUITS_AVATARS) {
-    const drawing = shape === "auto" ? body : shapes[shape];
+    const drawing = fruitDrawing({ body, shapes }, shape);
     const layout = art => shape === "auto" ? { body: art, shapes: {} } : { body: "", shapes: { [shape]: art } };
-    previews.push({ ...item, ...layout(await previewDrawing(drawing)) });
+    previews.push({ ...item, ...layout(drawing.replace(texturePattern, source => thumbnails.get(source))) });
     originals[item.slug] = [...drawing.matchAll(/data:image\/webp;base64,([^"]+)/g)].map(match => match[1]);
   }
   for (const [kind, entries] of [["grid", previews], ["inspector", originals]]) {
