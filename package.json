@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:package": "npm --workspace=@winkfold/avatars test",
-    "test:e2e": "node scripts/verify-library-session.mjs && node packages/avatars/scripts/verify-photo.mjs",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "test:newsletter": "node --test scripts/newsletter/*.test.mjs",
     "test:pack-grid": "node --test scripts/pack-grid-client.test.mjs",
     "newsletter:preview": "node scripts/newsletter/run.mjs",
