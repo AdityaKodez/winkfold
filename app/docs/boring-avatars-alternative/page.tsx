@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Avatar from "@winkfold/avatars/server";
-import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import "@/app/avatar-base.css";
@@ -16,6 +15,8 @@ import { packageName, packageVersion } from "@/lib/avatar-package";
 import { LIBRARY_PACKS, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
+import BauhausPreview from "./bauhaus-preview";
+import { SAMPLE_NAMES } from "./bauhaus-preview-markup";
 import LazyMigrationExample from "./lazy-migration-example";
 import "../docs.css";
 
@@ -117,7 +118,6 @@ const MIGRATION_FAQS = [
   },
 ] as const;
 
-const SAMPLE_NAMES = ["Maria Mitchell", "Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Hedy Lamarr"] as const;
 
 const PAGE_JSON_LD = {
   "@context": "https://schema.org",
@@ -204,16 +204,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
           </InteractiveAvatarZone>
           <div className="wf-docs-preview wf-docs-preview-group">
-            <BauhausAvatarGroup
-              names={SAMPLE_NAMES}
-              colors="boring"
-              avoidDuplicates
-              size={42}
-              max={4}
-              shape="circle"
-              interactive
-              embedStyles={false}
-            />
+            <BauhausPreview />
           </div>
         </section>
 

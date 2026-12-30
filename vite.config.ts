@@ -27,6 +27,18 @@ export default defineConfig({
   },
   plugins: [
     {
+      name: "bauhaus-preview-client-stub",
+      enforce: "pre",
+      resolveId(id) {
+        if (
+          this.environment?.name === "client" &&
+          (id.endsWith("/bauhaus-preview-markup") || id.endsWith("/bauhaus-preview-markup.ts"))
+        ) {
+          return fileURLToPath(new URL("./app/docs/boring-avatars-alternative/bauhaus-preview-markup.client.ts", import.meta.url));
+        }
+      },
+    },
+    {
       name: "pack-grid-ssr-client-stub",
       enforce: "pre",
       resolveId(id) {

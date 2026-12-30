@@ -15,6 +15,9 @@ const nextConfig = {
       "@/lib/pack-grid-ssr": {
         browser: "./lib/pack-grid-ssr.client.ts",
       },
+      "@/app/docs/boring-avatars-alternative/bauhaus-preview-markup": {
+        browser: "./app/docs/boring-avatars-alternative/bauhaus-preview-markup.client.ts",
+      },
     },
   },
   env: { WINKFOLD_ART_QUERY: artVersion ? `?v=${artVersion}` : "" },
