@@ -714,9 +714,9 @@ function NavLabel({ label, active, indicatorRef }: {
         </svg>
       </span>
       {active && (
-        <span ref={indicatorRef} className="wf-nav-underline" aria-hidden="true">
-          <svg viewBox="0 0 48 7" preserveAspectRatio="none">
-            <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
+        <span ref={indicatorRef} className="wf-nav-marker" aria-hidden="true">
+          <svg viewBox="0 0 60 20" preserveAspectRatio="none">
+            <path fill="currentColor" d="M3 6.5C14 4 40 3.2 56 4.6c2.4.3 2.6 3 .6 4.2 1.6 1.4 1.3 4.8-.8 5.6C42 17.2 17 17.6 4 15.8 1.2 15.3.9 11.8 3 10.6 1 9.7 1 7 3 6.5Z" />
           </svg>
         </span>
       )}

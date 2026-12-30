@@ -46,6 +46,8 @@ import { PixelsAvatar, PixelsAvatarGroup, PIXELS_AVATARS, renderPixelsSvg } from
 import { BlotsAvatar, BlotsAvatarGroup, BLOTS_AVATARS, renderBlotsSvg } from "../dist/blots.js";
 import { PLANETS_AVATARS, renderPlanetsSvg } from "@winkfold/avatars/planets";
 import { PETALS_AVATARS, renderPetalsSvg } from "@winkfold/avatars/petals";
+import { FRUITS_AVATARS, FruitsAvatar, FruitsAvatarGroup, renderFruitsSvg, resolveFruitsAvatar } from "@winkfold/avatars/fruits";
+import * as fruitsServer from "@winkfold/avatars/fruits/server";
 
 // 1. Catalog counts
 const bauhaus = await import("@winkfold/avatars/bauhaus");
@@ -212,6 +214,51 @@ for (const item of ALL_AVATARS) {
     assert.equal(renderAvatarSvg(opts), original, "An edition must never modify the original");
   }
 }
+// Fruits ships from its own entry, so nothing else may carry its paintings.
+assert.equal(FRUITS_AVATARS.length, 20);
+assert.ok(ALL_AVATARS.every(item => item.pack !== "fruits"));
+for (const item of FRUITS_AVATARS) {
+  const single = await import(`@winkfold/avatars/${item.id}`);
+  assert.equal(single.default, single.FruitsAvatar);
+  assert.ok(renderToStaticMarkup(React.createElement(single.default, { interactive: true })).includes(`data-wf-id="${item.id}"`));
+  for (const shape of ["auto", "circle", "squircle", "square"]) {
+    const opts = { avatar: item.id, shape, idPrefix: "test", size: 64 };
+    const label = `${item.id} / ${shape}`;
+    const still = renderFruitsSvg({ ...opts, motion: "off" });
+    assert.equal(single.renderFruitsSvg({ shape, size: 64, idPrefix: "test", motion: "off" }), still, label);
+    assert.ok(!still.includes("<style"), label);
+    for (const motion of ["auto", "hover", "always"]) {
+      const svg = renderFruitsSvg({ ...opts, motion, interactive: true });
+      assert.equal(single.renderFruitsSvg({ shape, size: 64, idPrefix: "test", motion, interactive: true }), svg, label);
+      assert.ok(svg.includes("@keyframes") && !unresolvedTokenRe.test(svg), `${label} / ${motion}`);
+    }
+    const colored = renderFruitsSvg({ ...opts, motion: "off", colors: ["#FF0088"] });
+    assert.ok(colored.includes('<feFlood flood-color="#FF0088"') && colored.includes('filter="url(#test-color)"'), label);
+    assert.ok(!still.includes('filter="url(#test-color)"'), `${label} must keep its painted colors`);
+    const backed = renderFruitsSvg({ ...opts, motion: "off", background: "#123456" });
+    assert.ok(backed.includes('fill="#123456"') && !still.includes('fill="#123456"'), label);
+    // The only plain shape in a frame is the clip. The painting reaches the edge without a backdrop.
+    const outsideDefs = still.replace(/<(clipPath|defs)\b[\s\S]*?<\/\1>/g, "");
+    assert.doesNotMatch(outsideDefs, /<rect|<circle/, `${label} must not bring a backdrop`);
+    for (const svg of [still, colored, backed]) {
+      assert.ok(!unresolvedTokenRe.test(svg), label);
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+      assert.equal(new Set(ids).size, ids.length, `${label} repeats an ID`);
+      for (const [, ref] of svg.matchAll(/(?:url\(|href=")#([^)"]+)/g)) assert.ok(ids.includes(ref), `${label} points to a missing ${ref}`);
+    }
+    assert.equal(renderFruitsSvg({ ...opts, motion: "off", season: "winter" }), still, label);
+    assert.equal(fruitsServer.renderFruitsSvg({ ...opts, motion: "off" }), still, label);
+  }
+}
+assert.equal(resolveFruitsAvatar({ name: "Ada" }).id, resolveFruitsAvatar({ name: "Ada" }).id);
+assert.equal(resolveFruitsAvatar({ avatar: "kiwi" }).id, "fruits/kiwi");
+for (const [Single, Group] of [[FruitsAvatar, FruitsAvatarGroup], [fruitsServer.FruitsAvatar, fruitsServer.FruitsAvatarGroup]]) {
+  assert.match(renderToStaticMarkup(React.createElement(Single, { avatar: "fruits/fig" })), /data-wf-id="fruits\/fig"/);
+  assert.equal(renderToStaticMarkup(React.createElement(Group, { names: ["Ada", "Grace"] })).match(/data-wf-pack="fruits"/g)?.length, 2);
+}
+assert.ok(!readFileSync(new URL("../dist/fruits-server.js", import.meta.url), "utf8").includes('"use client"'));
+assert.match(Object.values(assignAvatars(["u1"], { variant: "fruits" }).assignments)[0], /^fruits\//);
+
 for (const variant of ["all", "doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets", "petals"]) {
   const opts = { name: "Aditya", variant, colors: "ocean" };
   const base = resolveAvatar(opts);
@@ -877,7 +924,7 @@ assert.ok(distStyles.includes('winkfold-avatar{display:inline-block;line-height:
 assert.ok(distStyles.includes('[data-wf-interactive="true"]{cursor:pointer}'), "dist/styles.css must include interactive pointer cursor rule");
 assert.ok(distStyles.includes('img[data-wf-image]') && distStyles.includes('svg[data-wf-photo] img'), "Static CSS must size and crop web photos");
 assert.ok(distStyles.includes("corner-shape:squircle"), "Static CSS must include CSS squircle corner rule for photos");
-for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets", "petals"]) {
+for (const pack of ["blocks", "doodles", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets", "petals", "fruits"]) {
   const packCss = readFileSync(new URL(`../dist/styles/${pack}.css`, import.meta.url), "utf8");
   assert.ok(packCss.includes('img[data-wf-image]'), `Missing photo styles for ${pack}`);
   assert.ok(packCss.includes('[data-wf-member]'), `dist/styles/${pack}.css must include interactive group member styles`);
@@ -1050,6 +1097,7 @@ const cssBudgets = [
   ["../dist/styles.css", 30 * 1024],
   ["../dist/styles/planets.css", 2 * 1024],
   ["../dist/styles/petals.css", 5 * 1024],
+  ["../dist/styles/fruits.css", 8 * 1024],
   ["../dist/styles/bauhaus.css", 5 * 1024],
 ];
 for (const [rel, maxGz] of cssBudgets) {

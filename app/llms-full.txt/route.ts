@@ -1,6 +1,6 @@
 import catalog from "@winkfold/avatars/catalog";
 import { packageName } from "@/lib/avatar-package";
-import { PACKS } from "@/lib/avatar-packs";
+import { PACKS, SHARED_PACKS } from "@/lib/avatar-packs";
 import { GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -60,13 +60,14 @@ In Next.js Server Components, pass preset names like \`colors="vivid"\`. The roo
 
 ## <Avatar /> Props
 - \`name?: string\` (default \`"Winkfold"\`): Deterministic seed.
-- \`variant?: "all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\` (default \`"all"\`).
+- \`variant?: "all" | ${SHARED_PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\` (default \`"all"\`).
 - \`avatar?: AvatarId | string\`: Pin a specific character by ID (e.g. \`"blocks/sunny-grin"\`) or slug.
 - \`size?: number | string\` (default \`40\`).
 - \`colors?: readonly string[] | PaletteName\`: Hex/CSS array or preset (\`sunny\`, \`vivid\`, \`pastel\`, \`editorial\`, \`ocean\`, \`candy\`, \`earth\`, \`mono\`, \`boring\`).
 - \`shape?: "auto" | "circle" | "squircle" | "square"\` (default \`"auto"\`).
 - \`square?: boolean\`: \`boring-avatars\` alias (\`true\` -> \`"square"\`, \`false\` -> \`"circle"\`).
-- \`season?: "auto" | "spring" | "summer" | "autumn" | "winter"\` preserves identity. Omit for original art. Auto switches March 1, June 1, September 1 and December 1 at midnight UTC. Server and file output captures the season at render time. Planets ignore \`season\` and use \`colors\` for the clouds and rim. Petals ignore \`season\` too.
+- \`season?: "auto" | "spring" | "summer" | "autumn" | "winter"\` preserves identity. Omit for original art. Auto switches March 1, June 1, September 1 and December 1 at midnight UTC. Server and file output captures the season at render time. Planets ignore \`season\` and use \`colors\` for the clouds and rim. Petals and Fruits ignore \`season\` too.
+- Fruits has dedicated imports. Use \`@winkfold/avatars/fruits/server\` for static rendering, \`import Kiwi from "@winkfold/avatars/fruits/kiwi"\` with \`<Kiwi interactive />\` for just one fruit, or \`@winkfold/avatars/fruits\` for the full interactive pack (849 KiB gzipped). The URL API accepts \`avatar=fruits/kiwi\` and \`variant=fruits\`.
 - \`motion?: "auto" | "hover" | "always" | "off"\` (default \`"auto"\`, respects \`prefers-reduced-motion\`).
 - \`interactive?: boolean\` (default \`false\`): Cursor eye-tracking, reactions, tilt, and keyboard focus.
 - \`reaction?: "delight" | "curious" | "sleepy" | null\` & \`onReaction\`: Controlled reactions for \`profiles\`.
@@ -115,7 +116,7 @@ For interactive client trees, configure strict CSP globally with \`<WinkfoldProv
 + <BlocksAvatar size={40} name="Maria Mitchell" colors="boring" />
 \`\`\`
 - Drop-in props: \`name\`, \`size\`, \`colors\`, \`square\`, \`title\`.
-- On the generic \`Avatar\`, replace the old \`variant\` with \`"all" | ${PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`.
+- On the generic \`Avatar\`, replace the old \`variant\` with \`"all" | ${SHARED_PACKS.map(p => JSON.stringify(p.id)).join(" | ")}\`.
 - Full guide: https://github.com/adityakodez/winkfold/blob/main/MIGRATION.md
 
 ## Hosted Image API

@@ -1,3 +1,4 @@
+import type { AvatarShape } from "@winkfold/avatars/art";
 import type { createGridAvatar } from "./grid-avatar";
 import { paletteColors, type PaletteSelection } from "@/lib/library-palettes";
 import type { Sponsor } from "@/lib/title-sponsor";
@@ -13,6 +14,7 @@ export default function PackSponsorCard({
   items,
   palette,
   Avatar,
+  previewShape = "auto",
   staticLogo = false,
 }: {
   packLabel: string;
@@ -20,6 +22,7 @@ export default function PackSponsorCard({
   items: readonly { id: string; name: string }[];
   palette: PaletteSelection;
   Avatar: GridAvatarComponent;
+  previewShape?: AvatarShape;
   staticLogo?: boolean;
 }) {
   const colors = paletteColors(palette);
@@ -53,7 +56,7 @@ export default function PackSponsorCard({
               <Avatar
                 avatar={item.id}
                 name={item.name}
-                shape="auto"
+                shape={previewShape}
                 palette={palette}
                 colors={colors}
                 size={56}

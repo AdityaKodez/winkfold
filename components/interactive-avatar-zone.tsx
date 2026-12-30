@@ -49,7 +49,7 @@ function triggerInteraction(svg: SVGSVGElement, matchAvatarBehavior: boolean, ho
   window.clearTimeout(state.popTimer);
   state.popTimer = window.setTimeout(() => {
     svg.removeAttribute("data-wf-pop");
-  }, matchAvatarBehavior ? 350 : 280);
+  }, pack === "fruits" ? 650 : matchAvatarBehavior ? 350 : 280);
 }
 
 function findInteractiveSvg(target: EventTarget | null, root: HTMLElement, selector: string): SVGSVGElement | null {

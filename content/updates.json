@@ -1,5 +1,25 @@
 [
   {
+    "slug": "fruits",
+    "date": "2026-12-30",
+    "title": "Meet Fruits, 20 painted slices in motion",
+    "summary": "Kiwi, watermelon and a red onion all made it into Fruits. Each of the 20 slices has its own animation.",
+    "highlights": [
+      "Keep the natural edges on a transparent background, or try a circle, square or squircle.",
+      "Pick a favorite to download, or import just that slice from @winkfold/avatars."
+    ],
+    "avatars": [
+      "fruits/kiwi",
+      "fruits/watermelon",
+      "fruits/orange"
+    ],
+    "href": "/library/fruits",
+    "cta": "Explore Fruits",
+    "version": "2.9.0",
+    "newsletter": true,
+    "kind": "pack"
+  },
+  {
     "slug": "planets",
     "date": "2026-12-26",
     "title": "Meet Planets, 20 worlds in motion",

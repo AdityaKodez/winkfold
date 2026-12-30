@@ -9,7 +9,7 @@ import IntentLink from "@/components/intent-link";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { SHARED_PACKS } from "@/lib/avatar-packs";
 import { BLOG_POSTS, findBlogPost, type BlogPost } from "@/lib/blog-posts";
 import { buildBreadcrumbJsonLd, buildPageMetadata, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, SITE_URL } from "@/lib/site";
@@ -101,11 +101,11 @@ export default async function BlogPostPage(props: BlogPageProps) {
         <div className="wf-docs-sections">
           <section className="wf-docs-section" aria-labelledby="live-preview">
             <div className="wf-docs-section-header">
-              <h2 id="live-preview" className="wf-docs-section-title">One seed. {LIBRARY_PACKS.length} packs.</h2>
+              <h2 id="live-preview" className="wf-docs-section-title">One seed. {SHARED_PACKS.length} packs.</h2>
               <p className="wf-docs-lead">Every face uses the seed &ldquo;Alex&rdquo;. Hover, click, or press Enter on a face to see what it does.</p>
             </div>
             <InteractiveAvatarZone className="wf-docs-preview-row">
-              {LIBRARY_PACKS.map(({ id, label }) => (
+              {SHARED_PACKS.map(({ id, label }) => (
                 <div key={id} className="wf-docs-preview-item">
                   <Avatar
                     name="Alex"

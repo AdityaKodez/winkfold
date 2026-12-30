@@ -1,10 +1,12 @@
 "use client";
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
 import { useTheme } from "next-themes";
 import Avatar, { useAvatarSeason } from "@winkfold/avatars/art/react";
+import type { AvatarProps } from "@winkfold/avatars/art/react";
 import { SEASONS, resolveArtAvatar as resolveAvatar, type AvatarPack, type AvatarSeason, type AvatarShape, type ProfileReaction, type Season } from "@winkfold/avatars/art";
 import { pickStampInk, renderAvatarSvg } from "@winkfold/avatars/core";
+import type { AvatarBaseOptions, RenderAvatarSvgOptions, ResolvedAvatar } from "@winkfold/avatars/core";
 import { isSeasonless } from "@/lib/avatar-engine";
 import { buildAvatarHref, escapeHtmlAttr } from "@/lib/avatar-api";
 import { PACKS, avatarAnchorId } from "@/lib/avatar-packs";
@@ -15,6 +17,7 @@ import type { CodeLanguage } from "@/lib/highlight";
 import { createSpringSystem, useFlipIndicator, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { SITE_URL } from "@/lib/site";
 import { HighlightedCode, LanguageLogo } from "./code-block";
+import { FruitGridAvatar } from "./pack-grids/fruits";
 import { animateDownload, animateThemeIcon, CopyIcon, DownloadIcon, ThemeIcon } from "./icons";
 import "./avatar-inspector.css";
 
@@ -28,6 +31,13 @@ export interface InspectorTarget {
 }
 
 export type OpenInspector = (target: InspectorTarget, opener: HTMLButtonElement) => void;
+
+export interface FruitRenderer {
+  readonly shape: AvatarShape;
+  readonly Avatar: ComponentType<AvatarProps>;
+  readonly resolve: (options: Pick<AvatarBaseOptions, "name" | "avatar" | "colors" | "shape" | "square" | "background">) => ResolvedAvatar;
+  readonly renderSvg: (options: Omit<RenderAvatarSvgOptions, "variant" | "reaction" | "season">) => string;
+}
 
 type ExportTab = "react" | "rsc" | "html" | "js" | "url";
 type SurfaceMode = "light" | "dark";
@@ -150,21 +160,32 @@ function buildSnippet(
   const seasonAttr = season ? ` season="${season}"` : "";
   const palJsx = paletteJsx(pal);
   const comp = PACK_BY_ID[target.pack].component;
+  const isFruits = target.pack === "fruits";
+  const origin = typeof window !== "undefined" ? window.location.origin : SITE_URL;
+  const nameParam = target.seedName ?? (pal ? target.name : undefined);
 
   if (tab === "react" || tab === "rsc") {
-    const subpath = tab === "react" ? target.pack : "server";
-    return `import { ${comp} } from "@winkfold/avatars/${subpath}";\n\n<${comp} avatar="${target.id}"${nameJsx}${shapeAttr}${seasonAttr}${palJsx} size={${size}}${tab === "react" ? " interactive" : ""} />`;
+    const subpath = isFruits
+      ? tab === "react" ? target.id : "fruits/server"
+      : tab === "react" ? target.pack : "server";
+    const avatarAttr = isFruits && tab === "react" ? "" : ` avatar="${target.id}"`;
+    return `import { ${comp} } from "@winkfold/avatars/${subpath}";\n\n<${comp}${avatarAttr}${nameJsx}${shapeAttr}${isFruits ? "" : seasonAttr}${palJsx} size={${size}}${tab === "react" ? " interactive" : ""} />`;
   }
   if (tab === "html") {
+    if (isFruits) {
+      const svgUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, format: "svg", size: 128, name: nameParam });
+      return `<img src="${svgUrl}" width="${size}" height="${size}" alt="${target.name}" />`;
+    }
     const nameHtml = pal ? ` name="${escapeHtmlAttr(seed)}"` : "";
     return `<script type="module">\n  import "@winkfold/avatars/web/register";\n</script>\n\n<winkfold-avatar avatar="${target.id}"${nameHtml}${shapeAttr}${seasonAttr}${pal ? ` colors="${pal}"` : ""} size="${size}" interactive></winkfold-avatar>`;
   }
   if (tab === "js") {
-    const opts = [`avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, season && `season: "${season}"`, pal && `colors: ${JSON.stringify(pal)}`, `size: ${size}`].filter(Boolean).join(", ");
+    const opts = [!isFruits && `avatar: "${target.id}"`, pal && `name: ${JSON.stringify(seed)}`, shape !== "auto" && `shape: "${shape}"`, !isFruits && season && `season: "${season}"`, pal && `colors: ${JSON.stringify(pal)}`, `size: ${size}`].filter(Boolean).join(", ");
+    if (isFruits) {
+      return `import { renderFruitsSvg } from "@winkfold/avatars/${target.id}";\n\nconst svg = renderFruitsSvg({ ${opts} });`;
+    }
     return `import { renderAvatarSvg } from "@winkfold/avatars/core";\n\nconst svg = renderAvatarSvg({ ${opts} });`;
   }
-  const origin = typeof window !== "undefined" ? window.location.origin : SITE_URL;
-  const nameParam = target.seedName ?? (pal ? target.name : undefined);
   const svgUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, season, format: "svg", size: 128, name: nameParam });
   const pngUrl = origin + buildAvatarHref({ avatar: target.id, shape, palette, season, format: "png", size: 128, name: nameParam });
   return `<!-- SVG -->\n<img src="${svgUrl}" width="${size}" height="${size}" alt="${target.name}" />\n\n<!-- PNG -->\n<img src="${pngUrl}" width="${size}" height="${size}" alt="${target.name}" />`;
@@ -173,7 +194,7 @@ function buildSnippet(
 function InspectorStage({
   target, seed, effectiveShape, colors, season, accentHex, reaction, reactionTick,
   seasonsOpen, autoSeason, onSeasonChange,
-  isMobile, selectedSize, onSelectedSizeChange, pinned, onUnpin, onStep, children,
+  isMobile, selectedSize, onSelectedSizeChange, pinned, onUnpin, onStep, AvatarComponent, palette, children,
 }: {
   target: InspectorTarget;
   seed: string;
@@ -192,6 +213,8 @@ function InspectorStage({
   pinned: InspectorTarget | null;
   onUnpin: () => void;
   onStep: (delta: number) => void;
+  AvatarComponent: ComponentType<AvatarProps>;
+  palette: PaletteSelection;
   children: ReactNode;
 }) {
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -220,15 +243,20 @@ function InspectorStage({
         <span className="wf-inspector-hero-glow" aria-hidden="true" />
         {compare && (
           <div className="wf-inspector-hero wf-inspector-pinned" title={`Pinned · ${pinned.name}`}>
-            <InspectorAvatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
-              colors={colors} season={season} embedStyles={false} size={80} title={`Pinned ${pinned.name}`} />
+            {pinned.pack === "fruits" ? (
+              <FruitGridAvatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
+                colors={colors} palette={palette} idPrefix="wf-pinned" size={80} title={`Pinned ${pinned.name}`} />
+            ) : (
+              <InspectorAvatar name={pinned.seedName ?? pinned.name} avatar={pinned.id} shape={effectiveShape}
+                colors={colors} season={season} embedStyles={false} size={80} title={`Pinned ${pinned.name}`} />
+            )}
             <button type="button" className="wf-inspector-compare-label" aria-label={`Unpin ${pinned.name}`} onClick={onUnpin}>
               Pinned <span aria-hidden="true">×</span>
             </button>
           </div>
         )}
         <div key={`${target.id}-${effectiveShape}-${colors}`} className="wf-inspector-hero">
-          <InspectorAvatar
+          <AvatarComponent
             key={`${target.id}-${reactionTick}`}
             name={seed}
             avatar={target.id}
@@ -262,7 +290,7 @@ function InspectorStage({
                   onChange={() => onSeasonChange(option)}
                 />
                 <span className="wf-inspector-season-preview" aria-hidden="true">
-                  <InspectorAvatar
+                  <AvatarComponent
                     avatar={target.id} name={seed} shape={effectiveShape} colors={colors} season={option}
                     size={30} motion="off" embedStyles={false} role="presentation"
                   />
@@ -288,7 +316,7 @@ function InspectorStage({
                 onClick={() => onSelectedSizeChange(px)}
               >
                 <span key={target.id} className="wf-inspector-size-avatar">
-                  <InspectorAvatar name={seed} avatar={target.id} embedStyles={false} shape={effectiveShape} colors={colors} season={season} size={px} motion="hover" role="presentation" tabIndex={-1} />
+                  <AvatarComponent name={seed} avatar={target.id} embedStyles={false} shape={effectiveShape} colors={colors} season={season} size={px} motion="hover" role="presentation" tabIndex={-1} />
                 </span>
                 <span className="wf-inspector-size-label">{px}</span>
               </button>
@@ -301,13 +329,15 @@ function InspectorStage({
 }
 
 const InspectorHeader = memo(function InspectorHeader({
-  target, accentHex, usesPaintedPalette, copiedSlot, onCopy,
+  target, accentHex, usesPaintedPalette, copiedSlot, onCopy, AvatarComponent, shape,
 }: {
   target: InspectorTarget;
   accentHex: string;
   usesPaintedPalette: boolean;
   copiedSlot: CopySlot | null;
   onCopy: (slot: CopySlot, value: string) => void;
+  AvatarComponent: ComponentType<AvatarProps>;
+  shape: AvatarShape;
 }) {
   return (
     <div className="wf-inspector-head">
@@ -335,9 +365,9 @@ const InspectorHeader = memo(function InspectorHeader({
         </div>
 
         {usesPaintedPalette ? (
-          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title={target.pack === "planets" ? "Original planet palette" : target.pack === "petals" ? "Original flower colors" : "Bloom painted gradient palette"}>
+          <span className="wf-inspector-color-swatch wf-inspector-color-swatch-static" title={target.pack === "planets" ? "Original planet palette" : target.pack === "petals" ? "Original flower colors" : target.pack === "fruits" ? "Original fruit colors" : "Bloom painted gradient palette"}>
             {isSeasonless(target.pack) ? (
-              <InspectorAvatar avatar={target.id} size={12} shape="circle" motion="off" embedStyles={false} role="presentation" />
+              <AvatarComponent avatar={target.id} size={12} shape={target.pack === "fruits" ? shape : "circle"} motion="off" embedStyles={false} role="presentation" />
             ) : (
               <span className="wf-inspector-color-dot wf-inspector-color-dot-bloom" aria-hidden="true" />
             )}
@@ -607,7 +637,7 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
 }
 
 function AvatarInspectorDialog({
-  target: initial, items, pinned, onPin, shape, palette, season: selectedSeason, onSeasonChange, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose,
+  target: initial, items, pinned, onPin, shape, palette, season: selectedSeason, onSeasonChange, tab, onTabChange, selectedSize, onSelectedSizeChange, surface, onSurfaceChange, isMobile, onClose, fruitRenderer,
 }: {
   target: InspectorTarget;
   items: readonly InspectorTarget[];
@@ -625,6 +655,7 @@ function AvatarInspectorDialog({
   onSurfaceChange: (surface: SurfaceMode) => void;
   isMobile: boolean;
   onClose: () => void;
+  fruitRenderer?: FruitRenderer | null;
 }) {
   // Keep positions continuous across pack boundaries so overlapping faces can slide in place.
   const [position, setPosition] = useState(() => items.findIndex((item) => item.id === initial.id));
@@ -714,12 +745,15 @@ function AvatarInspectorDialog({
   const effectiveShape = target.shapeOverride ?? shape;
   const colors = paletteColors(palette);
   const seed = target.seedName ?? target.name;
+  const AvatarComponent = (target.pack === "fruits" && fruitRenderer ? fruitRenderer.Avatar : InspectorAvatar) as ComponentType<AvatarProps>;
 
   const edition = useAvatarSeason(season);
   const changeSeason = (value?: AvatarSeason) => { clearCopy(); onSeasonChange(value); };
   const resolved = useMemo(
-    () => resolveAvatar({ name: seed, avatar: target.id, shape: effectiveShape, colors, season: edition }),
-    [seed, target.id, effectiveShape, colors, edition]
+    () => target.pack === "fruits" && fruitRenderer
+      ? fruitRenderer.resolve({ name: seed, avatar: target.id, shape: effectiveShape, colors })
+      : resolveAvatar({ name: seed, avatar: target.id, shape: effectiveShape, colors, season: edition }),
+    [seed, target.id, effectiveShape, colors, edition, target.pack, fruitRenderer]
   );
   const snippet = useMemo(
     () => buildSnippet(target, tab, effectiveShape, palette, selectedSize, season),
@@ -806,11 +840,11 @@ function AvatarInspectorDialog({
   }, [target.id, target.pack]);
 
   const handleCopySvg = useCallback(() => {
-    const rawSvg = renderAvatarSvg({
-      name: seed, avatar: target.id, shape: effectiveShape, colors, season, size: 128, motion: "auto", title: target.name,
-    });
+    const rawSvg = target.pack === "fruits" && fruitRenderer
+      ? fruitRenderer.renderSvg({ name: seed, avatar: target.id, shape: effectiveShape, colors, size: 128, motion: "auto", title: target.name })
+      : renderAvatarSvg({ name: seed, avatar: target.id, shape: effectiveShape, colors, season, size: 128, motion: "auto", title: target.name });
     void copyValue("svg", rawSvg);
-  }, [seed, target.id, target.name, effectiveShape, colors, season, copyValue]);
+  }, [seed, target.id, target.name, target.pack, effectiveShape, colors, season, copyValue, fruitRenderer]);
 
   function handleDownload(format: "svg" | "png", event: ReactMouseEvent<HTMLAnchorElement>) {
     trackEvent("avatar_downloaded", {
@@ -847,7 +881,7 @@ function AvatarInspectorDialog({
         <span className="wf-download-folder" />
         <span className="wf-download-flight">
           <span className="wf-download-paper">
-            <InspectorAvatar avatar={target.id} name={seed} shape={effectiveShape} colors={colors} season={edition}
+            <AvatarComponent avatar={target.id} name={seed} shape={effectiveShape} colors={colors} season={edition}
               size={36} motion="off" embedStyles={false} role="presentation" />
             <span>{event.currentTarget.textContent}</span>
           </span>
@@ -882,7 +916,7 @@ function AvatarInspectorDialog({
             <button key={position + delta} type="button" aria-label={`Show ${item.name}`} title={item.name}
               inert={Math.abs(delta) > 2} style={{ "--offset": delta } as CSSProperties}
               aria-current={delta === 0 ? "true" : undefined} onClick={() => step(delta)}>
-              <InspectorAvatar avatar={item.id} name={initial.seedName ?? item.name} colors={colors} season={edition}
+              <AvatarComponent avatar={item.id} name={initial.seedName ?? item.name} colors={colors} season={edition}
                 shape={effectiveShape} size={22} motion="off" embedStyles={false} role="presentation" />
             </button>
           );
@@ -890,7 +924,7 @@ function AvatarInspectorDialog({
       </div>
       <button type="button" aria-label="Next avatar" title="Next (→)" onClick={() => step(1)}><BrowseArrow /></button>
     </div>
-  ), [target.pack, step, items, index, position, initial.seedName, colors, edition, effectiveShape]);
+  ), [target.pack, step, items, index, position, initial.seedName, colors, edition, effectiveShape, AvatarComponent]);
 
   const accentHex = resolved.color.toUpperCase();
   const usesPaintedPalette = (target.pack === "bloom" || isSeasonless(target.pack)) && palette === "default";
@@ -988,11 +1022,13 @@ function AvatarInspectorDialog({
             selectedSize={selectedSize}
             onSelectedSizeChange={(size) => { clearCopy(); onSelectedSizeChange(size); }}
             pinned={pinned}
+            palette={palette}
             onUnpin={() => {
               panelRef.current?.focus({ preventScroll: true });
               changePin(null);
             }}
             onStep={step}
+            AvatarComponent={AvatarComponent}
           >
             {surfaceButton}
             {isMobile && closeButton}
@@ -1051,10 +1087,12 @@ function AvatarInspectorDialog({
 
             <InspectorHeader
               target={target}
+              shape={effectiveShape}
               accentHex={accentHex}
               usesPaintedPalette={usesPaintedPalette}
               copiedSlot={copiedSlot}
               onCopy={copyValue}
+              AvatarComponent={AvatarComponent}
             />
 
             <div className="wf-inspector-actions">
@@ -1108,7 +1146,7 @@ function AvatarInspectorDialog({
 }
 
 export default function AvatarInspector({
-  session, target, items, shape, palette, onClose,
+  session, target, items, shape, palette, onClose, fruitRenderer,
 }: {
   session: number;
   target: InspectorTarget | null;
@@ -1116,6 +1154,7 @@ export default function AvatarInspector({
   shape: AvatarShape;
   palette: PaletteSelection;
   onClose: () => void;
+  fruitRenderer?: FruitRenderer | null;
 }) {
   const isMobile = useMediaQuery("(max-width: 720px)");
   const [pinned, setPinned] = useState<InspectorTarget | null>(null);
@@ -1144,6 +1183,7 @@ export default function AvatarInspector({
       onSurfaceChange={setSurface}
       isMobile={isMobile}
       onClose={onClose}
+      fruitRenderer={fruitRenderer}
     />
   );
 }

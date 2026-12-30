@@ -133,7 +133,7 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
     el.style.setProperty("--wf-shift-x", `${(nx * 4.0).toFixed(2)}px`);
     el.style.setProperty("--wf-shift-y", `${(ny * 3.0).toFixed(2)}px`);
     el.style.setProperty("--wf-tilt", `${(nx * 4.5).toFixed(2)}deg`);
-  } else if (pack === "petals") {
+  } else if (isPlant(pack)) {
     el.style.setProperty("--wf-shift-x", `${(nx * 1.5).toFixed(2)}px`);
     el.style.setProperty("--wf-shift-y", `${(ny * 1.5).toFixed(2)}px`);
     el.style.setProperty("--wf-tilt", `${(nx * 6).toFixed(2)}deg`);
@@ -231,7 +231,10 @@ interface PoolIndex {
 const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
 
 /** Packs whose artwork stays the same all year. */
-export const isSeasonless = (pack: string): boolean => pack === "planets" || pack === "petals";
+export const isSeasonless = (pack: string): boolean => pack === "planets" || isPlant(pack);
+
+/** Petals and Fruits are painted without a backdrop and share their pointer and tap motion. */
+const isPlant = (pack: string): boolean => pack === "petals" || pack === "fruits";
 
 export function isDefaultPack(pack: string): boolean {
   return pack === "doodles" || pack === "blocks" || pack === "profiles";
@@ -373,6 +376,7 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   bauhaus: centeredParts,
   planets: "",
   petals: "",
+  fruits: "{R}{contain:layout style}",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -459,7 +463,7 @@ export function buildAvatarCss(
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
-    else if (item.pack === "petals") parts.push(petalsInteractiveCss(rootSel) + PETALS_OPEN_KEYFRAMES);
+    else if (isPlant(item.pack)) parts.push(petalsInteractiveCss(rootSel) + PETALS_OPEN_KEYFRAMES);
     else if (usesTilt(item.pack) && motion !== "off") parts.push(faceInteractiveCss(rootSel, true) + POP_KEYFRAME_BLOCKS);
   }
 
@@ -662,6 +666,13 @@ function recolorBloomStops(markup: string): string {
 function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean, size?: number | string): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
+  if (item.shapes) {
+    // The skin follows the edge of each shape, so every shape has its own painting.
+    // Without a tint the filter token compiles to "none", so the painting renders untouched.
+    const key = inkColor ? `${shape}-t` : shape;
+    const art = shape === "auto" ? item.body : inkColor ? `<g filter="__TINT__">${item.shapes[shape]}</g>` : item.shapes[shape];
+    return (variants.collars ??= {})[key] ??= compileTemplate((inkColor ? item.framedFill : "") + art);
+  }
   if (shape === "auto") {
     return item.pack === "bloom" && inkColor
       ? variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body))
@@ -766,8 +777,11 @@ export function buildAvatarStylesheet(
     for (const pack of packs) {
       if (usesTilt(pack)) parts.push(faceInteractiveCss(`[data-wf-pack="${pack}"]`, true));
     }
-    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps" && pack !== "petals")) parts.push(POP_KEYFRAME_BLOCKS);
-    if (packs.has("petals")) parts.push(petalsInteractiveCss('[data-wf-pack="petals"]') + PETALS_OPEN_KEYFRAMES);
+    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps" && !isPlant(pack))) parts.push(POP_KEYFRAME_BLOCKS);
+    for (const pack of ["petals", "fruits"] as const) {
+      if (packs.has(pack)) parts.push(petalsInteractiveCss(`[data-wf-pack="${pack}"]`));
+    }
+    if (packs.has("petals") || packs.has("fruits")) parts.push(PETALS_OPEN_KEYFRAMES);
     if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
@@ -887,8 +901,10 @@ export function buildAvatarSvg(
   ]);
 
   let innerMarkup = body;
-  if (item.pack === "petals" && backdropColor) {
-    innerMarkup = frameElement(shape, 100, backdropColor) + (shape === "auto" ? `<g transform="translate(50 50) scale(0.88) translate(-50 -50)">${body}</g>` : body);
+  // Square fruit art already fills the clipping viewport exactly, so a clipPath only adds raster work.
+  if (item.shapes && shape !== "auto" && shape !== "square") innerMarkup = wrapClip(frameClipId, frameElement(shape, 100), body);
+  if (isPlant(item.pack) && backdropColor) {
+    innerMarkup = frameElement(shape, 100, backdropColor) + (shape === "auto" ? `<g transform="translate(50 50) scale(0.88) translate(-50 -50)">${innerMarkup}</g>` : innerMarkup);
   }
   if (item.pack === "doodles") {
     if (shape === "auto") {

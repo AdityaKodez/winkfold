@@ -21,6 +21,7 @@ export type {
   BauhausAvatarId,
   PlanetAvatarId,
   PetalAvatarId,
+  FruitAvatarId,
 } from "./generated/types.js";
 export type { AvatarBaseOptions, AvatarStylesheetOptions, BuiltAvatarSvg, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar };
 export {

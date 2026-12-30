@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildAvatarHref } from "@/lib/avatar-api";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
@@ -295,7 +296,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop" id="season">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
-              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim. Petals ignore <code>season</code> too.</p>
+              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim. Petals and Fruits ignore <code>season</code> too.</p>
               <SeasonExample />
             </div>
           </div>
@@ -348,13 +349,16 @@ export default async function DocsPage() {
         <section className="wf-docs-section" aria-labelledby="subpaths">
           <div className="wf-docs-section-header">
             <h2 id="subpaths" className="wf-docs-section-title">Package imports</h2>
-            <p className="wf-docs-lead">Import a single pack to keep unused collections out of your bundle.</p>
+            <p className="wf-docs-lead">Import a single pack to keep unused collections out of your bundle. Fruits has dedicated imports. Use <code>@winkfold/avatars/fruits/kiwi</code> for just Kiwi with interaction, or <code>@winkfold/avatars/fruits/server</code> for server rendering.</p>
           </div>
           <ul className="wf-docs-list">
             {SUBPATH_PACKS.map((p) => (
               <CopyImportRow key={p.id} copy={`import { ${p.comp} } from "@winkfold/avatars/${p.id}";`} meta={p.meta} sponsor={packSponsors[p.id]} sponsorHref={hasSponsorProduct(p.id) ? `/sponsor/checkout/${p.id}` : undefined} sponsorLabel={p.label}>
                 <span className="wf-docs-row-main">
-                  <DocsDeferredAvatar avatar={p.avatar} size={28} motion="hover" />
+                  {p.id === "fruits" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={buildAvatarHref({ avatar: p.avatar })} alt="" width={28} height={28} loading="lazy" decoding="async" />
+                  ) : <DocsDeferredAvatar avatar={p.avatar} size={28} motion="hover" />}
                   <span className="wf-docs-row-text">
                     <span className="wf-docs-row-name"><span className="wf-docs-row-prefix">@winkfold/avatars/</span>{p.id}</span>
                     <span className="wf-docs-row-desc"><code>{p.comp}</code> · {p.desc}</span>
@@ -381,7 +385,7 @@ export default async function DocsPage() {
             <h2 id="strict-csp" className="wf-docs-section-title">Strict CSP</h2>
             <p className="wf-docs-lead">If your Content Security Policy blocks inline styles, load the pack stylesheet and disable embedded styles. You can also pass a <code>nonce</code> to <code>WinkfoldProvider</code>.</p>
           </div>
-          <p className="wf-docs-lead">Planets and Petals embed their textures in the SVG. Allow <code>data:</code> in <code>img-src</code> when using them inline.</p>
+          <p className="wf-docs-lead">Planets, Petals and Fruits embed their textures in the SVG. Allow <code>data:</code> in <code>img-src</code> when using them inline.</p>
           <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
 

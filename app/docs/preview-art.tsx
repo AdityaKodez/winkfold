@@ -3,7 +3,7 @@ import { BASE_AVATAR_STYLE, resolveSvgA11yProps } from "@/packages/avatars/dist/
 import { currentSeason } from "@/packages/avatars/dist/seasons/calendar.js";
 import type { DocsPreviewSnapshot } from "@/components/docs-preview";
 import { buildAvatarSvg, escapeXml } from "@/lib/avatar-engine";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { SHARED_PACKS } from "@/lib/avatar-packs";
 import {
   docsIdentity, identityPreviews, lineupPreview,
   type PreviewAvatarProps,
@@ -35,7 +35,7 @@ export function getDocsPreviewSnapshot(initial: LibrarySessionState): DocsPrevie
   const identity = docsIdentity(initial.rawName, initial.pack, initial.shape, initial.palette);
   const season = currentSeason();
   const slots: [string, PreviewAvatarProps][] = [
-    ...LIBRARY_PACKS.map(({ id }): [string, PreviewAvatarProps] => [`lineup:${id}`, lineupPreview(identity, id)]),
+    ...SHARED_PACKS.map(({ id }): [string, PreviewAvatarProps] => [`lineup:${id}`, lineupPreview(identity, id)]),
     ["usage:0", identityPreviews("usage", identity, initial.palette)[0].avatar],
   ];
   const { id, color } = resolveArtAvatar(identity);

@@ -23,6 +23,7 @@
   --nav-github-sep: rgb(37 35 36 / 0.11);
   --nav-github-star-stroke: rgb(37 35 36 / 0.48);
   --nav-gold: #ffca3a;
+  --nav-marker: #ffca3a;
   --nav-github-star-active: #d98207;
   --nav-hint-ink: rgb(37 35 36 / 0.76);
   --nav-hint-arrow-opacity: 0.56;
@@ -57,6 +58,7 @@ html.dark .wf-nav {
   --nav-github-sep: rgb(244 241 234 / 0.14);
   --nav-github-star-stroke: rgb(244 241 234 / 0.56);
   --nav-gold: #ffd46b;
+  --nav-marker: rgb(255 212 107 / 0.38);
   --nav-github-star-active: #ffbe3b;
   --nav-hint-ink: rgb(244 241 234 / 0.84);
   --nav-hint-arrow-opacity: 0.64;
@@ -238,14 +240,14 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
 .wf-nav-tab:focus-visible { outline-offset: 2px; }
 .wf-nav-tab[data-active="true"] { color: var(--ink); }
 .wf-nav-tab::after { content: attr(data-label); grid-area: 1 / 1; visibility: hidden; font-weight: 540; white-space: nowrap; }
-.wf-nav-tab-label { position: relative; grid-area: 1 / 1; white-space: nowrap; }
+.wf-nav-tab-label { position: relative; isolation: isolate; grid-area: 1 / 1; white-space: nowrap; }
 .wf-nav-tab-text { position: relative; display: block; }
 .wf-nav-tab[data-active="true"] .wf-nav-tab-label { font-weight: 540; }
-.wf-nav-underline {
-  position: absolute; top: calc(100% + 3px); inset-inline: 0; height: 6px;
-  color: var(--nav-gold); pointer-events: none;
+.wf-nav-marker {
+  position: absolute; z-index: -1; inset: 3px -5px -3px;
+  color: var(--nav-marker); pointer-events: none;
 }
-.wf-nav-underline svg { display: block; width: 100%; height: 100%; }
+.wf-nav-marker svg { display: block; width: 100%; height: 100%; }
 .wf-nav-rays {
   position: absolute; left: calc(100% + 1px); top: -9px; width: 12px; height: 12px;
   color: var(--nav-gold); pointer-events: none;

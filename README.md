@@ -21,7 +21,7 @@ Animated, interactive, deterministic SVG avatars for React, React Server Compone
 
 ## Why Winkfold
 
-- **195 handcrafted avatars** across ten packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, **Blots**, **Bauhaus**, **Planets**, and **Petals**), all rendered as crisp inline SVG.
+- **215 handcrafted avatars** across eleven packs (**Doodles**, **Blocks**, **Profiles**, **Bloom**, **Stamps**, **Pixels**, **Blots**, **Bauhaus**, **Planets**, **Petals**, and **Fruits**), all rendered as crisp inline SVG.
 - **Deterministic by default** - pass any username, email, or user ID (`name`) and get the same character and color every time.
 - **Drop-in `boring-avatars` compatibility** - supports `name`, `size`, `variant`, `colors`, `square`, and `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo fallback.
 - **Built-in micro-interactions & accessibility** - cursor eye-tracking on `blocks`, click/hover/keyboard reactions on `profiles`, face tilt on `doodles` and `bloom`, with full keyboard navigation and `prefers-reduced-motion` support.
@@ -99,6 +99,7 @@ In Next.js Server Components, pass preset names like `colors="vivid"`. If you ne
 | **Bauhaus** | 25 | Geometric silhouettes | Tilt and click pop | `@winkfold/avatars/bauhaus` |
 | **Planets** | 20 | Luminous atmospheres | Flowing cloud layers | `@winkfold/avatars/planets` |
 | **Petals** | 12 | Path-traced flowers | Swaying petals and stamens | `@winkfold/avatars/petals` |
+| **Fruits** | 20 | Painted fruit and vegetable slices | Per-fruit motion, cursor tilt and a squeeze on click | `@winkfold/avatars/fruits` |
 
 > `variant="all"` (the default) deterministically picks from Doodles, Blocks, and Profiles so existing seeds stay stable. Pass `variant="bloom"` or import from `@winkfold/avatars/bloom` to use Bloom.
 
@@ -127,6 +128,33 @@ import { PetalsAvatar } from "@winkfold/avatars/petals";
 ```
 
 Use `variant="petals"` for a seeded choice or `/api/avatar?avatar=petals/lily&shape=square` for a URL. Petals ignore `season`. Pass `colors` to recolor a flower, or `background` to put a color behind it. Like Planets, the SVG embeds JPEG textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
+
+## Fruits
+
+Fruits has 20 painted fruit and vegetable slices, each with its own motion: citrus segments shift, seeds jostle and onion rings ripple. With `auto` the slice is loose on a transparent background. With `circle`, `squircle` or `square` the skin follows the edge of the shape, so there is no backdrop.
+
+```tsx
+import { FruitsAvatar } from "@winkfold/avatars/fruits/server";
+
+<FruitsAvatar avatar="fruits/kiwi" shape="squircle" size={64} />
+```
+
+The paintings are too large to load with every other pack, so Fruits has its own imports:
+
+- `@winkfold/avatars/fruits/server` renders static or looping avatars in Server Components without client JavaScript.
+- `@winkfold/avatars/fruits/kiwi` includes just Kiwi in all four shapes, about 74 KiB gzipped with interaction. Replace `kiwi` with any fruit slug. Each single-fruit entry also exports `renderFruitsSvg`.
+- `@winkfold/avatars/fruits` includes all 20 interactive slices and groups, about 1.45 MiB gzipped. Use it when choosing a fruit by name or ID at runtime.
+- `/api/avatar?avatar=fruits/kiwi&shape=square` returns a self-contained SVG for one shape.
+
+```tsx
+import Kiwi from "@winkfold/avatars/fruits/kiwi";
+
+<Kiwi shape="squircle" size={64} interactive />
+```
+
+The shared `Avatar`, `<winkfold-avatar>` and `renderAvatarSvg` don't include Fruits. Passing them `avatar="fruits/kiwi"` picks a face from another pack. Fruits ignores `season`. Pass `colors` to recolor a slice, or `background` to put a color behind it. The SVG embeds WebP textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
+
+For strict CSP, import `@winkfold/avatars/styles/fruits.css`. It isn't part of `styles.css`.
 
 ## Bauhaus
 
@@ -267,11 +295,13 @@ const meta = resolveAvatar({ name: "Maria Mitchell", variant: "profiles" });
 | `@winkfold/avatars/bauhaus` | `BauhausAvatar`, `BauhausAvatarGroup`, `renderBauhausSvg`, `renderBauhausDataUri`, `resolveBauhausAvatar` |
 | `@winkfold/avatars/planets` | `PlanetsAvatar`, `PlanetsAvatarGroup`, `renderPlanetsSvg`, `renderPlanetsDataUri`, `resolvePlanetsAvatar` |
 | `@winkfold/avatars/petals` | `PetalsAvatar`, `PetalsAvatarGroup`, `renderPetalsSvg`, `renderPetalsDataUri`, `resolvePetalsAvatar` |
+| `@winkfold/avatars/fruits` | `FruitsAvatar`, `FruitsAvatarGroup`, `renderFruitsSvg`, `renderFruitsDataUri`, `resolveFruitsAvatar` |
+| `@winkfold/avatars/fruits/server` | The same exports with static server components |
 | `@winkfold/avatars/web` | `defineWinkfoldAvatar`, `mountAvatar`, `PALETTES` |
 | `@winkfold/avatars/web/register` | Auto-registers the `<winkfold-avatar>` custom element |
 | `@winkfold/avatars/core` | Zero-React `renderAvatarSvg`, `renderAvatarDataUri`, `resolveAvatar`, `buildAvatarStylesheet`, `hashSeed`, `PALETTES` |
 | `@winkfold/avatars/styles.css` | Full prebuilt animation & interaction stylesheet (pack CSS also under `/styles/<pack>.css`) |
-| `@winkfold/avatars/catalog` | JSON metadata for all 195 avatars |
+| `@winkfold/avatars/catalog` | JSON metadata for all 215 avatars |
 
 ---
 

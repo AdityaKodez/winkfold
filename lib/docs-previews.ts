@@ -1,8 +1,8 @@
 import { assignAvatars } from "@winkfold/avatars/assign";
 import type { AvatarProps } from "@winkfold/avatars/art/react";
-import type { AvatarPack, AvatarSeason } from "@winkfold/avatars/art";
+import type { AvatarSeason } from "@winkfold/avatars/art";
 import { SEASONS } from "./avatar-engine";
-import { LIBRARY_PACKS } from "./avatar-packs";
+import { SHARED_PACKS, type SharedPack } from "./avatar-packs";
 import { paletteColors, type PaletteSelection } from "./library-palettes";
 import { FALLBACK_NAME, type LibrarySessionState } from "./library-preferences";
 
@@ -11,13 +11,13 @@ export type PreviewAvatarProps = Pick<AvatarProps,
   "title" | "reaction" | "role" | "season"
 >;
 
-export function docsIdentity(name: string, pack: AvatarPack, shape: LibrarySessionState["shape"], palette: PaletteSelection) {
+export function docsIdentity(name: string, pack: SharedPack, shape: LibrarySessionState["shape"], palette: PaletteSelection) {
   return { name: name.trim() || FALLBACK_NAME, variant: pack, shape, colors: paletteColors(palette) };
 }
 
 type Identity = ReturnType<typeof docsIdentity>;
 
-export const lineupPreview = (identity: Identity, pack: AvatarPack): PreviewAvatarProps => ({
+export const lineupPreview = (identity: Identity, pack: SharedPack): PreviewAvatarProps => ({
   ...identity, variant: pack, size: 56, interactive: true, motion: identity.variant === pack ? "auto" : "hover", role: "presentation",
 });
 
@@ -30,7 +30,7 @@ const exampleOptions = <K extends string, V extends string | number>(key: K, val
   values.map(label => ({ label, override: { [key]: label } as Record<K, V> }));
 
 const examples = {
-  variant: exampleOptions("variant", LIBRARY_PACKS.map(pack => pack.id)),
+  variant: exampleOptions("variant", SHARED_PACKS.map(pack => pack.id)),
   shape: exampleOptions("shape", ["auto", "circle", "squircle", "square"] as const),
   size: exampleOptions("size", [24, 32, 40, 56, 80]),
 };
