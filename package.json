@@ -14,7 +14,7 @@
     "start": "next start",
     "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint . --concurrency auto",
     "test:package": "npm --workspace=@winkfold/avatars test",
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:newsletter": "node --test scripts/newsletter/*.test.mjs",
