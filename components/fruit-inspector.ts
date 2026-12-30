@@ -6,9 +6,9 @@ import { loadFruitGrid } from "@/lib/fruit-grid";
 
 // The grid already holds the vector paths, animation rules and pivots.
 // Only fetch the full-resolution WebP layers for the active shape.
-async function createFruitRenderer(shape: AvatarShape): Promise<FruitRenderer> {
+async function createFruitRenderer(shape: AvatarShape, signal: AbortSignal): Promise<FruitRenderer> {
   const url = `/art/field-fruits-inspector-${shape}.json${process.env.WINKFOLD_ART_QUERY ?? ""}`;
-  const [previews, response] = await Promise.all([loadFruitGrid(shape), fetch(url)]);
+  const [previews, response] = await Promise.all([loadFruitGrid(shape), fetch(url, { signal })]);
   if (!response.ok) throw new Error(`Could not load fruit textures (${response.status})`);
   const textures = await response.json();
   const pool = previews.map(item => {
@@ -37,7 +37,7 @@ const rendererPromises = new Map<AvatarShape, Promise<FruitRenderer>>();
 export function loadFruitRenderer(shape: AvatarShape, signal: AbortSignal): Promise<FruitRenderer> {
   let promise = rendererPromises.get(shape);
   if (!promise) {
-    promise = createFruitRenderer(shape);
+    promise = createFruitRenderer(shape, signal);
     promise.catch(() => {
       if (rendererPromises.get(shape) === promise) rendererPromises.delete(shape);
     });

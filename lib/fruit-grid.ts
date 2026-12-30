@@ -27,7 +27,7 @@ export function loadFruitGrid(shape: AvatarShape): Promise<readonly CompiledAvat
 const prefetchedTextureUrls = new Set<string>();
 const textureUrlRe = /href="(\/art\/fruit-textures\/[a-f0-9]+\.webp)"/g;
 
-function prefetchTextures(pool: readonly CompiledAvatar[]) {
+function prefetchTextures(pool: readonly CompiledAvatar[], isCancelled: () => boolean) {
   const urls: string[] = [];
   for (const item of pool) {
     const drawings = [item.body, ...Object.values(item.shapes ?? {})];
@@ -42,6 +42,7 @@ function prefetchTextures(pool: readonly CompiledAvatar[]) {
   }
   let index = 0;
   const pump = () => {
+    if (isCancelled()) return;
     for (const end = Math.min(index + 12, urls.length); index < end; index++) {
       const image = new Image();
       image.decoding = "async";
@@ -62,9 +63,13 @@ export function prefetchFruitGrids(): () => void {
   timers.push(window.setTimeout(() => {
     shapes.forEach((shape, index) => {
       timers.push(window.setTimeout(() => {
-        void loadFruitGrid(shape).then(prefetchTextures).catch(() => {});
+        void loadFruitGrid(shape).then(pool => prefetchTextures(pool, () => cancelled)).catch(() => {});
       }, index * 450));
     });
   }, 1400));
-  return () => timers.forEach(timer => window.clearTimeout(timer));
+  let cancelled = false;
+  return () => {
+    cancelled = true;
+    timers.forEach(timer => window.clearTimeout(timer));
+  };
 }

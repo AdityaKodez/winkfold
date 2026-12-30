@@ -65,7 +65,7 @@ export function useLibraryGridArtwork(
   const needsArtwork = firstIndex !== undefined && (restoringDisplay || !hasSsrArtwork ||
     display.shape !== initialDisplay.shape || display.palette !== initialDisplay.palette);
   const staleFruitShape = pack === "fruits" && artwork !== null && artwork.shape !== display.shape;
-  const shouldLoad = needsArtwork && (!artwork || staleFruitShape);
+  const shouldLoad = (needsArtwork && !artwork) || staleFruitShape;
 
   useLayoutEffect(() => {
     root.current?.toggleAttribute("data-wf-awaits-preview", restoringDisplay && !artwork && !failed);
@@ -75,13 +75,13 @@ export function useLibraryGridArtwork(
     if (!shouldLoad) return;
     let cancelled = false;
     void loadArtwork(pack, display.shape).then(
-      value => { if (!cancelled) setArtwork(value); },
+      value => { if (!cancelled) { setFailed(false); setArtwork(value); } },
       () => { if (!cancelled) setFailed(true); },
     );
     return () => { cancelled = true; };
   }, [shouldLoad, pack, display.shape]);
 
-  return { artwork, failed: failed && needsArtwork, root };
+  return { artwork, failed: failed && (needsArtwork || staleFruitShape), root };
 }
 
 export const GridAvatar = memo(function LibraryGridAvatar(props: GridAvatarProps) {

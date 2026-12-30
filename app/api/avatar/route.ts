@@ -32,6 +32,7 @@ export const runtime = "nodejs";
 
 const svgCache = new LruCache<string, { svg: string; etag: string }>(256);
 const pngCache = new LruCache<string, { bytes: Uint8Array<ArrayBuffer>; etag: string }>(128);
+const pngInFlight = new Map<string, Promise<{ bytes: Uint8Array<ArrayBuffer>; etag: string }>>();
 
 const parseEnum = <T extends string>(v: string | null, set: Set<T>): T | undefined => {
   const n = v?.trim().toLowerCase();
@@ -60,17 +61,26 @@ async function buildPngOnMiss(
   options: Parameters<typeof buildAvatarSvg>[1],
   size: number
 ) {
-  // Defer native/WASM initialization until a PNG is needed. Recheck after the import
-  // in case another request rendered the same image while the module loaded.
-  const { decodeWebp, renderPng } = await import("@/lib/render-png");
-  const built = buildAvatarSvg(pool, options, PROFILES_REACTION_CSS);
-  const svg = await decodeWebp(serializeBuiltSvg(built, size));
   const cached = pngCache.get(cacheKey);
   if (cached) return cached;
-  return pngCache.getOrCreate(cacheKey, () => {
-    const bytes = renderPng(svg, size);
-    return { bytes, etag: computeEtag(bytes) };
-  });
+  const inFlight = pngInFlight.get(cacheKey);
+  if (inFlight) return inFlight;
+
+  const pending = (async () => {
+    const { decodeWebp, renderPng } = await import("@/lib/render-png");
+    const built = buildAvatarSvg(pool, options, PROFILES_REACTION_CSS);
+    const svg = await decodeWebp(serializeBuiltSvg(built, size));
+    return pngCache.getOrCreate(cacheKey, () => {
+      const bytes = renderPng(svg, size);
+      return { bytes, etag: computeEtag(bytes) };
+    });
+  })();
+  pngInFlight.set(cacheKey, pending);
+  try {
+    return await pending;
+  } finally {
+    pngInFlight.delete(cacheKey);
+  }
 }
 
 export async function GET(request: NextRequest) {

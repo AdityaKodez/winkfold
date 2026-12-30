@@ -66,7 +66,7 @@ function cachedTranscode(source: string, transcode: () => Promise<Buffer>): Prom
 
 /** Resvg can't read WebP and leaves it out without an error. Sharp doesn't run on Workers. */
 export async function decodeWebp(svg: string) {
-  const sources = [...new Set(svg.match(/data:image\/webp;base64,[^"]+/g))];
+  const sources = [...new Set(svg.match(/data:image\/webp;base64,[^"]+/g) ?? [])];
   if (!sources.length) return svg;
   await (webpReady ??= initWebp(webpWasm));
   let out = svg;

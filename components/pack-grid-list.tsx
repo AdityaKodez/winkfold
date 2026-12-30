@@ -31,7 +31,15 @@ export function PackGridList({
   const colors = paletteColors(palette);
   return (
     <ul className="wf-lib-grid" aria-label={`${packLabel} avatars`}>
-      {sponsor && <PackSponsorCard packLabel={packLabel} sponsor={sponsor} items={items} palette={palette} Avatar={Avatar} staticLogo={staticLogo} />}
+      {sponsor && <PackSponsorCard
+        packLabel={packLabel}
+        sponsor={sponsor}
+        items={items}
+        palette={palette}
+        Avatar={Avatar}
+        previewShape={items[0]?.pack === "fruits" ? previewShape : "auto"}
+        staticLogo={staticLogo}
+      />}
       {items.map((item, index) => {
         const svgHref = buildAvatarHref({
           avatar: item.id,

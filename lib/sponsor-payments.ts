@@ -13,6 +13,7 @@ const productEnv: Partial<Record<SponsorPlacementId, string>> = {
   bauhaus: "DODO_SPONSOR_BAUHAUS_PRODUCT_ID",
   planets: "DODO_SPONSOR_PLANETS_PRODUCT_ID",
   petals: "DODO_SPONSOR_PETALS_PRODUCT_ID",
+  fruits: "DODO_SPONSOR_FRUITS_PRODUCT_ID",
 };
 
 export const sponsorSource = "winkfold-sponsor";

@@ -6,7 +6,6 @@ import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/art";
-import { loadFruitRenderer } from "./fruit-inspector";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
 import { PACKS, LIBRARY_PACKS, avatarAnchorId, randomAvatarIndex } from "@/lib/avatar-packs";
@@ -129,6 +128,9 @@ const LibraryPackSection = memo(function LibraryPackSection({
 }) {
   const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
   const { artwork, failed, root } = useLibraryGridArtwork(pack.id, items[0]?.index, initialDisplay, { shape, palette });
+  useEffect(() => {
+    if (pack.id === "fruits") void import("@winkfold/avatars/styles/fruits.css");
+  }, [pack.id]);
   return (
     <section ref={sectionRef} data-pack-section={pack.id} className="wf-docs-section" aria-labelledby={pack.id}>
       <div className="wf-lib-pack-head">
@@ -169,7 +171,14 @@ const LibraryPackSection = memo(function LibraryPackSection({
       <InteractiveAvatarZone>
         <LibraryGridArtwork value={artwork}>
           <ul ref={root} className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-            {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={GridAvatar} />}
+            {activeSponsor && <PackSponsorCard
+              packLabel={pack.label}
+              sponsor={activeSponsor}
+              items={items}
+              palette={palette}
+              Avatar={GridAvatar}
+              previewShape={pack.id === "fruits" ? shape : "auto"}
+            />}
             {items.map((item) => (
               <LibraryAvatarCard
                 key={item.id}
@@ -318,7 +327,7 @@ export default function LibraryShowcase({
   useEffect(() => {
     if (inspected?.pack !== "fruits" || fruitRenderer?.shape === selectedShape) return;
     const controller = new AbortController();
-    void loadFruitRenderer(selectedShape, controller.signal).then(renderer => {
+    void import("./fruit-inspector").then(({ loadFruitRenderer }) => loadFruitRenderer(selectedShape, controller.signal)).then(renderer => {
       if (!controller.signal.aborted) setFruitRenderer(renderer);
     }).catch(() => {
       if (!controller.signal.aborted) router.replace("/library/fruits");

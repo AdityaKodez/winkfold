@@ -258,7 +258,7 @@ function compileFruit({ id, name, slug, defaultBg }, svg) {
   const animRules = rules.replaceAll(`[data-avatar="fruits-${slug}"]`, "{S}");
   const prefix = `wf-fruits-${slug}-`;
   const [, filter, auto] = rawBody.match(/<defs>(<filter[\s\S]*?<\/filter>)<\/defs>\s*(<g filter="none">[\s\S]*<\/g>)\s*$/) ?? [];
-  const drawings = [...rawBody.matchAll(/<g data-shape="(\w+)">\n(.*)\n<\/g>/g)].map(([, shape, art]) => [shape, art]);
+  const drawings = [...rawBody.matchAll(/<g data-shape="(\w+)">\r?\n(.*)\r?\n<\/g>/g)].map(([, shape, art]) => [shape, art]);
   if (!filter?.includes(`flood-color="${defaultBg}"`) || !filter.includes(`id="${prefix}color"`) || drawings.length !== 3) {
     throw new Error(`Unexpected fruit artwork: ${id}`);
   }

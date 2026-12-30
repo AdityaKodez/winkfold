@@ -7,10 +7,7 @@ let stylesPromise: Promise<unknown> | null = null;
 export default function DeferredAvatarStyles() {
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
-      stylesPromise ??= Promise.all([
-        import("@winkfold/avatars/styles.css"),
-        import("@winkfold/avatars/styles/fruits.css"),
-      ]);
+      stylesPromise ??= import("@winkfold/avatars/styles.css");
     });
     return () => window.cancelAnimationFrame(raf);
   }, []);
