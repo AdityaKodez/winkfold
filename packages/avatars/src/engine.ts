@@ -186,8 +186,16 @@ function hashField(hash: number, field: string): number {
   return hashPart(`${field}`, Math.imul(hash ^ ":".charCodeAt(0), FNV_PRIME));
 }
 
+const frameIdHashes = new WeakMap<CompiledAvatar, { id: string; hash: number }>();
+
 function frameHash({ item, seed, shape, color }: ResolvedAvatar): number {
-  const face = hashField(hashSeed(`${item.id}`), seed);
+  const id = item.id;
+  let prefix = frameIdHashes.get(item);
+  if (!prefix || prefix.id !== id) {
+    prefix = { id, hash: hashSeed(`${id}`) };
+    frameIdHashes.set(item, prefix);
+  }
+  const face = hashField(prefix.hash, seed);
   return hashField(hashField(face, shape), color);
 }
 
@@ -207,7 +215,7 @@ export function sanitizeCssColor(color: string | undefined): string | undefined 
 export const stripXmlInvalid = (value: string): string => value.replace(XML_INVALID_RE, "");
 
 export const escapeXml = (value: string): string =>
-  value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "");
+  XML_ESCAPE_RE.test(value) ? value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "") : value;
 
 export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape {
   return shape ?? (square === true ? "square" : square === false ? "circle" : "auto");
@@ -580,7 +588,10 @@ function buildStampHalftone({ item, color, shape }: ResolvedAvatar): string {
   return markup;
 }
 
-function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): void {
+let parsedKeyframes: WeakMap<CompiledAvatar, { raw: string; blocks: string[] }> | undefined;
+
+function parseKeyframes(raw: string): string[] {
+  const blocks: string[] = [];
   let i = 0;
   while (i < raw.length) {
     const start = raw.indexOf("@keyframes", i);
@@ -592,12 +603,24 @@ function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): 
       if (raw[j] === "{") depth++;
       else if (raw[j] === "}" && --depth === 0) { end = j; break; }
     }
-    const block = raw.slice(start, end + 1);
+    blocks.push(raw.slice(start, end + 1));
+    i = end + 1;
+  }
+  return blocks;
+}
+
+function collectUniqueKeyframes(item: CompiledAvatar, raw: string, seen: Set<string>, out: string[]): void {
+  const cache = parsedKeyframes ??= new WeakMap();
+  let parsed = cache.get(item);
+  if (!parsed || parsed.raw !== raw) {
+    parsed = { raw, blocks: parseKeyframes(raw) };
+    cache.set(item, parsed);
+  }
+  for (const block of parsed.blocks) {
     if (!seen.has(block)) {
       seen.add(block);
       out.push(block);
     }
-    i = end + 1;
   }
 }
 
@@ -643,30 +666,32 @@ function recolorBloomStops(markup: string): string {
 function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean, size?: number | string): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
-  if (item.collars && shape !== "auto") {
+  if (item.shapes) {
+    // The skin follows the edge of each shape, so every shape has its own painting.
+    // Without a tint the filter token compiles to "none", so the painting renders untouched.
+    const key = inkColor ? `${shape}-t` : shape;
+    const art = shape === "auto" ? item.body : inkColor ? `<g filter="__TINT__">${item.shapes[shape]}</g>` : item.shapes[shape];
+    return (variants.collars ??= {})[key] ??= compileTemplate((inkColor ? item.framedFill : "") + art);
+  }
+  if (shape === "auto") {
+    return item.pack === "bloom" && inkColor
+      ? variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body))
+      : variants.base ??= compileTemplate(item.body);
+  }
+  if (item.collars) {
     const petals = isSmall(size) ? "painted" : "drawn";
     // More petals fill the shape behind the flower. They stay put while it sways.
     return (variants.collars ??= {})[`${shape}-${petals}`] ??= compileTemplate(
       `${item.framePetals![petals]}${item.framedFill}${item.collars[shape]}<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>`
     );
   }
-  if (item.shapes) {
-    // The skin follows the edge of each shape, so every shape has its own painting.
-    // Skip the color-tint <defs><filter> and wrapper <g> when no custom palette tint is applied.
-    const key = inkColor ? `${shape}-t` : shape;
-    return (variants.collars ??= {})[key] ??= compileTemplate(
-      inkColor
-        ? item.framedFill + (shape === "auto" ? item.body : `<g filter="__TINT__">${item.shapes[shape]}</g>`)
-        : (shape === "auto" ? item.body.replace(/^<g filter="__TINT__">([\s\S]*)<\/g>$/, "$1") : item.shapes[shape])
-    );
-  }
-  if (item.framedBody && shape !== "auto") {
+  if (item.framedBody) {
     return variants.framed ??= compileTemplate(item.framedBody);
   }
   if (item.pack === "bloom" && inkColor) {
     return variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body));
   }
-  const framed = item.pack === "profiles" && shape !== "auto";
+  const framed = item.pack === "profiles";
   const hair = framed && isBoxFramed && item.framedHair;
   if (hair || (framed && item.hideHeadwearOnFramed)) {
     const key = hair ? "framedBox" : "framedCircle";
@@ -718,7 +743,7 @@ export function buildAvatarStylesheet(
     }
     const rootSel = `[data-wf-id="${item.id}"]`;
     if (item.baseRules) parts.push(item.baseRules.replaceAll("{R}", rootSel));
-    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item.keyframes, seenKeyframes, keyframes);
+    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item, item.keyframes, seenKeyframes, keyframes);
     if (wantsAnim && item.animRules) {
       animBlocks.push(item.animRules.replaceAll("{S}", rootSel));
     }
@@ -797,8 +822,9 @@ export function buildAvatarSvg(
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
   const isBoxFramed = shape === "squircle" || shape === "square";
 
-  const baseToken = options.idPrefix
-    ? options.idPrefix.replace(ID_UNSAFE_RE, "")
+  const idPrefix = options.idPrefix;
+  const baseToken = idPrefix
+    ? ID_UNSAFE_RE.test(idPrefix) ? idPrefix.replace(ID_UNSAFE_RE, "") : idPrefix
     // Both petal versions may sit on one page, so their shared IDs must not collide.
     : `wf-${frameHash(resolved).toString(36)}${item.framePetals && isSmall(options.size) ? "-s" : ""}`;
   const uniqueToken = season ? `${baseToken}-${season}` : baseToken;

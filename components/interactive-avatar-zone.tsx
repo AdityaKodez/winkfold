@@ -23,13 +23,12 @@ function getSvgState(svg: SVGSVGElement): SvgState {
   return state;
 }
 
-function triggerInteraction(svg: SVGSVGElement) {
+function triggerInteraction(svg: SVGSVGElement, matchAvatarBehavior: boolean, hover = false) {
   const pack = svg.getAttribute("data-wf-pack");
   if (!pack) return;
   const state = getSvgState(svg);
   if (pack === "profiles") {
-    const next = REACTION_CYCLE[state.cycleIndex % REACTION_CYCLE.length];
-    state.cycleIndex += 1;
+    const next = hover ? "delight" : REACTION_CYCLE[state.cycleIndex++ % REACTION_CYCLE.length];
     window.clearTimeout(state.reactionTimer);
     if (state.reactionRaf !== undefined) window.cancelAnimationFrame(state.reactionRaf);
     svg.removeAttribute("data-pa-reaction");
@@ -42,22 +41,26 @@ function triggerInteraction(svg: SVGSVGElement) {
     });
     return;
   }
+  if (matchAvatarBehavior && (svg.dataset.wfMotion === "off" ||
+    (svg.dataset.wfMotion !== "always" && window.matchMedia("(prefers-reduced-motion: reduce)").matches))) return;
   svg.removeAttribute("data-wf-pop");
   void svg.getBoundingClientRect();
   svg.setAttribute("data-wf-pop", "true");
   window.clearTimeout(state.popTimer);
   state.popTimer = window.setTimeout(() => {
     svg.removeAttribute("data-wf-pop");
-  }, pack === "fruits" ? 650 : 280);
+  }, pack === "fruits" ? 650 : matchAvatarBehavior ? 350 : 280);
 }
 
-function findInteractiveSvg(target: EventTarget | null, root: HTMLElement): SVGSVGElement | null {
+function findInteractiveSvg(target: EventTarget | null, root: HTMLElement, selector: string): SVGSVGElement | null {
   if (!(target instanceof Element)) return null;
-  const svg = target.closest('svg[data-wf-interactive="true"]');
+  const svg = target.closest(selector);
   return svg instanceof SVGSVGElement && root.contains(svg) ? svg : null;
 }
 
-export default function InteractiveAvatarZone({ children, className }: { children: ReactNode; className?: string }) {
+export default function InteractiveAvatarZone({
+  children, className, selector = 'svg[data-wf-interactive="true"]', matchAvatarBehavior = false,
+}: { children: ReactNode; className?: string; selector?: string; matchAvatarBehavior?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -75,7 +78,7 @@ export default function InteractiveAvatarZone({ children, className }: { childre
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const svg = findInteractiveSvg(event.target, root);
+      const svg = findInteractiveSvg(event.target, root, selector);
       if (svg !== trackedSvg) resetTracked();
       if (!svg) return;
       const pack = svg.getAttribute("data-wf-pack") ?? "";
@@ -83,6 +86,14 @@ export default function InteractiveAvatarZone({ children, className }: { childre
       trackedSvg = svg;
       trackedPack = pack;
       applyPointerTracking(svg, pack, event.clientX, event.clientY);
+    };
+
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const svg = findInteractiveSvg(event.target, root, selector);
+      if (!svg || svg.dataset.wfPack !== "profiles" || svg.hasAttribute("data-pa-reaction")) return;
+      if (event.relatedTarget instanceof Node && svg.contains(event.relatedTarget)) return;
+      triggerInteraction(svg, true, true);
     };
 
     const onPointerOut = (event: PointerEvent) => {
@@ -93,27 +104,28 @@ export default function InteractiveAvatarZone({ children, className }: { childre
     };
 
     const onClick = (event: MouseEvent) => {
-      const svg = findInteractiveSvg(event.target, root);
-      if (svg) triggerInteraction(svg);
+      const svg = findInteractiveSvg(event.target, root, selector);
+      if (svg) triggerInteraction(svg, matchAvatarBehavior);
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
-      const svg = findInteractiveSvg(event.target, root);
+      const svg = findInteractiveSvg(event.target, root, selector);
       if (!svg) return;
       event.preventDefault();
-      if (event.key === "Enter") triggerInteraction(svg);
+      if (event.key === "Enter" && (!matchAvatarBehavior || !event.repeat)) triggerInteraction(svg, matchAvatarBehavior);
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.key !== " ") return;
-      const svg = findInteractiveSvg(event.target, root);
+      const svg = findInteractiveSvg(event.target, root, selector);
       if (!svg) return;
       event.preventDefault();
-      triggerInteraction(svg);
+      triggerInteraction(svg, matchAvatarBehavior);
     };
 
     root.addEventListener("pointermove", onPointerMove, { passive: true });
+    if (matchAvatarBehavior) root.addEventListener("pointerover", onPointerOver, { passive: true });
     root.addEventListener("pointerout", onPointerOut, { passive: true });
     root.addEventListener("pointerleave", resetTracked, { passive: true });
     root.addEventListener("click", onClick);
@@ -122,13 +134,14 @@ export default function InteractiveAvatarZone({ children, className }: { childre
     return () => {
       resetTracked();
       root.removeEventListener("pointermove", onPointerMove);
+      if (matchAvatarBehavior) root.removeEventListener("pointerover", onPointerOver);
       root.removeEventListener("pointerout", onPointerOut);
       root.removeEventListener("pointerleave", resetTracked);
       root.removeEventListener("click", onClick);
       root.removeEventListener("keydown", onKeyDown);
       root.removeEventListener("keyup", onKeyUp);
     };
-  }, []);
+  }, [matchAvatarBehavior, selector]);
 
   return <div ref={rootRef} className={className} style={className ? undefined : { display: "contents" }}>{children}</div>;
 }
