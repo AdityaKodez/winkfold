@@ -1606,14 +1606,23 @@ try {
     );
 
     // Roll from the separate dock button, with and without motion.
+    const fruitId = "fruits/kiwi";
+    const fruitIndex = catalog.findIndex(item => item.id === fruitId);
+    assert.ok(fruitIndex >= 0, `${fruitId} must be in the library catalog`);
     let previousRoll;
-    for (const motion of ["no-preference", "reduce"]) {
+    for (const motion of ["reduce", "no-preference"]) {
       await browser.cdp.send("Emulation.setEmulatedMedia", {
         features: [{ name: "prefers-reduced-motion", value: motion }],
       }, mobileSession);
       const animated = await featureSession.evalJson(`(() => {
         const button = document.querySelector(".wf-lib-shape-dock + .wf-lib-roll");
-        button.click();
+        const random = Math.random;
+        try {
+          if (${motion === "reduce"}) Math.random = () => ${(fruitIndex + 0.5) / catalog.length};
+          button.click();
+        } finally {
+          Math.random = random;
+        }
         return button.querySelector(".wf-die").getAnimations().length > 0;
       })()`);
       assert.equal(animated, motion === "no-preference");
@@ -1621,7 +1630,8 @@ try {
         `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId`,
         "roll to open a random avatar"
       );
-      assert.ok(ALL_AVATARS.some(item => item.id === rolled));
+      assert.ok(catalog.some(item => item.id === rolled), `Rolled avatar ${rolled} must be in the library catalog`);
+      if (motion === "reduce") assert.equal(rolled, fruitId);
       assert.notEqual(rolled, previousRoll);
       previousRoll = rolled;
       await featureSession.evalJson("history.back()");
