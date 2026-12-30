@@ -10,7 +10,7 @@ interface CachedGridSvg {
   readonly html: { readonly __html: string };
 }
 
-const gridSvgCache = new Map<string, CachedGridSvg>();
+const gridSvgCaches = new WeakMap<readonly CompiledAvatar[], Map<string, CachedGridSvg>>();
 
 function getGridSvg(
   pool: readonly CompiledAvatar[],
@@ -25,6 +25,11 @@ function getGridSvg(
   title: string | undefined,
   idPrefix: string
 ): CachedGridSvg {
+  let gridSvgCache = gridSvgCaches.get(pool);
+  if (!gridSvgCache) {
+    gridSvgCache = new Map();
+    gridSvgCaches.set(pool, gridSvgCache);
+  }
   const key = `${idPrefix}|${avatar}|${name}|${shape}|${palette}|${size}|${interactive ? 1 : 0}|${motion}`;
   const cached = gridSvgCache.get(key);
   if (cached) return cached;
