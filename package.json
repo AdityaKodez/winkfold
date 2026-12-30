@@ -27,7 +27,8 @@
     "build:vinext": "vite build",
     "postbuild:vinext": "next typegen",
     "start:vinext": "vite preview",
-    "deploy:vinext": "npm run build:vinext && vinext-cloudflare deploy --skip-build"
+    "deploy:vinext": "npm run build:vinext && vinext-cloudflare deploy --skip-build",
+    "pretypecheck": "node scripts/prepare-art.mjs"
   },
   "dependencies": {
     "@fontsource-variable/quicksand": "5.3.0",

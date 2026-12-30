@@ -65,6 +65,8 @@ async function buildPngOnMiss(
   const { decodeWebp, renderPng } = await import("@/lib/render-png");
   const built = buildAvatarSvg(pool, options, PROFILES_REACTION_CSS);
   const svg = await decodeWebp(serializeBuiltSvg(built, size));
+  const cached = pngCache.get(cacheKey);
+  if (cached) return cached;
   return pngCache.getOrCreate(cacheKey, () => {
     const bytes = renderPng(svg, size);
     return { bytes, etag: computeEtag(bytes) };
@@ -84,7 +86,7 @@ export async function GET(request: NextRequest) {
   const avatarPack = avatarVariant === "all" ? undefined : avatarVariant;
   const requested = avatarPack ?? parseEnum(params.get("variant") ?? params.get("pack"), VALID_VARIANTS) ?? "all";
   const avatar = avatarPack ? undefined : avatarParam?.trim().slice(0, 80) || undefined;
-  const fruits = avatar ? /^fruits\//i.test(avatar) : requested === "fruits";
+  const fruits = requested === "fruits" || (avatar ? /^fruits\//i.test(avatar) : false);
   const variant: AvatarVariant | undefined = requested === "fruits" ? undefined : requested;
   // Fruits is not in the shared pool. Load its paintings only when one is requested.
   const pool = fruits ? (await import("@winkfold/avatars/fruits/server")).FRUITS_AVATARS : ALL_AVATARS;

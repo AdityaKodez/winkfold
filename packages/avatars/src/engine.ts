@@ -875,7 +875,8 @@ export function buildAvatarSvg(
   ]);
 
   let innerMarkup = body;
-  if (item.shapes && shape !== "auto") innerMarkup = wrapClip(frameClipId, frameElement(shape, 100), body);
+  // Square fruit art already fills the clipping viewport exactly, so a clipPath only adds raster work.
+  if (item.shapes && shape !== "auto" && shape !== "square") innerMarkup = wrapClip(frameClipId, frameElement(shape, 100), body);
   if (isPlant(item.pack) && backdropColor) {
     innerMarkup = frameElement(shape, 100, backdropColor) + (shape === "auto" ? `<g transform="translate(50 50) scale(0.88) translate(-50 -50)">${innerMarkup}</g>` : innerMarkup);
   }

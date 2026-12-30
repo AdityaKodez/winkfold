@@ -143,6 +143,9 @@ contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
 const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.js");
 const thumbnails = new Map();
 const previewScale = 144 / 200;
+const textureOutput = path.join(output, "fruit-textures");
+await rm(textureOutput, { recursive: true, force: true });
+await mkdir(textureOutput, { recursive: true });
 async function previewDrawing(drawing) {
   const sources = [...new Set(drawing.match(/data:image\/webp;base64,[^"]+/g))];
   for (const source of sources) {
@@ -153,7 +156,10 @@ async function previewDrawing(drawing) {
       .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 });
     if (!hasAlpha) pipe = pipe.removeAlpha();
     const bytes = await pipe.webp({ quality: 72, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
-    thumbnails.set(source, `data:image/webp;base64,${bytes.toString("base64")}`);
+    const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 24);
+    const filename = `${digest}.webp`;
+    await writeFile(path.join(textureOutput, filename), bytes);
+    thumbnails.set(source, `/art/fruit-textures/${filename}`);
   }
   return drawing.replace(/data:image\/webp;base64,[^"]+/g, source => thumbnails.get(source));
 }

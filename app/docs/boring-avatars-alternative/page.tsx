@@ -105,7 +105,7 @@ const MIGRATION_FAQS = [
     q: "How big is the bundle for a single pack?",
     a: [
       'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes ten packs and measures about 444 KiB even with `variant="blocks"`.',
-      "Bloom weighs about 19 KiB and Petals weighs about 293 KiB. The full Fruits pack weighs 1.45 MiB. Individual Fruits imports range from 39 to 159 KiB. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
+      "Bloom weighs about 19 KiB and Petals weighs about 293 KiB. The full Fruits pack weighs 849 KiB. Individual Fruits imports range from 25 to 103 KiB. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {

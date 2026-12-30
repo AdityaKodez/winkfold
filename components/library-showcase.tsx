@@ -6,8 +6,6 @@ import AskChatGPT from "@/components/ask-chatgpt";
 import IntentLink from "@/components/intent-link";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AvatarPack, AvatarShape } from "@winkfold/avatars/art";
-import "@winkfold/avatars/styles/fruits.css";
-import { FruitGridAvatar } from "./pack-grids/fruits";
 import { loadFruitRenderer } from "./fruit-inspector";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
 import { buildAvatarHref, buildZipHref, toJsxAttr } from "@/lib/avatar-api";
@@ -64,7 +62,6 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
 }) {
   const { name } = item;
   const isFruit = item.pack === "fruits";
-  const CardAvatar = isFruit ? FruitGridAvatar : GridAvatar;
   const svgHref = buildAvatarHref({ avatar: item.id, shape, palette, download: true, name });
 
   return (
@@ -83,7 +80,7 @@ const LibraryAvatarCard = memo(function LibraryAvatarCard({
         aria-label={`Open ${name} details`}
         title={`View ${name}`}
       >
-        <CardAvatar
+        <GridAvatar
           name={name}
           avatar={item.id}
           shape={shape}
@@ -172,7 +169,7 @@ const LibraryPackSection = memo(function LibraryPackSection({
       <InteractiveAvatarZone>
         <LibraryGridArtwork value={artwork}>
           <ul ref={root} className="wf-lib-grid" aria-label={`${pack.label} avatars`}>
-            {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={pack.id === "fruits" ? FruitGridAvatar : GridAvatar} />}
+            {activeSponsor && <PackSponsorCard packLabel={pack.label} sponsor={activeSponsor} items={items} palette={palette} Avatar={GridAvatar} />}
             {items.map((item) => (
               <LibraryAvatarCard
                 key={item.id}

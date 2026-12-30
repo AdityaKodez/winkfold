@@ -46,7 +46,7 @@ async function texture(data) {
   if (opaque) pipe = pipe.removeAlpha();
   const bytes = await pipe
     .webp({ quality: QUALITY, alphaQuality: ALPHA_QUALITY, effort: 6, smartSubsample: true }).toBuffer();
-  return `<image x="${round(left * k, 3)}" y="${round(top * k, 3)}" width="${round(width * k, 3)}" height="${round(height * k, 3)}" preserveAspectRatio="none" href="data:image/webp;base64,${bytes.toString("base64")}"/>`;
+  return `<image x="${round(left * k, 3)}" y="${round(top * k, 3)}" width="${round(width * k, 3)}" height="${round(height * k, 3)}" preserveAspectRatio="none" decoding="async" href="data:image/webp;base64,${bytes.toString("base64")}"/>`;
 }
 
 /** The furthest a painted pixel moves between the circle and another shape. */

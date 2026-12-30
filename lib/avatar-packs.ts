@@ -178,7 +178,7 @@ export const PACKS: readonly PackMeta[] = [
     sampleId: "fruits/grapefruit",
     component: "FruitsAvatar",
     groupComponent: "FruitsAvatarGroup",
-    bundleSize: "~1.45 MiB gz",
+    bundleSize: "~849 KiB gz",
     shortSummary: "Twenty painted fruit and vegetable slices that move from the inside.",
     description: "Citrus segments shift, seeds jostle and onion rings ripple. Leave a slice loose, or pick a shape and its skin follows the edge. There is no backdrop either way.",
     interaction: "Its own motion for every slice, cursor tilt and a squeeze on click",

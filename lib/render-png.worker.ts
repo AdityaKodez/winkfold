@@ -49,6 +49,21 @@ function encodePng({ data, width, height }: ImageData) {
 
 let webpReady: Promise<void> | undefined;
 
+const transcodeCache = new Map<string, Promise<Buffer>>();
+
+function cachedTranscode(source: string, transcode: () => Promise<Buffer>): Promise<Buffer> {
+  let pending = transcodeCache.get(source);
+  if (!pending) {
+    pending = transcode();
+    transcodeCache.set(source, pending);
+    if (transcodeCache.size > 64) transcodeCache.delete(transcodeCache.keys().next().value!);
+    pending.catch(() => {
+      if (transcodeCache.get(source) === pending) transcodeCache.delete(source);
+    });
+  }
+  return pending;
+}
+
 /** Resvg can't read WebP and leaves it out without an error. Sharp doesn't run on Workers. */
 export async function decodeWebp(svg: string) {
   const sources = [...new Set(svg.match(/data:image\/webp;base64,[^"]+/g))];
@@ -56,8 +71,11 @@ export async function decodeWebp(svg: string) {
   await (webpReady ??= initWebp(webpWasm));
   let out = svg;
   for (const source of sources) {
-    const image = await decode(Uint8Array.from(Buffer.from(source.slice(source.indexOf(",") + 1), "base64")).buffer);
-    out = out.replaceAll(source, `data:image/png;base64,${encodePng(image).toString("base64")}`);
+    const png = await cachedTranscode(source, async () => {
+      const image = await decode(Uint8Array.from(Buffer.from(source.slice(source.indexOf(",") + 1), "base64")).buffer);
+      return encodePng(image);
+    });
+    out = out.replaceAll(source, `data:image/png;base64,${png.toString("base64")}`);
   }
   return out;
 }

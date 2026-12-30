@@ -23,9 +23,14 @@ const nextConfig = {
       source,
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
     }));
-    if (!artVersion) return noIndexRoutes;
+    const textureRoute = {
+      source: "/art/fruit-textures/:file",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    };
+    if (!artVersion) return [...noIndexRoutes, textureRoute];
     return [
       ...noIndexRoutes,
+      textureRoute,
       ...["/art/:pack/:edition/:slug.svg", "/art/field-:edition.json", "/art/audience.svg"].map(source => ({
         source,
         has: [{ type: "query", key: "v", value: artVersion }],

@@ -14,6 +14,9 @@ import {
   syncPackGridDownloadLink,
 } from "@/lib/pack-grid-client";
 import { InitialLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
+import { paletteColors } from "@/lib/library-palettes";
+import { renderGridAvatar } from "@/components/grid-avatar";
+import { loadFruitGrid, prefetchFruitGrids } from "@/lib/fruit-grid";
 import { renderPackGridHtml } from "@/lib/pack-grid-ssr";
 import type { PackGridProps } from "./pack-grids/create-pack-grid";
 
@@ -38,6 +41,35 @@ export function PackZipButton({
       <span>Download ZIP</span>
     </a>
   );
+}
+
+// Compiling the SVG strings ahead of time leaves only DOM insertion and painting on the interaction path.
+function warmFruitRenderCache(firstIndex: number, palette: Parameters<typeof paletteColors>[0]): () => void {
+  if (typeof window === "undefined") return () => {};
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (connection?.saveData || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g") return () => {};
+  const timers: number[] = [];
+  (["auto", "circle", "squircle", "square"] as const).forEach((shape, shapeIndex) => {
+    timers.push(window.setTimeout(() => {
+      void loadFruitGrid(shape).then(pool => {
+        const colors = paletteColors(palette);
+        pool.forEach((item, index) => {
+          renderGridAvatar(pool, {
+            avatar: item.id,
+            name: item.name,
+            shape,
+            palette,
+            colors,
+            size: 56,
+            interactive: true,
+            title: item.name,
+            idPrefix: `wf-p${firstIndex + index}`,
+          });
+        });
+      }).catch(() => {});
+    }, 1700 + shapeIndex * 650));
+  });
+  return () => timers.forEach(timer => window.clearTimeout(timer));
 }
 
 // Each page shows one pack; load its artwork chunk only if the user changes shape or palette.
@@ -119,6 +151,16 @@ export function PackCharacterGrid(props: PackGridProps) {
       window.cancelAnimationFrame(raf);
     };
   }, [props.packId]);
+
+  useEffect(() => {
+    if (props.packId !== "fruits") return;
+    const stopPrefetch = prefetchFruitGrids();
+    const stopWarm = warmFruitRenderCache(props.firstIndex, palette);
+    return () => {
+      stopPrefetch();
+      stopWarm();
+    };
+  }, [props.packId, props.firstIndex, palette]);
 
   useEffect(() => {
     if (ClientGrid || activeSsrHtml === null) return;

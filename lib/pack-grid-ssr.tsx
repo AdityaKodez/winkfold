@@ -14,10 +14,12 @@ type PackEntry = {
   Avatar: ReturnType<typeof createGridAvatar>;
 };
 
-export const libraryGridSsrArtwork = ALL_AVATAR_ART;
-
 const packCache = new Map<string, PackEntry>();
 const fruitPreviews = { auto, circle, square, squircle };
+
+export function getLibraryGridSsrArtwork(pack: AvatarPack, shape: AvatarShape): typeof ALL_AVATAR_ART {
+  return pack === "fruits" ? fruitPreviews[shape] as typeof ALL_AVATAR_ART : ALL_AVATAR_ART;
+}
 
 function getPackEntry(packId: AvatarPack, shape: AvatarShape): PackEntry {
   const key = packId === "fruits" ? `fruits/${shape}` : packId;

@@ -148,7 +148,7 @@ The paintings are too large to load with every other pack, so Fruits has its own
 
 - `@winkfold/avatars/fruits/server` renders static or looping avatars in Server Components without client JavaScript.
 - `@winkfold/avatars/fruits/kiwi` includes just Kiwi in all four shapes, about 74 KiB gzipped with interaction. Replace `kiwi` with any fruit slug. Each single-fruit entry also exports `renderFruitsSvg`.
-- `@winkfold/avatars/fruits` includes all 20 interactive slices and groups, about 1.45 MiB gzipped. Use it when choosing a fruit by name or ID at runtime.
+- `@winkfold/avatars/fruits` includes all 20 interactive slices and groups, about 849 KiB gzipped. Use it when choosing a fruit by name or ID at runtime.
 - `/api/avatar?avatar=fruits/kiwi&shape=square` returns a self-contained SVG for one shape.
 
 ```tsx

@@ -67,7 +67,7 @@ In Next.js Server Components, pass preset names like \`colors="vivid"\`. The roo
 - \`shape?: "auto" | "circle" | "squircle" | "square"\` (default \`"auto"\`).
 - \`square?: boolean\`: \`boring-avatars\` alias (\`true\` -> \`"square"\`, \`false\` -> \`"circle"\`).
 - \`season?: "auto" | "spring" | "summer" | "autumn" | "winter"\` preserves identity. Omit for original art. Auto switches March 1, June 1, September 1 and December 1 at midnight UTC. Server and file output captures the season at render time. Planets ignore \`season\` and use \`colors\` for the clouds and rim. Petals and Fruits ignore \`season\` too.
-- Fruits has dedicated imports. Use \`@winkfold/avatars/fruits/server\` for static rendering, \`import Kiwi from "@winkfold/avatars/fruits/kiwi"\` with \`<Kiwi interactive />\` for just one fruit, or \`@winkfold/avatars/fruits\` for the full interactive pack (1.45 MiB gzipped). The URL API accepts \`avatar=fruits/kiwi\` and \`variant=fruits\`.
+- Fruits has dedicated imports. Use \`@winkfold/avatars/fruits/server\` for static rendering, \`import Kiwi from "@winkfold/avatars/fruits/kiwi"\` with \`<Kiwi interactive />\` for just one fruit, or \`@winkfold/avatars/fruits\` for the full interactive pack (849 KiB gzipped). The URL API accepts \`avatar=fruits/kiwi\` and \`variant=fruits\`.
 - \`motion?: "auto" | "hover" | "always" | "off"\` (default \`"auto"\`, respects \`prefers-reduced-motion\`).
 - \`interactive?: boolean\` (default \`false\`): Cursor eye-tracking, reactions, tilt, and keyboard focus.
 - \`reaction?: "delight" | "curious" | "sleepy" | null\` & \`onReaction\`: Controlled reactions for \`profiles\`.
