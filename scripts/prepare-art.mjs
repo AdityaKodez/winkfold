@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
@@ -83,34 +83,54 @@ if (cached) {
 
 const { default: sharp } = await import("sharp");
 
-// 1. Compile source SVGs into compact TypeScript data modules
-execFileSync(
-  process.execPath,
-  [path.join(packageDirectory, "scripts", "compile-art.mjs")],
-  { cwd: packageDirectory, stdio: "inherit" }
-);
+function runPackageStage(entry, ...args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [entry, ...args], { cwd: packageDirectory, stdio: "inherit" });
+    child.once("error", reject);
+    child.once("exit", (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(`${entry} failed (${signal ?? code})`));
+    });
+  });
+}
 
-// 2. Build ESM + TypeScript declarations into packages/avatars/dist
-const tscEntry = path.join(modules, "typescript", "bin", "tsc");
-execFileSync(
-  process.execPath,
-  [tscEntry, "-p", path.join(packageDirectory, "tsconfig.json")],
-  { cwd: packageDirectory, stdio: "inherit" }
-);
+async function buildPackage() {
+  const tscEntry = path.join(modules, "typescript", "bin", "tsc");
+  await runPackageStage(tscEntry, "-p", path.join(packageDirectory, "tsconfig.json"));
+  await runPackageStage(path.join(packageDirectory, "scripts", "build-styles.mjs"));
+  await runPackageStage(path.join(packageDirectory, "scripts", "minify-dist.mjs"));
+}
 
-// 3. Emit static deduplicated CSS stylesheets into packages/avatars/dist
-execFileSync(
-  process.execPath,
-  [path.join(packageDirectory, "scripts", "build-styles.mjs")],
-  { cwd: packageDirectory, stdio: "inherit" }
-);
+const fruitShapes = ["auto", "circle", "squircle", "square"];
+const texturePattern = /data:image\/webp;base64,[^"]+/g;
+const fruitDrawing = ({ body, shapes }, shape) => shape === "auto" ? body : shapes[shape];
 
-// 4. Minify the compiled modules in place
-execFileSync(
-  process.execPath,
-  [path.join(packageDirectory, "scripts", "minify-dist.mjs")],
-  { cwd: packageDirectory, stdio: "inherit" }
-);
+async function encodeFruitTextures(fruits) {
+  const previewScale = 144 / 200;
+  const sources = [...new Set(fruitShapes.flatMap(shape =>
+    fruits.flatMap(avatar => fruitDrawing(avatar, shape).match(texturePattern) ?? [])
+  ))];
+  const queue = sources.entries();
+  const encoded = [];
+  await Promise.all(Array.from({ length: Math.min(4, availableParallelism(), sources.length) }, async () => {
+    for (const [index, source] of queue) {
+      const image = sharp(Buffer.from(source.split(",")[1], "base64"));
+      const { width, height, hasAlpha } = await image.metadata();
+      let pipe = image.resize(Math.ceil(width * previewScale), Math.ceil(height * previewScale), { fit: "fill", kernel: "mitchell" })
+        .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 });
+      if (!hasAlpha) pipe = pipe.removeAlpha();
+      encoded[index] = await pipe.webp({ quality: 72, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
+    }
+  }));
+  return sources.map((source, index) => [source, encoded[index]]);
+}
+
+// Encode previews from the compiled SVG data while TypeScript emits the package.
+const { compileArt } = await import("../packages/avatars/scripts/compile-art.mjs");
+const fruits = await compileArt();
+const [packageBuild, fruitTextures] = await Promise.allSettled([buildPackage(), encodeFruitTextures(fruits)]);
+if (packageBuild.status === "rejected") throw packageBuild.reason;
+if (fruitTextures.status === "rejected") throw fruitTextures.reason;
 
 // 5. Mirror raw assets into public/art for static playground demos
 await mkdir(output, { recursive: true });
@@ -144,30 +164,10 @@ contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
 // Keep the same moving layers, pivots, color filters and vector highlights.
 const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.js");
 const thumbnails = new Map();
-const previewScale = 144 / 200;
 const textureOutput = path.join(output, "fruit-textures");
-const fruitShapes = ["auto", "circle", "squircle", "square"];
-const texturePattern = /data:image\/webp;base64,[^"]+/g;
-const fruitDrawing = ({ body, shapes }, shape) => shape === "auto" ? body : shapes[shape];
 await rm(textureOutput, { recursive: true, force: true });
 await mkdir(textureOutput, { recursive: true });
-const textureSources = [...new Set(fruitShapes.flatMap(shape =>
-  FRUITS_AVATARS.flatMap(avatar => fruitDrawing(avatar, shape).match(texturePattern) ?? [])
-))];
-const queue = textureSources.entries();
-const encoded = [];
-await Promise.all(Array.from({ length: Math.min(4, availableParallelism(), textureSources.length) }, async () => {
-  for (const [index, source] of queue) {
-    const image = sharp(Buffer.from(source.split(",")[1], "base64"));
-    const { width, height, hasAlpha } = await image.metadata();
-    let pipe = image.resize(Math.ceil(width * previewScale), Math.ceil(height * previewScale), { fit: "fill", kernel: "mitchell" })
-      .sharpen({ sigma: 0.65, m1: 1, m2: 1.6 });
-    if (!hasAlpha) pipe = pipe.removeAlpha();
-    encoded[index] = await pipe.webp({ quality: 72, alphaQuality: 32, effort: 6, smartSubsample: true }).toBuffer();
-  }
-}));
-for (const [index, source] of textureSources.entries()) {
-  const bytes = encoded[index];
+for (const [source, bytes] of fruitTextures.value) {
   const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 24);
   const filename = `${digest}.webp`;
   await writeFile(path.join(textureOutput, filename), bytes);
