@@ -408,7 +408,7 @@ For one pack, switch to its named component and remove the old `variant` prop. F
 
 - **Zero inline styles:** Import `@winkfold/avatars/styles.css` (or a per-pack sheet like `@winkfold/avatars/styles/blocks.css`) and wrap React client trees once in `<WinkfoldProvider embedStyles={false}>` (or pass `embedStyles={false}` on `Avatar`, `AvatarGroup`, and pack components/groups including interactive `BlocksAvatarGroup`). For `/server`, `/core`, and `/web`, pass `embedStyles={false}` (or `embed-styles="false"` on `<winkfold-avatar>`) directly so zero `<style>` tags are emitted.
 - **CSP nonces:** Prefer automatic style injection under a strict `style-src` policy? Wrap React client trees in `<WinkfoldProvider nonce={cspNonce}>` (or pass `nonce={cspNonce}` per component) for SSR and deduplicated `<head>` `<style>` tags, and pass `nonce` directly to `/server`, `/core`, or `<winkfold-avatar nonce="...">`.
-- **Escaping invariants:** All user-controlled text (`title`, `name`, `nonce`, and data attributes) is XML-escaped via `escapeXml` (`&`, `<`, `>`, `"`, `'`), and all color inputs (`colors`, `background`) are validated against `SAFE_COLOR_RE` (3–8 digit hex, safe CSS color functions without quotes/semicolons/angle brackets, or 3–24 char named CSS colors) before interpolation into SVG markup.
+- **Escaping invariants:** All user-controlled text (`title`, `name`, `nonce`, and data attributes) is XML-escaped via `escapeXml` (`&`, `<`, `>`, `"`, `'`), and all color inputs (`colors`, `background`) are validated against `SAFE_COLOR_RE` (3-, 4-, 6-, or 8-digit hex, safe CSS color functions without quotes/semicolons/angle brackets, or 3–24 char named CSS colors) before interpolation into SVG markup.
 
 ## Versioning
 

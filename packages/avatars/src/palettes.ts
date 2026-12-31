@@ -32,7 +32,7 @@ function parseHexInt(raw: string): number {
   const length = value.length - start;
   const hasAlpha = start === 1 && (length === 4 || length === 8);
   if (length !== 3 && length !== 6 && !hasAlpha) return -1;
-  const rgbLength = hasAlpha ? length - (length === 4 ? 1 : 2) : length;
+  const rgbLength = length === 4 ? 3 : length === 8 ? 6 : length;
   let rgb = 0;
   for (let i = start; i < value.length; i++) {
     const c = value.charCodeAt(i);
@@ -45,9 +45,8 @@ function parseHexInt(raw: string): number {
 
 export function normalizeColor(raw: string): string {
   const value = raw.trim();
-  if (/^#[0-9A-F]{6}$/.test(value)) return value;
   // Alpha hex keeps its alpha channel instead of collapsing to opaque RGB.
-  if (/^#(?:[0-9a-fA-F]{4}|[0-9a-fA-F]{8})$/.test(value)) return value;
+  if (/^#(?:[0-9A-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{8})$/.test(value)) return value;
   const rgb = parseHexInt(value);
   return rgb < 0 ? value : "#" + rgb.toString(16).padStart(6, "0").toUpperCase();
 }
@@ -129,7 +128,9 @@ export function tintColor(color: string, whiteRatio = 0.82): string {
   const rgb = parseHexInt(color);
   if (rgb < 0) return `color-mix(in srgb, ${color} ${Math.round((1 - whiteRatio) * 100)}%, #ffffff)`;
   const mix = (c: number) => Math.max(0, Math.min(255, Math.round(c * (1 - whiteRatio) + 255 * whiteRatio))).toString(16).padStart(2, "0");
-  return `#${mix((rgb >> 16) & 255)}${mix((rgb >> 8) & 255)}${mix(rgb & 255)}`.toUpperCase();
+  const value = color.trim();
+  const alpha = value.length === 5 ? value[4].repeat(2) : value.length === 9 ? value.slice(7) : "";
+  return `#${mix((rgb >> 16) & 255)}${mix((rgb >> 8) & 255)}${mix(rgb & 255)}${alpha}`.toUpperCase();
 }
 
 const silhouetteRims = new Map([

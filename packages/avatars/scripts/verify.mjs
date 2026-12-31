@@ -590,8 +590,12 @@ assert.equal(relativeLuminance("#FFFFFFFF"), 1);
 const alphaDoodle = resolveAvatar({ avatar: "doodles/winking", colors: ["#000000FF"] });
 assert.equal(alphaDoodle.color, "#000000FF");
 assert.equal(alphaDoodle.inkColor, "#FAF9F5");
-assert.notEqual(resolveAvatar({ avatar: "doodles/winking", colors: ["#12345"] }).color, "#12345");
-assert.notEqual(resolveAvatar({ avatar: "doodles/winking", colors: ["#1234567"] }).color, "#1234567");
+assert.equal(resolveAvatar({ avatar: "doodles/winking", colors: ["#000F"] }).color, "#000F");
+assert.equal(resolveAvatar({ avatar: "doodles/winking", colors: ["#12345"] }).color, "#F2B562");
+assert.equal(resolveAvatar({ avatar: "doodles/winking", colors: ["#1234567"] }).color, "#F2B562");
+// Tinting a dark translucent profile color must keep its alpha channel.
+assert.equal(resolveAvatar({ avatar: "profiles/bald-moustache", colors: ["#00000080"] }).color, "#6B6B6B80");
+assert.equal(resolveAvatar({ avatar: "profiles/bald-moustache", colors: ["#000F"] }).color, "#6B6B6BFF");
 
 // 5. boring-avatars `square` alias
 assert.equal(resolveAvatar({ name: "Ada", square: true }).shape, "square");
