@@ -166,7 +166,7 @@ export function UserAvatar({ name }: { name: string }) {
       <JsonLd data={jsonLd} />
       <noscript>
         {/* eslint-disable-next-line @next/next/no-css-tags */}
-        <link rel="stylesheet" href="/library/avatar-styles.css" />
+        <link rel="stylesheet" href={`/library/avatar-styles.css?pack=${pack.id}`} />
       </noscript>
 
       <IntentLink href="/library" className="wf-lib-pack-back">
