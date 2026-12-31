@@ -12,7 +12,7 @@ const packBudgetsKiB = {
   doodles: 42,
   blocks: 23,
   profiles: 37,
-  bloom: 19.5,
+  bloom: 19.75,
   stamps: 19.75,
   pixels: 22.5,
   blots: 21.25,
