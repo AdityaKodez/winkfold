@@ -23,18 +23,22 @@ const SRGB_TO_LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
 
 const paletteCache = new WeakMap<readonly string[], { snapshot: readonly string[]; result: readonly string[] | undefined }>();
 
-// Read both shorthand and full hex without allocating a match or a substring.
+// Read shorthand, full and alpha hex without allocating a match or a substring.
+// The alpha channel of #RGBA / #RRGGBBAA is validated but ignored here, so
+// luminance and contrast use the RGB part. normalizeColor keeps the alpha.
 function parseHexInt(raw: string): number {
   const value = raw.trim();
   const start = value.charCodeAt(0) === 35 ? 1 : 0;
   const length = value.length - start;
-  if (length !== 3 && length !== 6) return -1;
+  const hasAlpha = start === 1 && (length === 4 || length === 8);
+  if (length !== 3 && length !== 6 && !hasAlpha) return -1;
+  const rgbLength = hasAlpha ? length - (length === 4 ? 1 : 2) : length;
   let rgb = 0;
   for (let i = start; i < value.length; i++) {
     const c = value.charCodeAt(i);
     const digit = c >= 48 && c <= 57 ? c - 48 : c >= 65 && c <= 70 ? c - 55 : c >= 97 && c <= 102 ? c - 87 : -1;
     if (digit < 0) return -1;
-    rgb = length === 3 ? (rgb << 8) | (digit * 17) : (rgb << 4) | digit;
+    if (i - start < rgbLength) rgb = rgbLength === 3 ? (rgb << 8) | (digit * 17) : (rgb << 4) | digit;
   }
   return rgb;
 }
@@ -42,6 +46,8 @@ function parseHexInt(raw: string): number {
 export function normalizeColor(raw: string): string {
   const value = raw.trim();
   if (/^#[0-9A-F]{6}$/.test(value)) return value;
+  // Alpha hex keeps its alpha channel instead of collapsing to opaque RGB.
+  if (/^#(?:[0-9a-fA-F]{4}|[0-9a-fA-F]{8})$/.test(value)) return value;
   const rgb = parseHexInt(value);
   return rgb < 0 ? value : "#" + rgb.toString(16).padStart(6, "0").toUpperCase();
 }

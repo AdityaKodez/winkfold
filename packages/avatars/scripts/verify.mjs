@@ -581,6 +581,17 @@ const darkDoodle = resolveAvatar({
 });
 assert.equal(darkDoodle.color, "#111827");
 assert.equal(darkDoodle.inkColor, "#FAF9F5");
+// Alpha hex (#RGBA / #RRGGBBAA) is documented as supported: contrast must use
+// its RGB part, the alpha itself must survive, and 5/7-digit hex is not a
+// CSS color, so it must not pass sanitization.
+assert.equal(pickContrastInk("#000F"), "#FAF9F5");
+assert.equal(pickContrastInk("#000000FF"), "#FAF9F5");
+assert.equal(relativeLuminance("#FFFFFFFF"), 1);
+const alphaDoodle = resolveAvatar({ avatar: "doodles/winking", colors: ["#000000FF"] });
+assert.equal(alphaDoodle.color, "#000000FF");
+assert.equal(alphaDoodle.inkColor, "#FAF9F5");
+assert.notEqual(resolveAvatar({ avatar: "doodles/winking", colors: ["#12345"] }).color, "#12345");
+assert.notEqual(resolveAvatar({ avatar: "doodles/winking", colors: ["#1234567"] }).color, "#1234567");
 
 // 5. boring-avatars `square` alias
 assert.equal(resolveAvatar({ name: "Ada", square: true }).shape, "square");
