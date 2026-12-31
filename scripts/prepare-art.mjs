@@ -22,13 +22,14 @@ const modules = path.join(rootDirectory, "node_modules");
 
 async function listFiles(directory, skip = () => false) {
   const files = [];
+  const subdirectories = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     if (skip(file, entry.name)) continue;
-    if (entry.isDirectory()) files.push(...await listFiles(file, skip));
+    if (entry.isDirectory()) subdirectories.push(listFiles(file, skip));
     else files.push(file);
   }
-  return files;
+  return files.concat(...await Promise.all(subdirectories));
 }
 
 async function fingerprint() {
