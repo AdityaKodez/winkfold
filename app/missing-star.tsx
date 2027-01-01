@@ -18,13 +18,25 @@ export default function MissingStar({ width, height, children }: { width: number
   const viewHeight = height - 32;
   const id = useId();
   const reduced = useReducedMotion();
+  const sceneRef = useRef<HTMLButtonElement>(null);
   const held = useRef<SVGGElement>(null);
   const reflection = useRef<SVGGElement>(null);
   const shadow = useRef<SVGGElement>(null);
   const spring = useRef<ReturnType<typeof createSpringSystem<"tilt">> | null>(null);
   const [wish, setWish] = useState(0);
+  const [maskSrc, setMaskSrc] = useState<string | null>(null);
   const artwork = <foreignObject width={width} height={height}>{children}</foreignObject>;
   const paint = <g clipPath={`url(#${id}-star)`}>{artwork}</g>;
+
+  useEffect(() => {
+    const img = sceneRef.current?.querySelector("img");
+    if (!img) return;
+
+    const updateMask = () => setMaskSrc(img.currentSrc || null);
+    img.addEventListener("load", updateMask);
+    if (img.complete) updateMask();
+    return () => img.removeEventListener("load", updateMask);
+  }, []);
 
   useEffect(() => {
     const target = held.current;
@@ -65,6 +77,7 @@ export default function MissingStar({ width, height, children }: { width: number
 
   return (
     <button
+      ref={sceneRef}
       type="button"
       className="wf-missing-star"
       aria-label="Make a wish and scatter stars"
@@ -100,10 +113,10 @@ export default function MissingStar({ width, height, children }: { width: number
             <stop offset="1" stopColor="#ffa436" stopOpacity="0" />
           </radialGradient>
           <mask id={`${id}-core`} maskUnits="userSpaceOnUse" x="700" y="120" width="290" height="260" style={{ maskType: "alpha" }}>
-            {paint}
+            {maskSrc && <image href={maskSrc} width={width} height={height} clipPath={`url(#${id}-star)`} />}
           </mask>
           <mask id={`${id}-figure`} maskUnits="userSpaceOnUse" x="836" y="374" width="170" height="171" style={{ maskType: "alpha" }}>
-            {artwork}
+            {maskSrc && <image href={maskSrc} width={width} height={height} />}
           </mask>
           <linearGradient id={`${id}-shade`} x2="0" y2="1">
             <stop stopColor="#352241" stopOpacity=".44" />
