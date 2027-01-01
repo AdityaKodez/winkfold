@@ -1,4 +1,5 @@
 @import "./article.css";
+@import "../../components/garden-illustration.css";
 
 /* Reserve the layout only where this tab differs from the server's preview.
    The script leads <main>; a sibling selector avoids :has() restyling every card when the drawer mounts. */
@@ -11,23 +12,6 @@
 .wf-docs > script[data-restore="display"] ~ * .wf-lib-card-stage > img { display: none; }
 .wf-docs > script[data-restore="display"] ~ .wf-lib-shape-dock-wrap,
 .wf-docs > script[data-restore="display"] ~ * .wf-lib-shape-dock-wrap { display: none; }
-.wf-docs-wildflowers {
-  display: block; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 40px); overflow: hidden;
-  pointer-events: all;
-}
-.wf-docs-wildflowers > g {
-  transform-box: fill-box; transform-origin: center bottom; opacity: 0;
-  transform: translateY(5px) rotate(var(--lean, 0deg)) scaleY(0.88);
-  transition: transform 620ms var(--ease-out) calc(var(--i, 0) * 36ms), opacity 280ms var(--ease-out) calc(var(--i, 0) * 36ms);
-}
-.wf-docs-wildflowers[data-blooming="true"] > g { opacity: 1; transform: translateY(0) rotate(0deg) scaleY(1); }
-.wf-docs-wildflowers use { transform-box: view-box; pointer-events: none; }
-html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75; }
-@media (prefers-reduced-motion: reduce), (scripting: none) {
-  .wf-docs-wildflowers > g, .wf-docs-wildflowers use {
-    opacity: 1 !important; transform: none !important; transition: none !important;
-  }
-}
 .wf-docs-intro-sponsor { display: flex; align-items: center; width: 100%; padding-top: 4px; }
 .wf-docs-ask-icon {
   display: inline-block; position: relative; width: 1.25em; height: 1.25em; vertical-align: -0.28em; color: var(--ink);
