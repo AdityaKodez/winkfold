@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import IntentLink from "@/components/intent-link";
 import MissingStar from "./missing-star";
+import art from "./missing-star.webp";
+import art720 from "./missing-star-720.webp";
+import art924 from "./missing-star-924.webp";
+import art1440 from "./missing-star-1440.webp";
 import "./docs/intro.css";
 import "./not-found.css";
 
@@ -50,7 +54,17 @@ export default function NotFound() {
           </IntentLink>.
         </p>
       </header>
-      <MissingStar />
+      <MissingStar width={art.width} height={art.height}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          alt=""
+          src={art.src}
+          srcSet={[art720, art924, art1440, art].map(({ src, width }) => `${src} ${width}w`).join(", ")}
+          sizes="(max-height: 420px) 78svh, min(118vw, 720px, 90svh)"
+          width={art.width}
+          height={art.height}
+        />
+      </MissingStar>
     </main>
   );
 }

@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { createSpringSystem, useReducedMotion } from "@/lib/motion";
-import art from "./missing-star.webp";
 
-// Leave enough paint below the viewport for the corners to swing through the globe's arc.
-const viewHeight = art.height - 32;
 const star = "M704 125H982V345L882 374H856L704 353Z";
 const glint = "M0-21Q1-2 16 0Q1 2 0 21Q-1 2-16 0Q-1-2 0-21Z";
 const rays = [
@@ -16,7 +13,9 @@ const rays = [
 // Shear the cast shadow away from the light, keeping its origin at the boots.
 const shadowTransform = (lightX: number) => `matrix(1 0 ${(890 - lightX) / 120} 1 890 568)`;
 
-export default function MissingStar() {
+export default function MissingStar({ width, height, children }: { width: number; height: number; children: ReactNode }) {
+  // Leave enough paint below the viewport for the corners to swing through the globe's arc.
+  const viewHeight = height - 32;
   const id = useId();
   const reduced = useReducedMotion();
   const held = useRef<SVGGElement>(null);
@@ -24,6 +23,8 @@ export default function MissingStar() {
   const shadow = useRef<SVGGElement>(null);
   const spring = useRef<ReturnType<typeof createSpringSystem<"tilt">> | null>(null);
   const [wish, setWish] = useState(0);
+  const artwork = <foreignObject width={width} height={height}>{children}</foreignObject>;
+  const paint = <g clipPath={`url(#${id}-star)`}>{artwork}</g>;
 
   useEffect(() => {
     const target = held.current;
@@ -54,12 +55,12 @@ export default function MissingStar() {
     const bounds = scene.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width;
     const y = (event.clientY - bounds.top) / bounds.height;
-    const distance = Math.hypot(x * art.width - 850, y * viewHeight - 265);
+    const distance = Math.hypot(x * width - 850, y * viewHeight - 265);
     const intensity = 1 / (1 + (distance / 275) ** 2);
     scene.style.setProperty("--radiance", String(0.18 + 0.82 * intensity));
     if (reduced) return;
     spring.current?.set("tilt", Math.max(-16, Math.min(20, (x - 0.47) * 58)));
-    scene.style.setProperty("--trail", `translate(${x * art.width}px, ${y * viewHeight}px)`);
+    scene.style.setProperty("--trail", `translate(${x * width}px, ${y * viewHeight}px)`);
   }
 
   return (
@@ -71,9 +72,8 @@ export default function MissingStar() {
       onPointerLeave={() => spring.current?.set("tilt", 0)}
       onClick={() => setWish(n => n + 1)}
     >
-      <svg aria-hidden="true" viewBox={`0 0 ${art.width} ${viewHeight}`}>
+      <svg aria-hidden="true" viewBox={`0 0 ${width} ${viewHeight}`}>
         <defs>
-          <image id={`${id}-art`} href={art.src} width={art.width} height={art.height} />
           {/* The fixed strip under the boots covers the notch in the moving globe. */}
           <clipPath id={`${id}-globe`}>
             <path d="M0 560H862V570H916V560H1774V887H0Z" />
@@ -82,9 +82,6 @@ export default function MissingStar() {
             <path clipRule="evenodd" d={`M0 0H1774V550H970V574H810V550H0Z${star}`} />
           </clipPath>
           <clipPath id={`${id}-star`}><path d={star} /></clipPath>
-          <g id={`${id}-paint`}>
-            <use href={`#${id}-art`} clipPath={`url(#${id}-star)`} />
-          </g>
           {/* Spread the painted silhouette at three scales, keeping the paper grain in the center. */}
           <filter id={`${id}-bloom`} filterUnits="userSpaceOnUse" x="450" y="-120" width="800" height="760" colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="78" result="haze" />
@@ -103,10 +100,10 @@ export default function MissingStar() {
             <stop offset="1" stopColor="#ffa436" stopOpacity="0" />
           </radialGradient>
           <mask id={`${id}-core`} maskUnits="userSpaceOnUse" x="700" y="120" width="290" height="260" style={{ maskType: "alpha" }}>
-            <use href={`#${id}-paint`} />
+            {paint}
           </mask>
           <mask id={`${id}-figure`} maskUnits="userSpaceOnUse" x="836" y="374" width="170" height="171" style={{ maskType: "alpha" }}>
-            <use href={`#${id}-art`} />
+            {artwork}
           </mask>
           <linearGradient id={`${id}-shade`} x2="0" y2="1">
             <stop stopColor="#352241" stopOpacity=".44" />
@@ -119,8 +116,8 @@ export default function MissingStar() {
             <feGaussianBlur stdDeviation="4" />
           </filter>
         </defs>
-        <use className="wf-wish-globe" href={`#${id}-art`} clipPath={`url(#${id}-globe)`} />
-        <use href={`#${id}-art`} clipPath={`url(#${id}-sky)`} />
+        <g className="wf-wish-globe" clipPath={`url(#${id}-globe)`}>{artwork}</g>
+        <g clipPath={`url(#${id}-sky)`}>{artwork}</g>
         <g className="wf-wish-light">
           <g clipPath={`url(#${id}-surface)`}>
             <g ref={reflection}>
@@ -140,8 +137,8 @@ export default function MissingStar() {
         </g>
         <g ref={held}>
           <g className="wf-wish-star">
-            <use className="wf-wish-light wf-wish-bloom" href={`#${id}-paint`} filter={`url(#${id}-bloom)`} />
-            <use href={`#${id}-paint`} />
+            <g className="wf-wish-light wf-wish-bloom" filter={`url(#${id}-bloom)`}>{paint}</g>
+            {paint}
             <ellipse className="wf-wish-light" cx="850" cy="265" rx="161" ry="154" fill={`url(#${id}-light)`} mask={`url(#${id}-core)`} />
           </g>
           {wish > 0 && (
