@@ -247,6 +247,7 @@ export default async function DocsPage() {
           <p id="migration" className="wf-docs-guides">
             <a href={`${GITHUB_URL}/blob/main/MIGRATION.md#upgrading-winkfold`} className="wf-docs-link">Upgrading Winkfold?</a>
             <IntentLink href="/docs/boring-avatars-alternative" className="wf-docs-link">Switching from boring-avatars?</IntentLink>
+            <IntentLink href="/docs/flutter" className="wf-docs-link">Using Flutter?</IntentLink>
           </p>
         </section>
 

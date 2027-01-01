@@ -1,6 +1,6 @@
 import { LruCache } from "./lru-cache";
 
-export type CodeLanguage = "tsx" | "jsx" | "ts" | "js" | "bash" | "html";
+export type CodeLanguage = "tsx" | "jsx" | "ts" | "js" | "bash" | "html" | "dart";
 export type TokenType = "plain" | "keyword" | "string" | "comment" | "number" | "tag" | "component" | "attr" | "fn" | "punct" | "flag" | "property";
 export interface SyntaxToken { type: TokenType; value: string }
 
@@ -9,8 +9,13 @@ const JS_KEYWORDS = new Set([
   "type", "interface", "as", "if", "else", "for", "of", "in", "new", "true", "false",
   "null", "undefined", "async", "await", "typeof", "readonly",
 ]);
-const BASH_CMDS = new Set(["npm", "npx", "pnpm", "yarn", "bun", "bunx", "curl", "cd", "mkdir", "ls", "git", "node"]);
-const BASH_SUBS = new Set(["install", "i", "add", "run", "dev", "build", "start", "test", "pack"]);
+const DART_KEYWORDS = new Set([
+  "import", "export", "class", "extends", "implements", "with", "final", "const", "var", "late",
+  "required", "void", "return", "if", "else", "for", "in", "new", "true", "false", "null",
+  "this", "super", "async", "await", "static", "is", "as", "show", "hide",
+]);
+const BASH_CMDS = new Set(["npm", "npx", "pnpm", "yarn", "bun", "bunx", "curl", "cd", "mkdir", "ls", "git", "node", "flutter", "dart"]);
+const BASH_SUBS = new Set(["install", "i", "add", "run", "dev", "build", "start", "test", "pack", "pub"]);
 const PUNCT_CHARS = new Set("{}[]().,;:=<>+-*/!?&|");
 
 const RE_WS = /\s+/y;
@@ -50,7 +55,7 @@ function tokenizeBash(code: string): SyntaxToken[] {
   return tokens;
 }
 
-function tokenizeCode(code: string): SyntaxToken[] {
+function tokenizeCode(code: string, keywords = JS_KEYWORDS, markup = true): SyntaxToken[] {
   const tokens: SyntaxToken[] = [];
   let i = 0, inTag = false, braceDepth = 0, prev = "";
   const push = (type: TokenType, value: string, track = true) => { tokens.push({ type, value }); if (track) prev = value; };
@@ -69,7 +74,7 @@ function tokenizeCode(code: string): SyntaxToken[] {
       const val = matchAt(RE_QUOTED, code, i)?.[0] ?? code.slice(i);
       push("string", val); i += val.length; continue;
     }
-    if (ch === "<" && (!inTag || braceDepth > 0)) {
+    if (markup && ch === "<" && (!inTag || braceDepth > 0)) {
       const m = matchAt(RE_TAG, code, i);
       if (m) {
         push("punct", m[1] ? "</" : "<");
@@ -92,8 +97,8 @@ function tokenizeCode(code: string): SyntaxToken[] {
     if (ident) {
       const w = ident[0], next = code[i + w.length], fc = w.charCodeAt(0);
       const type: TokenType =
-        inTag && braceDepth === 0 && (next === "=" || (!JS_KEYWORDS.has(w) && fc >= 97 && fc <= 122)) ? "attr"
-        : JS_KEYWORDS.has(w) ? "keyword"
+        inTag && braceDepth === 0 && (next === "=" || (!keywords.has(w) && fc >= 97 && fc <= 122)) ? "attr"
+        : keywords.has(w) ? "keyword"
         : next === "(" ? "fn"
         : prev === "." ? "property"
         : fc >= 65 && fc <= 90 ? "component"
@@ -114,7 +119,9 @@ export function highlightCode(code: string, language: CodeLanguage): readonly Sy
   const key = `${language}:${trimmed}`;
   const cached = highlightCache.get(key);
   if (cached) return cached;
-  const tokens = language === "bash" ? tokenizeBash(trimmed) : tokenizeCode(trimmed);
+  const tokens = language === "bash" ? tokenizeBash(trimmed)
+    : language === "dart" ? tokenizeCode(trimmed, DART_KEYWORDS, false)
+    : tokenizeCode(trimmed);
   highlightCache.set(key, tokens);
   return tokens;
 }

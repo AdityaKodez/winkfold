@@ -22,6 +22,7 @@ const body = `# Winkfold (${packageName}) - Full Reference
 - Website: ${SITE_URL}
 - Docs: ${SITE_URL}/docs
 - boring-avatars Alternative: ${SITE_URL}/docs/boring-avatars-alternative
+- Flutter & Dart (community port, pub.dev package \`winkfold\`): ${SITE_URL}/docs/flutter
 - Library (${catalog.length} avatars): ${SITE_URL}/library
 ${packLinks}
 - Sponsor: ${SITE_URL}/sponsor
