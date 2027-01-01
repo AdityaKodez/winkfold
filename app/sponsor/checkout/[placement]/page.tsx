@@ -6,8 +6,9 @@ import SponsorGardenFooter from "@/components/sponsor-garden-footer";
 import { findSponsorPlacement } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import SponsorForm from "./sponsor-form";
-import "../../../docs/docs.css";
-import "../../sponsor.css";
+import "../../../docs/intro.css";
+import "../../sponsor-price.css";
+import "@/components/garden-illustration.css";
 import "./checkout.css";
 
 type CheckoutProps = PageProps<"/sponsor/checkout/[placement]">;
