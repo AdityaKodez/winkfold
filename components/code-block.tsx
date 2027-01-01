@@ -7,7 +7,7 @@ import { CopyIcon } from "./icons";
 import "./code-block.css";
 
 const LANGUAGE_LABELS: Record<CodeLanguage, string> = {
-  tsx: "TSX", jsx: "JSX", ts: "TypeScript", js: "JavaScript", bash: "Bash", html: "HTML",
+  tsx: "TSX", jsx: "JSX", ts: "TypeScript", js: "JavaScript", bash: "Bash", html: "HTML", dart: "Dart",
 };
 
 export function LanguageLogo({ language }: { language: CodeLanguage }) {
@@ -39,6 +39,14 @@ export function LanguageLogo({ language }: { language: CodeLanguage }) {
     return (
       <svg className="wf-code-lang-icon wf-code-lang-html" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path d="m6.75 6.25-3.5 3.75 3.5 3.75M13.25 6.25l3.5 3.75-3.5 3.75M11.25 4.5l-2.5 11" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (language === "dart") {
+    return (
+      <svg className="wf-code-lang-icon wf-code-lang-dart" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 2.75 17.25 10 10 17.25 2.75 10Z" fill="currentColor" />
+        <path d="M7.5 10h5" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     );
   }
