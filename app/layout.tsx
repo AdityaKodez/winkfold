@@ -105,6 +105,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {children}
         </ThemeProvider>
         <TracwellAnalytics />
+        <script defer src="https://analytics.mighthelp.org/script.js" data-site="3uh4bso3xx" />
       </body>
     </html>
   );
