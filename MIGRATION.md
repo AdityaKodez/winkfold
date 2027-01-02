@@ -65,7 +65,7 @@ If the pack changes at runtime or you use the default `"all"` pool, import `Avat
 | --- | --- | --- |
 | `name` | `name` | Deterministic seed (username, email, user ID). Defaults to `"Winkfold"`. |
 | `size` | `size` | Rendered width/height in px (or any CSS length). Defaults to `40`. |
-| `colors` | `colors` | Accepts validated hex/CSS colors (3–8 digit hex, `rgb`/`hsl`/`oklch`/`lab`/`lch`/`color-mix`, or named colors) **or** a built-in palette name (`"sunny"`, `"vivid"`, `"pastel"`, `"editorial"`, `"ocean"`, `"candy"`, `"earth"`, `"mono"`, `"boring"`). |
+| `colors` | `colors` | Accepts validated hex/CSS colors (3-, 4-, 6-, or 8-digit hex, `rgb`/`hsl`/`oklch`/`lab`/`lch`/`color-mix`, or named colors) **or** a built-in palette name (`"sunny"`, `"vivid"`, `"pastel"`, `"editorial"`, `"ocean"`, `"candy"`, `"earth"`, `"mono"`, `"boring"`). |
 | `variant`: `"marble" \| "beam" \| "pixel" \| "sunset" \| "ring" \| "bauhaus"` | `variant`: `"all" \| "doodles" \| "blocks" \| "profiles" \| "bloom" \| "stamps" \| "pixels" \| "blots" \| "bauhaus"` | Defaults to `"all"` (deterministically hashes across Doodles, Blocks, and Profiles). Omit on pack components. |
 | `square` | `square` or `shape` | `square={true}` → `shape="square"`; `square={false}` → `shape="circle"`; omitted → `shape="auto"` (native silhouette). `shape` also supports `"squircle"`. |
 | `title` | `title` | Adds an accessible `<title>`. Pass `true` to use `name`, or pass a custom string. |

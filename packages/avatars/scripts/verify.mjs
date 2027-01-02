@@ -581,6 +581,21 @@ const darkDoodle = resolveAvatar({
 });
 assert.equal(darkDoodle.color, "#111827");
 assert.equal(darkDoodle.inkColor, "#FAF9F5");
+// Alpha hex (#RGBA / #RRGGBBAA) is documented as supported: contrast must use
+// its RGB part, the alpha itself must survive, and 5/7-digit hex is not a
+// CSS color, so it must not pass sanitization.
+assert.equal(pickContrastInk("#000F"), "#FAF9F5");
+assert.equal(pickContrastInk("#000000FF"), "#FAF9F5");
+assert.equal(relativeLuminance("#FFFFFFFF"), 1);
+const alphaDoodle = resolveAvatar({ avatar: "doodles/winking", colors: ["#000000FF"] });
+assert.equal(alphaDoodle.color, "#000000FF");
+assert.equal(alphaDoodle.inkColor, "#FAF9F5");
+assert.equal(resolveAvatar({ avatar: "doodles/winking", colors: ["#000F"] }).color, "#000F");
+assert.equal(resolveAvatar({ avatar: "doodles/winking", colors: ["#12345"] }).color, "#F2B562");
+assert.equal(resolveAvatar({ avatar: "doodles/winking", colors: ["#1234567"] }).color, "#F2B562");
+// Tinting a dark translucent profile color must keep its alpha channel.
+assert.equal(resolveAvatar({ avatar: "profiles/bald-moustache", colors: ["#00000080"] }).color, "#6B6B6B80");
+assert.equal(resolveAvatar({ avatar: "profiles/bald-moustache", colors: ["#000F"] }).color, "#6B6B6BFF");
 
 // 5. boring-avatars `square` alias
 assert.equal(resolveAvatar({ name: "Ada", square: true }).shape, "square");
